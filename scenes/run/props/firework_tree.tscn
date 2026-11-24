@@ -1,0 +1,231 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/run/ingredient_tree.gd" id="1_eev3m"]
+[ext_resource type="Material" path="res://assets/materials/run/fruit_golden.tres" id="2_ijunv"]
+[ext_resource type="Material" path="res://assets/materials/run/leaf_firework_golden.tres" id="3_1fndi"]
+[ext_resource type="Material" path="res://assets/materials/nature/bark.tres" id="4_4uqpk"]
+[ext_resource type="Material" path="res://assets/materials/run/leaf_firework.tres" id="5_phq0o"]
+[ext_resource type="Material" path="res://assets/materials/run/fruit_firework.tres" id="6_ln43b"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_yxspt"]
+top_radius = 0.13
+bottom_radius = 0.24
+height = 1.5
+
+[sub_resource type="SphereMesh" id="SphereMesh_ce5fk"]
+radius = 0.9
+height = 1.44
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_aiaww"]
+radius = 0.78
+height = 1.248
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_rjwvb"]
+radius = 0.66
+height = 1.056
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_guwdx"]
+radius = 0.11
+height = 0.22
+radial_segments = 6
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_sdn7s"]
+radius = 0.11
+height = 0.22
+radial_segments = 6
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_seyot"]
+radius = 0.11
+height = 0.22
+radial_segments = 6
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_gu160"]
+radius = 0.11
+height = 0.22
+radial_segments = 6
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_a7ww3"]
+radius = 0.11
+height = 0.22
+radial_segments = 6
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_1pife"]
+radius = 0.11
+height = 0.22
+radial_segments = 6
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_ceip5"]
+radius = 0.11
+height = 0.22
+radial_segments = 6
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_xavng"]
+radius = 0.11
+height = 0.22
+radial_segments = 6
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_j5onm"]
+radius = 0.11
+height = 0.22
+radial_segments = 6
+rings = 4
+
+[sub_resource type="Gradient" id="Gradient_ukj27"]
+offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
+colors = PackedColorArray(1, 0.85, 0.3, 0, 1, 0.85, 0.3, 1, 1, 0.85, 0.3, 1, 1, 0.85, 0.3, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_crvn6"]
+gradient = SubResource("Gradient_ukj27")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_afcxa"]
+emission_shape = 3
+emission_box_extents = Vector3(1, 1.2, 1)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.05
+initial_velocity_max = 0.3
+gravity = Vector3(0.05, 0.02, 0)
+color_ramp = SubResource("GradientTexture1D_crvn6")
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+turbulence_noise_speed_random = 0.4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_quly5"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(3, 3, 3, 1)
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_kedqf"]
+material = SubResource("StandardMaterial3D_quly5")
+size = Vector2(0.07, 0.07)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ye12w"]
+radius = 0.4
+
+[node name="FireworkTree" type="Node3D" unique_id=1778682482]
+script = ExtResource("1_eev3m")
+golden_fruit_material = ExtResource("2_ijunv")
+golden_leaf_material = ExtResource("3_1fndi")
+
+[node name="Trunk" type="MeshInstance3D" parent="." unique_id=268186832]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+material_override = ExtResource("4_4uqpk")
+mesh = SubResource("CylinderMesh_yxspt")
+
+[node name="Canopy" type="Node3D" parent="." unique_id=841880038]
+
+[node name="Leaves" type="Node3D" parent="Canopy" unique_id=1969253586]
+
+[node name="Leaves1" type="MeshInstance3D" parent="Canopy/Leaves" unique_id=1022366871]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.036465608, 1.8, 0.25981683)
+material_override = ExtResource("5_phq0o")
+mesh = SubResource("SphereMesh_ce5fk")
+
+[node name="Leaves2" type="MeshInstance3D" parent="Canopy/Leaves" unique_id=997222010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28842205, 2.18, 0.22609355)
+material_override = ExtResource("5_phq0o")
+mesh = SubResource("SphereMesh_aiaww")
+
+[node name="Leaves3" type="MeshInstance3D" parent="Canopy/Leaves" unique_id=362241639]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18669595, 2.56, 0.21141596)
+material_override = ExtResource("5_phq0o")
+mesh = SubResource("SphereMesh_rjwvb")
+
+[node name="Fruits" type="Node3D" parent="Canopy" unique_id=891166968]
+
+[node name="Cherry1" type="MeshInstance3D" parent="Canopy/Fruits" unique_id=1238967182]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 1.6, 0)
+material_override = ExtResource("6_ln43b")
+mesh = SubResource("SphereMesh_guwdx")
+
+[node name="Cherry2" type="MeshInstance3D" parent="Canopy/Fruits" unique_id=258467996]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65113777, 1.95, 0.5463695)
+material_override = ExtResource("6_ln43b")
+mesh = SubResource("SphereMesh_sdn7s")
+
+[node name="Cherry3" type="MeshInstance3D" parent="Canopy/Fruits" unique_id=194564939]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14760095, 2.3, 0.8370866)
+material_override = ExtResource("6_ln43b")
+mesh = SubResource("SphereMesh_seyot")
+
+[node name="Cherry4" type="MeshInstance3D" parent="Canopy/Fruits" unique_id=453924939]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, 1.6, 0.7361216)
+material_override = ExtResource("6_ln43b")
+mesh = SubResource("SphereMesh_gu160")
+
+[node name="Cherry5" type="MeshInstance3D" parent="Canopy/Fruits" unique_id=819218003]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7987387, 1.95, 0.29071712)
+material_override = ExtResource("6_ln43b")
+mesh = SubResource("SphereMesh_a7ww3")
+
+[node name="Cherry6" type="MeshInstance3D" parent="Canopy/Fruits" unique_id=1735521538]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7987387, 2.3, -0.29071712)
+material_override = ExtResource("6_ln43b")
+mesh = SubResource("SphereMesh_1pife")
+
+[node name="Cherry7" type="MeshInstance3D" parent="Canopy/Fruits" unique_id=13078025]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.425, 1.6, -0.7361216)
+material_override = ExtResource("6_ln43b")
+mesh = SubResource("SphereMesh_ceip5")
+
+[node name="Cherry8" type="MeshInstance3D" parent="Canopy/Fruits" unique_id=1912612889]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14760095, 1.95, -0.8370866)
+material_override = ExtResource("6_ln43b")
+mesh = SubResource("SphereMesh_xavng")
+
+[node name="Cherry9" type="MeshInstance3D" parent="Canopy/Fruits" unique_id=1980018014]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65113777, 2.3, -0.5463695)
+material_override = ExtResource("6_ln43b")
+mesh = SubResource("SphereMesh_j5onm")
+
+[node name="Light" type="OmniLight3D" parent="." unique_id=1680430089]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+light_color = Color(1, 0.2, 0.15, 1)
+light_energy = 0.8
+omni_range = 3.0
+
+[node name="Sparkles" type="GPUParticles3D" parent="." unique_id=1899186873]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+visible = false
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 6.0
+preprocess = 6.0
+visibility_aabb = AABB(-1, -1.2, -1, 2, 2.4, 2)
+process_material = SubResource("ParticleProcessMaterial_afcxa")
+draw_pass_1 = SubResource("QuadMesh_kedqf")
+
+[node name="Label" type="Label3D" parent="." unique_id=371965449]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 0)
+pixel_size = 0.01
+billboard = 1
+modulate = Color(0.9, 1, 0.8, 1)
+text = "Firework Tree"
+outline_size = 8
+
+[node name="Collider" type="StaticBody3D" parent="." unique_id=555947133]
+
+[node name="Shape" type="CollisionShape3D" parent="Collider" unique_id=782444669]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CylinderShape3D_ye12w")

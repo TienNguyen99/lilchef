@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/foliage_sway.gdshader" id="1_bk1kf"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_bk1kf")
+shader_parameter/color_top = Color(0.55, 0.8, 0.3, 1)
+shader_parameter/color_bottom = Color(0.2, 0.4, 0.15, 1)
+shader_parameter/height = 2.4
+shader_parameter/sway = 0.2
+shader_parameter/speed = null
+shader_parameter/pixel_density = null
+shader_parameter/emission = 0.0

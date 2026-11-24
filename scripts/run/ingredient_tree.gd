@@ -1,0 +1,63 @@
+@tool
+class_name IngredientTree
+extends Node3D
+## Cây nguyên liệu chặt được (Cây Pháo Hoa, Ruộng Bắp Sấm...). Chặt đủ số nhát thì nổ, văng nguyên liệu.
+## Bật "Golden" trong Inspector để xem bản cây vàng ngay trong editor.
+## Cấu trúc scene: Canopy (phần rung + nổ tung) > Leaves (tán lá) + Fruits (quả), Light, Sparkles, Label.
+
+## Loại nguyên liệu rơi ra: "firework" (Anh Đào Nổ) / "thunder" (Bắp Sấm)
+@export var kind := "firework"
+@export var display_name := "Firework Tree"
+## Số nhát chặt (cây thường / cây vàng)
+@export var hp := 4
+@export var golden_hp := 6
+@export var golden := false:
+	set(v):
+		golden = v
+		_apply()
+@export_group("Golden look")
+@export var golden_fruit_material: Material
+## Để trống nếu tán lá không đổi màu khi là cây vàng
+@export var golden_leaf_material: Material
+@export var golden_light_color := Color(1.0, 0.8, 0.2)
+
+var _fruit_mat: Material
+var _leaf_mat: Material
+var _light_col: Color
+
+
+func _ready() -> void:
+	var f := get_node_or_null("Canopy/Fruits")
+	if f and f.get_child_count() > 0:
+		_fruit_mat = (f.get_child(0) as MeshInstance3D).material_override
+	var l := get_node_or_null("Canopy/Leaves")
+	if l and l.get_child_count() > 0:
+		_leaf_mat = (l.get_child(0) as MeshInstance3D).material_override
+	_light_col = ($Light as OmniLight3D).light_color
+	_apply()
+	if golden and not Engine.is_editor_hint():
+		var tw := $Light.create_tween().set_loops()
+		tw.tween_property($Light, "light_energy", 2.4, 0.6)
+		tw.tween_property($Light, "light_energy", 1.2, 0.6)
+
+
+func max_hp() -> int:
+	return golden_hp if golden else hp
+
+
+func _apply() -> void:
+	if not is_node_ready():
+		return
+	for n in $Canopy/Fruits.get_children():
+		(n as MeshInstance3D).material_override = golden_fruit_material if golden and golden_fruit_material else _fruit_mat
+	if golden_leaf_material:
+		for n in $Canopy/Leaves.get_children():
+			(n as MeshInstance3D).material_override = golden_leaf_material if golden else _leaf_mat
+	var lt: OmniLight3D = $Light
+	lt.light_color = golden_light_color if golden else _light_col
+	lt.light_energy = 1.6 if golden else 0.8
+	$Sparkles.visible = golden
+	$Sparkles.emitting = golden
+	var lab: Label3D = $Label
+	lab.text = ("✨ Golden " if golden else "") + display_name
+	lab.modulate = Color(1, 0.85, 0.35) if golden else Color(0.9, 1.0, 0.8)

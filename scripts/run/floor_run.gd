@@ -6,6 +6,10 @@ extends Node
 ## - Khu cuối là Boss. Hạ boss = săn xong vùng, về làng với số xu kiếm được.
 ## - Từ khu thứ 2 trở đi có tỉ lệ gặp cây nguyên liệu (khu càng sâu càng hay gặp, cây vàng từ khu 4).
 ## Chủ phòng quyết định mọi thứ, máy khách nhận qua RPC.
+##
+## Hình ảnh nằm trong scene (chỉnh bằng editor), script này chỉ lo luật chơi:
+## - scenes/run/regions/firework_grove.tscn: rừng, cỏ, trời của vùng + danh sách bố cục, sân boss, cây nguyên liệu
+## - scenes/run/layouts/*.tscn: cột đá giữa sân · scenes/run/props/: cổng gỗ, cây nguyên liệu, sạp cháy
 
 const ROOM_INFO := {
 	"start": {"name": "Trailhead", "icon": "🚩", "color": Color(0.85, 0.85, 0.8)},
@@ -18,20 +22,20 @@ const ROOM_INFO := {
 ## Bắc, Đông, Nam, Tây (trên bản đồ: y âm = Bắc = phía xa camera)
 const DIRS := [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 const DOOR_POS := [Vector2(0, -7.0), Vector2(10.0, 0), Vector2(0, 7.0), Vector2(-10.0, 0)]
-## Bố cục cột đá cho mỗi phòng (mỗi cột: x, z)
-const LAYOUTS := [
-	[Vector2(-5.5, -3.0), Vector2(5.5, -3.0), Vector2(-5.5, 3.5), Vector2(5.5, 3.5)],
-	[Vector2(-3.0, -2.5), Vector2(3.0, -2.5), Vector2(-3.0, 2.5), Vector2(3.0, 2.5)],
-	[Vector2(-7.0, 0.0), Vector2(7.0, 0.0), Vector2(0.0, -4.0), Vector2(0.0, 4.2)],
-	[Vector2(-6.5, -4.5), Vector2(6.5, 4.5), Vector2(-2.0, 1.5), Vector2(2.5, -1.5)],
-]
 const ROOM_COUNT := 10
-const REGION_NAME := "Firework Grove"
-const GRASS := preload("res://shaders/grass_ground.gdshader")
+## Vùng săn hiện tại (đổi scene này để sang vùng khác)
+const REGION_SCENE := preload("res://scenes/run/regions/firework_grove.tscn")
+const GATE_SCENE := preload("res://scenes/run/props/room_gate.tscn")
+## Cổng phía camera (nam) là hàng rào thấp để không che nhân vật
+const GATE_LOW_SCENE := preload("res://scenes/run/props/room_gate_low.tscn")
 const ICONS := {"firework": preload("res://assets/sprites/icon_blast_cherry.png"),
 		"thunder": preload("res://assets/sprites/icon_lightning_corn.png")}
 const ITEM_IDS := {"firework": &"blast_cherry", "thunder": &"lightning_corn"}
+var region: RunRegion
 var _ground_mat: ShaderMaterial
+var _layout: RoomLayout
+## Màu trời / sương / cỏ bình thường của vùng (để trả lại sau sân boss)
+var _mood: Dictionary = {}
 ## Cây nguyên liệu trong khu hiện tại: {node, pos, kind, golden, hp, alive}
 var _trees: Array = []
 var _chop_test_t := 1.0
@@ -62,7 +66,7 @@ var _dash_from := Vector2.ZERO
 var _dash_to := Vector2.ZERO
 var _env: Environment
 var _sky_mat: ProceduralSkyMaterial
-var _arena: Node3D
+var _arena: BossArena
 var _move_cd := 0.0
 # hình ảnh
 var _doors: Array = [null, null, null, null]
@@ -83,67 +87,37 @@ func _ready() -> void:
 
 
 # =================================================================== CẢNH NGOÀI TRỜI
-## Biến sân đá thành một khoảng rừng ngoài trời: nền cỏ, rừng cây bao quanh, cỏ lắc theo gió, phấn hoa.
+## Biến sân đá của horde_test thành vùng săn ngoài trời: thêm scene vùng (rừng, cỏ, trời),
+## bỏ đuốc / tàn lửa / cột đá của hầm (cột đá giờ nằm trong scene bố cục của từng khu).
 func _outdoor_setup() -> void:
-	var fl := hg.get_node_or_null("Floor") as MeshInstance3D
-	if fl:
-		_ground_mat = ShaderMaterial.new()
-		_ground_mat.shader = GRASS
-		fl.material_override = _ground_mat
-	for n in ["Torches", "EmberMotes"]:
+	if region:
+		return
+	region = REGION_SCENE.instantiate()
+	hg.add_child(region)
+	for n in ["Torches", "EmberMotes", "Pillars"]:
 		var nd := hg.get_node_or_null(n)
 		if nd:
 			nd.queue_free()
+	var fl := hg.get_node_or_null("Floor") as MeshInstance3D
+	if fl and region.ground_material:
+		_ground_mat = region.ground_material.duplicate()
+		fl.material_override = _ground_mat
 	var we := hg.get_node_or_null("WorldEnvironment") as WorldEnvironment
-	if we:
-		var env: Environment = we.environment.duplicate()
-		var sky := Sky.new()
-		var psm := ProceduralSkyMaterial.new()
-		psm.sky_top_color = Color(0.35, 0.55, 0.85)
-		psm.sky_horizon_color = Color(1.0, 0.8, 0.6)
-		psm.ground_horizon_color = Color(0.5, 0.45, 0.35)
-		sky.sky_material = psm
-		_sky_mat = psm
-		env.background_mode = Environment.BG_SKY
-		env.sky = sky
-		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-		env.ambient_light_energy = 0.4
-		env.volumetric_fog_density = 0.006
-		env.volumetric_fog_albedo = Color(1.0, 0.9, 0.75)
-		env.tonemap_exposure = 0.85
-		# glow của hầm tối quá mạnh ngoài trời: chỉ giữ cho lửa / phép thật sáng
-		env.glow_intensity = 0.3
-		env.glow_bloom = 0.0
-		env.glow_hdr_threshold = 1.8
-		env.adjustment_saturation = 1.05
-		we.environment = env
-		_env = env
+	if we and region.environment:
+		_env = region.environment.duplicate(true)
+		we.environment = _env
+		_sky_mat = _env.sky.sky_material as ProceduralSkyMaterial if _env.sky else null
+	if _sky_mat:
+		_mood = {"top": _sky_mat.sky_top_color, "horizon": _sky_mat.sky_horizon_color}
+	if _env:
+		_mood["fog"] = _env.volumetric_fog_density
+		_mood["fog_albedo"] = _env.volumetric_fog_albedo
+	if _ground_mat:
+		for k in ["grass_a", "grass_b", "dirt_amount"]:
+			_mood[k] = _ground_mat.get_shader_parameter(k)
 	var sun := hg.get_node_or_null("MoonLight") as DirectionalLight3D
 	if sun:
-		sun.rotation_degrees = Vector3(-40, -32, 0)
-	# rừng bao quanh khu vực (ngoài tường đá)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 11
-	var placed := 0
-	while placed < 70:
-		var p := Vector2(rng.randf_range(-17, 17), rng.randf_range(-13, 12))
-		if absf(p.x) < 11.6 and absf(p.y) < 8.8:
-			continue
-		if p.y > 8.8 and absf(p.x) < 14.0:
-			continue   # phía sát camera: không đặt cây (che màn hình)
-		Nature.tree(hg, Vector3(p.x, 0, p.y), rng.randf_range(0.9, 1.5))
-		placed += 1
-	for k in 18:
-		var a := rng.randf() * TAU
-		Nature.bush(hg, Vector3(cos(a) * 10.4, 0, sin(a) * 7.3), rng.randf_range(0.8, 1.3))
-	Nature.grass_field(hg, Rect2(-10.5, -7.6, 21, 15.2), 420)
-	Nature.motes(hg, Vector3(11, 2.0, 8), Color(1.0, 0.95, 0.6), 50, 2.0)
-	# cột đá giữa sân: giữ làm đá đứng, thêm bụi cây quanh chân (cây cao sẽ che mất cảnh đánh)
-	var pil_root: Node = hg.get_node_or_null("Pillars")
-	if pil_root:
-		for pil in pil_root.get_children():
-			Nature.bush(pil, Vector3(0.55, 0, 0.35), 0.9)
-			Nature.bush(pil, Vector3(-0.5, 0, -0.3), 0.7)
+		sun.rotation_degrees = region.sun_rotation
 
 
 # =================================================================== BẢN ĐỒ
@@ -261,22 +235,23 @@ func _enter_room(map: Array, idx: int, from_dir: int) -> void:
 	_show_banner(info.icon + "  " + info.name, info.color)
 
 
-## Đổi bố cục cột đá + màu ánh sáng theo loại phòng; dựng cửa.
+## Đặt bố cục giữa sân + màu nắng theo loại khu; dựng cổng.
 func _dress_room(idx: int, t: String) -> void:
-	var layout: Array = LAYOUTS[(rooms[idx].cell.x * 7 + rooms[idx].cell.y * 13 + 100) % LAYOUTS.size()]
-	var pil_root: Node = hg.get_node_or_null("Pillars")
-	var pils: Array[Vector3] = []
-	if pil_root:
-		for k in pil_root.get_child_count():
-			var p := pil_root.get_child(k) as Node3D
-			var v: Vector2 = layout[k % layout.size()]
-			p.position = Vector3(v.x, 0, v.y)
-			pils.append(Vector3(v.x, v.y, 0.75))
-	horde.pillars = pils
+	if region == null:
+		_outdoor_setup()
+	if _layout:
+		_layout.queue_free()
+		_layout = null
+	if not region.layouts.is_empty():
+		var k: int = (rooms[idx].cell.x * 7 + rooms[idx].cell.y * 13 + 100) % region.layouts.size()
+		_layout = region.layouts[k].instantiate()
+		hg.add_child(_layout)
+		horde.pillars = _layout.pillar_points()
+	else:
+		horde.pillars = []
 	var moon := hg.get_node_or_null("MoonLight") as DirectionalLight3D
 	if moon:
-		moon.light_color = {"boss": Color(1.0, 0.74, 0.58), "elite": Color(0.85, 0.7, 1.0),
-				"camp": Color(1.0, 0.75, 0.45), "pantry": Color(0.85, 1.0, 0.8)}.get(t, Color(1.0, 0.88, 0.7))
+		moon.light_color = region.sun_colors.get(t, region.sun_colors.get("default", Color.WHITE))
 		moon.light_energy = 0.85 if t in ["boss", "elite"] else 0.95
 	if _ground_mat:
 		_ground_mat.set_shader_parameter("seed", float(rooms[idx].cell.x * 37 + rooms[idx].cell.y * 91))
@@ -560,115 +535,36 @@ func _impact_line(a: Vector2, b: Vector2) -> void:
 func _boss_enrage() -> void:
 	_show_banner("🔥 MOLTEN BLAST CHERRY IS ENRAGED!", Color(1.0, 0.4, 0.25))
 	GameState.shake(0.8)
-	if _arena and _arena.has_meta(&"crack"):
-		var m: ShaderMaterial = _arena.get_meta(&"crack")
-		m.set_shader_parameter("glow", Color(1.0, 0.25, 0.08))
-	if _env:
-		_env.volumetric_fog_albedo = Color(1.0, 0.62, 0.48)
+	if _arena:
+		_arena.enrage()
+		if _env:
+			_env.volumetric_fog_albedo = _arena.enraged_fog_albedo
 
 
-## Bản đồ boss "Bãi Pháo Tàn": sạp hội cháy dở, vết nứt dung nham thở theo nhịp, trời đỏ, tàn lửa bay.
+## Sân boss: thêm scene sân boss của vùng (Bãi Pháo Tàn), đổi trời / sương / cỏ theo nhóm "Mood" của nó.
+## Rời sân boss thì trả lại màu bình thường của vùng.
 func _boss_arena(on: bool) -> void:
 	if _arena:
 		_arena.queue_free()
 		_arena = null
-	if _sky_mat:
-		_sky_mat.sky_top_color = Color(0.28, 0.2, 0.26) if on else Color(0.35, 0.55, 0.85)
-		_sky_mat.sky_horizon_color = Color(1.0, 0.6, 0.4) if on else Color(1.0, 0.8, 0.6)
+	if on and region.boss_arena:
+		_arena = region.boss_arena.instantiate()
+		hg.add_child(_arena)
+	var a := _arena
+	if _sky_mat and _mood.has("top"):
+		_sky_mat.sky_top_color = a.sky_top if a else _mood.top
+		_sky_mat.sky_horizon_color = a.sky_horizon if a else _mood.horizon
 	if _env:
-		_env.volumetric_fog_density = 0.009 if on else 0.006
-		_env.volumetric_fog_albedo = Color(1.0, 0.78, 0.62) if on else Color(1.0, 0.9, 0.75)
-	if _ground_mat:
-		_ground_mat.set_shader_parameter("grass_a", Color(0.4, 0.44, 0.24) if on else Color(0.38, 0.55, 0.24))
-		_ground_mat.set_shader_parameter("grass_b", Color(0.22, 0.24, 0.14) if on else Color(0.22, 0.38, 0.15))
-		_ground_mat.set_shader_parameter("dirt_amount", 0.6 if on else 0.35)
-	if not on:
-		return
-	_arena = Node3D.new()
-	_arena.name = "BossArena"
-	hg.add_child(_arena)
-	# vết nứt dung nham lớn giữa sân, sáng lên tối đi theo nhịp thở
-	var crack := MeshInstance3D.new()
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(9, 9)
-	crack.mesh = pm
-	var cm := ShaderMaterial.new()
-	cm.shader = FX.SCORCH_SHADER
-	cm.set_shader_parameter("glow", Color(1.0, 0.4, 0.1))
-	cm.set_shader_parameter("seed", 3.0)
-	cm.set_shader_parameter("cracks", 11.0)
-	cm.set_shader_parameter("radius_m", 4.5)
-	crack.material_override = cm
-	crack.position = Vector3(0, 0.015, 0)
-	crack.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_arena.add_child(crack)
-	_arena.set_meta(&"crack", cm)
-	var tw := crack.create_tween().set_loops()
-	tw.tween_method(func(v: float): cm.set_shader_parameter("heat", v), 0.35, 1.0, 1.1).set_trans(Tween.TRANS_SINE)
-	tw.tween_method(func(v: float): cm.set_shader_parameter("heat", v), 1.0, 0.35, 1.1).set_trans(Tween.TRANS_SINE)
-	var glow := OmniLight3D.new()
-	glow.light_color = Color(1.0, 0.4, 0.15)
-	glow.light_energy = 2.0
-	glow.omni_range = 7.0
-	glow.position = Vector3(0, 0.8, 0)
-	_arena.add_child(glow)
-	# sạp hội pháo hoa cháy dở viền quanh sân
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.16, 0.11, 0.08)
-	wood.roughness = 1.0
-	var cloth := StandardMaterial3D.new()
-	cloth.albedo_color = Color(0.55, 0.12, 0.1)
-	cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var lamp := StandardMaterial3D.new()
-	lamp.albedo_color = Color(1.0, 0.55, 0.2)
-	lamp.emission_enabled = true
-	lamp.emission = Color(1.0, 0.45, 0.15)
-	lamp.emission_energy_multiplier = 2.5
-	for k in 10:
-		var a := TAU * k / 10.0 + 0.2
-		var pos := Vector3(cos(a) * 11.2, 0, sin(a) * 8.2)
-		if pos.z > 7.0:
-			continue   # phía camera: bỏ trống để không che cảnh đánh
-		if (absf(pos.z) < 3.0 and absf(pos.x) > 8.0) or (absf(pos.x) < 3.0 and pos.z < -6.0):
-			continue   # chừa chỗ cho cổng gỗ
-		var stall := Node3D.new()
-		stall.position = pos
-		stall.rotation.y = -a + PI * 0.5
-		stall.rotation.z = randf_range(-0.12, 0.12)   # nghiêng như sắp sập
-		_arena.add_child(stall)
-		for sx in [-0.8, 0.8]:
-			var post := MeshInstance3D.new()
-			var bm := BoxMesh.new()
-			bm.size = Vector3(0.14, 2.0, 0.14)
-			post.mesh = bm
-			post.material_override = wood
-			post.position = Vector3(sx, 1.0, 0)
-			stall.add_child(post)
-		var roof := MeshInstance3D.new()
-		var rm := BoxMesh.new()
-		rm.size = Vector3(2.0, 0.06, 1.1)
-		roof.mesh = rm
-		roof.material_override = cloth
-		roof.position = Vector3(0, 2.0, 0.2)
-		roof.rotation.x = 0.35
-		stall.add_child(roof)
-		var lan := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 0.16
-		sm.height = 0.3
-		lan.mesh = sm
-		lan.material_override = lamp
-		lan.position = Vector3(randf_range(-0.6, 0.6), 1.65, 0.45)
-		stall.add_child(lan)
-		var lt := lan.create_tween().set_loops()
-		lt.tween_property(lan, "rotation:z", 0.25, 1.0 + randf()).set_trans(Tween.TRANS_SINE)
-		lt.tween_property(lan, "rotation:z", -0.25, 1.0 + randf()).set_trans(Tween.TRANS_SINE)
-		Nature.smoke(stall, Vector3(0, 2.1, 0.2), 0.7)
-	Nature.motes(_arena, Vector3(11, 2.5, 8), Color(1.0, 0.5, 0.2), 70, 3.5)
-	# thẻ tên boss
-	get_tree().create_timer(1.8).timeout.connect(func():
-		if _arena:
-			_show_banner("👑 MOLTEN BLAST CHERRY\nswallowed the page: Firework Festival", Color(1.0, 0.45, 0.3)))
+		_env.volumetric_fog_density = a.fog_density if a else _mood.fog
+		_env.volumetric_fog_albedo = a.fog_albedo if a else _mood.fog_albedo
+	if _ground_mat and _mood.has("grass_a"):
+		_ground_mat.set_shader_parameter("grass_a", a.grass_a if a else _mood.grass_a)
+		_ground_mat.set_shader_parameter("grass_b", a.grass_b if a else _mood.grass_b)
+		_ground_mat.set_shader_parameter("dirt_amount", a.dirt_amount if a else _mood.dirt_amount)
+	if a:
+		get_tree().create_timer(a.banner_delay).timeout.connect(func():
+			if _arena == a:
+				_show_banner(a.banner, a.banner_color))
 
 
 func _room_cleared_host(idx: int) -> void:
@@ -702,10 +598,10 @@ func _on_cleared(idx: int, coins: int) -> void:
 			_show_banner("🎁 Hidden Grove: a free dish + 15 coins", ROOM_INFO.pantry.color)
 		"boss":
 			state = "done"
-			_show_banner("🏆 %s HUNTED!  +%d coins" % [REGION_NAME.to_upper(), coins], Color(1, 0.85, 0.3))
+			_show_banner("🏆 %s HUNTED!  +%d coins" % [region.region_name.to_upper(), coins], Color(1, 0.85, 0.3))
 			get_tree().create_timer(4.0).timeout.connect(func(): hg.call(&"end_run", true))
 		"start":
-			_show_banner("%s  ·  find the Boss Clearing 👑" % REGION_NAME, Color(0.9, 0.95, 1.0))
+			_show_banner("%s  ·  find the Boss Clearing 👑" % region.region_name, Color(0.9, 0.95, 1.0))
 		_:
 			if coins > 0:
 				_show_banner("Room cleared!  +%d coins" % coins, Color(0.6, 1.0, 0.6))
@@ -713,152 +609,23 @@ func _on_cleared(idx: int, coins: int) -> void:
 
 # =================================================================== CỬA
 ## Cổng gỗ có dây leo ở mép khu. Khoá: hai cánh đóng + màn gai đỏ. Mở: hai cánh bật ra ngoài.
-func _make_door(dir: int, t: String) -> Node3D:
+func _make_door(dir: int, t: String) -> RoomGate:
 	var info: Dictionary = ROOM_INFO[t]
-	var door := Node3D.new()
+	var door: RoomGate = (GATE_LOW_SCENE if dir == 2 else GATE_SCENE).instantiate()
 	hg.add_child(door)
 	var dp: Vector2 = DOOR_POS[dir]
 	door.position = Vector3(dp.x, 0, dp.y)
 	# trục -Z của cổng luôn hướng ra ngoài khu (cánh cổng bật ra phía đó)
 	door.rotation.y = [0.0, -PI * 0.5, PI, PI * 0.5][dir]
-	# cổng phía camera (nam) nằm giữa camera và nhân vật -> làm hàng rào thấp để không che người
-	var low := dir == 2
-	var hs := 0.42 if low else 1.0
-	var bark := Nature.bark_mat()
-	for sx in [-1.25, 1.25]:
-		var post := MeshInstance3D.new()
-		var cy := CylinderMesh.new()
-		cy.top_radius = 0.18
-		cy.bottom_radius = 0.24
-		cy.height = 2.7 * hs
-		post.mesh = cy
-		post.material_override = bark
-		post.position = Vector3(sx, 1.35 * hs, 0)
-		door.add_child(post)
-	if low:
-		# đèn lồng nhỏ trên đầu cột thay cho xà ngang
-		for sx in [-1.25, 1.25]:
-			var cap := MeshInstance3D.new()
-			var cs := SphereMesh.new()
-			cs.radius = 0.2
-			cs.height = 0.32
-			cap.mesh = cs
-			cap.material_override = Nature.leaf_mat(Color(0.5, 0.75, 0.3), Color(0.2, 0.38, 0.15), 0.6, 0.06)
-			cap.position = Vector3(sx, 2.7 * hs + 0.1, 0)
-			door.add_child(cap)
-	var top := MeshInstance3D.new()
-	var tb := BoxMesh.new()
-	tb.size = Vector3(3.2, 0.3, 0.36)
-	top.mesh = tb
-	top.material_override = bark
-	top.position = Vector3(0, 2.7, 0)
-	top.visible = not low
-	door.add_child(top)
-	# dây leo trên xà (lắc theo gió)
-	var vine := Nature.leaf_mat(Color(0.5, 0.75, 0.3), Color(0.2, 0.38, 0.15), 0.6, 0.06)
-	for k in 5:
-		var lv := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 0.3
-		sm.height = 0.45
-		sm.radial_segments = 8
-		sm.rings = 4
-		lv.mesh = sm
-		lv.material_override = vine
-		lv.position = Vector3(-1.4 + k * 0.7, 2.85, randf_range(-0.1, 0.1))
-		lv.visible = not low
-		door.add_child(lv)
-	# hai cánh cổng quay quanh bản lề ở hai cột
-	var plank := StandardMaterial3D.new()
-	plank.albedo_color = Color(0.5, 0.34, 0.2)
-	plank.roughness = 0.9
-	for side in [-1.0, 1.0]:
-		var hinge := Node3D.new()
-		hinge.name = "HingeL" if side < 0 else "HingeR"
-		hinge.position = Vector3(side * 1.08, 0, 0)
-		door.add_child(hinge)
-		var leaf := MeshInstance3D.new()
-		var lb := BoxMesh.new()
-		lb.size = Vector3(1.05, 1.9 * hs, 0.1)
-		leaf.mesh = lb
-		leaf.material_override = plank
-		leaf.position = Vector3(-side * 0.54, 1.0 * hs, 0)
-		hinge.add_child(leaf)
-		for yy in ([0.3, 0.65] if low else [0.45, 1.55]):
-			var bar := MeshInstance3D.new()
-			var bb := BoxMesh.new()
-			bb.size = Vector3(1.1, 0.12, 0.14)
-			bar.mesh = bb
-			bar.material_override = bark
-			bar.position = Vector3(-side * 0.54, yy, 0.02)
-			hinge.add_child(bar)
-	# màn gai khi khoá
-	var veil := MeshInstance3D.new()
-	var qm := QuadMesh.new()
-	qm.size = Vector2(2.2, 2.3 * hs)
-	veil.mesh = qm
-	var vm := StandardMaterial3D.new()
-	vm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	vm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	vm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	vm.albedo_color = Color(1.0, 0.15, 0.1, 0.35)
-	veil.material_override = vm
-	veil.position = Vector3(0, 1.15 * hs, 0.12)
-	veil.name = "Veil"
-	door.add_child(veil)
-	var light := OmniLight3D.new()
-	light.omni_range = 3.5
-	light.light_energy = 1.4
-	light.position = Vector3(0, 1.4, 0.7)
-	light.name = "Light"
-	door.add_child(light)
-	var lab := Label3D.new()
-	lab.text = "%s\n%s" % [info.icon, info.name]
-	lab.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	lab.font_size = 40
-	lab.pixel_size = 0.01
-	lab.outline_size = 10
-	lab.modulate = info.color
-	# cổng nam: chữ nằm thấp ở phía ngoài (dưới màn hình), không đè lên nhân vật
-	lab.position = Vector3(-2.9, 1.0, 0) if low else Vector3(0, 3.6, 0)
-	if low:
-		lab.font_size = 32
-	lab.no_depth_test = true
-	lab.name = "Label"
-	door.add_child(lab)
-	door.set_meta(&"color", info.color)
+	door.setup(info.icon, info.name, info.color)
 	return door
 
 
-## Mở / đóng cổng. animate = true: hai cánh bật ra có nảy, bụi + lấp lánh, nhãn nhún lên.
+## Mở / đóng mọi cổng của khu. animate = true: cánh bật ra có nảy.
 func _set_doors_open(open: bool, animate := false) -> void:
 	for d in _doors:
-		if d == null:
-			continue
-		var col: Color = d.get_meta(&"color")
-		var hl: Node3D = d.get_node("HingeL")
-		var hr: Node3D = d.get_node("HingeR")
-		var veil: MeshInstance3D = d.get_node("Veil")
-		var vm: StandardMaterial3D = veil.material_override
-		var light: OmniLight3D = d.get_node("Light")
-		light.light_color = col if open else Color(1.0, 0.25, 0.15)
-		var ang := deg_to_rad(105.0) if open else 0.0
-		if animate and open:
-			var tw: Tween = d.create_tween().set_parallel(true)
-			tw.tween_property(hl, "rotation:y", ang, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			tw.tween_property(hr, "rotation:y", -ang, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.08)
-			tw.tween_property(vm, "albedo_color:a", 0.0, 0.4)
-			var lab: Label3D = d.get_node("Label")
-			var ly := lab.position.y
-			tw.tween_property(lab, "position:y", ly + 0.35, 0.25).set_trans(Tween.TRANS_QUAD)
-			tw.chain().tween_property(lab, "position:y", ly, 0.3).set_trans(Tween.TRANS_BOUNCE)
-			FX.sparks(hg, d.position + Vector3.UP * 0.2, Color(0.6, 0.5, 0.35), 18, 2.5, 0.7, true)
-			FX.sparks(hg, d.position + Vector3.UP * 1.5, col, 20, 3.0, 0.6)
-		else:
-			hl.rotation.y = ang
-			hr.rotation.y = -ang
-			vm.albedo_color.a = 0.0 if open else 0.35
-		veil.visible = true
+		if d:
+			d.set_open(open, animate)
 
 
 ## Người chơi trên máy mình bước vào cửa đang mở -> xin chủ phòng chuyển phòng.
@@ -1166,7 +933,7 @@ func _spawn_trees(data: Array) -> void:
 		node.position = Vector3(pos.x, 0, pos.y)
 		node.scale = Vector3(0.2, 0.2, 0.2)
 		node.create_tween().tween_property(node, "scale", Vector3.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_delay(0.3)
-		_trees.append({"node": node, "pos": pos, "kind": d[2], "golden": d[3], "hp": 6 if d[3] else 4, "alive": true})
+		_trees.append({"node": node, "pos": pos, "kind": d[2], "golden": d[3], "hp": node.max_hp(), "alive": true})
 		if multiplayer.is_server():
 			horde.pillars.append(Vector3(pos.x, pos.y, 0.55))
 	if not data.is_empty():
@@ -1177,105 +944,13 @@ func _spawn_trees(data: Array) -> void:
 				Color(1, 0.85, 0.3) if any_gold else Color(0.7, 1.0, 0.6))
 
 
-## Cây Pháo Hoa (anh đào nổ) / Ruộng Bắp Sấm. Cây vàng: quả vàng, phát sáng, có lấp lánh.
-func _build_ingredient_tree(kind: String, golden: bool) -> Node3D:
-	var root := Node3D.new()
-	hg.add_child(root)
-	var fruit := StandardMaterial3D.new()
-	var fcol := Color(1.0, 0.8, 0.2) if golden else (Color(1.0, 0.2, 0.15) if kind == "firework" else Color(1.0, 0.85, 0.25))
-	fruit.albedo_color = fcol
-	fruit.emission_enabled = true
-	fruit.emission = fcol
-	fruit.emission_energy_multiplier = 2.5 if golden else 1.2
-	var canopy := Node3D.new()
-	canopy.name = "Canopy"
-	root.add_child(canopy)
-	if kind == "firework":
-		var trunk := MeshInstance3D.new()
-		var cy := CylinderMesh.new()
-		cy.top_radius = 0.13
-		cy.bottom_radius = 0.24
-		cy.height = 1.5
-		trunk.mesh = cy
-		trunk.material_override = Nature.bark_mat()
-		trunk.position.y = 0.75
-		root.add_child(trunk)
-		var leaves := Nature.leaf_mat(Color(1.0, 0.72, 0.8) if not golden else Color(1.0, 0.9, 0.55),
-				Color(0.55, 0.3, 0.35) if not golden else Color(0.7, 0.5, 0.2), 3.4, 0.14, 0.15 if golden else 0.0)
-		for k in 3:
-			var sp := MeshInstance3D.new()
-			var sm := SphereMesh.new()
-			sm.radius = 0.9 - k * 0.12
-			sm.height = sm.radius * 1.6
-			sm.radial_segments = 10
-			sm.rings = 6
-			sp.mesh = sm
-			sp.material_override = leaves
-			sp.position = Vector3(randf_range(-0.3, 0.3), 1.8 + k * 0.38, randf_range(-0.3, 0.3))
-			canopy.add_child(sp)
-		for k in 9:
-			var c := MeshInstance3D.new()
-			var cm := SphereMesh.new()
-			cm.radius = 0.11
-			cm.height = 0.22
-			cm.radial_segments = 6
-			cm.rings = 4
-			c.mesh = cm
-			c.material_override = fruit
-			var a := k * TAU / 9.0
-			c.position = Vector3(cos(a) * 0.85, 1.6 + (k % 3) * 0.35, sin(a) * 0.85)
-			canopy.add_child(c)
-	else:
-		var stalk := Nature.leaf_mat(Color(0.55, 0.8, 0.3), Color(0.2, 0.4, 0.15), 2.4, 0.2)
-		for k in 6:
-			var a := k * TAU / 6.0 + randf() * 0.4
-			var st := MeshInstance3D.new()
-			var cy := CylinderMesh.new()
-			cy.top_radius = 0.03
-			cy.bottom_radius = 0.07
-			cy.height = 2.4
-			st.mesh = cy
-			st.material_override = stalk
-			st.position = Vector3(cos(a) * 0.45, 1.2, sin(a) * 0.45)
-			canopy.add_child(st)
-			var cob := MeshInstance3D.new()
-			var cb := CapsuleMesh.new()
-			cb.radius = 0.09
-			cb.height = 0.42
-			cob.mesh = cb
-			cob.material_override = fruit
-			cob.position = Vector3(cos(a) * 0.5, 1.5 + (k % 2) * 0.3, sin(a) * 0.5)
-			canopy.add_child(cob)
-	var l := OmniLight3D.new()
-	l.light_color = fcol
-	l.light_energy = 1.6 if golden else 0.8
-	l.omni_range = 3.0
-	l.position.y = 1.8
-	root.add_child(l)
-	if golden:
-		var tw := l.create_tween().set_loops()
-		tw.tween_property(l, "light_energy", 2.4, 0.6)
-		tw.tween_property(l, "light_energy", 1.2, 0.6)
-		Nature.motes(root, Vector3(1.0, 1.2, 1.0), Color(1.0, 0.85, 0.3), 16, 3.0).position.y = 1.8
-	var lab := Label3D.new()
-	lab.text = ("✨ Golden " if golden else "") + ("Firework Tree" if kind == "firework" else "Thunder Corn")
-	lab.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	lab.font_size = 32
-	lab.pixel_size = 0.01
-	lab.outline_size = 8
-	lab.modulate = Color(1, 0.85, 0.35) if golden else Color(0.9, 1.0, 0.8)
-	lab.position.y = 3.6
-	root.add_child(lab)
-	var sb := StaticBody3D.new()
-	var cs := CollisionShape3D.new()
-	var sh := CylinderShape3D.new()
-	sh.radius = 0.4
-	sh.height = 2.0
-	cs.shape = sh
-	cs.position.y = 1.0
-	sb.add_child(cs)
-	root.add_child(sb)
-	return root
+## Cây nguyên liệu lấy từ scene của vùng (region.ingredient_trees). Cây vàng: bật golden.
+func _build_ingredient_tree(kind: String, golden: bool) -> IngredientTree:
+	var ps: PackedScene = region.ingredient_trees[kind]
+	var tr: IngredientTree = ps.instantiate()
+	tr.golden = golden
+	hg.add_child(tr)
+	return tr
 
 
 ## Chủ phòng: đòn chém trúng cây nguyên liệu gần điểm đánh.

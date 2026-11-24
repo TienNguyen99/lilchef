@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/run/burnt_wood.tres" id="1_g02c4"]
+[ext_resource type="Material" path="res://assets/materials/run/burnt_cloth.tres" id="2_opq3s"]
+[ext_resource type="Material" path="res://assets/materials/run/stall_lamp.tres" id="3_wd6ky"]
+[ext_resource type="Texture2D" path="res://assets/sprites/soft_dot.png" id="4_4dxc7"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_rqi87"]
+size = Vector3(0.14, 2, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gcu1k"]
+size = Vector3(0.14, 2, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6q7c3"]
+size = Vector3(2, 0.06, 1.1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_7ixn8"]
+radius = 0.16
+height = 0.3
+radial_segments = 8
+rings = 4
+
+[sub_resource type="Gradient" id="Gradient_hg8ey"]
+colors = PackedColorArray(0.85, 0.82, 0.8, 0.5, 0.7, 0.7, 0.72, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_jsoar"]
+gradient = SubResource("Gradient_hg8ey")
+
+[sub_resource type="Curve" id="Curve_ubacv"]
+_data = [Vector2(0, 0.4), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_x0o8d"]
+curve = SubResource("Curve_ubacv")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_0om8n"]
+direction = Vector3(0, 1, 0)
+spread = 12.0
+initial_velocity_min = 0.5
+initial_velocity_max = 0.9
+gravity = Vector3(0.35, 0.25, 0)
+scale_min = 0.56
+scale_max = 0.98
+scale_curve = SubResource("CurveTexture_x0o8d")
+color_ramp = SubResource("GradientTexture1D_jsoar")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bgfxc"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("4_4dxc7")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_qoked"]
+material = SubResource("StandardMaterial3D_bgfxc")
+size = Vector2(0.6, 0.6)
+
+[node name="BurntStall" type="Node3D" unique_id=2035919142]
+
+[node name="PostL" type="MeshInstance3D" parent="." unique_id=1450145241]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1, 0)
+material_override = ExtResource("1_g02c4")
+mesh = SubResource("BoxMesh_rqi87")
+
+[node name="PostR" type="MeshInstance3D" parent="." unique_id=589720702]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1, 0)
+material_override = ExtResource("1_g02c4")
+mesh = SubResource("BoxMesh_gcu1k")
+
+[node name="Roof" type="MeshInstance3D" parent="." unique_id=1896503106]
+transform = Transform3D(1, 0, 0, 0, 0.9393727, -0.3428978, 0, 0.3428978, 0.9393727, 0, 2, 0.2)
+material_override = ExtResource("2_opq3s")
+mesh = SubResource("BoxMesh_6q7c3")
+
+[node name="Lantern" type="MeshInstance3D" parent="." unique_id=1183760631]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.65, 0.45)
+material_override = ExtResource("3_wd6ky")
+mesh = SubResource("SphereMesh_7ixn8")
+
+[node name="Smoke" type="GPUParticles3D" parent="." unique_id=421359402]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0.2)
+cast_shadow = 0
+amount = 14
+lifetime = 3.2
+preprocess = 3.0
+process_material = SubResource("ParticleProcessMaterial_0om8n")
+draw_pass_1 = SubResource("QuadMesh_qoked")

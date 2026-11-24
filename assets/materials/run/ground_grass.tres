@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/grass_ground.gdshader" id="1_xgsih"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_xgsih")
+shader_parameter/grass_a = null
+shader_parameter/grass_b = null
+shader_parameter/dirt = null
+shader_parameter/flower_a = null
+shader_parameter/flower_b = null
+shader_parameter/pixel_density = null
+shader_parameter/seed = null
+shader_parameter/dirt_amount = null
+shader_parameter/cloud_shadow = null

@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/run/room_layout.gd" id="1_ckjmu"]
+[ext_resource type="PackedScene" path="res://scenes/run/props/stone_pillar.tscn" id="2_6o34p"]
+
+[node name="Layout_scattered" type="Node3D" unique_id=128743649]
+script = ExtResource("1_ckjmu")
+
+[node name="Pillars" type="Node3D" parent="." unique_id=2129128572]
+
+[node name="Pillar1" type="StaticBody3D" parent="Pillars" unique_id=1490587395 instance=ExtResource("2_6o34p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -4.5)
+
+[node name="Pillar2" type="StaticBody3D" parent="Pillars" unique_id=532476250 instance=ExtResource("2_6o34p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 4.5)
+
+[node name="Pillar3" type="StaticBody3D" parent="Pillars" unique_id=1576383685 instance=ExtResource("2_6o34p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 1.5)
+
+[node name="Pillar4" type="StaticBody3D" parent="Pillars" unique_id=279991809 instance=ExtResource("2_6o34p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -1.5)

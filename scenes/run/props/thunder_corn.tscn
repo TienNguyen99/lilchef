@@ -1,0 +1,202 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/run/ingredient_tree.gd" id="1_sio86"]
+[ext_resource type="Material" path="res://assets/materials/run/fruit_golden.tres" id="2_rpxr6"]
+[ext_resource type="Material" path="res://assets/materials/run/leaf_corn_stalk.tres" id="3_wbfhj"]
+[ext_resource type="Material" path="res://assets/materials/run/fruit_thunder.tres" id="4_j3gxv"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_i8jor"]
+top_radius = 0.03
+bottom_radius = 0.07
+height = 2.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_tplrj"]
+top_radius = 0.03
+bottom_radius = 0.07
+height = 2.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2a5bq"]
+top_radius = 0.03
+bottom_radius = 0.07
+height = 2.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_8s111"]
+top_radius = 0.03
+bottom_radius = 0.07
+height = 2.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_a6fhv"]
+top_radius = 0.03
+bottom_radius = 0.07
+height = 2.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4wstl"]
+top_radius = 0.03
+bottom_radius = 0.07
+height = 2.4
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_was7s"]
+radius = 0.09
+height = 0.42
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_enakl"]
+radius = 0.09
+height = 0.42
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_mw6jx"]
+radius = 0.09
+height = 0.42
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_namdq"]
+radius = 0.09
+height = 0.42
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_uhfm2"]
+radius = 0.09
+height = 0.42
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_jdyim"]
+radius = 0.09
+height = 0.42
+
+[sub_resource type="Gradient" id="Gradient_erfea"]
+offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
+colors = PackedColorArray(1, 0.85, 0.3, 0, 1, 0.85, 0.3, 1, 1, 0.85, 0.3, 1, 1, 0.85, 0.3, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_li5mb"]
+gradient = SubResource("Gradient_erfea")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_uinl0"]
+emission_shape = 3
+emission_box_extents = Vector3(1, 1.2, 1)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.05
+initial_velocity_max = 0.3
+gravity = Vector3(0.05, 0.02, 0)
+color_ramp = SubResource("GradientTexture1D_li5mb")
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+turbulence_noise_speed_random = 0.4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_q5iny"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(3, 3, 3, 1)
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_t7se3"]
+material = SubResource("StandardMaterial3D_q5iny")
+size = Vector2(0.07, 0.07)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_jtvsh"]
+radius = 0.4
+
+[node name="ThunderCorn" type="Node3D" unique_id=1013432852]
+script = ExtResource("1_sio86")
+kind = "thunder"
+display_name = "Thunder Corn"
+golden_fruit_material = ExtResource("2_rpxr6")
+
+[node name="Canopy" type="Node3D" parent="." unique_id=1551500702]
+
+[node name="Leaves" type="Node3D" parent="Canopy" unique_id=131796455]
+
+[node name="Stalk1" type="MeshInstance3D" parent="Canopy/Leaves" unique_id=1775410634]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4372939, 1.2, 0.10617938)
+material_override = ExtResource("3_wbfhj")
+mesh = SubResource("CylinderMesh_i8jor")
+
+[node name="Stalk2" type="MeshInstance3D" parent="Canopy/Leaves" unique_id=110305491]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07394266, 1.2, 0.44388342)
+material_override = ExtResource("3_wbfhj")
+mesh = SubResource("CylinderMesh_tplrj")
+
+[node name="Stalk3" type="MeshInstance3D" parent="Canopy/Leaves" unique_id=1382335507]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.23614985, 1.2, 0.38305777)
+material_override = ExtResource("3_wbfhj")
+mesh = SubResource("CylinderMesh_2a5bq")
+
+[node name="Stalk4" type="MeshInstance3D" parent="Canopy/Leaves" unique_id=736198447]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.44878343, 1.2, -0.03306727)
+material_override = ExtResource("3_wbfhj")
+mesh = SubResource("CylinderMesh_8s111")
+
+[node name="Stalk5" type="MeshInstance3D" parent="Canopy/Leaves" unique_id=898033200]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1337397, 1.2, -0.42966697)
+material_override = ExtResource("3_wbfhj")
+mesh = SubResource("CylinderMesh_a6fhv")
+
+[node name="Stalk6" type="MeshInstance3D" parent="Canopy/Leaves" unique_id=911505834]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35071585, 1.2, -0.28195462)
+material_override = ExtResource("3_wbfhj")
+mesh = SubResource("CylinderMesh_4wstl")
+
+[node name="Fruits" type="Node3D" parent="Canopy" unique_id=1331152707]
+
+[node name="Cob1" type="MeshInstance3D" parent="Canopy/Fruits" unique_id=318946999]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4858821, 1.5, 0.11797709)
+material_override = ExtResource("4_j3gxv")
+mesh = SubResource("CapsuleMesh_was7s")
+
+[node name="Cob2" type="MeshInstance3D" parent="Canopy/Fruits" unique_id=143376424]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08215851, 1.8, 0.4932038)
+material_override = ExtResource("4_j3gxv")
+mesh = SubResource("CapsuleMesh_enakl")
+
+[node name="Cob3" type="MeshInstance3D" parent="Canopy/Fruits" unique_id=646533999]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.26238874, 1.5, 0.42561972)
+material_override = ExtResource("4_j3gxv")
+mesh = SubResource("CapsuleMesh_mw6jx")
+
+[node name="Cob4" type="MeshInstance3D" parent="Canopy/Fruits" unique_id=2126881264]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49864826, 1.8, -0.036741413)
+material_override = ExtResource("4_j3gxv")
+mesh = SubResource("CapsuleMesh_namdq")
+
+[node name="Cob5" type="MeshInstance3D" parent="Canopy/Fruits" unique_id=1200886762]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14859965, 1.5, -0.47740772)
+material_override = ExtResource("4_j3gxv")
+mesh = SubResource("CapsuleMesh_uhfm2")
+
+[node name="Cob6" type="MeshInstance3D" parent="Canopy/Fruits" unique_id=1154600576]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38968426, 1.8, -0.3132829)
+material_override = ExtResource("4_j3gxv")
+mesh = SubResource("CapsuleMesh_jdyim")
+
+[node name="Light" type="OmniLight3D" parent="." unique_id=1168888207]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+light_color = Color(1, 0.85, 0.25, 1)
+light_energy = 0.8
+omni_range = 3.0
+
+[node name="Sparkles" type="GPUParticles3D" parent="." unique_id=508485022]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+visible = false
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 6.0
+preprocess = 6.0
+visibility_aabb = AABB(-1, -1.2, -1, 2, 2.4, 2)
+process_material = SubResource("ParticleProcessMaterial_uinl0")
+draw_pass_1 = SubResource("QuadMesh_t7se3")
+
+[node name="Label" type="Label3D" parent="." unique_id=1364673153]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 0)
+pixel_size = 0.01
+billboard = 1
+modulate = Color(0.9, 1, 0.8, 1)
+text = "Thunder Corn"
+outline_size = 8
+
+[node name="Collider" type="StaticBody3D" parent="." unique_id=2108742367]
+
+[node name="Shape" type="CollisionShape3D" parent="Collider" unique_id=428277164]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CylinderShape3D_jtvsh")

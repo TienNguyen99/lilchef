@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/scorch.gdshader" id="1_3nxyd"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_3nxyd")
+shader_parameter/heat = 0.6
+shader_parameter/fade = null
+shader_parameter/glow = Color(1, 0.4, 0.1, 1)
+shader_parameter/seed = 3.0
+shader_parameter/cracks = 11.0
+shader_parameter/pixel_density = null
+shader_parameter/radius_m = 4.5

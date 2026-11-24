@@ -7,7 +7,8 @@ var chain: ChainCook
 ## Hàm cho biết dụng cụ nào đánh một kỹ thuật (do scene cung cấp)
 var performer_for: Callable
 var natives: Dictionary = {}
-const WEAPON_ICONS := {"cleaver": "🔪", "pan": "🍳", "shaker": "🍸", "spear": "🍢", "ladle": "🥄", "sushi": "🍣"}
+const WEAPON_ICONS := {"cleaver": "🔪", "pan": "🍳", "shaker": "🍸", "spear": "🍢", "ladle": "🥄", "sushi": "🍣",
+		"rolling_pin": "🥖", "whisk": "🥚", "blowtorch": "🔥", "pepper_mill": "🌶"}
 var _ribbon: HBoxContainer
 var _gap_bar: ProgressBar
 var _note: Label

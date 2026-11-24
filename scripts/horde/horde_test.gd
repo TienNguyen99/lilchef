@@ -71,7 +71,10 @@ var _juice_ms := 0
 var run_mode := false
 var floor_run: FloorRun
 ## phím 1-6: đổi dụng cụ đang cầm (để thử)
-const WEAPON_ORDER := ["cleaver", "pan", "spear", "ladle", "sushi", "shaker"]
+const WEAPON_ORDER := ["cleaver", "pan", "spear", "ladle", "sushi", "shaker",
+		"rolling_pin", "whisk", "blowtorch", "pepper_mill"]
+## Phới Lồng - lốc kem đứng yên (chủ phòng): {pos, t, tick}
+var _vortices: Array = []
 
 
 func _ready() -> void:
@@ -270,19 +273,27 @@ func _physics_process(delta: float) -> void:
 		horde.simulate(delta)
 		_tick_skewers()
 		_tick_puddles(delta)
+		_tick_vortices(delta)
+		_horde_fx_events()
 		_shabu_cd -= delta
 		_snap_acc += delta
 		var peers := multiplayer.get_peers().size()
 		if _snap_acc >= 1.0 / SNAP_RATE and peers > 0:
 			_snap_acc = 0.0
-			var raw := horde.make_snapshot()
-			# nén zstd: vị trí quái thay đổi ít giữa các ảnh nên nén khá tốt
-			var data := raw.compress(FileAccess.COMPRESSION_ZSTD)
-			_bytes += data.size() * peers
-			_raw_bytes += raw.size() * peers
-			if randf() >= _loss:
-				var n := raw.size()
-				_send_later(func(): _snap.rpc(data, n))
+			# chia thành từng đoạn quái để mỗi gói vừa 1 gói mạng (không bị cắt nhỏ, ít rớt hơn)
+			var st := 0
+			while true:
+				var raw := horde.make_snapshot(st, HordeManager.SNAP_CHUNK)
+				# nén zstd: vị trí quái thay đổi ít giữa các ảnh nên nén khá tốt
+				var data := raw.compress(FileAccess.COMPRESSION_ZSTD)
+				_bytes += data.size() * peers
+				_raw_bytes += raw.size() * peers
+				if randf() >= _loss:
+					var n := raw.size()
+					_send_later(func(): _snap.rpc(data, n))
+				st += HordeManager.SNAP_CHUNK
+				if st >= horde.high:
+					break
 	else:
 		horde.client_update(delta)
 	horde.render()
@@ -295,7 +306,8 @@ func _process(delta: float) -> void:
 		_update_weapon_hud()
 		_local_broth(delta)
 		var lp_t := local_player()
-		if lp_t == null or float(lp_t.get(&"shake_t")) < 0.0:
+		# đang lắc bình / giữ chuột với dụng cụ giữ-chuột: chuỗi không bị đứt
+		if lp_t == null or (float(lp_t.get(&"shake_t")) < 0.0 and float(lp_t.get(&"tool_hold")) < 0.0):
 			chain.tick(delta)
 		if Input.is_action_just_pressed(&"recipe_book") and not _cloche.is_open():
 			_chain_ui.toggle_editor()
@@ -416,6 +428,10 @@ const NATIVES := {
 	"spear": ["skewer", "flambe"],
 	"ladle": ["simmer", "season"],
 	"sushi": ["slice", "plate"],
+	"rolling_pin": ["chop", "toss"],
+	"whisk": ["toss", "season"],
+	"blowtorch": ["sear", "flambe"],
+	"pepper_mill": ["season", "slice"],
 }
 
 
@@ -445,6 +461,20 @@ func request_throw(pos: Vector3, facing: Vector3, level: int) -> void:
 	if randf() * 100.0 < BASE_CRIT + build.stat("crit"):
 		dmg *= 2.0
 	_send_tech(Vector2(pos.x, pos.z), Vector2(facing.x, facing.z), dmg, info, _mods(1), 1.4 + 0.4 * level)
+
+
+## 4 dụng cụ giữ-chuột: thả chuột (hoặc đủ 8 hạt tiêu) = một bước Chuỗi Nấu do chính dụng cụ đó đánh.
+func request_custom(perf: String, pos: Vector3, facing: Vector3, power: float, radius: float) -> void:
+	if _chain_ui.is_editing():
+		return
+	var info := chain.next_step()
+	info.performer = perf
+	info.native = info.tech in NATIVES[perf]
+	var dmg: float = 12.0 * ChainCook.TECH[info.tech].dmg * info.mult * power
+	dmg *= 1.0 + build.stat("power") / 100.0
+	if randf() * 100.0 < BASE_CRIT + build.stat("crit"):
+		dmg *= 2.0
+	_send_tech(Vector2(pos.x, pos.z), Vector2(facing.x, facing.z), dmg, info, _mods(1), radius)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -528,6 +558,22 @@ func _tech_hit(peer: int, origin: Vector2, facing: Vector2, dmg: float, info: Di
 			for i in hit_ids:
 				horde.soak_t[i] = 6.0
 			_add_puddle(origin + facing * 1.3, 1.6, 1)
+		"rolling_pin":
+			# Cán Bột: quái trúng bị Cán Dẹt
+			for i in hit_ids:
+				horde.flat_t[i] = 5.0
+		"whisk":
+			# Phới Lồng: quái trúng bị Đánh Bông, bay lơ lửng
+			for i in hit_ids:
+				horde.whip_t[i] = 2.0
+		"blowtorch":
+			# Đèn Khò: quái trúng bị Cháy Cạnh (vỏ đường giòn)
+			for i in hit_ids:
+				horde.car_t[i] = 6.0
+		"pepper_mill":
+			# Cối Xay Tiêu: +1 tầng Rắc Tiêu
+			for i in hit_ids:
+				horde.add_pepper(i)
 		"sushi":
 			# Dao Sushi: Đánh Dấu Thớ; đúng nhịp thì lộ thớ cả vùng
 			for i in hit_ids:
@@ -773,9 +819,72 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 			var bt := Bottle.throw(self, pa + Vector3.UP * 1.0, pb, 1)
 			bt.landed.connect(func(lp3: Vector3):
 				FX.explosion(self, lp3, 1.4, Color(0.95, 0.8, 1.0), Color(0.6, 0.25, 0.9)))
+		# --- 4 dụng cụ mới
+		&"dough":
+			FX.explosion(self, pa, maxf(b.x, 1.0), Color(1.0, 0.95, 0.8), Color(0.85, 0.65, 0.4))
+			_scar(pa, maxf(b.x, 1.0) * 0.7, Color(0.9, 0.7, 0.4), 5, 0.15)
+		&"bowl":
+			FX.lightning(self, pa + Vector3.UP * 0.3, pb + Vector3.UP * 0.3, 0.3, 1.6)
+			FX.debris(self, pb, 6, 1.4, Color(0.9, 0.8, 0.6))
+		&"vortex":
+			_vortex_vis(pa, b.x)
+		&"sweep":
+			FX.slash(self, pa + Vector3(b.x, 0, b.y) * 0.4, Vector3(b.x, 0, b.y), 3.2, false, Color(1.0, 0.55, 0.15))
+			for k in 3:
+				var dd := Vector3(b.x, 0, b.y).rotated(Vector3.UP, deg_to_rad(-45.0 + k * 45.0))
+				FX.explosion(self, pa + dd * 2.2, 1.0, Color(1, 0.9, 0.5), Color(1, 0.35, 0.05))
+			_scar(pa + Vector3(b.x, 0, b.y) * 2.0, 1.5, Color(1.0, 0.45, 0.1), 3, 0.15)
+		&"pepper_cloud":
+			FX.sparks(self, pa + Vector3.UP * 0.6, Color(0.28, 0.24, 0.2), 40, 2.0, 1.0, true)
+			FX.sparks(self, pa + Vector3.UP * 0.6, Color(0.9, 0.3, 0.15), 14, 3.0, 0.5)
+		&"pepper_hit":
+			FX.lightning(self, pa + Vector3.UP * 0.6, pb + Vector3.UP * 0.5, 0.12, 0.35)
+		&"shatter":
+			FX.explosion(self, pa, 1.5, Color(1.0, 0.85, 0.4), Color(0.9, 0.5, 0.1))
+			FX.debris(self, pa, 8, 1.6, Color(1.0, 0.65, 0.2))
+			FX.damage_number(self, pa, "CRACK!", Color(1.0, 0.75, 0.3), false)
+		&"bump":
+			FX.sparks(self, pa + Vector3.UP * 0.4, Color(1.0, 0.9, 0.7), 10, 4.0, 0.3)
+		&"sneeze":
+			FX.sparks(self, pa + Vector3.UP * 0.7, Color(0.95, 1.0, 0.85), 22, 4.5, 0.5, true)
+			FX.damage_number(self, pa, "ACHOO!", Color(0.95, 1.0, 0.7), false)
+		&"cyclone":
+			_vortex_vis(pa, 1.2)
+			FX.sparks(self, pa + Vector3.UP * 0.8, Color(0.3, 0.25, 0.2), 50, 5.0, 0.8, true)
+		&"foam":
+			FX.explosion(self, pa, maxf(b.x, 2.0), Color(1, 1, 1), Color(1.0, 0.85, 0.75))
+			FX.sparks(self, pa + Vector3.UP * 0.5, Color(1, 1, 1), 40, 2.0, 1.2, true)
+		&"bluefire":
+			FX.explosion(self, pa, 2.0, Color(0.8, 0.9, 1.0), Color(0.2, 0.4, 1.0))
+			FX.sparks(self, pa + Vector3.UP * 0.6, Color(0.5, 0.7, 1.0), 30, 6.0, 0.6)
+			_scar(pa, 1.6, Color(0.35, 0.55, 1.0), 6, 0.25)
 		&"lance":
 			FX.explosion(self, pa, 2.2, Color(1.0, 0.85, 0.5), Color(1.0, 0.45, 0.1))
 			_scar(pa, 1.8, Color(1.0, 0.5, 0.15), 8, 0.3)
+
+
+## Lốc kem trắng hồng xoáy tròn tại chỗ trong `life` giây rồi tan.
+func _vortex_vis(p: Vector3, life: float) -> void:
+	var mi := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 2.4
+	tm.outer_radius = 3.0
+	mi.mesh = tm
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = Color(1.0, 0.9, 1.0, 0.5)
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	mi.global_position = p + Vector3.UP * 0.25
+	mi.scale = Vector3(0.3, 0.2, 0.3)
+	var tw := mi.create_tween().set_parallel()
+	tw.tween_property(mi, "scale", Vector3(1, 0.2, 1), 0.3)
+	tw.tween_property(mi, "rotation:y", TAU * life * 1.5, life)
+	tw.chain().tween_property(m, "albedo_color:a", 0.0, 0.3)
+	tw.chain().tween_callback(mi.queue_free)
+	FX.sparks(self, p + Vector3.UP * 0.6, Color(1, 0.95, 1), 24, 4.0, 0.6)
 
 
 ## Đòn mạnh phá mặt đất: vết nứt cháy + đất đá văng, rồi nguội và tan biến dần.
@@ -1046,6 +1155,101 @@ func _weapon_hit(kind: StringName, o: Vector2, f: Vector2, level: int, pw: float
 			_spear_throw(peer, o, f, m)
 		&"ladle_stir":
 			_ladle_stir(peer, o, f, m)
+		&"swap_rolling_pin":
+			horde.apply_hit(o, Vector2.ZERO, 2.5, 24.0 * m, 3.0)
+			var rp_ids := horde.last_hits.duplicate()
+			_react("rolling_pin", rp_ids, o, f, peer)
+			for i in rp_ids:
+				horde.flat_t[i] = 5.0
+			_fx.rpc(&"dough", o, Vector2(2.5, 0))
+		&"swap_whisk":
+			horde.pull_toward(o, 3.0, 7.0)
+			horde.apply_hit(o, Vector2.ZERO, 2.4, 14.0 * m, 0.0)
+			var wk_ids := horde.last_hits.duplicate()
+			_react("whisk", wk_ids, o, f, peer)
+			for i in wk_ids:
+				horde.whip_t[i] = 2.0
+			_fx.rpc(&"vortex", o, Vector2(1.0, 0))
+		&"swap_blowtorch":
+			horde.apply_hit(o, f, 3.0, 20.0 * m, 2.0, 14.0)
+			var bt_ids := horde.last_hits.duplicate()
+			_react("blowtorch", bt_ids, o, f, peer)
+			for i in bt_ids:
+				horde.car_t[i] = 6.0
+			_ignite_near(o, 3.0)
+			_fx.rpc(&"sweep", o, f)
+		&"swap_pepper_mill":
+			horde.apply_hit(o, Vector2.ZERO, 2.6, 10.0 * m, 1.0)
+			var pm_ids := horde.last_hits.duplicate()
+			_react("pepper_mill", pm_ids, o, f, peer)
+			for i in pm_ids:
+				horde.add_pepper(i, 2)
+			_fx.rpc(&"pepper_cloud", o, Vector2(2.6, 0))
+		# --- 4 dụng cụ giữ-chuột
+		&"pin_roll":
+			# cục bột lăn: hút quái quanh nó vào, va nhẹ
+			var dr := level / 100.0
+			horde.pull_toward(o, dr + 1.6, 5.0)
+			horde.apply_hit(o, Vector2.ZERO, dr + 0.3, 4.0 * m, 0.0)
+			_react("rolling_pin", horde.last_hits.duplicate(), o, f, peer)
+		&"pin_bowl":
+			horde.apply_line(o, f, 7.0, 0.7, 26.0 * m)
+			var pb_ids := horde.last_hits.duplicate()
+			_react("rolling_pin", pb_ids, o, f, peer)
+			for i in pb_ids:
+				horde.flat_t[i] = 5.0
+			_fx.rpc(&"bowl", o, o + f * 7.0)
+		&"whisk_spin":
+			var wr := 1.4 + 0.5 * level
+			horde.pull_toward(o, wr + 0.8, 3.0 + 1.5 * level)
+			horde.apply_hit(o, Vector2.ZERO, wr, 3.0 * level * m, 0.0)
+			var ws_ids := horde.last_hits.duplicate()
+			_react("whisk", ws_ids, o, f, peer)
+			if level >= 3:
+				for i in ws_ids:
+					horde.whip_t[i] = maxf(horde.whip_t[i], 0.6)
+		&"whisk_trap":
+			_vortices.append({"pos": o, "t": 4.0, "tick": 0.0})
+			if _vortices.size() > 3:
+				_vortices.pop_front()
+			_fx.rpc(&"vortex", o, Vector2(4.0, 0))
+		&"torch_beam":
+			var heat := level / 100.0
+			horde.apply_line(o, f, 4.5, 0.45, (4.0 + 4.0 * heat) * m, 8.0)
+			var tb_ids := horde.last_hits.duplicate()
+			_react("blowtorch", tb_ids, o, f, peer)
+			for i in tb_ids:
+				horde.car_t[i] = 6.0
+			_ignite_near(o + f * 2.5, 1.5)
+		&"torch_sweep":
+			horde.apply_hit(o, f, 3.2, 18.0 * m, 2.0, 14.0)
+			var ts_ids := horde.last_hits.duplicate()
+			_react("blowtorch", ts_ids, o, f, peer)
+			for i in ts_ids:
+				horde.car_t[i] = 6.0
+			_ignite_near(o + f * 1.5, 2.5)
+			_fx.rpc(&"sweep", o, f)
+		&"pepper":
+			# mỗi hạt trúng con đầu tiên trên đường bay: sát thương nhỏ + 1 tầng Rắc Tiêu
+			var hit_list := PackedInt32Array()
+			for k in clampi(level, 1, 6):
+				var dir := f.rotated(randf_range(-0.06, 0.06))
+				var j := horde.first_in_line(o, dir, 7.0, 0.3)
+				if j < 0:
+					continue
+				horde.hit_one(j, 5.0 * m)
+				horde.add_pepper(j)
+				if not hit_list.has(j):
+					hit_list.append(j)
+			_react("pepper_mill", hit_list, o, f, peer)
+		&"pepper_cloud":
+			var pc := 0
+			for i in horde.high:
+				if horde.state[i] == 1 and horde.pos[i].distance_squared_to(o) <= 2.6 * 2.6:
+					horde.add_pepper(i, 3)
+					pc += 1
+			horde.apply_hit(o, Vector2.ZERO, 2.6, 6.0 * m, 0.0, 0.0, 0.3)
+			_fx.rpc(&"pepper_cloud", o, Vector2(2.6, 0))
 		&"sushi_dash":
 			horde.apply_line(o, f, 5.5, 0.65, 30.0 * m)
 			var sd_ids := horde.last_hits.duplicate()
@@ -1236,8 +1440,10 @@ func _update_weapon_hud() -> void:
 	var info: Dictionary = lp.WEAPON_INFO
 	var main: String = ws[lp.weapon_idx]
 	var sub: String = ws[1 - lp.weapon_idx]
-	var alt: String = {"pan": "Guard", "spear": "Throw skewer", "ladle": "Stir", "sushi": "Dash slice"}.get(main, "")
-	_weapon_label.text = "%s %s  ⇄ [Q] %s\n%s[1-6] change tool" % [info[main].icon, info[main].name, info[sub].icon,
+	var alt: String = {"pan": "Guard", "spear": "Throw skewer", "ladle": "Stir", "sushi": "Dash slice",
+			"rolling_pin": "Pin bowl", "whisk": "Whipped vortex", "blowtorch": "Flame sweep",
+			"pepper_mill": "Pepper cloud"}.get(main, "")
+	_weapon_label.text = "%s %s  ⇄ [Q] %s\n%s[1-0] change tool" % [info[main].icon, info[main].name, info[sub].icon,
 			("[Shift] " + alt + " · ") if alt != "" else ""]
 	if main == "cleaver":
 		_heat_bar.visible = lp.chop_hold > 0.05 or lp.chop_count > 0
@@ -1256,6 +1462,23 @@ func _update_weapon_hud() -> void:
 		_heat_bar.value = lp.pan_heat
 		_heat_bar.tooltip_text = "Pan heat"
 		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxFlat).bg_color = Color(1.0, 0.45, 0.15) if lp.pan_heat < 100.0 else Color(1.0, 0.95, 0.4)
+	elif main == "rolling_pin":
+		_heat_bar.visible = lp.tool_hold >= 0.0
+		_heat_bar.value = (lp.dough_r - 0.35) / 0.75 * 100.0
+		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxFlat).bg_color = Color(0.95, 0.85, 0.6)
+	elif main == "whisk":
+		_heat_bar.visible = lp.tool_hold >= 0.0
+		_heat_bar.value = lp.whisk_lv / 3.0 * 100.0
+		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxFlat).bg_color = Color(1.0, 0.8, 0.95)
+	elif main == "blowtorch":
+		_heat_bar.visible = lp.torch_heat > 0.5 or lp.torch_over > 0.0
+		_heat_bar.value = lp.torch_heat
+		var gold: bool = lp.torch_heat >= 55.0 and lp.torch_heat <= 90.0
+		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxFlat).bg_color = Color(0.5, 0.75, 1.0) if gold else Color(1.0, 0.45, 0.15)
+	elif main == "pepper_mill":
+		_heat_bar.visible = lp.mill_rpm > 0.02
+		_heat_bar.value = lp.mill_rpm * 100.0
+		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxFlat).bg_color = Color(0.85, 0.35, 0.2)
 	elif main == "shaker":
 		_heat_bar.visible = lp.shake_t >= 0.0
 		_heat_bar.value = lp.shake_level() / 3.0 * 100.0
@@ -1272,17 +1495,248 @@ func _react(perf: String, ids: PackedInt32Array, origin: Vector2, facing: Vector
 		return 0
 	var res: Array[int] = []
 	match perf:
-		"pan": res = [_react_pan(ids), _fd_tenderize_smash(ids)]
-		"cleaver": res = [_react_cleaver(ids), _fd_kebab_chop(ids)]
-		"spear": res = [_fd_rolled_kebab(ids, facing), _fd_hotpot_skewer(ids, origin, peer)]
+		"pan": res = [_react_pan(ids), _fd_tenderize_smash(ids), _fd_pancake_flip(ids)]
+		"cleaver": res = [_react_cleaver(ids), _fd_kebab_chop(ids), _fd_brulee_crack(ids)]
+		"spear": res = [_fd_rolled_kebab(ids, facing), _fd_hotpot_skewer(ids, origin, peer),
+				_fd_cotton_candy(ids, peer)]
 		"ladle": res = [_fd_shabu(ids), _fd_braise(ids)]
-		"sushi": res = [_fd_fillet(ids), _fd_skewer_sashimi(ids)]
+		"sushi": res = [_fd_fillet(ids), _fd_skewer_sashimi(ids), _fd_sneeze_slice(ids)]
 		"shaker": res = [_fd_boiling(ids, origin), _fd_homing(ids, origin)]
+		"rolling_pin": res = [_fd_fallen_souffle(ids), _fd_pressed_kebab(ids)]
+		"whisk": res = [_fd_pepper_cyclone(ids, origin), _fd_bisque_foam(ids, origin)]
+		"blowtorch": res = [_fd_firecracker_crepe(ids), _fd_blue_brulee(ids)]
+		"pepper_mill": res = [_fd_peppered_brittle(ids), _fd_seeking_pepper(ids, origin)]
 	var n := 0
 	for r in res:
 		if r > 0:
 			n += 1
 	return n
+
+
+# ------------------------------------------------- 12 Món Chớp Nhoáng của 4 dụng cụ mới (mục 3C.9)
+## Lấy tối đa cap con trong ids thoả điều kiện.
+func _pick(ids: PackedInt32Array, cond: Callable, cap: int) -> Array[int]:
+	var out: Array[int] = []
+	for i in ids:
+		if horde.state[i] == 1 and cond.call(i):
+			out.append(i)
+			if out.size() >= cap:
+				break
+	return out
+
+
+## Soufflé Sập: Cán Bột đập quái đang Đánh Bông -> rơi bịch xuống, sóng chấn quanh nó.
+func _fd_fallen_souffle(ids: PackedInt32Array) -> int:
+	var sel := _pick(ids, func(i): return horde.whip_t[i] > 0.0, 8)
+	for i in sel:
+		horde.whip_t[i] = 0.0
+		var p: Vector2 = horde.pos[i]
+		horde.apply_hit(p, Vector2.ZERO, 2.0, 45.0, 6.0)
+		for j in horde.last_hits:
+			horde.tender_t[j] = 1.0
+		_fx.rpc(&"smash", p, Vector2.ZERO)
+	if sel.size() > 0:
+		_say_all.rpc("🍮 FALLEN SOUFFLÉ x%d!" % sel.size(), Color(1.0, 0.92, 0.7))
+	return sel.size()
+
+
+## Kebab Ép: Cán Bột cán lên xâu que -> cả xâu bị ép, mỗi con chịu đòn nặng.
+func _fd_pressed_kebab(ids: PackedInt32Array) -> int:
+	var owners := _skewer_owners(ids)
+	var n := 0
+	for o in owners:
+		for i in _skewers[o]:
+			if horde.state[i] == 1:
+				horde.hit_one(i, 50.0)
+				horde.flat_t[i] = 5.0
+				_fx.rpc(&"dough", horde.pos[i], Vector2(0.9, 0))
+				n += 1
+	if n > 0:
+		_say_all.rpc("🥙 PRESSED KEBAB x%d!" % n, Color(1.0, 0.8, 0.5))
+	return n
+
+
+## Lốc Tiêu: Phới Lồng xoáy trúng quái Rắc Tiêu -> lốc tiêu cuốn cả vùng, rắc tiêu sang mọi con.
+func _fd_pepper_cyclone(ids: PackedInt32Array, origin: Vector2) -> int:
+	var sel := _pick(ids, func(i): return horde.pep_n[i] >= 2 or horde.sneeze_t[i] > 0.0, 20)
+	if sel.is_empty():
+		return 0
+	var stacks := 0
+	for i in sel:
+		stacks += horde.pep_n[i]
+		horde.pep_n[i] = 0
+	horde.pull_toward(origin, 4.0, 6.0)
+	horde.apply_hit(origin, Vector2.ZERO, 3.2, 10.0 + 4.0 * stacks, 0.0)
+	for j in horde.last_hits.duplicate():
+		horde.add_pepper(j, 2)
+	_fx.rpc(&"cyclone", origin, Vector2(3.2, 0))
+	_say_all.rpc("🌪 PEPPER CYCLONE x%d!" % sel.size(), Color(0.9, 0.75, 0.55))
+	return sel.size()
+
+
+## Bọt Bisque: Phới Lồng đánh quái Ngấm Nước Dùng -> nước dùng nở thành bọt, cả đám bay lơ lửng.
+func _fd_bisque_foam(ids: PackedInt32Array, origin: Vector2) -> int:
+	var sel := _pick(ids, func(i): return horde.soak_t[i] > 0.0, 20)
+	if sel.is_empty():
+		return 0
+	for i in sel:
+		horde.soak_t[i] = 0.0
+	horde.apply_hit(origin, Vector2.ZERO, 3.0, 14.0, 0.0, 0.0, 0.5)
+	for j in horde.last_hits:
+		horde.whip_t[j] = 3.0
+	_add_puddle(origin, 2.0, 1)
+	_fx.rpc(&"foam", origin, Vector2(3.0, 0))
+	_say_all.rpc("🫧 BISQUE FOAM x%d!" % sel.size(), Color(1.0, 0.85, 0.75))
+	return sel.size()
+
+
+## Bánh Crêpe Pháo: Đèn Khò khò quái Cán Dẹt -> quái nổ lép bép 3 lần liên tiếp.
+func _fd_firecracker_crepe(ids: PackedInt32Array) -> int:
+	var sel := _pick(ids, func(i): return horde.flat_t[i] > 0.0, 8)
+	var pts: Array[Vector2] = []
+	for i in sel:
+		horde.flat_t[i] = 0.0
+		pts.append(horde.pos[i])
+	for k in 3:
+		get_tree().create_timer(0.15 * k).timeout.connect(func():
+			for p in pts:
+				horde.apply_hit(p, Vector2.ZERO, 1.4, 18.0, 3.0, 8.0)
+				_fx.rpc(&"boom", p, Vector2.ZERO))
+	if sel.size() > 0:
+		_say_all.rpc("🧨 FIRECRACKER CRÊPE x%d!" % sel.size(), Color(1.0, 0.5, 0.3))
+	return sel.size()
+
+
+## Brûlée Lửa Xanh: Đèn Khò khò quái Ướp Rượu -> rượu bắt lửa xanh, thành vỏ đường cháy.
+func _fd_blue_brulee(ids: PackedInt32Array) -> int:
+	var sel := _pick(ids, func(i): return horde.marin_t[i] > 0.0, 10)
+	for i in sel:
+		horde.marin_t[i] = 0.0
+		var p: Vector2 = horde.pos[i]
+		horde.apply_hit(p, Vector2.ZERO, 2.0, 32.0, 2.0, 20.0)
+		for j in horde.last_hits:
+			horde.car_t[j] = 6.0
+		_fx.rpc(&"bluefire", p, Vector2.ZERO)
+	if sel.size() > 0:
+		_say_all.rpc("🔵 BLUE FLAME BRÛLÉE x%d!" % sel.size(), Color(0.55, 0.75, 1.0))
+	return sel.size()
+
+
+## Kẹo Tiêu Giòn: Cối Xay Tiêu bắn vỡ vỏ đường Cháy Cạnh -> mảnh kẹo tẩm tiêu văng khắp nơi.
+func _fd_peppered_brittle(ids: PackedInt32Array) -> int:
+	var sel := _pick(ids, func(i): return horde.car_t[i] > 0.0, 8)
+	for i in sel:
+		horde.car_t[i] = 0.0
+		var p: Vector2 = horde.pos[i]
+		horde.apply_hit(p, Vector2.ZERO, 1.9, 30.0, 4.0)
+		for j in horde.last_hits.duplicate():
+			horde.add_pepper(j, 2)
+		_fx.rpc(&"shatter", p, Vector2.ZERO)
+	if sel.size() > 0:
+		_say_all.rpc("🍬 PEPPERED BRITTLE x%d!" % sel.size(), Color(1.0, 0.75, 0.35))
+	return sel.size()
+
+
+## Tiêu Tầm Thớ: hạt tiêu trúng quái Đánh Dấu -> mọi con bị đánh dấu gần đó trúng một loạt tiêu.
+func _fd_seeking_pepper(ids: PackedInt32Array, origin: Vector2) -> int:
+	var any := false
+	for i in ids:
+		if horde.mark_t[i] > 0.0:
+			any = true
+			break
+	if not any:
+		return 0
+	var n := 0
+	for i in horde.high:
+		if n >= 8:
+			break
+		if horde.state[i] == 1 and horde.mark_t[i] > 0.0 and horde.pos[i].distance_to(origin) < 9.0:
+			horde.mark_t[i] = 0.0
+			horde.hit_one(i, 28.0)
+			horde.add_pepper(i, 2)
+			_fx.rpc(&"pepper_hit", origin, horde.pos[i])
+			n += 1
+	if n > 0:
+		_say_all.rpc("🎯 SEEKING PEPPER x%d!" % n, Color(0.9, 1.0, 0.6))
+	return n
+
+
+## Lật Bánh Kếp: Chảo Gang hất quái Cán Dẹt -> lật tung lên trời, rơi xuống choáng.
+func _fd_pancake_flip(ids: PackedInt32Array) -> int:
+	var sel := _pick(ids, func(i): return horde.flat_t[i] > 0.0, 12)
+	for i in sel:
+		horde.flat_t[i] = 0.0
+		horde.hit_one(i, 40.0)
+		horde.whip_t[i] = 1.0
+		horde.tender_t[i] = 1.5
+	if sel.size() > 0:
+		_fx.rpc(&"toss", horde.pos[sel[0]], Vector2.ZERO)
+		_say_all.rpc("🥞 PANCAKE FLIP x%d!" % sel.size(), Color(1.0, 0.85, 0.5))
+	return sel.size()
+
+
+## Xiên Kẹo Bông: Xiên Nướng đâm quái đang Đánh Bông -> xâu được cả chùm (tối đa 12).
+func _fd_cotton_candy(ids: PackedInt32Array, peer: int) -> int:
+	var sel := _pick(ids, func(i): return horde.whip_t[i] > 0.0, 12)
+	if sel.is_empty():
+		return 0
+	var arr := PackedInt32Array()
+	for i in sel:
+		horde.whip_t[i] = 0.0
+		horde.hit_one(i, 20.0)
+		arr.append(i)
+	_skewer_add(peer, arr, 12)
+	_say_all.rpc("🍭 COTTON CANDY SKEWER x%d!" % sel.size(), Color(1.0, 0.7, 0.9))
+	return sel.size()
+
+
+## Nhát Hắt Xì: Dao Sushi thái quái đang hắt xì / đầy tiêu -> sát thương x2.2.
+func _fd_sneeze_slice(ids: PackedInt32Array) -> int:
+	var sel := _pick(ids, func(i): return horde.sneeze_t[i] > 0.0 or horde.pep_n[i] >= 3, 12)
+	for i in sel:
+		horde.hit_one(i, 45.0)
+		horde.pep_n[i] = 0
+	if sel.size() > 0:
+		_fx.rpc(&"fresh", horde.pos[sel[0]], Vector2.ZERO)
+		_say_all.rpc("🤧 SNEEZE SLICE x%d!" % sel.size(), Color(0.8, 1.0, 1.0))
+	return sel.size()
+
+
+## Nứt Brûlée: Dao Phay chặt vỡ vỏ đường -> mảnh đường sắc bắn ra, làm chậm cả vùng.
+func _fd_brulee_crack(ids: PackedInt32Array) -> int:
+	var sel := _pick(ids, func(i): return horde.car_t[i] > 0.0, 8)
+	for i in sel:
+		horde.car_t[i] = 0.0
+		var p: Vector2 = horde.pos[i]
+		horde.apply_hit(p, Vector2.ZERO, 2.2, 40.0, 5.0, 0.0, 0.5)
+		_fx.rpc(&"shatter", p, Vector2.ZERO)
+	if sel.size() > 0:
+		_say_all.rpc("🍮 BRÛLÉE CRACK x%d!" % sel.size(), Color(1.0, 0.7, 0.3))
+	return sel.size()
+
+
+## Lốc kem đứng yên: hút quái vào giữa, giữ chúng lơ lửng.
+func _tick_vortices(delta: float) -> void:
+	for v in _vortices:
+		v.t -= delta
+		v.tick -= delta
+		if v.tick <= 0.0:
+			v.tick = 0.4
+			horde.pull_toward(v.pos, 3.2, 6.0)
+			horde.apply_hit(v.pos, Vector2.ZERO, 1.3, 3.0, 0.0)
+			for j in horde.last_hits:
+				horde.whip_t[j] = maxf(horde.whip_t[j], 0.8)
+	_vortices = _vortices.filter(func(v): return v.t > 0.0)
+
+
+## Hiệu ứng dây chuyền do horde tự xử lý (vỡ vỏ đường, quái dẹt va nhau, hắt xì) -> vẽ cho mọi máy.
+func _horde_fx_events() -> void:
+	if horde.fx_events.is_empty():
+		return
+	var names := [&"shatter", &"bump", &"sneeze"]
+	for e in horde.fx_events.slice(0, 6):
+		_fx.rpc(names[e[0]], e[1], Vector2.ZERO)
+	horde.fx_events.clear()
 
 
 ## Đập Thớ: Chảo Gang đập vào chỗ Đánh Dấu Thớ -> chí mạng x3 cả vùng.
@@ -1605,11 +2059,12 @@ func _local_broth(delta: float) -> void:
 		_broth_heal = 0.0
 
 
-## Phím 1-6: đổi dụng cụ đang cầm (thử nghiệm).
+## Phím 1-9, 0: đổi dụng cụ đang cầm (thử nghiệm).
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
-	var k: int = (event as InputEventKey).physical_keycode - KEY_1
+	var pk := (event as InputEventKey).physical_keycode
+	var k: int = 9 if pk == KEY_0 else pk - KEY_1
 	if k < 0 or k >= WEAPON_ORDER.size():
 		return
 	var lp := local_player()

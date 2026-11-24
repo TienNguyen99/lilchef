@@ -55,7 +55,30 @@ const WEAPON_INFO := {
 	"spear": {"name": "Grill Spear", "icon": "🍢"},
 	"ladle": {"name": "Hotpot Ladle", "icon": "🥄"},
 	"sushi": {"name": "Sushi Blade", "icon": "🍣"},
+	"rolling_pin": {"name": "Rolling Pin", "icon": "🥖"},
+	"whisk": {"name": "Whisk", "icon": "🥚"},
+	"blowtorch": {"name": "Blowtorch", "icon": "🔥"},
+	"pepper_mill": {"name": "Pepper Mill", "icon": "🌶"},
 }
+## 4 dụng cụ giữ-chuột: không chém theo hoạt ảnh, mỗi cái một kiểu giữ riêng
+const HOLD_TOOLS := ["rolling_pin", "whisk", "blowtorch", "pepper_mill"]
+## thời gian đang giữ chuột (< 0 = không giữ) và nhịp gửi đòn lên chủ phòng
+var tool_hold := -1.0
+var _tool_tick := 0.0
+## Cán Bột: cục bột lăn trước mặt, to dần
+var dough_r := 0.0
+var _dough: MeshInstance3D
+## Phới Lồng: mức xoáy 1..3
+var whisk_lv := 0
+var _swirl: MeshInstance3D
+## Đèn Khò: nhiệt 0..100, quá 100 là quá nhiệt (khoá 1.5 giây)
+var torch_heat := 0.0
+var torch_over := 0.0
+var _beam: MeshInstance3D
+## Cối Xay Tiêu: số hạt đã bắn (mỗi 8 hạt = 1 bước Chuỗi Nấu), tốc độ xay
+var mill_shots := 0
+var mill_rpm := 0.0
+var _mill_acc := 0.0
 var weapons: Array[String] = ["cleaver", "cleaver"]
 var weapon_idx := 0
 ## Chảo Gang: nhiệt chảo 0..100, đầy thì nhát sau là Đập Chảo
@@ -172,6 +195,8 @@ func _physics_process(delta: float) -> void:
 				spd *= 0.35
 			elif shake_t >= 0.0:
 				spd *= 0.7
+			elif tool_hold >= 0.0:
+				spd *= 0.55 if weapon() == "blowtorch" else 0.75
 			velocity = velocity.move_toward(dir * spd, acceleration * delta)
 			if dir.length() > 0.1:
 				facing = dir.normalized()
@@ -242,6 +267,8 @@ func _handle_combat(state: StringName, dir: Vector3, delta := 0.016) -> void:
 	_cleaver_rhythm(w, delta)
 	if w == "shaker":
 		_shaker_input(state, dir, delta)
+	elif w in HOLD_TOOLS:
+		_tool_input(w, state, dir, delta)
 	elif not guarding:
 		_melee_input(state, dir)
 	_dodge_input(state, dir)
@@ -306,6 +333,38 @@ func _alt_action(w: String, dir: Vector3) -> void:
 			GameState.shake(0.2)
 			if hg:
 				hg.weapon_action(&"ladle_stir", global_position, facing, 0)
+		"rolling_pin":
+			# ném cán bột lăn dọc mặt đất như quả bowling
+			_alt_cd = 1.1
+			FX.lightning(_fx_root(), global_position + Vector3.UP * 0.3,
+					global_position + facing * 7.0 + Vector3.UP * 0.3, 0.3, 1.6)
+			FX.damage_number(_fx_root(), global_position, "PIN BOWL!", Color(1.0, 0.85, 0.6), true)
+			GameState.shake(0.25)
+			if hg:
+				hg.weapon_action(&"pin_bowl", global_position, facing, 0)
+		"whisk":
+			# thả một cơn lốc kem đứng yên 4 giây, hút quái vào
+			_alt_cd = 3.0
+			FX.damage_number(_fx_root(), global_position, "WHIPPED VORTEX!", Color(1.0, 0.9, 1.0), true)
+			GameState.shake(0.2)
+			if hg:
+				hg.weapon_action(&"whisk_trap", global_position + facing * 3.0, facing, 0)
+		"blowtorch":
+			# quét lửa nửa vòng, xả bớt nhiệt
+			_alt_cd = 1.4
+			torch_heat = maxf(torch_heat - 35.0, 0.0)
+			FX.slash(_fx_root(), global_position + facing * 0.4, facing, 3.0, false, Color(1.0, 0.55, 0.15))
+			slash_fx.swing(global_position + facing * 0.2, facing, 2.8, false, Color(1.0, 0.5, 0.1), 1.0, 220.0)
+			GameState.shake(0.25)
+			if hg:
+				hg.weapon_action(&"torch_sweep", global_position, facing, 0)
+		"pepper_mill":
+			# vặn mạnh cối: một đám mây tiêu dày trước mặt
+			_alt_cd = 2.2
+			FX.sparks(_fx_root(), global_position + facing * 2.5 + Vector3.UP * 0.6, Color(0.25, 0.22, 0.2), 40, 2.5, 0.9, true)
+			FX.damage_number(_fx_root(), global_position, "PEPPER CLOUD!", Color(0.9, 0.8, 0.6), true)
+			if hg:
+				hg.weapon_action(&"pepper_cloud", global_position + facing * 2.5, facing, 0)
 		"sushi":
 			_alt_cd = 1.0
 			_dash_t = 0.22
@@ -383,6 +442,237 @@ func _throw_bottle(level: int) -> void:
 		b.landed.connect(func(pos: Vector3): hg.request_throw(pos, f, level))
 
 
+# ------------------------------------------------------------------ 4 dụng cụ giữ-chuột
+func _tool_input(w: String, state: StringName, dir: Vector3, delta: float) -> void:
+	var can := state == &"idle" or state == &"run"
+	var hg := _horde_game()
+	torch_over -= delta
+	if tool_hold < 0.0:
+		torch_heat = maxf(torch_heat - 28.0 * delta, 0.0)
+		mill_rpm = maxf(mill_rpm - 3.0 * delta, 0.0)
+	var holding := Input.is_action_pressed(&"attack") and can
+	if w == "blowtorch" and torch_over > 0.0:
+		holding = false
+	if holding:
+		if dir.length() > 0.1:
+			facing = dir.normalized()
+		if tool_hold < 0.0:
+			tool_hold = 0.0
+			_tool_tick = 0.0
+			dough_r = 0.35
+			mill_shots = 0
+		tool_hold += delta
+		_tool_tick -= delta
+		match w:
+			"rolling_pin": _pin_hold(delta, hg)
+			"whisk": _whisk_hold(delta, hg)
+			"blowtorch": _torch_hold(delta, hg)
+			"pepper_mill": _mill_hold(delta, hg)
+	elif tool_hold >= 0.0:
+		_tool_release(w, hg)
+
+
+func _tool_release(w: String, hg: Node) -> void:
+	_last_hit_time = Time.get_ticks_msec() / 1000.0
+	match w:
+		"rolling_pin":
+			# thả: cục bột đập bẹp mọi thứ quanh nó -> Cán Dẹt
+			var at := _dough_at()
+			FX.explosion(_fx_root(), at, dough_r + 1.0, Color(1.0, 0.95, 0.8), Color(0.85, 0.65, 0.4))
+			FX.debris(_fx_root(), at, 6, dough_r + 0.8, Color(0.9, 0.8, 0.6))
+			GameState.shake(0.2 + dough_r * 0.25)
+			GameState.hitstop(0.05)
+			playback.travel(&"attack_3")
+			if hg and is_local():
+				hg.request_custom("rolling_pin", at, facing, 0.8 + dough_r * 0.9, dough_r + 0.8)
+		"whisk":
+			# thả: vòng kem văng ra -> Đánh Bông
+			var lv := maxi(whisk_lv, 1)
+			FX.explosion(_fx_root(), global_position, 1.8 + lv * 0.4, Color(1, 1, 1), Color(1.0, 0.75, 0.9))
+			FX.sparks(_fx_root(), global_position + Vector3.UP * 0.6, Color(1, 0.95, 1), 20 + lv * 8, 5.0, 0.5)
+			GameState.shake(0.12 + lv * 0.06)
+			playback.travel(&"attack_3")
+			if hg and is_local():
+				hg.request_custom("whisk", global_position, facing, 0.6 + 0.3 * lv, 1.8 + lv * 0.4)
+		"blowtorch":
+			# thả trong vùng nhiệt vàng (55..90) = Khò Bùng: lửa bùng mạnh hơn hẳn
+			var perfect := torch_heat >= 55.0 and torch_heat <= 90.0
+			var at := global_position + facing * 2.2
+			if perfect:
+				FX.explosion(_fx_root(), at, 2.6, Color(1.0, 0.95, 0.6), Color(0.3, 0.5, 1.0))
+				FX.damage_number(_fx_root(), global_position, "FLARE!", Color(0.6, 0.8, 1.0), true)
+				GameState.hitstop(0.06)
+				GameState.shake(0.35)
+			else:
+				FX.explosion(_fx_root(), at, 1.8, Color(1.0, 0.85, 0.4), Color(1.0, 0.35, 0.05))
+				GameState.shake(0.15)
+			if hg and is_local():
+				hg.request_custom("blowtorch", at, facing, 1.7 if perfect else 0.8, 2.2)
+			torch_heat *= 0.5
+	tool_hold = -1.0
+	whisk_lv = 0
+
+
+## Cán Bột: cục bột lăn trước mặt, to dần, hút quái xung quanh vào cục bột.
+func _pin_hold(delta: float, hg: Node) -> void:
+	dough_r = minf(dough_r + delta * 0.3, 1.1)
+	if _tool_tick <= 0.0:
+		_tool_tick = 0.25
+		var at := _dough_at()
+		FX.sparks(_fx_root(), at, Color(0.95, 0.85, 0.65), 4, 2.0, 0.3)
+		if hg:
+			hg.weapon_action(&"pin_roll", at, facing, int(dough_r * 100.0))
+
+
+func _dough_at() -> Vector3:
+	var at := global_position + facing * (0.8 + dough_r)
+	at.y = 0.0
+	return at
+
+
+## Phới Lồng: quay càng lâu xoáy càng mạnh (3 mức), hút quái vào quanh mình.
+func _whisk_hold(_delta: float, hg: Node) -> void:
+	var lv := 1 + (1 if tool_hold >= 0.6 else 0) + (1 if tool_hold >= 1.4 else 0)
+	if lv > whisk_lv and whisk_lv > 0:
+		FX.damage_number(_fx_root(), global_position + Vector3.UP * 0.3, "WHIP %d" % lv, Color(1, 0.9, 1), false)
+	whisk_lv = lv
+	if _tool_tick <= 0.0:
+		_tool_tick = 0.3
+		if hg:
+			hg.weapon_action(&"whisk_spin", global_position, facing, lv)
+
+
+## Đèn Khò: phun lửa thẳng, nhiệt tăng dần. Quá 100 là quá nhiệt.
+func _torch_hold(delta: float, hg: Node) -> void:
+	torch_heat += 38.0 * delta
+	if torch_heat >= 100.0:
+		torch_heat = 0.0
+		torch_over = 1.5
+		tool_hold = -1.0
+		FX.sparks(_fx_root(), global_position + Vector3.UP * 0.8, Color(0.5, 0.5, 0.5), 30, 2.0, 1.0, true)
+		FX.damage_number(_fx_root(), global_position, "OVERHEAT!", Color(1.0, 0.4, 0.3), true)
+		GameState.shake(0.2)
+		return
+	if _tool_tick <= 0.0:
+		_tool_tick = 0.15
+		var tip := global_position + facing * 4.5 + Vector3.UP * 0.5
+		FX.sparks(_fx_root(), tip, Color(1.0, 0.6, 0.2), 6, 3.0, 0.3)
+		if hg:
+			hg.weapon_action(&"torch_beam", global_position, facing, int(torch_heat))
+
+
+## Cối Xay Tiêu: xay càng lâu bắn càng nhanh (3 -> 12 hạt/giây). Mỗi 8 hạt = 1 bước Chuỗi Nấu.
+func _mill_hold(delta: float, hg: Node) -> void:
+	mill_rpm = minf(mill_rpm + delta / 1.5, 1.0)
+	_mill_acc += delta * (3.0 + 9.0 * mill_rpm)
+	if _tool_tick > 0.0:
+		return
+	_tool_tick = 0.1
+	var n := int(_mill_acc)
+	if n <= 0:
+		return
+	_mill_acc -= n
+	for k in n:
+		var spread := facing.rotated(Vector3.UP, randf_range(-0.06, 0.06))
+		_tracer(global_position + Vector3.UP * 0.6 + facing * 0.4, global_position + spread * 7.0 + Vector3.UP * 0.5)
+	if hg:
+		hg.weapon_action(&"pepper", global_position, facing, n)
+	var before := mill_shots / 8
+	mill_shots += n
+	if mill_shots / 8 > before:
+		_last_hit_time = Time.get_ticks_msec() / 1000.0
+		FX.sparks(_fx_root(), global_position + facing * 2.5 + Vector3.UP * 0.6, Color(0.3, 0.25, 0.2), 16, 3.0, 0.5, true)
+		GameState.shake(0.1)
+		if hg and is_local():
+			hg.request_custom("pepper_mill", global_position + facing * 2.5, facing, 0.7, 2.0)
+
+
+## Vệt hạt tiêu bay: một sợi mảnh tối màu loé lên rồi tắt.
+func _tracer(from: Vector3, to: Vector3) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	var ln := from.distance_to(to)
+	bm.size = Vector3(0.09, 0.09, ln)
+	mi.mesh = bm
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = Color(1.0, 0.85, 0.5, 0.9)
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_fx_root().add_child(mi)
+	mi.global_position = (from + to) * 0.5
+	mi.look_at(to, Vector3.UP)
+	var tw := mi.create_tween()
+	tw.tween_property(m, "albedo_color:a", 0.0, 0.16)
+	tw.tween_callback(mi.queue_free)
+
+
+## Hình ảnh lúc giữ: cục bột, vòng xoáy kem, luồng lửa.
+func _tool_visuals(w: String) -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	var on_pin := w == "rolling_pin" and tool_hold >= 0.0
+	var on_whisk := w == "whisk" and tool_hold >= 0.0
+	var on_torch := w == "blowtorch" and tool_hold >= 0.0
+	if on_pin and _dough == null:
+		_dough = _make_vis(SphereMesh.new(), Color(0.95, 0.85, 0.65), 0.0)
+	if on_whisk and _swirl == null:
+		var tm := TorusMesh.new()
+		tm.inner_radius = 0.85
+		tm.outer_radius = 1.0
+		_swirl = _make_vis(tm, Color(1.0, 0.85, 1.0, 0.32), 0.4)
+	if on_torch and _beam == null:
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.22, 0.22, 4.5)
+		_beam = _make_vis(bm, Color(1.0, 0.6, 0.2, 0.8), 2.5)
+	if _dough:
+		_dough.visible = on_pin
+		if on_pin:
+			var d := dough_r * 2.0
+			_dough.global_position = _dough_at() + Vector3.UP * dough_r
+			_dough.scale = Vector3(d, d, d)
+			_dough.rotation.z = -t * 6.0
+	if _swirl:
+		_swirl.visible = on_whisk
+		if on_whisk:
+			var s := 1.4 + whisk_lv * 0.45
+			_swirl.global_position = global_position + Vector3.UP * (0.3 + 0.1 * sin(t * 9.0))
+			_swirl.scale = Vector3(s, 0.25, s)
+			_swirl.rotation.y = t * (6.0 + whisk_lv * 4.0)
+	if _beam:
+		_beam.visible = on_torch
+		if on_torch:
+			var h := torch_heat / 100.0
+			var gold := torch_heat >= 55.0 and torch_heat <= 90.0
+			var col := Color(0.55, 0.75, 1.0, 0.85) if gold else Color(1.0, 0.65 - 0.3 * h, 0.2, 0.8)
+			var m: StandardMaterial3D = _beam.material_override
+			m.albedo_color = col
+			m.emission = Color(col.r, col.g, col.b)
+			var flick := 1.0 + 0.15 * sin(t * 40.0)
+			_beam.global_position = global_position + facing * 2.55 + Vector3.UP * 0.55
+			_beam.look_at(_beam.global_position + facing, Vector3.UP)
+			_beam.scale = Vector3(flick * (1.0 + h), flick * (1.0 + h), 1.0)
+
+
+func _make_vis(mesh: Mesh, col: Color, glow: float) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	var m := StandardMaterial3D.new()
+	m.albedo_color = col
+	if col.a < 1.0:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	if glow > 0.0:
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.emission_enabled = true
+		m.emission = Color(col.r, col.g, col.b)
+		m.emission_energy_multiplier = glow
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.top_level = true
+	add_child(mi)
+	return mi
+
+
 func _melee_input(state: StringName, dir: Vector3) -> void:
 	# giữ nút chém (chuột trái / J) là chém liên tục: combo 1-2-3 rồi lặp lại
 	# Dao Sushi: giữ vẫn chém được, nhưng chỉ cú BẤM đúng nhịp mới chí mạng chắc chắn
@@ -444,8 +734,8 @@ func _next_attack(anim: StringName, dir: Vector3) -> void:
 ## Gọi từ method track trong AnimationPlayer đúng khung hình lưỡi dao chém xuống.
 func _do_hit(damage: int, knockback: float, step: int) -> void:
 	var w := weapon()
-	if w == "shaker":
-		return  # Bình Lắc ném chai lúc thả chuột, hoạt ảnh chỉ để nhìn
+	if w == "shaker" or w in HOLD_TOOLS:
+		return  # Bình Lắc / dụng cụ giữ-chuột đánh lúc giữ/thả, hoạt ảnh chỉ để nhìn
 	_last_hit_time = Time.get_ticks_msec() / 1000.0
 	if w == "cleaver" and is_local():
 		chop_count += 1
@@ -601,6 +891,8 @@ func _pan_hit() -> void:
 func _swap_weapon() -> void:
 	weapon_idx = 1 - weapon_idx
 	shake_t = -1.0
+	tool_hold = -1.0
+	whisk_lv = 0
 	guarding = false
 	_update_weapon_label()
 	weapon_changed.emit()
@@ -630,6 +922,7 @@ func _update_weapon_visual(_delta: float) -> void:
 	var side := -1.0 if sprite.flip_h else 1.0
 	var base := Vector3(0.4 * side, 0.75, 0.05)
 	var w := weapon()
+	_tool_visuals(w)
 	_beat_ring.visible = w == "sushi" and is_local()
 	if _beat_ring.visible:
 		var off := beat_offset()
@@ -651,6 +944,15 @@ func _update_weapon_visual(_delta: float) -> void:
 		_weapon_label.font_size = 64 + int(sp * 12.0)
 		var t2 := Time.get_ticks_msec() / 1000.0
 		base += Vector3(0, sin(t2 * 40.0) * 0.04 * sp, 0)
+	elif w == "blowtorch":
+		var hh := torch_heat / 100.0
+		_weapon_label.modulate = Color(0.6, 0.6, 0.6) if torch_over > 0.0 else Color(1, 1, 1).lerp(Color(2.0, 0.7, 0.3), hh)
+		_weapon_label.font_size = 64 + int(hh * 14.0)
+	elif w == "pepper_mill" and tool_hold >= 0.0:
+		var t3 := Time.get_ticks_msec() / 1000.0
+		base += Vector3(sin(t3 * 60.0) * 0.03 * mill_rpm, 0, 0)
+		_weapon_label.modulate = Color.WHITE
+		_weapon_label.font_size = 64
 	elif w == "pan":
 		var h := pan_heat / 100.0
 		_weapon_label.modulate = Color(1, 1, 1).lerp(Color(2.0, 0.6, 0.3), h)
@@ -689,6 +991,21 @@ func play_weapon_swing(performer: String, step: int, slam: bool, native: bool) -
 			slash_fx.swing(global_position + facing * 0.15, facing, 1.9, step == 2, col, 0.25, 210.0)
 			FX.sparks(_fx_root(), global_position + facing * 1.3 + Vector3.UP * 0.5, Color(1.0, 0.85, 0.5), 18, 4.0, 0.4)
 			GameState.shake(0.14)
+		"rolling_pin":
+			slash_fx.swing(global_position + facing * 0.15, facing, 1.9, step == 2, Color(1.0, 0.88, 0.65), 0.9, 190.0)
+			FX.debris(_fx_root(), global_position + facing * 1.0, 3, 1.0, Color(0.9, 0.8, 0.6))
+			GameState.shake(0.2)
+		"whisk":
+			slash_fx.swing(global_position, facing, 1.8, step == 2, Color(1.0, 0.92, 1.0), 0.3, 340.0)
+			FX.sparks(_fx_root(), global_position + Vector3.UP * 0.6, Color(1, 0.95, 1), 14, 4.0, 0.4)
+			GameState.shake(0.12)
+		"blowtorch":
+			FX.explosion(_fx_root(), global_position + facing * 1.6, 1.4, Color(1.0, 0.9, 0.5), Color(1.0, 0.4, 0.05))
+			GameState.shake(0.15)
+		"pepper_mill":
+			for k in 4:
+				_tracer(global_position + Vector3.UP * 0.6, global_position + facing.rotated(Vector3.UP, randf_range(-0.2, 0.2)) * 5.0 + Vector3.UP * 0.5)
+			GameState.shake(0.08)
 		"sushi":
 			var perfect := sushi_perfect and performer == weapon()
 			var col := Color(0.7, 1.0, 1.0) if perfect else Color(0.92, 0.97, 1.0)

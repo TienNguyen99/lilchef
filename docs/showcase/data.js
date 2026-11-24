@@ -203,43 +203,43 @@ window.LILCHEF = (() => {
       tags: ["rèn", base, tier], stats: { "Họ": base, "Bậc": tier, "Rèn bằng": forge }, links: [base] });
   }
 
-  // ── 4 họ vũ khí mới (thiết kế) ────────────────────────────────
+  // ── 4 họ vũ khí mới (đã có trong game) ────────────────────────────────
   const weapons2 = [
-    ["rolling_pin", "Rolling Pin", "Cán Bột", "🥖", "Giữ chuột lăn cán bột như xe lu, quái dính thành cục bột to dần (tối đa 12). Thả ra: Cán Mỏng. Phím phụ ném cục bột như bowling.", ["chop", "toss"], "flattened", ["skewered", "whipped"], "Lò Rèn cấp 4 · trang thực đơn Rừng Pháo Hoa"],
-    ["whisk", "Whisk", "Phới Lồng", "🥚", "Giữ chuột và xoay vòng tròn: mỗi vòng một nấc gió, đủ 3 nấc thành lốc xoáy bọt kem đi theo người. Phím phụ thả lốc làm bẫy.", ["toss", "season"], "whipped", ["soaked", "peppered"], "trang thực đơn Vực San Hô"],
-    ["blowtorch", "Blowtorch", "Đèn Khò", "🔥", "Giữ chuột phun tia lửa liền mạch, thả đúng vạch vàng thì Khò Bùng. Đầy quá thì quá nhiệt, tắt 1,5 giây.", ["sear", "flambe"], "caramelized", ["marinated", "flattened"], "trang thực đơn Núi Lò Rèn"],
-    ["pepper_mill", "Pepper Mill", "Cối Xay Tiêu", "🌶", "Giữ chuột quay cối, càng quay càng bắn nhanh như súng máy. Lăn chuột đổi xay thô / xay mịn. Phím phụ úp cối xả mây tiêu.", ["season", "slice"], "peppered", ["marked", "caramelized"], "Lò Rèn cấp 5 · trang thực đơn Đồng Cỏ Giông"],
+    ["rolling_pin", "Rolling Pin", "Cán Bột", "🥖", "Giữ chuột: cục bột lăn trước mặt, to dần và hút quái xung quanh vào. Thả ra: cục bột đập bẹp cả vùng (Cán Dẹt). Phím phụ: ném cán bột lăn dọc đất như bowling.", ["chop", "toss"], "flattened", ["skewered", "whipped"], "Lò Rèn cấp 4"],
+    ["whisk", "Whisk", "Phới Lồng", "🥚", "Giữ chuột quay phới: càng lâu càng lên nấc (3 nấc), hút quái vào quanh mình; nấc 3 nhấc quái lên không. Thả ra: vòng kem văng (Đánh Bông). Phím phụ: thả lốc kem đứng yên 4 giây làm bẫy.", ["toss", "season"], "whipped", ["soaked", "peppered"], "Lò Rèn cấp 5"],
+    ["blowtorch", "Blowtorch", "Đèn Khò", "🔥", "Giữ chuột phun tia lửa thẳng, nhiệt tăng dần. Thả lúc thanh nhiệt xanh (55–90) = Khò Bùng mạnh gấp đôi. Đầy 100 thì quá nhiệt, tắt 1,5 giây. Phím phụ: quét lửa nửa vòng.", ["sear", "flambe"], "caramelized", ["marinated", "flattened"], "Lò Rèn cấp 6"],
+    ["pepper_mill", "Pepper Mill", "Cối Xay Tiêu", "🌶", "Giữ chuột quay cối: bắn hạt tiêu nhanh dần từ 3 lên 12 hạt/giây, mỗi hạt trúng con đầu tiên trên đường bay. Cứ 8 hạt = 1 bước Chuỗi Nấu. Phím phụ: úp cối xả mây tiêu (+3 tầng).", ["season", "slice"], "peppered", ["marked", "caramelized"], "Lò Rèn cấp 7"],
   ];
   for (const [id, name, vi, icon, desc, natives, leaves, triggers, unlock] of weapons2) {
-    add({ id, cat: "weapon", name, vi, icon, status: "design", desc, tags: ["vũ khí", "mới", ...natives],
+    add({ id, cat: "weapon", name, vi, icon, status: "ingame", desc, tags: ["vũ khí", "mới", "giữ chuột", ...natives],
       stats: { "Mở khoá": unlock, "Để lại": leaves, "Kích nổ": triggers.join(", ") }, links: [...natives, leaves, ...triggers] });
   }
   const states2 = [
     ["flattened", "Flattened", "Cán Dẹt", "🥞", "rolling_pin", "Quái dẹt lép như bánh, bị đánh thì trượt đi như đĩa khúc côn cầu, va vào quái khác."],
-    ["whipped", "Whipped", "Đánh Bông", "☁", "whisk", "Quái bọc bọt kem lơ lửng trên không 2 giây, rơi chậm."],
-    ["caramelized", "Caramelized", "Cháy Cạnh", "🍮", "blowtorch", "Lớp đường cháy giòn; đòn nặng tiếp theo làm vỏ vỡ tung thành mảnh."],
+    ["whipped", "Whipped", "Đánh Bông", "☁", "whisk", "Quái bọc bọt kem lơ lửng trên không 2 giây: không đi, không cắn được."],
+    ["caramelized", "Caramelized", "Cháy Cạnh", "🍮", "blowtorch", "Lớp đường cháy giòn 6 giây; đòn nặng (từ 20 sát thương) làm vỏ vỡ tung, mảnh kẹo bắn trúng quái xung quanh."],
     ["peppered", "Peppered", "Rắc Tiêu", "🧂", "pepper_mill", "Mỗi hạt +1 tầng, đủ 5 tầng thì quái hắt xì: khựng lại, văng quái xung quanh."],
   ];
   for (const [id, name, vi, icon, by, desc] of states2) {
-    add({ id, cat: "state", name, vi, icon, status: "design", desc, tags: ["trạng thái", "mới"], stats: { "Do ai để lại": by }, links: [by] });
+    add({ id, cat: "state", name, vi, icon, status: "ingame", desc, tags: ["trạng thái", "mới"], stats: { "Do ai để lại": by }, links: [by] });
   }
   const flash2 = [
-    ["fallen_souffle", "Fallen Soufflé", "Soufflé Sập", "🎂", "whipped", "rolling_pin", "Ép quái lơ lửng thành quả cầu bột đặc, lăn đi đè bẹp mọi thứ."],
-    ["pressed_kebab", "Pressed Kebab", "Xiên Ép Dẹt", "🥏", "skewered", "rolling_pin", "Cán dẹt cả xâu thành đĩa lưỡi dao, bay ra rồi quay về như boomerang."],
-    ["pepper_cyclone", "Pepper Cyclone", "Bão Tiêu", "🌪", "peppered", "whisk", "Lốc xoáy hút bụi tiêu, mọi con trong lốc hắt xì liên tục."],
-    ["bisque_foam", "Bisque Foam", "Bọt Súp Kem", "🫧", "soaked", "whisk", "Nước dùng thành bọt dính: quái kẹt cứng, đồng đội trượt nhanh gấp đôi."],
-    ["firecracker_crepe", "Firecracker Crêpe", "Bánh Crêpe Pháo", "🧨", "flattened", "blowtorch", "Quái dẹt bị khò giòn, cuộn tròn rồi nổ lần lượt như dây pháo."],
-    ["blue_flame_brulee", "Blue Flame Brûlée", "Lửa Xanh Brûlée", "🔵", "marinated", "blowtorch", "Rượu bắt lửa xanh thành cột lửa chạy theo tia khò, lan sang mọi vệt rượu."],
-    ["peppered_brittle", "Peppered Brittle", "Kẹo Tiêu Vỡ", "💎", "caramelized", "pepper_mill", "Hạt tiêu bắn vỡ lớp đường, mảnh kẹo văng thành mưa đạn."],
-    ["seeking_pepper", "Seeking Pepper", "Tiêu Nhắm", "🎯", "marked", "pepper_mill", "Mỗi hạt tiêu tự bay vào dấu thớ gần nhất, chí mạng chắc chắn."],
-    ["pancake_flip", "Pancake Flip", "Lật Bánh Kếp", "🥞", "flattened", "pan", "Chảo hất quái dẹt lên cao, rơi xuống đè quái khác, choáng diện rộng."],
-    ["cotton_candy_skewer", "Cotton Candy Skewer", "Xiên Kẹo Bông", "🍭", "whipped", "spear", "Xiên quái lơ lửng (tối đa 12), quay cả xâu như chuỳ gai quanh người."],
-    ["sneeze_slice", "Sneeze Slice", "Hắt Xì Lọc Thịt", "🤧", "peppered", "sushi", "Quái đang hắt xì lộ điểm yếu: nhát chém sau tự động PERFECT."],
-    ["brulee_crack", "Brûlée Crack", "Đập Vỏ Kẹo", "🔨", "caramelized", "cleaver", "Đập vỡ vỏ đường: sát thương lớn + vùng đường chảy làm quái dính chậm."],
+    ["fallen_souffle", "Fallen Soufflé", "Soufflé Sập", "🎂", "whipped", "rolling_pin", "Đập quái đang lơ lửng rơi bịch xuống đất: sóng chấn quanh nó, quái gần đó choáng."],
+    ["pressed_kebab", "Pressed Kebab", "Xiên Ép Dẹt", "🥏", "skewered", "rolling_pin", "Cán lên cả xâu que: mọi con trên xâu chịu đòn nặng và bị Cán Dẹt."],
+    ["pepper_cyclone", "Pepper Cyclone", "Bão Tiêu", "🌪", "peppered", "whisk", "Phới khuấy trúng quái nhiều tiêu: lốc tiêu hút cả vùng vào, rắc thêm 2 tầng tiêu cho mọi con."],
+    ["bisque_foam", "Bisque Foam", "Bọt Súp Kem", "🫧", "soaked", "whisk", "Nước dùng nở thành bọt: cả đám bay lơ lửng 3 giây, để lại vũng nước dùng."],
+    ["firecracker_crepe", "Firecracker Crêpe", "Bánh Crêpe Pháo", "🧨", "flattened", "blowtorch", "Quái dẹt bị khò giòn rồi nổ lép bép 3 lần liên tiếp như dây pháo."],
+    ["blue_flame_brulee", "Blue Flame Brûlée", "Lửa Xanh Brûlée", "🔵", "marinated", "blowtorch", "Rượu bắt lửa xanh: nổ cháy mạnh quanh quái, mọi con trúng thành Cháy Cạnh."],
+    ["peppered_brittle", "Peppered Brittle", "Kẹo Tiêu Vỡ", "💎", "caramelized", "pepper_mill", "Hạt tiêu bắn vỡ lớp đường, mảnh kẹo tẩm tiêu văng ra, rắc 2 tầng tiêu lên quái xung quanh."],
+    ["seeking_pepper", "Seeking Pepper", "Tiêu Nhắm", "🎯", "marked", "pepper_mill", "Hạt tiêu trúng quái Đánh Dấu: mọi con bị đánh dấu trong 9 m trúng một loạt tiêu."],
+    ["pancake_flip", "Pancake Flip", "Lật Bánh Kếp", "🥞", "flattened", "pan", "Chảo hất quái dẹt lật tung lên trời: sát thương lớn, rơi xuống thì choáng."],
+    ["cotton_candy_skewer", "Cotton Candy Skewer", "Xiên Kẹo Bông", "🍭", "whipped", "spear", "Xiên trúng quái đang lơ lửng: xâu được cả chùm, tối đa 12 con."],
+    ["sneeze_slice", "Sneeze Slice", "Hắt Xì Lọc Thịt", "🤧", "peppered", "sushi", "Thái quái đang hắt xì hoặc có từ 3 tầng tiêu: sát thương gấp 2,2."],
+    ["brulee_crack", "Brûlée Crack", "Đập Vỏ Kẹo", "🔨", "caramelized", "cleaver", "Chặt vỡ vỏ đường: mảnh đường sắc bắn ra, sát thương lớn và làm chậm cả vùng."],
   ];
   const owner2 = Object.fromEntries([...states, ...states2].map((x) => [x[0], x[4]]));
   for (const [id, name, vi, icon, st, trig, desc] of flash2) {
-    add({ id, cat: "flash", name, vi, icon, status: "design", desc, tags: ["combo", "mới", owner2[st], trig],
+    add({ id, cat: "flash", name, vi, icon, status: "ingame", desc, tags: ["combo", "mới", owner2[st], trig],
       stats: { "Trạng thái": st, "Để lại bởi": owner2[st], "Kích nổ bằng": trig }, links: [st, owner2[st], trig] });
   }
 

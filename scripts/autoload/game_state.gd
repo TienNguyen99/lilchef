@@ -40,7 +40,7 @@ var net_mode := false
 const SAVE_PATH := "user://lilchef_save.json"
 const BASE_WEAPONS := ["cleaver", "pan", "shaker"]
 ## Lò Rèn: mỗi cấp mở thêm một dụng cụ
-const FORGE_UNLOCKS := ["spear", "ladle", "sushi"]
+const FORGE_UNLOCKS := ["spear", "ladle", "sushi", "rolling_pin", "whisk", "blowtorch", "pepper_mill"]
 var meta := {"coins": 150, "buildings": {}, "loadout": ["cleaver", "pan"], "runs": 0, "best_rooms": 0}
 ## Đang trong một lượt thám hiểm (tầng nhiều phòng)
 var run_active := false

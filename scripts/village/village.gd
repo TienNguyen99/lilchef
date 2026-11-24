@@ -12,7 +12,7 @@ const BUILDINGS := {
 	"kitchen": {"name": "Chef's Kitchen", "icon": "🍲", "pos": Vector2(-7.0, -4.0),
 		"costs": [40, 90, 160], "desc": "+1 max heart per level", "color": Color(0.85, 0.35, 0.25)},
 	"forge": {"name": "Tool Forge", "icon": "⚒", "pos": Vector2(7.0, -4.0),
-		"costs": [50, 110, 180], "desc": "unlocks a new kitchen tool per level", "color": Color(0.35, 0.35, 0.42)},
+		"costs": [50, 110, 180, 250, 330, 420, 520], "desc": "unlocks a new kitchen tool per level", "color": Color(0.35, 0.35, 0.42)},
 	"pantry": {"name": "Pantry", "icon": "🥫", "pos": Vector2(-8.5, 3.6),
 		"costs": [35, 80, 140], "desc": "dishes come 12% faster per level", "color": Color(0.35, 0.6, 0.3)},
 	"market": {"name": "Spice Market", "icon": "🌶", "pos": Vector2(8.5, 3.6),
@@ -23,6 +23,8 @@ const RACK_POS := Vector2(2.8, 1.2)
 const WEAPON_INFO := {
 	"cleaver": "🔪 Cleaver", "pan": "🍳 Iron Pan", "shaker": "🍸 Cocktail Shaker",
 	"spear": "🍢 Grill Spear", "ladle": "🥄 Hotpot Ladle", "sushi": "🍣 Sushi Blade",
+	"rolling_pin": "🥖 Rolling Pin", "whisk": "🥚 Whisk", "blowtorch": "🔥 Blowtorch",
+	"pepper_mill": "🌶 Pepper Mill",
 }
 
 var player: Node3D
@@ -271,7 +273,7 @@ func _rebuild(id: String, pop: bool) -> void:
 		_box(Vector3(0.1, 1.1, 0.1), _wood, Vector3(0, 0.55, 1.5), root)
 		_box(Vector3(0.9, 0.5, 0.06), _wood, Vector3(0, 1.1, 1.52), root)
 	else:
-		var s := 1.0 + 0.13 * (lv - 1)
+		var s := 1.0 + 0.13 * mini(lv - 1, 2) + 0.04 * maxi(lv - 3, 0)   # lò rèn lên tới Lv7: lớn chậm lại
 		var body := Node3D.new()
 		body.scale = Vector3(s, s, s)
 		root.add_child(body)

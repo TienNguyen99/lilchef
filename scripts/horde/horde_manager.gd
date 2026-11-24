@@ -64,6 +64,15 @@ var soak_t := PackedFloat32Array()    # Ngấm Nước Dùng (Muôi Lẩu)
 var mark_t := PackedFloat32Array()    # Đánh Dấu Thớ (Dao Sushi): nhận thêm 30% sát thương
 var skew_owner := PackedInt32Array()  # Xâu Que (Xiên Nướng): peer đang xâu con này, 0 = không
 var skew_t := PackedFloat32Array()
+var flat_t := PackedFloat32Array()    # Cán Dẹt (Cán Bột): bị đánh thì trượt xa, va quái khác
+var whip_t := PackedFloat32Array()    # Đánh Bông (Phới Lồng): lơ lửng trên không, không đi, không cắn
+var car_t := PackedFloat32Array()     # Cháy Cạnh (Đèn Khò): đòn nặng làm vỏ đường vỡ tung
+var pep_n := PackedByteArray()        # Rắc Tiêu (Cối Xay Tiêu): số tầng 0..4, đủ 5 thì hắt xì
+var sneeze_t := PackedFloat32Array()  # đang hắt xì: khựng lại
+## Hiệu ứng dây chuyền chờ xử lý (chủ phòng): [loại, vị trí, sức mạnh]. 0 vỡ vỏ đường, 1 va chạm, 2 hắt xì
+var _pending: Array = []
+## Sự kiện để horde_test vẽ hiệu ứng: [loại, vị trí]
+var fx_events: Array = []
 const STATUS_MARINATE := 1
 const STATUS_TENDER := 2
 const STATUS_SLICE := 3
@@ -92,9 +101,9 @@ func _ready() -> void:
 	for arr in [pos, vel, target]:
 		arr.resize(MAX)
 	for arr in [hp, flash, timer, anim_t, burn_t, burn_dps, slow_t, slow_amt, marin_t, tender_t,
-			slice_t, soak_t, mark_t, skew_t, big, rise]:
+			slice_t, soak_t, mark_t, skew_t, big, rise, flat_t, whip_t, car_t, sneeze_t]:
 		arr.resize(MAX)
-	for arr in [kind, state, frame, flip, slice_n]:
+	for arr in [kind, state, frame, flip, slice_n, pep_n]:
 		arr.resize(MAX)
 	skew_owner.resize(MAX)
 	for t in TYPES:
@@ -185,6 +194,11 @@ func _spawn(i: int, anywhere := false) -> void:
 	soak_t[i] = 0.0
 	mark_t[i] = 0.0
 	skew_owner[i] = 0
+	flat_t[i] = 0.0
+	whip_t[i] = 0.0
+	car_t[i] = 0.0
+	pep_n[i] = 0
+	sneeze_t[i] = 0.0
 
 
 # ---- lưới ô phẳng: head[ô] = con đầu tiên, nxt[con] = con tiếp theo cùng ô (-1 = hết)
@@ -234,6 +248,7 @@ func _build_grid() -> void:
 func simulate(delta: float) -> void:
 	last_kills.clear()
 	_build_grid()
+	_process_pending()
 	var pl_pos: Array[Vector2] = []
 	var pl_nodes: Array[Node3D] = []
 	for p in players:
@@ -289,6 +304,22 @@ func simulate(delta: float) -> void:
 			soak_t[i] -= delta
 		if mark_t[i] > 0.0:
 			mark_t[i] -= delta
+		if flat_t[i] > 0.0:
+			flat_t[i] -= delta
+		if car_t[i] > 0.0:
+			car_t[i] -= delta
+		if whip_t[i] > 0.0 or sneeze_t[i] > 0.0:
+			# lơ lửng trong bọt kem / đang hắt xì: không đi, không cắn
+			whip_t[i] = maxf(whip_t[i] - delta, 0.0)
+			sneeze_t[i] = maxf(sneeze_t[i] - delta, 0.0)
+			pos[i] += vel[i] * delta
+			vel[i] = vel[i].move_toward(Vector2.ZERO, 12.0 * delta)
+			pos[i].x = clampf(pos[i].x, -arena_half.x, arena_half.x)
+			pos[i].y = clampf(pos[i].y, -arena_half.y, arena_half.y)
+			anim_t[i] += delta
+			flash[i] = maxf(0.0, flash[i] - delta * 6.0)
+			frame[i] = _t_hurt[k]
+			continue
 		if skew_owner[i] != 0:
 			# đang bị xâu trên que: người chơi giữ vị trí (horde_test đặt), không đi, không cắn
 			skew_t[i] -= delta
@@ -387,6 +418,8 @@ func clear_all() -> void:
 	for j in high:
 		state[j] = 0
 		skew_owner[j] = 0
+	_pending.clear()
+	fx_events.clear()
 	high = 0
 	alive_count = 0
 
@@ -423,6 +456,71 @@ func apply_hit(origin: Vector2, facing: Vector2, radius: float, damage: float, k
 					hits += 1
 				i = nxt_i
 	return hits
+
+
+## Rắc Tiêu: +n tầng, đủ 5 thì hắt xì (khựng 1 giây, hắt văng quái xung quanh).
+func add_pepper(i: int, n := 1) -> void:
+	if state[i] != 1 or sneeze_t[i] > 0.0:
+		return
+	var v := pep_n[i] + n
+	if v >= 5:
+		pep_n[i] = 0
+		sneeze_t[i] = 1.0
+		_pending.append([2, pos[i], 0.0])
+	else:
+		pep_n[i] = v
+
+
+## Chủ phòng: xử lý hiệu ứng dây chuyền đã hẹn (ngoài nhát đánh để không làm rối last_hits).
+func _process_pending() -> void:
+	if _pending.is_empty():
+		return
+	var list := _pending
+	_pending = []
+	for e in list.slice(0, 24):
+		var t: int = e[0]
+		var p: Vector2 = e[1]
+		match t:
+			0:  # vỏ đường vỡ: mảnh kẹo bắn ra xung quanh
+				apply_hit(p, Vector2.ZERO, 1.5, 22.0 + e[2] * 0.3, 3.0)
+			1:  # quái dẹt trượt va vào quái khác
+				apply_hit(p, Vector2.ZERO, 0.9, e[2] * 0.4, 2.0)
+			2:  # hắt xì: hắt văng quái xung quanh
+				apply_hit(p, Vector2.ZERO, 1.4, 4.0, 5.0)
+		fx_events.append([t, p])
+
+
+## Kéo quái quanh một điểm về phía điểm đó (Cán Bột lăn, Phới Lồng xoáy).
+func pull_toward(p: Vector2, radius: float, speed: float) -> int:
+	var n := 0
+	var r2 := radius * radius
+	for i in high:
+		if state[i] != 1 or skew_owner[i] != 0:
+			continue
+		var d := p - pos[i]
+		var l2 := d.length_squared()
+		if l2 > r2 or l2 < 0.05:
+			continue
+		vel[i] = d.normalized() * speed * clampf(sqrt(l2), 0.4, 1.0)
+		n += 1
+	return n
+
+
+## Con đầu tiên trên đường bắn (Cối Xay Tiêu). Bỏ qua con đang hắt xì để hạt tiêu bay tiếp.
+func first_in_line(origin: Vector2, dir: Vector2, length: float, width: float) -> int:
+	var best := -1
+	var bt := length
+	for i in high:
+		if state[i] != 1 or sneeze_t[i] > 0.0:
+			continue
+		var rel := pos[i] - origin
+		var t := rel.dot(dir)
+		if t < 0.0 or t > bt:
+			continue
+		if absf(rel.cross(dir)) <= width + _t_radius[kind[i]] * big[i]:
+			best = i
+			bt = t
+	return best
 
 
 func add_slice(i: int) -> void:
@@ -462,6 +560,12 @@ func _damage(i: int, damage: float, knock_v: Vector2, burn := 0.0, slow := 0.0) 
 		knock_v = Vector2.ZERO  # đang nằm trên que: không bị hất văng
 	hp[i] -= damage
 	flash[i] = 1.0
+	if car_t[i] > 0.0 and damage >= 20.0:
+		car_t[i] = 0.0
+		_pending.append([0, pos[i], damage])
+	if flat_t[i] > 0.0 and knock_v != Vector2.ZERO and damage >= 8.0:
+		knock_v *= 2.4   # quái dẹt trượt đi như đĩa khúc côn cầu
+		_pending.append([1, pos[i] + knock_v.normalized() * 0.8, damage])
 	if knock_v != Vector2.ZERO:
 		vel[i] = knock_v
 	last_hits.append(i)
@@ -544,12 +648,19 @@ func predict_hit(origin: Vector2, facing: Vector2, radius: float) -> void:
 
 
 # =================================================================== MẠNG
-## Ảnh chụp: 6 byte đầu (số ô, số con đã giết) + 9 byte mỗi con (byte cuối: trạng thái).
-func make_snapshot() -> PackedByteArray:
+## Ảnh chụp một đoạn quái [start, start+count): 10 byte đầu (tổng số ô, đầu đoạn, số con, số con đã giết)
+## + 11 byte mỗi con (2 byte trạng thái, 1 byte cỡ). Chia đoạn để mỗi gói nằm gọn trong 1 gói mạng.
+const SNAP_CHUNK := 120
+func make_snapshot(start := 0, count := -1) -> PackedByteArray:
+	if count < 0:
+		count = high - start
+	count = clampi(count, 0, high - start)
 	var sp := StreamPeerBuffer.new()
 	sp.put_u16(high)
+	sp.put_u16(start)
+	sp.put_u16(count)
 	sp.put_u32(kills)
-	for i in high:
+	for i in range(start, start + count):
 		var p := pos[i]
 		sp.put_16(int(p.x * 100.0))
 		sp.put_16(int(p.y * 100.0))
@@ -561,6 +672,8 @@ func make_snapshot() -> PackedByteArray:
 				| (4 if slice_n[i] > 0 else 0) | (8 if skew_owner[i] != 0 else 0)
 				| (16 if soak_t[i] > 0.0 else 0) | (32 if mark_t[i] > 0.0 else 0))
 		sp.put_u8(clampi(int(big[i] * 20.0), 1, 255))
+		sp.put_u8((1 if flat_t[i] > 0.0 else 0) | (2 if whip_t[i] > 0.0 else 0)
+				| (4 if car_t[i] > 0.0 else 0) | (8 if sneeze_t[i] > 0.0 else 0) | (mini(pep_n[i], 7) << 4))
 	return sp.data_array
 
 
@@ -568,9 +681,10 @@ func apply_snapshot(data: PackedByteArray) -> void:
 	var sp := StreamPeerBuffer.new()
 	sp.data_array = data
 	var n := sp.get_u16()
+	var start := sp.get_u16()
+	var count := sp.get_u16()
 	kills = sp.get_u32()
-	alive_count = 0
-	for i in n:
+	for i in range(start, mini(start + count, state.size())):
 		var x := sp.get_16() / 100.0
 		var z := sp.get_16() / 100.0
 		var ks := sp.get_u8()
@@ -590,16 +704,24 @@ func apply_snapshot(data: PackedByteArray) -> void:
 		soak_t[i] = 1.0 if stb & 16 else 0.0
 		mark_t[i] = 1.0 if stb & 32 else 0.0
 		big[i] = sp.get_u8() / 20.0
+		var st2 := sp.get_u8()
+		flat_t[i] = 1.0 if st2 & 1 else 0.0
+		whip_t[i] = 1.0 if st2 & 2 else 0.0
+		car_t[i] = 1.0 if st2 & 4 else 0.0
+		sneeze_t[i] = 1.0 if st2 & 8 else 0.0
+		pep_n[i] = (st2 >> 4) & 7
 		target[i] = Vector2(x, z)
 		if was == 0 and state[i] == 1:
 			rise[i] = RISE   # máy khách cũng thấy quái chui lên
 		if was == 0 or pos[i].distance_squared_to(target[i]) > 9.0:
 			pos[i] = target[i]   # vừa hồi sinh hoặc lệch quá xa: dịch chuyển thẳng
-		if state[i] == 1:
-			alive_count += 1
 	for i in range(n, high):
 		state[i] = 0
 	high = n
+	alive_count = 0
+	for i in high:
+		if state[i] == 1:
+			alive_count += 1
 
 
 func client_update(delta: float) -> void:
@@ -610,6 +732,7 @@ func client_update(delta: float) -> void:
 		if state[i] != 0:
 			if rise[i] > 0.0:
 				rise[i] -= delta
+			anim_t[i] += delta
 			pos[i] = pos[i].lerp(target[i], a)
 			var f := maxf(0.0, flash[i] - delta * 6.0)
 			flash[i] = f
@@ -630,10 +753,19 @@ func render() -> void:
 			var o := c * 20
 			var p := pos[i]
 			var sc := big[i]
-			b[o] = sc; b[o + 1] = 0.0; b[o + 2] = 0.0; b[o + 3] = p.x
+			var sx := sc
+			var sy := sc
 			var dy := -0.95 * sc * clampf(rise[i] / RISE, 0.0, 1.0)   # chui từ đất lên
-			b[o + 4] = 0.0; b[o + 5] = sc; b[o + 6] = 0.0; b[o + 7] = dy
-			b[o + 8] = 0.0; b[o + 9] = 0.0; b[o + 10] = sc; b[o + 11] = p.y
+			if flat_t[i] > 0.0:
+				sx = sc * 1.4   # Cán Dẹt: bẹp như bánh kếp
+				sy = sc * 0.42
+			if whip_t[i] > 0.0:
+				dy += (0.9 + 0.12 * sin(anim_t[i] * 5.0)) * minf(whip_t[i] * 3.0, 1.0)   # lơ lửng trong bọt kem
+			if sneeze_t[i] > 0.0:
+				sx *= 1.0 + 0.15 * absf(sin(anim_t[i] * 22.0))   # hắt xì: giật giật
+			b[o] = sx; b[o + 1] = 0.0; b[o + 2] = 0.0; b[o + 3] = p.x
+			b[o + 4] = 0.0; b[o + 5] = sy; b[o + 6] = 0.0; b[o + 7] = dy
+			b[o + 8] = 0.0; b[o + 9] = 0.0; b[o + 10] = sx; b[o + 11] = p.y
 			# màu theo trạng thái: tím bóng = Ướp Rượu, vàng nhấp nháy = Dần Mềm
 			var cr := 1.0
 			var cg := 1.0
@@ -655,6 +787,18 @@ func render() -> void:
 			if tender_t[i] > 0.0:
 				var blink := 0.75 + 0.25 * sin(anim_t[i] * 30.0)
 				cr = 1.3; cg = 1.15 * blink; cb = 0.5
+			if flat_t[i] > 0.0:
+				cr = 1.2; cg = 1.05; cb = 0.78    # màu bột
+			if whip_t[i] > 0.0:
+				cr = 1.45; cg = 1.35; cb = 1.45   # bọc bọt kem trắng
+			if car_t[i] > 0.0:
+				var gl := 0.85 + 0.15 * sin(anim_t[i] * 9.0)
+				cr = 1.5 * gl; cg = 0.95 * gl; cb = 0.35   # lớp đường cháy hổ phách
+			if pep_n[i] > 0:
+				var dk := 1.0 - 0.13 * pep_n[i]
+				cr *= dk; cg *= dk; cb *= dk     # lấm tấm tiêu đen
+			if sneeze_t[i] > 0.0:
+				cr = 1.3; cg = 1.4; cb = 0.8
 			b[o + 12] = cr; b[o + 13] = cg; b[o + 14] = cb; b[o + 15] = 1.0
 			b[o + 16] = frame[i]
 			b[o + 17] = flash[i]
@@ -672,6 +816,8 @@ func render() -> void:
 		var o := n * 12
 		var p := pos[i]
 		var ss := big[i] * (1.0 - clampf(rise[i] / RISE, 0.0, 1.0) * 0.7)
+		if whip_t[i] > 0.0:
+			ss *= 0.6   # đang bay: bóng nhỏ lại
 		sb[o] = ss; sb[o + 1] = 0.0; sb[o + 2] = 0.0; sb[o + 3] = p.x
 		sb[o + 4] = 0.0; sb[o + 5] = 1.0; sb[o + 6] = 0.0; sb[o + 7] = 0.02
 		sb[o + 8] = 0.0; sb[o + 9] = 0.0; sb[o + 10] = ss; sb[o + 11] = p.y

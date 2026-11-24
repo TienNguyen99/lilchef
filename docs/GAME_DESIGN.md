@@ -705,6 +705,18 @@ Mạng combo đầy đủ (10 họ × 10 trạng thái):
 Mở khoá 4 họ mới: **Lò Rèn cấp 4–5** và **trang thực đơn** tìm được ở vùng 2–3 (Cán Bột ở Rừng
 Pháo Hoa, Phới Lồng ở Vực San Hô, Đèn Khò ở Núi Lò Rèn, Cối Xay Tiêu ở Đồng Cỏ Giông).
 
+**Bản đã làm trong game (bản đầu):**
+- Mở khoá tạm: Lò Rèn lên tới **cấp 7**, cấp 4/5/6/7 lần lượt mở Cán Bột / Phới Lồng / Đèn Khò / Cối Xay Tiêu
+  (trang thực đơn theo vùng làm sau). Phím 1–9, 0 đổi nhanh 10 dụng cụ khi thử.
+- Cả 4 đều là dụng cụ **giữ chuột**: giữ thì đánh liên tục kiểu riêng, **thả ra = 1 bước Chuỗi Nấu**
+  (Cối Xay Tiêu: cứ 8 hạt = 1 bước). Khi đang giữ, chuỗi không bị đứt.
+- Cán Bột: cục bột lăn trước mặt to dần, hút quái vào. Phím phụ: ném cán lăn như bowling.
+- Phới Lồng: quay càng lâu càng lên nấc (3), hút quái, nấc 3 nhấc quái lên. Phím phụ: lốc kem đứng yên 4 giây.
+- Đèn Khò: tia lửa thẳng 4,5 m, nhiệt tăng; thả lúc thanh xanh (55–90) = Khò Bùng; 100 = quá nhiệt 1,5 giây.
+  Phím phụ: quét lửa nửa vòng.
+- Cối Xay Tiêu: 3 → 12 hạt/giây, mỗi hạt trúng con đầu tiên. Phím phụ: mây tiêu +3 tầng.
+- Hiệu ứng dây chuyền: vỏ đường vỡ (đòn ≥ 20), quái dẹt bị đánh văng xa x2,4 và va quái khác, đủ 5 tầng tiêu thì hắt xì.
+
 ## 3D. Phối hợp nhiều người: Bàn Tiệc
 
 Combo coop ở 3C.4 là "người này để lại, người kia kích nổ". Bàn Tiệc thêm ba tầng nữa để 4 người

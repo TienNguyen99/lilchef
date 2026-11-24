@@ -159,7 +159,9 @@ func _rebuild() -> void:
 		var vv := VBoxContainer.new()
 		vv.alignment = BoxContainer.ALIGNMENT_CENTER
 		cell.add_child(vv)
-		vv.add_child(_label(t.icon, 26))
+		var ti := Icons.rect(Icons.tech(s.tech), 30)
+		ti.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		vv.add_child(ti)
 		var perf_t := ""
 		var native_t := false
 		if performer_for.is_valid():
@@ -175,13 +177,21 @@ func _rebuild() -> void:
 				if is_instance_valid(cell):
 					RichTip.get_inst().pin = cell.global_position + Vector2(0, -330)
 					RichTip.get_inst().show_tip(cell, Tips.chain_step_tip(si, sd, pf, nt, chain.steps.size())))
-		var fl: String = DishDB.FLAVORS[s.flavor].icon if s.flavor != "" else "·"
-		vv.add_child(_label("%s %s" % [t.name, fl], 11, _cat_color(t.cat)))
+		var nrow := HBoxContainer.new()
+		nrow.alignment = BoxContainer.ALIGNMENT_CENTER
+		nrow.add_theme_constant_override(&"separation", 2)
+		nrow.add_child(_label(t.name, 11, _cat_color(t.cat)))
+		if s.flavor != "":
+			nrow.add_child(Icons.rect(Icons.flavor(s.flavor), 12))
+		vv.add_child(nrow)
 		# món Khai Vị gắn vào bước này (viền vàng chữ = đúng ái lực)
 		var g: Dictionary = build.garnish_at(i) if build else {}
 		if not g.is_empty():
-			var gl := _label("%s%s" % [g.dish.icon, " ✦" if g.aff else ""], 15,
-					Color(1, 0.85, 0.3) if g.aff else Color(0.9, 0.88, 0.85))
+			var gl := HBoxContainer.new()
+			gl.alignment = BoxContainer.ALIGNMENT_CENTER
+			gl.add_child(Icons.rect(Icons.dish(g.dish.id), 18))
+			if g.aff:
+				gl.add_child(_label("✦", 12, Color(1, 0.85, 0.3)))
 			vv.add_child(gl)
 		if performer_for.is_valid():
 			var perf: String = performer_for.call(s.tech)
@@ -221,7 +231,7 @@ func _rebuild_editor() -> void:
 		row.add_theme_constant_override(&"separation", 10)
 		row.add_child(_label("%d." % (i + 1), 18))
 		var tb := Button.new()
-		tb.text = "%s %s  (%s)" % [t.icon, t.name, ChainCook.CAT_NAMES[t.cat]]
+		tb.text = "%s  (%s)" % [t.name, ChainCook.CAT_NAMES[t.cat]]
 		if performer_for.is_valid():
 			var perf: String = performer_for.call(s.tech)
 			tb.text += "  ★" if s.tech in natives.get(perf, []) else "  "
@@ -243,7 +253,9 @@ func _rebuild_editor() -> void:
 			fb.text = "no ingredient"
 		else:
 			var f: Dictionary = DishDB.FLAVORS[s.flavor]
-			fb.text = "%s %s" % [f.icon, f.name]
+			fb.text = f.name
+			fb.icon = Icons.flavor(s.flavor)
+			fb.add_theme_constant_override(&"icon_max_width", 20)
 		fb.custom_minimum_size = Vector2(150, 38)
 		fb.gui_input.connect(func(ev):
 			if ev is InputEventMouseButton and ev.pressed:
@@ -257,7 +269,9 @@ func _rebuild_editor() -> void:
 		if g.is_empty():
 			gb.text = "+ attach dish"
 		else:
-			gb.text = "%s %s%s" % [g.dish.icon, g.dish.name, " ✦x1.5" if g.aff else ""]
+			gb.text = "%s%s" % [g.dish.name, " ✦x1.5" if g.aff else ""]
+			gb.icon = Icons.dish(g.dish.id)
+			gb.add_theme_constant_override(&"icon_max_width", 20)
 		gb.custom_minimum_size = Vector2(200, 38)
 		gb.disabled = build == null
 		gb.gui_input.connect(func(ev):

@@ -26,6 +26,52 @@ static func _load(group: String, id: String) -> Texture2D:
 	return load(p) if ResourceLoader.exists(p) else null
 
 
+## Icon pixel art 16x16 (tools/gen_icons.py): vị, kỹ thuật Chuỗi Nấu, món ăn, UI
+static func flavor(id: String) -> Texture2D:
+	return _px("flavor_" + id)
+
+
+static func tech(id: String) -> Texture2D:
+	return _px("tech_" + id)
+
+
+static func dish(id: String) -> Texture2D:
+	return _px("dish_" + id)
+
+
+static func ui(id: String) -> Texture2D:
+	return _px("ui_" + id)
+
+
+static func _px(n: String) -> Texture2D:
+	var p := "res://assets/icons/px/%s.png" % n
+	return load(p) if ResourceLoader.exists(p) else null
+
+
+## TextureRect hiển thị icon pixel (lọc Nearest để giữ nét)
+static func rect(tex: Texture2D, size: float) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = tex
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	t.custom_minimum_size = Vector2(size, size)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return t
+
+
+## Đổi emoji vị / kỹ thuật / fusion trong chữ BBCode thành icon pixel
+static func swap_emoji(text: String, size := 18) -> String:
+	for id in DishDB.FLAVORS:
+		text = text.replace(DishDB.FLAVORS[id].icon, bb(flavor(id), size))
+	for f in DishDB.FUSIONS:
+		text = text.replace(f.icon, bb(flavor(f.a), size - 4) + bb(flavor(f.b), size - 4))
+	for id in ChainCook.TECH:
+		text = text.replace(ChainCook.TECH[id].icon, bb(tech(id), size))
+	text = text.replace("👑", bb(ui("crown"), size))
+	return text
+
+
 ## Chèn icon vào chữ của RichTextLabel (cần bật bbcode): "[img=24x24]res://...svg[/img]"
 static func bb(tex: Texture2D, size := 24) -> String:
 	if tex == null:

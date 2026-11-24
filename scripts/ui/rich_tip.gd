@@ -9,7 +9,7 @@ static var _inst: RichTip
 var _panel: PanelContainer
 var _style: StyleBoxFlat
 var _icon: TextureRect
-var _title: Label
+var _title: RichTextLabel
 var _body: RichTextLabel
 var _owner: Control
 ## kiểm thử ảnh chụp: ghim tooltip tại điểm này thay vì theo chuột
@@ -58,8 +58,13 @@ func _ready() -> void:
 	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	head.add_child(_icon)
-	_title = Label.new()
-	_title.add_theme_font_size_override(&"font_size", 20)
+	_title = RichTextLabel.new()
+	_title.bbcode_enabled = true
+	_title.fit_content = true
+	_title.scroll_active = false
+	_title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_title.add_theme_font_size_override(&"normal_font_size", 20)
 	_title.add_theme_color_override(&"font_outline_color", Color(0.03, 0.02, 0.03))
 	_title.add_theme_constant_override(&"outline_size", 6)
 	_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -81,12 +86,11 @@ func show_tip(owner: Control, d: Dictionary) -> void:
 	_owner = owner
 	var col := Tips.rarity_color(int(d.get("rarity", 0)))
 	_style.border_color = col
-	_title.text = d.get("title", "")
-	_title.add_theme_color_override(&"font_color", col)
+	_title.text = "[color=#%s]%s[/color]" % [col.to_html(false), Icons.swap_emoji(d.get("title", ""), 22)]
 	var tex: Texture2D = d.get("icon", null)
 	_icon.texture = tex
 	_icon.visible = tex != null
-	_body.text = d.get("body", "")
+	_body.text = Icons.swap_emoji(d.get("body", ""), 16)
 	_panel.size = Vector2.ZERO   # co lại theo nội dung mới
 	_panel.visible = true
 	_panel.modulate.a = 0.0

@@ -146,7 +146,7 @@ static func dish_tip(build: RunBuild, id: String) -> Dictionary:
 	if e.level < 2:
 		lines.append("[color=#8a8070]Next: %s[/color]" % colorize(d.desc % int(roundf(float(d.lv[e.level + 1]) *
 				(1.0 / sqrt(e.mult) if d.stat in ["fire_ring_cd", "storm_cd", "heal_every"] else e.mult)))))
-	return {"title": "%s %s" % [d.icon, d.name], "rarity": r, "body": "\n".join(lines)}
+	return {"title": d.name, "icon": Icons.dish(id), "rarity": r, "body": "\n".join(lines)}
 
 
 ## Hiệu ứng thêm khi một bước nấu mang vị (khớp _tech_hit trong horde_test)
@@ -207,7 +207,7 @@ static func chain_step_tip(i: int, step: Dictionary, perf: String, native: bool,
 	else:
 		var gd: Dictionary = g.dish
 		var gf: Dictionary = DishDB.FLAVORS[gd.flavor]
-		lines.append("[b]Attached: %s %s[/b]  [color=#%s]%s %s[/color]" % [gd.icon, gd.name, hex(gf.color), gf.icon, gf.name])
+		lines.append("[b]Attached: %s %s[/b]  [color=#%s]%s %s[/color]" % [Icons.bb(Icons.dish(gd.id), 16), gd.name, hex(gf.color), gf.icon, gf.name])
 		lines.append(colorize(garnish_text(gd, g.v)) + "  [color=#8a8070](on this step)[/color]")
 		lines.append("[color=#ffd27a]✦ Affinity with %s: x1.5[/color]" % ChainCook.CAT_NAMES[t.cat] if g.aff
 				else "[color=#8a8070]No affinity (%s fits %s)[/color]" % [gf.name, ChainCook.CAT_NAMES[DishDB.AFFINITY[gd.flavor]]])

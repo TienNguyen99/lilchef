@@ -1172,7 +1172,7 @@ func _on_dish_picked(dish: Dictionary, plate: int) -> void:
 	if GameState.max_hp > was_hp:
 		GameState.heal(99)
 	var pl: Dictionary = DishDB.PLATES[plate]
-	GameState.say("%s %s (%s)" % [dish.icon, dish.name, DishDB.LEVEL_NAMES[build.level_of(dish.id)]], pl.color)
+	GameState.say("%s (%s)" % [dish.name, DishDB.LEVEL_NAMES[build.level_of(dish.id)]], pl.color)
 
 
 ## Trường phái của dụng cụ đang cầm vào build (chỉ máy của người chơi đó)

@@ -151,7 +151,10 @@ func refresh(build: RunBuild) -> void:
 				continue
 			var lv: int = build.tray[id].level
 			var tip: Dictionary = Tips.dish_tip(build, id)
-			var dl := _label("%s%s" % [d.icon, "★".repeat(lv + 1)], 16, Tips.rarity_color(tip.rarity))
+			var dl := HBoxContainer.new()
+			dl.add_theme_constant_override(&"separation", 0)
+			dl.add_child(Icons.rect(Icons.dish(id), 24))
+			dl.add_child(_label("★".repeat(lv + 1), 12, Tips.rarity_color(tip.rarity)))
 			var did: String = id
 			RichTip.attach(dl, func(): return Tips.dish_tip(build, did))
 			row.add_child(dl)
@@ -206,10 +209,18 @@ func _fill_wheel(build: RunBuild) -> void:
 		var fl: String = DishDB.WHEEL[k]
 		var info: Dictionary = DishDB.FLAVORS[fl]
 		var n: int = fc.get(fl, 0)
-		var l := _label("%s%s" % [info.icon, str(n) if n > 0 else ""], 13, info.color if n > 0 else Color(0.5, 0.5, 0.5))
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		var l := Control.new()
 		l.size = Vector2(34, 30)
+		var fi := Icons.rect(Icons.flavor(fl), 22)
+		fi.size = Vector2(22, 22)
+		fi.position = Vector2(2, 4)
+		fi.modulate = Color.WHITE if n > 0 else Color(0.45, 0.45, 0.45, 0.8)
+		l.add_child(fi)
+		if n > 0:
+			var nl := _label(str(n), 12, info.color)
+			nl.position = Vector2(22, 12)
+			nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			l.add_child(nl)
 		l.position = _wheel_pos(k) - l.size / 2.0
 		var ff: String = fl
 		RichTip.attach(l, func():
@@ -230,15 +241,14 @@ func _fill_wheel(build: RunBuild) -> void:
 		var fid: String = f.id
 		RichTip.attach(hz, func(): return Tips.fusion_tip(build, fid))
 		if fus.has(f.id):
-			var ic := _label(f.icon, 11)
-			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			ic.position = Vector2(-1, -3)
-			hz.add_child(ic)
+			var spark := _label("✦", 14, Color(1, 0.85, 0.4))
+			spark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			spark.position = Vector2(2, -4)
+			hz.add_child(spark)
 		_wheel.add_child(hz)
 	if dom != "":
-		var cr := _label("👑", 18, Color(1, 0.85, 0.3))
+		var cr := Icons.rect(Icons.ui("crown"), 26)
 		cr.size = Vector2(28, 28)
-		cr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		cr.position = Vector2(WHEEL_SIZE, WHEEL_SIZE) / 2.0 - cr.size / 2.0
 		var dd := dom
 		RichTip.attach(cr, func(): return Tips.dominant_tip(dd))

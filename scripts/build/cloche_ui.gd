@@ -185,13 +185,11 @@ func _make_card(i: int, o: Dictionary) -> Control:
 	plate_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
 	plate_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	stage.add_child(plate_lbl)
-	var food := _label(dish.icon, 58)
+	var food := Icons.rect(Icons.dish(dish.id), 72)
 	food.set_anchors_preset(Control.PRESET_FULL_RECT)
-	food.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	stage.add_child(food)
-	var cloche := _label("🛎", 92, Color(0.85, 0.88, 0.95))
+	var cloche := Icons.rect(Icons.ui("cloche"), 110)
 	cloche.set_anchors_preset(Control.PRESET_FULL_RECT)
-	cloche.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	stage.add_child(cloche)
 
 	var info := VBoxContainer.new()
@@ -202,7 +200,7 @@ func _make_card(i: int, o: Dictionary) -> Control:
 	var tag: String = str(dish.course).capitalize()
 	if dish.flavor != "":
 		var f: Dictionary = DishDB.FLAVORS[dish.flavor]
-		tag += "  ·  %s %s" % [f.icon, f.name]
+		tag += "  ·  %s" % f.name
 	info.add_child(_label(tag, 14, DishDB.FLAVORS[dish.flavor].color if dish.flavor != "" else Color(0.75, 0.75, 0.8)))
 	var lv_text: String = ("NEW · " if lv == 0 else "UPGRADE → ") + DishDB.LEVEL_NAMES[lv]
 	info.add_child(_label(lv_text, 14, Color(0.6, 1, 0.6) if lv == 0 else Color(1, 0.85, 0.4)))

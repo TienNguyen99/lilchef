@@ -500,7 +500,7 @@ func _tech_hit(peer: int, origin: Vector2, facing: Vector2, dmg: float, info: Di
 	if mods.get("sig", "") == "umami_stack":
 		var now := Time.get_ticks_msec()
 		var st: Array = _umami.get(peer, [0, 0])
-		st = [mini(st[0] + 1, 5) if now - int(st[1]) < 2000 else 1, now]
+		st = [mini(st[0] + 1, 8 if mods.get("m3", false) else 5) if now - int(st[1]) < 2000 else 1, now]
 		_umami[peer] = st
 		dmg *= 1.0 + 0.06 * st[0]
 	var burn: float = mods.get("burn", 0.0)
@@ -707,6 +707,7 @@ func _mods(step: int) -> Dictionary:
 		"shock_chain": int(build.stat("shock_chain")), "shock_power": build.stat("shock_power"),
 		"blades": int(build.stat("blades")) if step == 3 else 0,
 		"sig": String(build.style.get("sig", "")),
+		"m3": bool(build.style.get("mastered", false)),
 	}
 
 
@@ -746,29 +747,32 @@ func _apply_hit(origin: Vector2, facing: Vector2, radius: float, damage: float, 
 ## Cơ chế riêng của trường phái dụng cụ đang cầm (GameState.STYLES[..].sig). Chủ phòng gọi.
 func _signature(mods: Dictionary, origin: Vector2, facing: Vector2, kills: PackedVector2Array) -> PackedVector2Array:
 	var n0 := kills.size()
+	var m3: bool = mods.get("m3", false)
 	if OS.is_debug_build() and "--sig-log" in OS.get_cmdline_user_args() and mods.get("sig", "") != "":
-		print("SIG %s crit=%s kills=%d" % [mods.sig, mods.get("crit", false), n0])
+		print("SIG %s m3=%s crit=%s kills=%d" % [mods.sig, m3, mods.get("crit", false), n0])
 	match String(mods.get("sig", "")):
 		"crit_blast":
 			if mods.get("crit", false):
 				var bp := origin + facing * 1.3
-				horde.apply_hit(bp, Vector2.ZERO, 2.0, 25.0 * (1.0 + mods.get("boom_power", 0.0) / 100.0), 6.0)
+				horde.apply_hit(bp, Vector2.ZERO, 2.8 if m3 else 2.0,
+						(45.0 if m3 else 25.0) * (1.0 + mods.get("boom_power", 0.0) / 100.0), 6.0)
 				kills.append_array(horde.last_kills)
 				_fx.rpc(&"boom", bp, Vector2.ZERO)
 		"kill_zap":
-			for k in mini(n0, 4):
-				for j in horde.nearest_alive(kills[k], 1, 4.0, PackedInt32Array()):
+			for k in mini(n0, 6 if m3 else 4):
+				for j in horde.nearest_alive(kills[k], 2 if m3 else 1, 4.0, PackedInt32Array()):
 					var tp: Vector2 = horde.pos[j]
 					horde.apply_hit(tp, Vector2.ZERO, 0.4, 12.0 * (1.0 + mods.get("shock_power", 0.0) / 100.0), 0.0)
 					kills.append_array(horde.last_kills)
 					_fx.rpc(&"zap", kills[k], tp)
 		"kill_burn":
-			for k in mini(n0, 2):
-				horde.apply_hit(kills[k], Vector2.ZERO, 1.6, 3.0, 0.5, 8.0 + mods.get("burn", 0.0) * 0.5)
+			for k in mini(n0, 4 if m3 else 2):
+				horde.apply_hit(kills[k], Vector2.ZERO, 2.2 if m3 else 1.6, 3.0, 0.5,
+						(8.0 + mods.get("burn", 0.0) * 0.5) * (1.5 if m3 else 1.0))
 				_fx.rpc(&"ember", kills[k], Vector2.ZERO)
 		"kill_brine":
-			for k in mini(n0, 2):
-				horde.apply_hit(kills[k], Vector2.ZERO, 1.8, 4.0, 2.0, 0.0, 0.5)
+			for k in mini(n0, 4 if m3 else 2):
+				horde.apply_hit(kills[k], Vector2.ZERO, 2.4 if m3 else 1.8, 4.0, 2.0, 0.0, 0.7 if m3 else 0.5)
 				_fx.rpc(&"splash", kills[k], Vector2(1.4, 0))
 	return kills
 
@@ -965,8 +969,9 @@ func _req_skill(kind: StringName, origin: Vector2, value: float, pw: float, sp: 
 func _do_skill(kind: StringName, origin: Vector2, value: float, pw: float, sp: float) -> void:
 	match kind:
 		&"sugar":
-			horde.apply_hit(origin, Vector2.ZERO, 3.5, 20.0 * (1.0 + pw / 100.0), 10.0, 0.0, 0.3)
-			_fx.rpc(&"sugar", origin, Vector2(3.5, 0))
+			var sr := 5.0 if value > 0.0 else 3.5
+			horde.apply_hit(origin, Vector2.ZERO, sr, (35.0 if value > 0.0 else 20.0) * (1.0 + pw / 100.0), 10.0, 0.0, 0.3)
+			_fx.rpc(&"sugar", origin, Vector2(sr, 0))
 		&"ring":
 			horde.apply_hit(origin, Vector2.ZERO, 3.2, 25.0 * (1.0 + pw / 100.0), 7.0, 8.0)
 			_fx.rpc(&"ring", origin, Vector2(3.2, 0))
@@ -1001,7 +1006,8 @@ func _update_build(delta: float) -> void:
 			if GameState.hp < GameState.max_hp:
 				GameState.heal(1)
 			if build.style.get("sig", "") == "sweet_wave" and lp and not lp.get(&"dead"):
-				request_skill(&"sugar", Vector2(lp.global_position.x, lp.global_position.z), 0.0)
+				request_skill(&"sugar", Vector2(lp.global_position.x, lp.global_position.z),
+						1.0 if build.style.get("mastered", false) else 0.0)
 	# đồ uống tự kích hoạt theo nhịp
 	if lp and not lp.get(&"dead"):
 		var p2 := Vector2(lp.global_position.x, lp.global_position.z)

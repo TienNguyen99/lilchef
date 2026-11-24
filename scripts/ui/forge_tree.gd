@@ -101,13 +101,15 @@ func _refresh_styles() -> void:
 			sc.state = ForgeCell.State.LOCKED
 		elif cur == i:
 			sc.state = ForgeCell.State.OWNED
+			sc.mastered = GameState.is_mastered(_selected, i)
 		elif GameState.can_choose_style(_selected, i):
 			sc.state = ForgeCell.State.AVAILABLE
 		else:
 			sc.state = ForgeCell.State.BLOCKED
 		_style_texts[i].text = "[b][color=#%s]%s[/color][/b]  [color=#%s]%s[/color]%s
 [font_size=13]%s[/font_size]" % [
-			f.color.to_html(false), s.name, f.color.lerp(Color.WHITE, 0.4).to_html(false), f.name,
+			f.color.to_html(false), _gear_name(i), f.color.lerp(Color.WHITE, 0.4).to_html(false),
+			"%s · %s" % [s.name, f.name],
 			"  [color=#ffffff]✓ active[/color]" if cur == i else "",
 			s.desc + ("  [color=#ffd27a]★ %s[/color]" % s.sig_desc if s.has("sig_desc") else "")]
 
@@ -125,7 +127,14 @@ func _on_style_unhover(i: int) -> void:
 
 func _on_style_press(i: int) -> void:
 	var sc := _style_cells[i]
-	if GameState.choose_style(_selected, i):
+	if GameState.master_style(_selected, i):
+		sc.scale = Vector2.ONE * 1.5
+		create_tween().tween_property(sc, "scale", Vector2.ONE * 1.08, 0.35).set_trans(Tween.TRANS_BACK)
+		sc.flash()
+		GameState.say("Mastered! %s" % GameState.STYLES[_selected][i].gear3, Color(1, 0.82, 0.48))
+		forged.emit(_selected)
+		refresh()
+	elif GameState.choose_style(_selected, i):
 		sc.scale = Vector2.ONE * 1.35
 		create_tween().tween_property(sc, "scale", Vector2.ONE * 1.08, 0.25).set_trans(Tween.TRANS_BACK)
 		GameState.say("%s: %s style" % [Player.WEAPON_INFO[_selected].name, GameState.STYLES[_selected][i].name],
@@ -139,10 +148,16 @@ func _on_style_press(i: int) -> void:
 			tw.tween_property(sc, "position:x", x + d, 0.04)
 
 
+## Tên đồ rèn của trường phái: T2 khi mới chọn, T3 khi đã tinh thông
+func _gear_name(i: int) -> String:
+	var s: Dictionary = GameState.STYLES[_selected][i]
+	return s.gear3 if GameState.is_mastered(_selected, i) else s.gear
+
+
 func _show_style_tip(i: int) -> void:
 	var s: Dictionary = GameState.STYLES[_selected][i]
 	var f: Dictionary = DishDB.FLAVORS[s.flavor]
-	var t := "[b][color=#%s]%s[/color][/b]   %s flavor" % [f.color.to_html(false), s.name, f.name]
+	var t := "[b][color=#%s]%s[/color][/b]   %s style · %s flavor" % [f.color.to_html(false), _gear_name(i), s.name, f.name]
 	t += "
 " + s.desc
 	if s.has("sig_desc"):
@@ -154,9 +169,14 @@ func _show_style_tip(i: int) -> void:
 	if not GameState.has_weapon(_selected):
 		t += "
 [color=#ff8866]Forge %s first[/color]" % Player.WEAPON_INFO[_selected].name
+	elif cur == i and GameState.is_mastered(_selected, i):
+		t += "\n[color=#ffd27a]★★ Mastered (T3): %s[/color]" % GameState.SIG3_DESC[s.sig]
 	elif cur == i:
-		t += "
-[color=#ffffff]Active[/color]"
+		t += "\n[color=#ffffff]Active (T2)[/color]   [color=#bbaa88]Master into %s: %s[/color]" % [s.gear3, GameState.SIG3_DESC[s.sig]]
+		if GameState.can_master(_selected, i):
+			t += "\n[color=#ffd24d]Click to master: %d forge points[/color]" % GameState.MASTERY_COST
+		else:
+			t += "\n[color=#ff8866]Mastery needs %d forge points[/color]" % GameState.MASTERY_COST
 	elif cur >= 0:
 		t += "
 [color=#ffd24d]Click to switch (free)[/color]"

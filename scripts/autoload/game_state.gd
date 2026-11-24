@@ -57,73 +57,73 @@ const WEAPON_TREE := {
 const STYLES := {
 	"cleaver": [
 		{"name": "Butcher", "flavor": "boom", "desc": "Heavy chops: +20% blast chance, +30% blast damage",
-			"sig": "crit_blast", "sig_desc": "Crits detonate a blast in front",
+			"gear": "Ember Cleaver", "gear3": "Volcano Cleaver", "sig": "crit_blast", "sig_desc": "Crits detonate a blast in front",
 			"stats": {"boom_chance": 20, "boom_power": 30}},
 		{"name": "Julienne", "flavor": "shock", "desc": "Wide cuts: hits zap +1 enemy, +15% slash radius",
-			"sig": "kill_zap", "sig_desc": "Kills arc lightning to a nearby enemy",
+			"gear": "Thunder Cleaver", "gear3": "Stormbutcher", "sig": "kill_zap", "sig_desc": "Kills arc lightning to a nearby enemy",
 			"stats": {"shock_chain": 1, "radius": 15}}],
 	"pan": [
 		{"name": "Iron Wall", "flavor": "umami", "desc": "+12% crit, +10% damage",
-			"sig": "umami_stack", "sig_desc": "Back-to-back steps stack +6% dmg (max +30%)",
+			"gear": "Cast-Iron Wok", "gear3": "Gravity Wok", "sig": "umami_stack", "sig_desc": "Back-to-back steps stack +6% dmg (max +30%)",
 			"stats": {"crit": 12, "power": 10}},
 		{"name": "Wok Hei", "flavor": "spicy", "desc": "Hits ignite for +8 dmg/s",
-			"sig": "kill_burn", "sig_desc": "Kills spread fire to nearby enemies",
+			"gear": "Firework Wok", "gear3": "Supernova Wok", "sig": "kill_burn", "sig_desc": "Kills spread fire to nearby enemies",
 			"stats": {"burn_dps": 8}}],
 	"shaker": [
 		{"name": "Salt Storm", "flavor": "sour", "desc": "Hits slow enemies by 25%",
-			"sig": "kill_brine", "sig_desc": "Kills splash brine that slows the crowd",
+			"gear": "Frost Shaker", "gear3": "Cocktail Tower", "sig": "kill_brine", "sig_desc": "Kills splash brine that slows the crowd",
 			"stats": {"slow_on_hit": 25}},
 		{"name": "Sugar Rush", "flavor": "sweet", "desc": "Heal 1 heart every 60 kills, +10% move speed",
-			"sig": "sweet_wave", "sig_desc": "Each heal tick bursts a sugar shockwave",
+			"gear": "Candy Shaker", "gear3": "Cotton Candy Tower", "sig": "sweet_wave", "sig_desc": "Each heal tick bursts a sugar shockwave",
 			"stats": {"heal_every": 60, "speed": 10}}],
 	"spear": [
 		{"name": "Kebab", "flavor": "umami", "desc": "+15% crit, +5% damage",
-			"sig": "umami_stack", "sig_desc": "Back-to-back steps stack +6% dmg (max +30%)",
+			"gear": "Harpoon Skewer", "gear3": "Leviathan Harpoon", "sig": "umami_stack", "sig_desc": "Back-to-back steps stack +6% dmg (max +30%)",
 			"stats": {"crit": 15, "power": 5}},
 		{"name": "Torch Skewer", "flavor": "spicy", "desc": "+6 burn dmg/s, dodging leaves fire (10 dmg)",
-			"sig": "kill_burn", "sig_desc": "Kills spread fire to nearby enemies",
+			"gear": "Dragon Spit", "gear3": "Phoenix Spit", "sig": "kill_burn", "sig_desc": "Kills spread fire to nearby enemies",
 			"stats": {"burn_dps": 6, "fire_trail": 10}}],
 	"sushi": [
 		{"name": "Omakase", "flavor": "umami", "desc": "+20% damage",
-			"sig": "umami_stack", "sig_desc": "Back-to-back steps stack +6% dmg (max +30%)",
+			"gear": "Abyss Fillet Knife", "gear3": "Master Chef's Blade", "sig": "umami_stack", "sig_desc": "Back-to-back steps stack +6% dmg (max +30%)",
 			"stats": {"power": 20}},
 		{"name": "Flash Cut", "flavor": "shock", "desc": "Hits zap +1 enemy, +40% lightning damage",
-			"sig": "kill_zap", "sig_desc": "Kills arc lightning to a nearby enemy",
+			"gear": "Moonlight Yanagiba", "gear3": "Eclipse Blade", "sig": "kill_zap", "sig_desc": "Kills arc lightning to a nearby enemy",
 			"stats": {"shock_chain": 1, "shock_power": 40}}],
 	"blowtorch": [
 		{"name": "Crème Brûlée", "flavor": "sweet", "desc": "Hits slow 20%, heal 1 heart every 70 kills",
-			"sig": "sweet_wave", "sig_desc": "Each heal tick bursts a sugar shockwave",
+			"gear": "Caramel Torch", "gear3": "Brûlée Master", "sig": "sweet_wave", "sig_desc": "Each heal tick bursts a sugar shockwave",
 			"stats": {"slow_on_hit": 20, "heal_every": 70}},
 		{"name": "Inferno", "flavor": "boom", "desc": "+15% blast chance, +5 burn dmg/s",
-			"sig": "crit_blast", "sig_desc": "Crits detonate a blast in front",
+			"gear": "Napalm Torch", "gear3": "Sunfire Torch", "sig": "crit_blast", "sig_desc": "Crits detonate a blast in front",
 			"stats": {"boom_chance": 15, "burn_dps": 5}}],
 	"ladle": [
 		{"name": "Bone Broth", "flavor": "sweet", "desc": "Heal 1 heart every 50 kills",
-			"sig": "sweet_wave", "sig_desc": "Each heal tick bursts a sugar shockwave",
+			"gear": "Honey Ladle", "gear3": "Royal Jelly Ladle", "sig": "sweet_wave", "sig_desc": "Each heal tick bursts a sugar shockwave",
 			"stats": {"heal_every": 50}},
 		{"name": "Acid Stock", "flavor": "sour", "desc": "Hits slow 30%, +5% damage",
-			"sig": "kill_brine", "sig_desc": "Kills splash brine that slows the crowd",
+			"gear": "Dreamshroom Ladle", "gear3": "Dream Cauldron", "sig": "kill_brine", "sig_desc": "Kills splash brine that slows the crowd",
 			"stats": {"slow_on_hit": 30, "power": 5}}],
 	"pepper_mill": [
 		{"name": "Ghost Pepper", "flavor": "spicy", "desc": "Hits ignite for +10 dmg/s",
-			"sig": "kill_burn", "sig_desc": "Kills spread fire to nearby enemies",
+			"gear": "Reaper Mill", "gear3": "Carolina Grinder", "sig": "kill_burn", "sig_desc": "Kills spread fire to nearby enemies",
 			"stats": {"burn_dps": 10}},
 		{"name": "Lemon Pepper", "flavor": "sour", "desc": "Hits slow 20%, +10% radius",
-			"sig": "kill_brine", "sig_desc": "Kills splash brine that slows the crowd",
+			"gear": "Citrus Mill", "gear3": "Zest Cyclone", "sig": "kill_brine", "sig_desc": "Kills splash brine that slows the crowd",
 			"stats": {"slow_on_hit": 20, "radius": 10}}],
 	"whisk": [
 		{"name": "Meringue", "flavor": "sweet", "desc": "Heal 1 heart every 60 kills, +15% radius",
-			"sig": "sweet_wave", "sig_desc": "Each heal tick bursts a sugar shockwave",
+			"gear": "Cloud Whisk", "gear3": "Pavlova Whisk", "sig": "sweet_wave", "sig_desc": "Each heal tick bursts a sugar shockwave",
 			"stats": {"heal_every": 60, "radius": 15}}, 
 		{"name": "Charged Whip", "flavor": "shock", "desc": "Hits zap +2 enemies",
-			"sig": "kill_zap", "sig_desc": "Kills arc lightning to a nearby enemy",
+			"gear": "Volt Whisk", "gear3": "Tesla Whisk", "sig": "kill_zap", "sig_desc": "Kills arc lightning to a nearby enemy",
 			"stats": {"shock_chain": 2}}],
 	"rolling_pin": [
 		{"name": "Bowling", "flavor": "boom", "desc": "+20% blast chance, +40% blast damage",
-			"sig": "crit_blast", "sig_desc": "Crits detonate a blast in front",
+			"gear": "Strike Pin", "gear3": "Perfect Game Pin", "sig": "crit_blast", "sig_desc": "Crits detonate a blast in front",
 			"stats": {"boom_chance": 20, "boom_power": 40}},
 		{"name": "Dough Wall", "flavor": "umami", "desc": "+10% crit, +15% damage",
-			"sig": "umami_stack", "sig_desc": "Back-to-back steps stack +6% dmg (max +30%)",
+			"gear": "Marble Pin", "gear3": "Fortress Pin", "sig": "umami_stack", "sig_desc": "Back-to-back steps stack +6% dmg (max +30%)",
 			"stats": {"crit": 10, "power": 15}}],
 }
 var meta := {"coins": 150, "buildings": {}, "loadout": ["cleaver", "pan"], "runs": 0, "best_rooms": 0,
@@ -170,6 +170,8 @@ func _maybe_capture() -> void:
 			# thử trường phái không cần mở ở Lò Rèn (không lưu): --style=cleaver:0
 			var sp := a.trim_prefix("--style=").split(":")
 			meta.styles[sp[0]] = int(sp[1])
+			if sp.size() > 2:   # --style=pan:1:m  = đã tinh thông
+				meta["mastery"] = {"%s:%s" % [sp[0], sp[1]]: true}
 		elif a == "--give":
 			add_item(&"blast_cherry", 2)
 			add_item(&"lightning_corn", 2)
@@ -345,6 +347,7 @@ func forge_points() -> int:
 	for w in meta.forged:
 		spent += int(meta.get("forge_paid", {}).get(w, 1))
 	spent += meta.get("styles", {}).size()     # mỗi dụng cụ đã chọn trường phái: 1 điểm
+	spent += meta.get("mastery", {}).size() * MASTERY_COST
 	return building_level("forge") - spent
 
 
@@ -370,10 +373,45 @@ func choose_style(w: String, i: int) -> bool:
 	return true
 
 
-## Trường phái của dụng cụ đang cầm ({} = chưa chọn)
+## Bậc T3: tinh thông trường phái đang chọn (rèn lên đồ T3), mạnh cơ chế ★
+const MASTERY_COST := 2
+## Lời tả bản tinh thông của từng cơ chế ★
+const SIG3_DESC := {
+	"crit_blast": "Bigger blast (+40% radius, x1.8 damage)",
+	"kill_zap": "Each kill arcs to 2 enemies, up to 6 kills per hit",
+	"kill_burn": "Fire spreads from up to 4 kills, wider and +50% burn",
+	"kill_brine": "Brine from up to 4 kills, wider, slows 70%",
+	"sweet_wave": "Huge shockwave (radius 5, +75% damage)",
+	"umami_stack": "Combo stacks up to +48%",
+}
+
+
+func is_mastered(w: String, i: int) -> bool:
+	return meta.get("mastery", {}).has("%s:%d" % [w, i])
+
+
+func can_master(w: String, i: int) -> bool:
+	return has_weapon(w) and style_of(w) == i and not is_mastered(w, i) and forge_points() >= MASTERY_COST
+
+
+func master_style(w: String, i: int) -> bool:
+	if not can_master(w, i):
+		return false
+	var m: Dictionary = meta.get("mastery", {})
+	m["%s:%d" % [w, i]] = true
+	meta.mastery = m
+	save_meta()
+	return true
+
+
+## Trường phái của dụng cụ đang cầm ({} = chưa chọn); có "mastered" nếu đã lên T3
 func active_style(w: String) -> Dictionary:
 	var i := style_of(w)
-	return STYLES[w][i] if i >= 0 and STYLES.has(w) else {}
+	if i < 0 or not STYLES.has(w):
+		return {}
+	var s: Dictionary = STYLES[w][i].duplicate()
+	s.mastered = is_mastered(w, i)
+	return s
 
 
 ## Giá mở: nhánh anh em đã mở rồi thì x2

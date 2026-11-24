@@ -30,6 +30,11 @@ var badge := Color(0, 0, 0, 0):
 	set(v):
 		badge = v
 		queue_redraw()
+## trường phái đã tinh thông (T3): viền vàng đôi + sao
+var mastered := false:
+	set(v):
+		mastered = v
+		queue_redraw()
 var selected := false:
 	set(v):
 		selected = v
@@ -112,6 +117,13 @@ func _draw() -> void:
 		if accent.a > 0.0 and state == State.OWNED:
 			mod = accent
 		draw_texture_rect(_icon, ir, false, mod)
+	if mastered and state == State.OWNED:
+		draw_rect(r.grow(4.0), Color(1, 0.85, 0.45), false, 2.0)
+		var sc := r.position + Vector2(r.size.x - 12, 12)
+		var pts := PackedVector2Array()
+		for q in 10:
+			pts.append(sc + Vector2.from_angle(-PI / 2 + q * PI / 5) * (8.0 if q % 2 == 0 else 3.5))
+		draw_colored_polygon(pts, Color(1, 0.85, 0.45))
 	if badge.a > 0.0:
 		var br := Rect2(r.position + Vector2(6, 6), Vector2(14, 14))
 		draw_rect(br, badge)

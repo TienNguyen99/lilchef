@@ -12,51 +12,58 @@ uniform vec4 color : source_color = vec4(1.0, 0.25, 0.12, 1.0);
 uniform float inner = 0.45;         // vòng khuyên: bán kính trong (0..1)
 uniform float half_angle = 0.6;     // quạt: nửa góc (radian)
 uniform vec2 size = vec2(4.0, 4.0); // kích thước thật (mét) để vạch chéo đều nhau
-uniform float pixel_density = 14.0;
+/** 0 = mịn; > 0 = vẽ kiểu pixel (số pixel trên 1 mét) */
+uniform float pixel_density = 0.0;
+
+// bước mịn (khử răng cưa) thay cho step()
+float aastep(float edge, float x) {
+	float w = max(fwidth(x), 0.0001);
+	return smoothstep(edge - w, edge + w, x);
+}
 
 float stripes(vec2 w) {
-	return step(0.5, fract((w.x + w.y) * 1.4 - TIME * 0.9));
+	float v = fract((w.x + w.y) * 1.4 - TIME * 0.9);
+	float aa = max(fwidth((w.x + w.y) * 1.4), 0.0001);
+	return smoothstep(0.5 - aa, 0.5 + aa, v) * (1.0 - smoothstep(1.0 - aa, 1.0, v));
 }
 
 void fragment() {
-	// lượng tử hoá theo pixel thế giới cho hợp pixel art
-	vec2 uvq = floor(UV * size * pixel_density) / (size * pixel_density);
+	vec2 uvq = UV;
+	if (pixel_density > 0.0) {
+		uvq = floor(UV * size * pixel_density) / (size * pixel_density);
+	}
 	vec2 w = uvq * size;
-	float inside = 0.0;   // 1 = trong vùng
-	float edge_d = 1.0;   // khoảng cách tới viền (mét)
+	float edge_d = 1.0;   // khoảng cách tới viền (mét), âm = ngoài vùng
 	float fill = 0.0;     // 1 = phần đã tô
 
 	if (shape == 2) {
 		// đường thẳng: UV.x = dọc theo chiều dài (từ boss ra), UV.y = bề ngang
-		inside = 1.0;
 		edge_d = min(min(w.y, size.y - w.y), min(w.x, size.x - w.x) * 2.0);
-		fill = step(uvq.x, progress);
+		fill = 1.0 - aastep(progress, uvq.x);
 	} else {
 		vec2 c = (uvq - 0.5) * 2.0;           // -1..1
 		float r = length(c);
 		float R = size.x * 0.5;
-		inside = step(r, 1.0);
 		edge_d = (1.0 - r) * R;
 		if (shape == 1) {
-			inside *= step(inner, r);
 			edge_d = min(edge_d, (r - inner) * R);
 			// khuyên: tô từ ngoài vào trong
-			fill = step(1.0 - (1.0 - inner) * progress, r);
+			fill = aastep(1.0 - (1.0 - inner) * progress, r);
 		} else if (shape == 3) {
 			// quạt mở về phía +x của UV (đầu quạt ở tâm)
 			float a = abs(atan(c.y, c.x));
-			inside *= step(a, half_angle);
 			edge_d = min(edge_d, (half_angle - a) * r * R);
-			fill = step(r, progress);
+			fill = 1.0 - aastep(progress, r);
 		} else {
 			// tròn: tô từ viền vào tâm
-			fill = step(1.0 - progress, r);
+			fill = aastep(1.0 - progress, r);
 		}
 	}
-	if (inside < 0.5) {
+	float inside = aastep(0.0, edge_d);
+	if (inside <= 0.0) {
 		discard;
 	}
-	float rim = 1.0 - smoothstep(0.0, 0.16, edge_d);
+	float rim = 1.0 - smoothstep(0.0, 0.16, max(edge_d, 0.0));
 	float st = stripes(w);
 	vec3 base = color.rgb;
 	float a = 0.16 + 0.10 * st;                 // nền mờ có vạch chéo
@@ -66,9 +73,8 @@ void fragment() {
 	float pulse = 0.75 + 0.25 * sin(TIME * mix(8.0, 26.0, progress));
 	col = mix(col, vec3(1.0, 0.85, 0.7) * 1.6, rim * pulse);
 	a = max(a, rim * 0.95);
-	// mép tô đang chạy: một dải sáng mảnh
 	col = mix(col, vec3(1.0), flash);
 	a = mix(a, 0.9, flash);
 	ALBEDO = col;
-	ALPHA = a * fade;
+	ALPHA = a * fade * inside;
 }

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/run/boss_arena.gd" id="1_6nipq"]
 [ext_resource type="Material" path="res://assets/materials/run/lava_crack.tres" id="2_dktt3"]
 [ext_resource type="PackedScene" path="res://scenes/run/props/burnt_stall.tscn" id="3_go2kq"]
+[ext_resource type="PackedScene" path="res://scenes/run/mechanics/fuse_pits.tscn" id="m_fusepits"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_cl6y0"]
 size = Vector2(9, 9)
@@ -82,3 +83,5 @@ preprocess = 6.0
 visibility_aabb = AABB(-11, -2.5, -8, 22, 5, 16)
 process_material = SubResource("ParticleProcessMaterial_mi3eo")
 draw_pass_1 = SubResource("QuadMesh_1mscg")
+
+[node name="FusePits" parent="." instance=ExtResource("m_fusepits")]

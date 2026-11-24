@@ -293,6 +293,7 @@ window.LILCHEF = (() => {
     ["boss_dash", "Fuse Dash", "Lao Ngòi Nổ", "➖", "Đường thẳng", "Đường thẳng từ boss tới người chơi, boss lao theo, để lại vệt cháy. Lăn né sang ngang."],
     ["boss_fan", "Firework Fan", "Quạt Pháo Hoa", "🔺", "Hình quạt", "Hình quạt phía trước boss. Vòng ra sau lưng boss."],
     ["boss_ring", "Festival Ring", "Vòng Lửa Hội", "🍩", "Vòng khuyên", "Giai đoạn 2: chỉ tâm là an toàn. Chạy vào sát boss."],
+    ["boss_fuse_pits", "Fuse Pits", "Hạt Pháo Ngòi", "🧨", "Hạt + dây ngòi", "Cơ chế riêng: boss nhả 3–4 hạt pháo, dây ngòi nối về boss, đốm lửa chạy về phía boss. Còn ngòi cháy boss chỉ nhận 15% sát thương. Chém vỡ hết hạt: boss 'bị bỏ hạt', đứng yên 5 giây, nhận x2 sát thương. Để lửa chạy tới: Đại Pháo Hoa nổ vòng lớn + boss hồi 8% máu."],
   ];
   for (const [id, name, vi, icon, shape, desc] of skills) {
     add({ id, cat: "skill", name, vi, icon, status: "ingame", desc, tags: ["boss", "cảnh báo", shape], stats: { "Hình cảnh báo": shape, "Boss": "Molten Blast Cherry" }, links: ["boss_molten_cherry"] });

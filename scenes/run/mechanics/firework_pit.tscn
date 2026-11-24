@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/run/mechanics/firework_pit.gd" id="1_pit"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_seed"]
+radius = 0.32
+height = 0.56
+radial_segments = 16
+rings = 8
+
+[sub_resource type="StandardMaterial3D" id="Mat_seed"]
+albedo_color = Color(0.5, 0.13, 0.1, 1)
+roughness = 0.35
+emission_enabled = true
+emission = Color(1, 0.35, 0.1, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_fuse"]
+top_radius = 0.04
+bottom_radius = 0.04
+height = 1.0
+radial_segments = 6
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="Mat_fuse"]
+albedo_color = Color(0.4, 0.25, 0.13, 1)
+emission_enabled = true
+emission = Color(1, 0.45, 0.15, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="SphereMesh" id="SphereMesh_spark"]
+radius = 0.13
+height = 0.26
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="Mat_spark"]
+shading_mode = 0
+albedo_color = Color(1, 0.92, 0.55, 1)
+
+[node name="FireworkPit" type="Node3D"]
+script = ExtResource("1_pit")
+
+[node name="Seed" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+mesh = SubResource("SphereMesh_seed")
+surface_material_override/0 = SubResource("Mat_seed")
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+light_color = Color(1, 0.5, 0.2, 1)
+light_energy = 1.2
+omni_range = 2.2
+
+[node name="Fuse" type="MeshInstance3D" parent="."]
+mesh = SubResource("CylinderMesh_fuse")
+surface_material_override/0 = SubResource("Mat_fuse")
+
+[node name="Spark" type="Node3D" parent="."]
+
+[node name="Ball" type="MeshInstance3D" parent="Spark"]
+mesh = SubResource("SphereMesh_spark")
+surface_material_override/0 = SubResource("Mat_spark")
+
+[node name="Light" type="OmniLight3D" parent="Spark"]
+light_color = Color(1, 0.75, 0.3, 1)
+light_energy = 1.5
+omni_range = 1.8

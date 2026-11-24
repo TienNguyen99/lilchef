@@ -69,6 +69,9 @@ var whip_t := PackedFloat32Array()    # Đánh Bông (Phới Lồng): lơ lửng
 var car_t := PackedFloat32Array()     # Cháy Cạnh (Đèn Khò): đòn nặng làm vỏ đường vỡ tung
 var pep_n := PackedByteArray()        # Rắc Tiêu (Cối Xay Tiêu): số tầng 0..4, đủ 5 thì hắt xì
 var sneeze_t := PackedFloat32Array()  # đang hắt xì: khựng lại
+## Boss: con nào là boss + hệ số sát thương nó nhận (cơ chế boss đổi: có giáp / bị lộ yếu điểm)
+var boss_idx := -1
+var boss_dmg_mult := 1.0
 ## Hiệu ứng dây chuyền chờ xử lý (chủ phòng): [loại, vị trí, sức mạnh]. 0 vỡ vỏ đường, 1 va chạm, 2 hắt xì
 var _pending: Array = []
 ## Sự kiện để horde_test vẽ hiệu ứng: [loại, vị trí]
@@ -420,6 +423,8 @@ func clear_all() -> void:
 		skew_owner[j] = 0
 	_pending.clear()
 	fx_events.clear()
+	boss_idx = -1
+	boss_dmg_mult = 1.0
 	high = 0
 	alive_count = 0
 
@@ -556,6 +561,8 @@ func max_hp_of(i: int) -> float:
 func _damage(i: int, damage: float, knock_v: Vector2, burn := 0.0, slow := 0.0) -> void:
 	if mark_t[i] > 0.0:
 		damage *= 1.3
+	if i == boss_idx:
+		damage *= boss_dmg_mult
 	if skew_owner[i] != 0:
 		knock_v = Vector2.ZERO  # đang nằm trên que: không bị hất văng
 	hp[i] -= damage

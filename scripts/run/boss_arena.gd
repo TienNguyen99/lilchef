@@ -41,6 +41,15 @@ func _ready() -> void:
 		lt.tween_property(lan, "rotation:z", -0.25, t).set_trans(Tween.TRANS_SINE)
 
 
+## Các cơ chế boss đang gắn (node con kiểu BossMechanic, vd. FusePits).
+func mechanics() -> Array[BossMechanic]:
+	var out: Array[BossMechanic] = []
+	for c in get_children():
+		if c is BossMechanic:
+			out.append(c)
+	return out
+
+
 ## Boss nổi giận: vết nứt đỏ gắt hơn.
 func enrage() -> void:
 	(_crack.material_override as ShaderMaterial).set_shader_parameter("glow", enraged_glow)

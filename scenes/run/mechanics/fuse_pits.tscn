@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/run/mechanics/fuse_pits.gd" id="1_fp"]
+[ext_resource type="PackedScene" path="res://scenes/run/mechanics/firework_pit.tscn" id="2_pit"]
+
+[node name="FusePits" type="Node3D"]
+script = ExtResource("1_fp")
+pit_scene = ExtResource("2_pit")
+
+[node name="ShellLight" type="OmniLight3D" parent="."]
+visible = false
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 1.6
+omni_range = 4.0

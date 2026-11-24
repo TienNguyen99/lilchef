@@ -202,6 +202,13 @@ func _neighbor(idx: int, dir: int) -> int:
 func begin() -> void:
 	generate(randi())
 	_enter_room.rpc(_map_data(), 0, -1)
+	multiplayer.peer_connected.connect(_on_peer_joined)
+
+
+## Người chơi vào muộn: gửi bản đồ + khu đang đứng cho riêng máy đó.
+func _on_peer_joined(id: int) -> void:
+	if cur >= 0:
+		_enter_room.rpc_id(id, _map_data(), cur, -1)
 
 
 # =================================================================== VÀO PHÒNG
@@ -331,6 +338,8 @@ func _host_fight(delta: float) -> void:
 			_boss = ids[0]
 			_boss_max = horde.hp[_boss]
 			_boss_ui.rpc(true, 1.0)
+			for m in _mechanics():
+				m.begin(self, _boss, _boss_max)
 			_say.rpc("👑 THE MOLTEN BLAST CHERRY AWAKENS!", Color(1, 0.4, 0.3))
 		_wave_t = 14.0
 		_grace = 1.0
@@ -350,6 +359,8 @@ func _boss_ai(delta: float) -> void:
 			if horde.state[i] == 1:
 				horde.hit_one(i, 99999.0)
 		_boss_ui.rpc(false, 0.0)
+		for m in _mechanics():
+			m.end()
 		_boss = -1
 		_room_cleared_host(cur)
 		return
@@ -362,6 +373,11 @@ func _boss_ai(delta: float) -> void:
 	if _boss_phase == 1 and horde.hp[_boss] < _boss_max * 0.5:
 		_boss_phase = 2
 		_boss_enrage.rpc()
+	# cơ chế riêng của boss (node con của sân boss)
+	var blocked := false
+	for m in _mechanics():
+		m.host_tick(delta)
+		blocked = blocked or m.blocks_skills()
 	if _dash_t >= 0.0:
 		_dash_t -= delta
 		var k := clampf(1.0 - _dash_t / 0.35, 0.0, 1.0)
@@ -369,7 +385,7 @@ func _boss_ai(delta: float) -> void:
 		if _dash_t < 0.0:
 			_boss_hit_line(_dash_from, _dash_to, 1.1)
 			_impact.rpc(_dash_to, 2.0, 3)
-	else:
+	elif not blocked:
 		_boss_cd -= delta
 		if _boss_cd <= 0.0:
 			_boss_cast()
@@ -545,10 +561,12 @@ func _boss_enrage() -> void:
 ## Rời sân boss thì trả lại màu bình thường của vùng.
 func _boss_arena(on: bool) -> void:
 	if _arena:
+		hg.remove_child(_arena)
 		_arena.queue_free()
 		_arena = null
 	if on and region.boss_arena:
 		_arena = region.boss_arena.instantiate()
+		_arena.name = &"BossArena"   # cùng tên trên mọi máy (cơ chế boss gửi tin qua mạng theo đường dẫn node)
 		hg.add_child(_arena)
 	var a := _arena
 	if _sky_mat and _mood.has("top"):
@@ -963,7 +981,14 @@ func _build_ingredient_tree(kind: String, golden: bool) -> IngredientTree:
 
 
 ## Chủ phòng: đòn chém trúng cây nguyên liệu gần điểm đánh.
+## Cơ chế boss đang gắn trong sân boss.
+func _mechanics() -> Array[BossMechanic]:
+	return _arena.mechanics() if _arena and _boss >= 0 else [] as Array[BossMechanic]
+
+
 func hit_trees(origin: Vector2, radius: float) -> void:
+	for m in _mechanics():
+		m.on_player_hit(origin, radius)
 	for i in _trees.size():
 		var tr: Dictionary = _trees[i]
 		if not tr.alive or tr.pos.distance_to(origin) > radius + 0.8:

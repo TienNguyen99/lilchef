@@ -149,7 +149,7 @@ func _refresh_inventory() -> void:
 		h.add_child(_label("x%d" % GameState.count(id), 22))
 		RichTip.attach(h, func(): return Tips.ingredient_tip(data, GameState.count(data.id)))
 		if id == GameState.ingredients.keys()[0] and "--tip-test=inv" in OS.get_cmdline_user_args():
-			var hw := weakref(h)
+			var hw: WeakRef = weakref(h)
 			get_tree().create_timer(4.5).timeout.connect(func():
 				var hn: Control = hw.get_ref()
 				if hn:

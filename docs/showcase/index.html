@@ -224,6 +224,7 @@ footer { border-top: 1px solid var(--line); padding: 30px 0 50px; color: var(--m
   <a class="l" href="#loop">Gameplay</a>
   <a class="l" href="#combo">Combo</a>
   <a class="l" href="#world">Vùng đất</a>
+  <a class="l" href="#story">Cốt truyện</a>
   <a class="l" href="#db">Dữ liệu</a>
   <button id="themeBtn" type="button">☀ Sáng</button>
 </div></nav>
@@ -235,7 +236,7 @@ footer { border-top: 1px solid var(--line); padding: 30px 0 50px; color: var(--m
     <p class="lead">Bạn là <b>đầu bếp thợ săn</b> đi khắp thế giới tìm những thực đơn thất lạc. Chém hàng trăm quái nguyên liệu,
       rồi <b>nấu chính chiến lợi phẩm</b> thành món ăn để mạnh lên.</p>
     <div class="chips">
-      <span class="tag">🔪 6 dụng cụ bếp</span><span class="tag">⚡ 12 Món Chớp Nhoáng</span>
+      <span class="tag">🔪 10 dụng cụ bếp</span><span class="tag">⚡ 24 Món Chớp Nhoáng</span><span class="tag">⚠ Nguyên liệu nguy hiểm</span>
       <span class="tag">🌳 Cây nguyên liệu</span><span class="tag">🏠 Làng xây dựng</span>
     </div>
     <div class="stats" id="heroStats"></div>
@@ -313,6 +314,17 @@ footer { border-top: 1px solid var(--line); padding: 30px 0 50px; color: var(--m
   </div>
   <h3 style="margin:40px 0 12px">Cây Món vùng 1</h3>
   <div class="tiers" id="tiers"></div>
+</div></section>
+
+<section id="story"><div class="wrap">
+  <h2>Cốt truyện: Kẻ Nuốt Vị</h2>
+  <p class="sub">Một cơn đói không đáy xé nát Sổ Thực Đơn Gốc và nuốt vị của cả thế giới. Nơi nào mất trang, nguyên liệu nổi điên thành quái
+    và đất đai nhạt màu như món ăn mất muối. Lil, phụ bếp nhỏ nhất làng, lên đường tìm lại từng trang và sư phụ mất tích.</p>
+  <div class="cards3" id="cast"></div>
+  <h3 style="margin:34px 0 12px">Sáu vùng đất, sáu trang sổ</h3>
+  <div class="loop" id="regions"></div>
+  <p class="sub" style="margin-top:22px">Trận cuối không thắng bằng dao: cả đội phải nấu <b>Đại Tiệc</b> giữa trận và đút cho Kẻ Nuốt Vị ăn tới khi nó no.
+    Đầu bếp không đánh bại cơn đói bằng dao, mà bằng một bữa ăn ngon.</p>
 </div></section>
 
 <section id="db"><div class="wrap">
@@ -413,6 +425,14 @@ footer { border-top: 1px solid var(--line); padding: 30px 0 50px; color: var(--m
   $("#tiers").innerHTML = Object.entries(tiers).map(([t, label]) => `<div class="tier"><h4>${label}</h4>${
     items.filter((i) => i.cat === "dish" && i.tier === t).map((d) => `<button class="dchip" data-id="${d.id}"><span>${d.icon}</span>${esc(d.name)}</button>`).join("")}</div>`).join("");
   $("#tiers").onclick = (e) => { const b = e.target.closest(".dchip"); if (b) openItem(b.dataset.id); };
+
+  // ── story ──
+  const castIds = ["lil", "old_salt", "granny_pot", "sizzle", "peppercat", "tastebane"];
+  $("#cast").innerHTML = castIds.map((id) => byId[id]).map((c) => `<button class="pillar" data-id="${c.id}" style="--c:var(--dream);text-align:left;cursor:pointer;font:inherit;color:inherit">
+    <div class="big">${c.icon}</div><h3>${esc(c.vi)} <small style="color:var(--muted);font-weight:500">· ${esc(c.name)}</small></h3><p>${esc(c.desc)}</p></button>`).join("");
+  $("#regions").innerHTML = items.filter((i) => i.id.startsWith("region_")).map((r, n) => `<button class="step" data-id="${r.id}" style="text-align:left;cursor:pointer;font:inherit;color:inherit">
+    <div class="n">0${n + 1}</div><h4>${r.icon} ${esc(r.vi)}</h4><p>Boss: ${esc(r.stats["Boss"])}<br>${esc(r.stats["Khi lấy lại"])}</p></button>`).join("");
+  for (const sel of ["#cast", "#regions"]) $(sel).onclick = (e) => { const b = e.target.closest("[data-id]"); if (b) openItem(b.dataset.id); };
 
   // ── database ──
   const state = { q: "", cat: "all", status: "all", sort: "cat" };

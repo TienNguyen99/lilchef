@@ -211,3 +211,119 @@ static func damage_number(parent: Node, pos: Vector3, text: String, color := Col
 			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	tw.tween_property(l, "modulate:a", 0.0, 0.3).set_delay(0.45)
 	tw.chain().tween_callback(l.queue_free)
+
+
+# ------------------------------------------------------------------ cảnh báo + phá hoại
+const TELEGRAPH_SHADER := preload("res://shaders/telegraph.gdshader")
+const SCORCH_SHADER := preload("res://shaders/scorch.gdshader")
+enum Tele { CIRCLE, DONUT, LINE, CONE }
+static var _debris_mat: StandardMaterial3D
+static var _scorch_n := 0
+static var _debris_n := 0
+const MAX_SCORCH := 28
+const MAX_DEBRIS := 90
+static var _debris_mesh: BoxMesh
+
+
+## Cảnh báo kỹ năng quái trên mặt đất. Phần tô lan dần trong `duration` giây, kín thì chớp trắng
+## rồi tắt. shape: Tele.CIRCLE / DONUT (size.x = đường kính) · LINE (size = dài × rộng, bắt đầu
+## tại pos, chạy theo dir) · CONE (size.x = bán kính × 2, mở theo dir).
+static func telegraph(parent: Node, shape: int, pos: Vector3, size: Vector2, dir := Vector2.RIGHT,
+		duration := 1.0, inner := 0.45, half_angle := 0.6) -> MeshInstance3D:
+	var mi := _plane(size, TELEGRAPH_SHADER)
+	var mat: ShaderMaterial = mi.material_override
+	mat.set_shader_parameter("shape", shape)
+	mat.set_shader_parameter("size", size)
+	mat.set_shader_parameter("inner", inner)
+	mat.set_shader_parameter("half_angle", half_angle)
+	parent.add_child(mi)
+	var d := dir.normalized() if dir.length() > 0.01 else Vector2.RIGHT
+	mi.rotation.y = atan2(-d.y, d.x)
+	var center := pos
+	if shape == Tele.LINE:
+		center = pos + Vector3(d.x, 0, d.y) * size.x * 0.5
+	mi.global_position = Vector3(center.x, 0.035, center.z)
+	var tw := mi.create_tween()
+	tw.tween_method(func(v: float): mat.set_shader_parameter("progress", v), 0.0, 1.0, duration)
+	tw.tween_method(func(v: float): mat.set_shader_parameter("flash", v), 1.0, 0.0, 0.18)
+	tw.tween_method(func(v: float): mat.set_shader_parameter("fade", v), 1.0, 0.0, 0.15)
+	tw.tween_callback(mi.queue_free)
+	return mi
+
+
+## Vết phá hoại: đất cháy sém + vết nứt phát sáng, nguội dần rồi tan biến sau `life` giây.
+static func scorch(parent: Node, pos: Vector3, radius := 2.0, glow := Color(1.0, 0.45, 0.12),
+		life := 5.0) -> void:
+	if _scorch_n >= MAX_SCORCH:
+		return
+	_scorch_n += 1
+	var mi := _plane(Vector2(radius * 2.0, radius * 2.0), SCORCH_SHADER)
+	mi.tree_exited.connect(func(): _scorch_n -= 1)
+	var mat: ShaderMaterial = mi.material_override
+	mat.set_shader_parameter("glow", glow)
+	mat.set_shader_parameter("seed", randf() * 100.0)
+	mat.set_shader_parameter("cracks", float(randi_range(6, 10)))
+	mat.set_shader_parameter("radius_m", radius)
+	parent.add_child(mi)
+	mi.rotation.y = randf() * TAU
+	mi.global_position = Vector3(pos.x, 0.02 + randf() * 0.01, pos.z)
+	var tw := mi.create_tween()
+	tw.tween_method(func(v: float): mat.set_shader_parameter("heat", v), 1.0, 0.0, life * 0.55) \
+			.set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(v: float): mat.set_shader_parameter("fade", v), 1.0, 0.0, life * 0.45)
+	tw.tween_callback(mi.queue_free)
+
+
+## Đất đá văng tung lên theo đường cong, rơi xuống nảy nhẹ rồi thu nhỏ biến mất.
+static func debris(parent: Node, pos: Vector3, count := 8, spread := 2.5, col := Color(0.32, 0.24, 0.17)) -> void:
+	if _debris_mesh == null:
+		_debris_mesh = BoxMesh.new()
+		_debris_mesh.size = Vector3(0.16, 0.12, 0.14)
+		_debris_mat = StandardMaterial3D.new()
+		_debris_mat.vertex_color_use_as_albedo = false
+		_debris_mat.roughness = 1.0
+	count = mini(count, MAX_DEBRIS - _debris_n)
+	for k in count:
+		_debris_n += 1
+		var mi := MeshInstance3D.new()
+		mi.tree_exited.connect(func(): _debris_n -= 1)
+		mi.mesh = _debris_mesh
+		var m := _debris_mat
+		if not col.is_equal_approx(Color(0.32, 0.24, 0.17)):
+			m = _debris_mat.duplicate()
+			m.albedo_color = col
+		else:
+			m.albedo_color = col
+		mi.material_override = m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		parent.add_child(mi)
+		var s := randf_range(0.6, 1.6)
+		mi.scale = Vector3.ONE * s
+		var a := randf() * TAU
+		var dist := randf_range(0.4, 1.0) * spread
+		var start := pos + Vector3(0, 0.2, 0)
+		var end := pos + Vector3(cos(a) * dist, 0.06, sin(a) * dist)
+		var h := randf_range(1.0, 2.4)
+		var t := randf_range(0.45, 0.75)
+		var spin := Vector3(randf_range(-12, 12), randf_range(-12, 12), randf_range(-12, 12))
+		mi.global_position = start
+		var tw := mi.create_tween()
+		tw.tween_method(func(v: float):
+			if not is_instance_valid(mi):
+				return
+			mi.global_position = start.lerp(end, v) + Vector3.UP * (4.0 * h * v * (1.0 - v))
+			mi.rotation = spin * v, 0.0, 1.0, t)
+		tw.tween_property(mi, "position:y", 0.14, 0.08).as_relative()
+		tw.tween_property(mi, "position:y", -0.14, 0.1).as_relative()
+		tw.tween_property(mi, "scale", Vector3.ZERO, 0.6).set_delay(randf_range(0.8, 1.6))
+		tw.tween_callback(mi.queue_free)
+
+
+## Đòn mạnh "phá hoại" mặt đất: nổ + vết nứt cháy + đất đá văng + rung màn hình.
+static func ground_impact(parent: Node, pos: Vector3, radius := 2.2, glow := Color(1.0, 0.45, 0.12),
+		shake := 0.4) -> void:
+	scorch(parent, pos, radius * 0.95, glow, 5.5)
+	debris(parent, pos, int(clamp(radius * 4.0, 5.0, 14.0)), radius * 1.1)
+	sparks(parent, pos + Vector3.UP * 0.3, Color(0.42, 0.33, 0.24), 14, 3.0, 1.0, true)
+	if shake > 0.0 and parent.is_inside_tree():
+		parent.get_tree().call_group(&"camera_rig", &"shake", shake)

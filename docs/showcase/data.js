@@ -203,6 +203,130 @@ window.LILCHEF = (() => {
       tags: ["rèn", base, tier], stats: { "Họ": base, "Bậc": tier, "Rèn bằng": forge }, links: [base] });
   }
 
+  // ── 4 họ vũ khí mới (thiết kế) ────────────────────────────────
+  const weapons2 = [
+    ["rolling_pin", "Rolling Pin", "Cán Bột", "🥖", "Giữ chuột lăn cán bột như xe lu, quái dính thành cục bột to dần (tối đa 12). Thả ra: Cán Mỏng. Phím phụ ném cục bột như bowling.", ["chop", "toss"], "flattened", ["skewered", "whipped"], "Lò Rèn cấp 4 · trang thực đơn Rừng Pháo Hoa"],
+    ["whisk", "Whisk", "Phới Lồng", "🥚", "Giữ chuột và xoay vòng tròn: mỗi vòng một nấc gió, đủ 3 nấc thành lốc xoáy bọt kem đi theo người. Phím phụ thả lốc làm bẫy.", ["toss", "season"], "whipped", ["soaked", "peppered"], "trang thực đơn Vực San Hô"],
+    ["blowtorch", "Blowtorch", "Đèn Khò", "🔥", "Giữ chuột phun tia lửa liền mạch, thả đúng vạch vàng thì Khò Bùng. Đầy quá thì quá nhiệt, tắt 1,5 giây.", ["sear", "flambe"], "caramelized", ["marinated", "flattened"], "trang thực đơn Núi Lò Rèn"],
+    ["pepper_mill", "Pepper Mill", "Cối Xay Tiêu", "🌶", "Giữ chuột quay cối, càng quay càng bắn nhanh như súng máy. Lăn chuột đổi xay thô / xay mịn. Phím phụ úp cối xả mây tiêu.", ["season", "slice"], "peppered", ["marked", "caramelized"], "Lò Rèn cấp 5 · trang thực đơn Đồng Cỏ Giông"],
+  ];
+  for (const [id, name, vi, icon, desc, natives, leaves, triggers, unlock] of weapons2) {
+    add({ id, cat: "weapon", name, vi, icon, status: "design", desc, tags: ["vũ khí", "mới", ...natives],
+      stats: { "Mở khoá": unlock, "Để lại": leaves, "Kích nổ": triggers.join(", ") }, links: [...natives, leaves, ...triggers] });
+  }
+  const states2 = [
+    ["flattened", "Flattened", "Cán Dẹt", "🥞", "rolling_pin", "Quái dẹt lép như bánh, bị đánh thì trượt đi như đĩa khúc côn cầu, va vào quái khác."],
+    ["whipped", "Whipped", "Đánh Bông", "☁", "whisk", "Quái bọc bọt kem lơ lửng trên không 2 giây, rơi chậm."],
+    ["caramelized", "Caramelized", "Cháy Cạnh", "🍮", "blowtorch", "Lớp đường cháy giòn; đòn nặng tiếp theo làm vỏ vỡ tung thành mảnh."],
+    ["peppered", "Peppered", "Rắc Tiêu", "🧂", "pepper_mill", "Mỗi hạt +1 tầng, đủ 5 tầng thì quái hắt xì: khựng lại, văng quái xung quanh."],
+  ];
+  for (const [id, name, vi, icon, by, desc] of states2) {
+    add({ id, cat: "state", name, vi, icon, status: "design", desc, tags: ["trạng thái", "mới"], stats: { "Do ai để lại": by }, links: [by] });
+  }
+  const flash2 = [
+    ["fallen_souffle", "Fallen Soufflé", "Soufflé Sập", "🎂", "whipped", "rolling_pin", "Ép quái lơ lửng thành quả cầu bột đặc, lăn đi đè bẹp mọi thứ."],
+    ["pressed_kebab", "Pressed Kebab", "Xiên Ép Dẹt", "🥏", "skewered", "rolling_pin", "Cán dẹt cả xâu thành đĩa lưỡi dao, bay ra rồi quay về như boomerang."],
+    ["pepper_cyclone", "Pepper Cyclone", "Bão Tiêu", "🌪", "peppered", "whisk", "Lốc xoáy hút bụi tiêu, mọi con trong lốc hắt xì liên tục."],
+    ["bisque_foam", "Bisque Foam", "Bọt Súp Kem", "🫧", "soaked", "whisk", "Nước dùng thành bọt dính: quái kẹt cứng, đồng đội trượt nhanh gấp đôi."],
+    ["firecracker_crepe", "Firecracker Crêpe", "Bánh Crêpe Pháo", "🧨", "flattened", "blowtorch", "Quái dẹt bị khò giòn, cuộn tròn rồi nổ lần lượt như dây pháo."],
+    ["blue_flame_brulee", "Blue Flame Brûlée", "Lửa Xanh Brûlée", "🔵", "marinated", "blowtorch", "Rượu bắt lửa xanh thành cột lửa chạy theo tia khò, lan sang mọi vệt rượu."],
+    ["peppered_brittle", "Peppered Brittle", "Kẹo Tiêu Vỡ", "💎", "caramelized", "pepper_mill", "Hạt tiêu bắn vỡ lớp đường, mảnh kẹo văng thành mưa đạn."],
+    ["seeking_pepper", "Seeking Pepper", "Tiêu Nhắm", "🎯", "marked", "pepper_mill", "Mỗi hạt tiêu tự bay vào dấu thớ gần nhất, chí mạng chắc chắn."],
+    ["pancake_flip", "Pancake Flip", "Lật Bánh Kếp", "🥞", "flattened", "pan", "Chảo hất quái dẹt lên cao, rơi xuống đè quái khác, choáng diện rộng."],
+    ["cotton_candy_skewer", "Cotton Candy Skewer", "Xiên Kẹo Bông", "🍭", "whipped", "spear", "Xiên quái lơ lửng (tối đa 12), quay cả xâu như chuỳ gai quanh người."],
+    ["sneeze_slice", "Sneeze Slice", "Hắt Xì Lọc Thịt", "🤧", "peppered", "sushi", "Quái đang hắt xì lộ điểm yếu: nhát chém sau tự động PERFECT."],
+    ["brulee_crack", "Brûlée Crack", "Đập Vỏ Kẹo", "🔨", "caramelized", "cleaver", "Đập vỡ vỏ đường: sát thương lớn + vùng đường chảy làm quái dính chậm."],
+  ];
+  const owner2 = Object.fromEntries([...states, ...states2].map((x) => [x[0], x[4]]));
+  for (const [id, name, vi, icon, st, trig, desc] of flash2) {
+    add({ id, cat: "flash", name, vi, icon, status: "design", desc, tags: ["combo", "mới", owner2[st], trig],
+      stats: { "Trạng thái": st, "Để lại bởi": owner2[st], "Kích nổ bằng": trig }, links: [st, owner2[st], trig] });
+  }
+
+  // ── Phối hợp nhiều người (Bàn Tiệc) ───────────────────────────
+  const coop = [
+    ["layered_dish", "Layered Dish", "Món Ba Tầng", "🍰", "Quái mang 2 trạng thái của 2 người, người thứ ba kích nổ: nổ cả hai Món Chớp Nhoáng, tầm x1.5."],
+    ["plated", "Plated & Clear", "Đã Bày Đĩa · Dọn Món", "🍽", "Quái sống sót sau Món Chớp Nhoáng có vòng đĩa trắng 3 giây. Đồng đội khác đánh trúng: kết liễu miễn phí, hồi 1 tim cho người nấu."],
+    ["rush_hour", "Rush Hour", "Giờ Cao Điểm", "⏱", "Thanh Bàn Tiệc đủ 5 nấc: 8 giây mọi đòn để lại cả trạng thái dụng cụ phụ, Món Chớp Nhoáng không tốn thời gian hồi."],
+    ["toss_catch", "Toss & Catch", "Tung Hứng", "🤹", "Đòn Đôi: một người hất cả bầy lên trời, người kia bắt trên không, cả bầy nhận trạng thái của người bắt."],
+    ["bottle_pass", "Bottle Pass", "Chuyền Chai", "🍾", "Đòn Đôi: ném chai cho đồng đội đập vỡ vào bầy, chai mang thêm trạng thái của người đập."],
+    ["shared_pot", "Shared Pot", "Nồi Lẩu Chung", "🍲", "Đòn Đôi: hai vũng nước dùng nhập làm một, sôi thành nồi lẩu khổng lồ 6 giây."],
+    ["long_board", "Long Board", "Bàn Thái Dài", "🔪", "Đòn Đôi: cán bột cán phẳng một dải dài, người kia lướt thái dọc dải, chí mạng cả hàng."],
+  ];
+  for (const [id, name, vi, icon, desc] of coop) {
+    add({ id, cat: "coop", name, vi, icon, status: "design", desc, tags: ["co-op", "bàn tiệc"] });
+  }
+
+  // ── Nguyên liệu nguy hiểm vùng 2–3 ───────────────────────────
+  const ings2 = [
+    ["bubble_urchin", "Bubble Urchin", "Nhím Biển Bong Bóng", "coral_abyss", "Umami", 3, "Phồng lên khi bị chạm, nổ gai ra 8 hướng."],
+    ["acid_lime", "Acid Lime", "Chanh Axit", "coral_abyss", "Chua", 3, "Vắt nhầm thì axit ăn mòn giáp, tẩm vào dao thì phá giáp quái."],
+    ["lantern_squid", "Lantern Squid", "Mực Đèn Lồng", "coral_abyss", "Umami", 2, "Phun mực đen che màn hình; mực phát sáng dẫn đường dưới đáy vực."],
+    ["abyss_tentacle", "Abyss Tentacle", "Xúc Tu Vực Thẳm", "coral_abyss", "Umami", 5, "Bị chém đứt vẫn quẫy, quấn chân người nhặt."],
+    ["gale_wheat", "Gale Wheat", "Lúa Mì Gió Lốc", "stormgrass", "Ngọt", 2, "Gặt xong bông lúa bay theo gió, phải đuổi theo."],
+    ["static_mint", "Static Mint", "Bạc Hà Tĩnh Điện", "stormgrass", "Điện", 3, "Lá dính vào người tích điện, chạm đồng đội là giật."],
+    ["thunderbird_egg", "Thunderbird Egg", "Trứng Chim Sấm", "stormgrass", "Điện", 4, "Chim mẹ đuổi theo, gọi sét xuống chỗ người cầm trứng."],
+    ["storm_bison_loin", "Storm Bison Loin", "Thăn Bò Bão", "stormgrass", "Cay", 5, "Bò lao thẳng tạo lốc xoáy, phải bắt sống bằng 3 dây."],
+  ];
+  for (const [id, name, vi, region, flavor, danger, desc] of ings2) {
+    add({ id, cat: "ingredient", name, vi, icon: "⚠", status: "design", region, desc, tags: ["nguyên liệu", "nguy hiểm", flavor],
+      stats: { "Vị": flavor, "Độ bất ổn": "★".repeat(danger) + "☆".repeat(5 - danger), "Vùng": region === "coral_abyss" ? "Vực Sâu San Hô" : "Đồng Cỏ Giông Bão" } });
+  }
+  // thói xấu khi mang trong giỏ (Hàng Nguy Hiểm)
+  const bagHazard = {
+    blast_cherry: "Ngoài đất: ngòi cháy 3 giây rồi nổ. Trong giỏ: bị đánh trúng thì 15% một quả nổ quanh người.",
+    lightning_corn: "Ngoài đất: phóng điện vào quái gần nhất mỗi giây, 8 giây thì xì hết. Trong giỏ: chạy nhiều thì tích điện, giật cả đồng đội đứng sát.",
+    dragon_chili: "Mang ≥ 3 quả: Cay Xé, chạy nhanh +15% nhưng mất ½ tim mỗi 20 giây.",
+    lullaby_shroom: "Lăn né liên tục 3 lần thì ngáp, khựng 0,5 giây.",
+    weeping_onion: "Chạy nhanh thì khóc to, kéo quái cả khu.",
+    ironshell_egg: "Sau 90 giây nở: ấp kịp ở lửa trại ra thú cưng, không thì ra quái tinh anh.",
+    stinger_honey: "Thu hút đàn ong bám theo, đánh cả bạn lẫn quái.",
+    magma_beef: "Phải nấu trong 2 khu, quá hạn thành Cháy Khét.",
+  };
+  for (const it of items) if (bagHazard[it.id]) { it.stats["Hàng nguy hiểm"] = bagHazard[it.id]; it.tags.push("nguy hiểm"); }
+  for (const it of items) if (it.id === "blast_cherry" || it.id === "lightning_corn") it.stats["Trong bản thử"] = "đã có: nằm dưới đất là nổ / phóng điện";
+
+  // ── Chiêu boss (cảnh báo trên đất) ───────────────────────────
+  const skills = [
+    ["boss_slam", "Ground Slam", "Dậm Đất", "⭕", "Vòng tròn", "Vòng lớn dưới chân boss, phần tô lan từ viền vào tâm. Chạy ra ngoài vòng."],
+    ["boss_barrage", "Cherry Barrage", "Mưa Bom Anh Đào", "💣", "Nhiều vòng nhỏ", "5–7 vòng nhỏ rơi vào chỗ người chơi đang đứng, nổ lần lượt. Đổi chỗ liên tục."],
+    ["boss_dash", "Fuse Dash", "Lao Ngòi Nổ", "➖", "Đường thẳng", "Đường thẳng từ boss tới người chơi, boss lao theo, để lại vệt cháy. Lăn né sang ngang."],
+    ["boss_fan", "Firework Fan", "Quạt Pháo Hoa", "🔺", "Hình quạt", "Hình quạt phía trước boss. Vòng ra sau lưng boss."],
+    ["boss_ring", "Festival Ring", "Vòng Lửa Hội", "🍩", "Vòng khuyên", "Giai đoạn 2: chỉ tâm là an toàn. Chạy vào sát boss."],
+  ];
+  for (const [id, name, vi, icon, shape, desc] of skills) {
+    add({ id, cat: "skill", name, vi, icon, status: "ingame", desc, tags: ["boss", "cảnh báo", shape], stats: { "Hình cảnh báo": shape, "Boss": "Molten Blast Cherry" }, links: ["boss_molten_cherry"] });
+  }
+  add({ id: "boss_arena", cat: "area", name: "Burnt Festival Grounds", vi: "Bãi Pháo Tàn", icon: "🎪", status: "ingame",
+    desc: "Bản đồ boss riêng: sạp hội cháy dở viền quanh, vết nứt dung nham thở theo nhịp, trời đỏ cam, tàn lửa bay. Dưới 50% máu boss nổi giận.",
+    tags: ["khu", "boss"], stats: { "Khu": "Boss Clearing" }, links: ["boss", "boss_molten_cherry"] });
+
+  // ── Cốt truyện ───────────────────────────────────────────────
+  const story = [
+    ["lil", "Lil", "Lil (người chơi)", "🧑‍🍳", "Phụ bếp nhỏ nhất làng, chỉ còn con dao phay và nửa trang công thức sư phụ để lại."],
+    ["old_salt", "Old Salt", "Ông Mặn", "🧂", "Sư phụ của Lil, bếp trưởng huyền thoại, mất tích khi đuổi theo Kẻ Nuốt Vị."],
+    ["granny_pot", "Granny Pot", "Bà Nồi", "🍲", "Trưởng làng, giữ Bếp Chính. Mỗi trang sổ mang về, bà nấu thử và kể một mẩu chuyện cũ."],
+    ["sizzle", "Sizzle", "Bác Xèo", "⚒", "Thợ rèn, rèn dụng cụ từ nguyên liệu nguy hiểm."],
+    ["peppercat", "Peppercat", "Mèo Tiêu", "🐈", "Mèo buôn gia vị ở Chợ Gia Vị và Chợ Đen, không ai biết nó lấy hàng ở đâu."],
+    ["tastebane", "The Tastebane", "Kẻ Nuốt Vị", "🕳", "Cơn đói không đáy đã xé Sổ Thực Đơn Gốc và nuốt vị của thế giới. Trận cuối phải nấu Đại Tiệc cho nó ăn no."],
+    ["origin_cookbook", "Origin Cookbook", "Sổ Thực Đơn Gốc", "📖", "Mỗi trang là công thức thuần một vùng. Mất trang thì nguyên liệu nổi điên, đất đai nhạt màu."],
+  ];
+  for (const [id, name, vi, icon, desc] of story) {
+    add({ id, cat: "story", name, vi, icon, status: "design", region: "world", desc, tags: ["cốt truyện"] });
+  }
+  const regions = [
+    ["region_1", "Firework Grove", "Rừng Pháo Hoa", "🎆", "Lễ Hội Pháo Hoa", "Anh Đào Dung Nham", "pháo hoa nổ lại trên trời làng, mở Cán Bột"],
+    ["region_2", "Coral Abyss", "Vực Sâu San Hô", "🐚", "Súp Đáy Biển", "Mực Vực Thẳm", "thuỷ triều rút, mở Phới Lồng"],
+    ["region_3", "Stormgrass Plains", "Đồng Cỏ Giông Bão", "⛈", "Bánh Mì Sấm", "Bò Bão", "gió đổi chiều, mở Cối Xay Tiêu"],
+    ["region_4", "Forge Mountain", "Núi Lò Rèn", "🌋", "Thịt Nướng Núi Lửa", "Bò Dung Nham Gầm Thét", "rèn được vũ khí T3, mở Đèn Khò"],
+    ["region_5", "White Tundra", "Lãnh Nguyên Trắng", "❄", "Kem Băng Vĩnh Cửu", "Gấu Kem", "tìm thấy nhật ký Ông Mặn"],
+    ["region_6", "Floating Isles", "Quần Đảo Lơ Lửng", "☁", "Trà Mây", "Cá Voi Mây", "lên được Bàn Tiệc Cuối"],
+  ];
+  for (const [id, name, vi, icon, page, boss, reward] of regions) {
+    add({ id, cat: "story", name, vi, icon, status: id === "region_1" ? "ingame" : "design", region: "world", desc: "Vùng đất bị mất trang \u201c" + page + "\u201d. Lấy lại: " + reward + ".",
+      tags: ["cốt truyện", "vùng đất"], stats: { "Trang bị nuốt": page, "Boss": boss, "Khi lấy lại": reward } });
+  }
+
   const cats = {
     weapon: { label: "Dụng cụ", icon: "🔪" },
     technique: { label: "Kỹ thuật", icon: "🥢" },
@@ -215,6 +339,9 @@ window.LILCHEF = (() => {
     enemy: { label: "Quái", icon: "👾" },
     area: { label: "Khu", icon: "🗺" },
     building: { label: "Nhà làng", icon: "🏠" },
+    coop: { label: "Phối hợp", icon: "🤝" },
+    skill: { label: "Chiêu boss", icon: "⚠" },
+    story: { label: "Cốt truyện", icon: "📖" },
   };
   return { items, cats, sprites: S };
 })();

@@ -67,6 +67,7 @@ var _skewers: Dictionary = {}
 var _shabu_cd := 0.0
 var _broth_heal := 0.0
 ## Chế độ thám hiểm: tầng nhiều phòng (mặc định khi vào từ làng). Không có thì là sân quái vô tận.
+var _juice_ms := 0
 var run_mode := false
 var floor_run: FloorRun
 ## phím 1-6: đổi dụng cụ đang cầm (để thử)
@@ -617,6 +618,11 @@ func _serve_dish(origin: Vector2, info: Dictionary, portions: int) -> void:
 @rpc("authority", "call_local", "reliable")
 func _say_all(text: String, color: Color) -> void:
 	GameState.say(text, color)
+	var now := Time.get_ticks_msec()
+	if now - _juice_ms > 250:
+		_juice_ms = now
+		GameState.hitstop(0.05, 0.08)
+		GameState.shake(0.3)
 	if _perf_log:
 		print("SAY ", text)
 
@@ -695,12 +701,14 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 	match kind:
 		&"boom":
 			FX.explosion(self, pa, 1.7)
+			_scar(pa, 1.2, Color(1.0, 0.5, 0.15), 3, 0.0)
 		&"zap":
 			FX.lightning(self, pa + Vector3.UP * 0.6, pb + Vector3.UP * 0.6, 0.2, 0.8)
 		&"blade":
 			FX.lightning(self, pa + Vector3.UP * 0.5, pb + Vector3.UP * 0.5, 0.15, 0.5)
 		&"ring":
 			FX.explosion(self, pa, b.x, Color(1.0, 0.8, 0.4), Color(1.0, 0.35, 0.1))
+			_scar(pa, b.x * 0.8, Color(1.0, 0.45, 0.12), 10, 0.3)
 		&"storm":
 			FX.lightning(self, pa + Vector3(0, 7, 0), pa, 0.3, 1.2)
 		# --- kỹ thuật Chuỗi Nấu (b = hướng chém)
@@ -714,6 +722,7 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 			FX.lightning(self, pa + Vector3.UP * 0.5, pa + Vector3(b.x, 0, b.y) * 5.5 + Vector3.UP * 0.5, 0.18, 0.45)
 		&"sear":
 			FX.explosion(self, pa + Vector3(b.x, 0, b.y) * 1.3, 1.9, Color(1, 0.8, 0.4), Color(1, 0.35, 0.05))
+			_scar(pa + Vector3(b.x, 0, b.y) * 1.3, 1.4, Color(1.0, 0.5, 0.1), 4, 0.12)
 		&"simmer":
 			FX.explosion(self, pa, 2.6, Color(0.9, 0.95, 1.0), Color(0.3, 0.6, 1.0))
 			FX.sparks(self, pa + Vector3.UP * 0.5, Color(0.85, 0.9, 1.0), 24, 2.0, 0.9, true)
@@ -721,8 +730,10 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 			var f3 := Vector3(b.x, 0, b.y)
 			for d in [1.4, 2.6, 3.8]:
 				FX.explosion(self, pa + f3 * d, 0.6 + d * 0.25, Color(1, 0.9, 0.5), Color(1, 0.3, 0.05))
+			_scar(pa + Vector3(b.x, 0, b.y) * 2.6, 1.6, Color(1.0, 0.4, 0.08), 3, 0.1)
 		&"toss":
 			FX.explosion(self, pa, 2.8, Color(1, 0.9, 0.6), Color(0.8, 0.5, 0.2))
+			_scar(pa, 1.8, Color(0.9, 0.6, 0.3), 8, 0.2)
 		&"season":
 			FX.sparks(self, pa + Vector3.UP * 0.8, Color(1, 1, 0.8), 40, 4.0, 0.7)
 		&"plate":
@@ -737,6 +748,7 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 		&"flambe_burst":
 			FX.explosion(self, pa, 2.4, Color(1.0, 0.95, 0.5), Color(1.0, 0.35, 0.05))
 			FX.sparks(self, pa + Vector3.UP * 0.6, Color(1.0, 0.6, 0.2), 40, 7.0, 0.7)
+			_scar(pa, 2.2, Color(1.0, 0.4, 0.08), 9, 0.35)
 		&"acid":
 			FX.explosion(self, pa, 1.6, Color(0.9, 1.0, 0.6), Color(0.5, 0.9, 0.2))
 		&"guard":
@@ -744,6 +756,7 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 		&"smash":
 			FX.explosion(self, pa, 2.5, Color(1.0, 1.0, 0.9), Color(1.0, 0.5, 0.2))
 			FX.sparks(self, pa + Vector3.UP * 0.6, Color(1, 1, 0.8), 30, 8.0, 0.35)
+			_scar(pa, 2.3, Color(1.0, 0.75, 0.35), 12, 0.45)
 		&"shabu":
 			FX.explosion(self, pa, 1.3, Color(1.0, 0.9, 0.6), Color(0.9, 0.55, 0.2))
 		&"braise":
@@ -755,12 +768,23 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 		&"boil":
 			FX.explosion(self, pa, maxf(b.x, 1.5), Color(1.0, 0.95, 0.7), Color(1.0, 0.6, 0.2))
 			FX.sparks(self, pa + Vector3.UP * 0.3, Color(1.0, 1.0, 0.9), 30, 2.5, 0.9, true)
+			_scar(pa, maxf(b.x, 1.5) * 0.8, Color(1.0, 0.7, 0.3), 4, 0.15)
 		&"homing":
 			var bt := Bottle.throw(self, pa + Vector3.UP * 1.0, pb, 1)
 			bt.landed.connect(func(lp3: Vector3):
 				FX.explosion(self, lp3, 1.4, Color(0.95, 0.8, 1.0), Color(0.6, 0.25, 0.9)))
 		&"lance":
 			FX.explosion(self, pa, 2.2, Color(1.0, 0.85, 0.5), Color(1.0, 0.45, 0.1))
+			_scar(pa, 1.8, Color(1.0, 0.5, 0.15), 8, 0.3)
+
+
+## Đòn mạnh phá mặt đất: vết nứt cháy + đất đá văng, rồi nguội và tan biến dần.
+func _scar(p: Vector3, r: float, glow: Color, chunks: int, shake: float) -> void:
+	FX.scorch(self, p, r, glow, 4.0 + r)
+	if chunks > 0:
+		FX.debris(self, p, chunks, r * 1.2)
+	if shake > 0.0:
+		GameState.shake(shake)
 
 
 ## Chiêu từ Đồ Uống / né có lửa: gửi lên chủ phòng.

@@ -54,6 +54,15 @@ var _boss_max := 1.0
 var _boss_t := 0.0
 var _minion_t := 0.0
 var _boss_sync := 0.0
+var _boss_phase := 1
+var _boss_cd := 2.0
+var _boss_last := ""
+var _dash_t := -1.0            # đang lao: thời gian còn lại
+var _dash_from := Vector2.ZERO
+var _dash_to := Vector2.ZERO
+var _env: Environment
+var _sky_mat: ProceduralSkyMaterial
+var _arena: Node3D
 var _move_cd := 0.0
 # hình ảnh
 var _doors: Array = [null, null, null, null]
@@ -94,6 +103,7 @@ func _outdoor_setup() -> void:
 		psm.sky_horizon_color = Color(1.0, 0.8, 0.6)
 		psm.ground_horizon_color = Color(0.5, 0.45, 0.35)
 		sky.sky_material = psm
+		_sky_mat = psm
 		env.background_mode = Environment.BG_SKY
 		env.sky = sky
 		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
@@ -107,6 +117,7 @@ func _outdoor_setup() -> void:
 		env.glow_hdr_threshold = 1.8
 		env.adjustment_saturation = 1.05
 		we.environment = env
+		_env = env
 	var sun := hg.get_node_or_null("MoonLight") as DirectionalLight3D
 	if sun:
 		sun.rotation_degrees = Vector3(-40, -32, 0)
@@ -264,12 +275,13 @@ func _dress_room(idx: int, t: String) -> void:
 	horde.pillars = pils
 	var moon := hg.get_node_or_null("MoonLight") as DirectionalLight3D
 	if moon:
-		moon.light_color = {"boss": Color(1.0, 0.5, 0.35), "elite": Color(0.85, 0.7, 1.0),
+		moon.light_color = {"boss": Color(1.0, 0.74, 0.58), "elite": Color(0.85, 0.7, 1.0),
 				"camp": Color(1.0, 0.75, 0.45), "pantry": Color(0.85, 1.0, 0.8)}.get(t, Color(1.0, 0.88, 0.7))
-		moon.light_energy = 0.75 if t in ["boss", "elite"] else 0.95
+		moon.light_energy = 0.85 if t in ["boss", "elite"] else 0.95
 	if _ground_mat:
 		_ground_mat.set_shader_parameter("seed", float(rooms[idx].cell.x * 37 + rooms[idx].cell.y * 91))
 	_clear_trees()
+	_boss_arena(t == "boss")
 	for d in 4:
 		if _doors[d]:
 			_doors[d].queue_free()
@@ -301,6 +313,10 @@ func _start_room(idx: int) -> void:
 			_waves = [[30 + depth * 5, 0.3, 1.0, 1.0], [4, 0.5, 1.7, 9.0], [36 + depth * 5, 0.4, 1.0, 1.2]]
 		"boss":
 			_waves = [[1, 0.0, 3.2, 55.0]]
+			_boss_phase = 1
+			_boss_cd = 2.5
+			_boss_last = ""
+			_dash_t = -1.0
 		"start", "camp", "pantry":
 			_room_cleared_host(idx)
 			return
@@ -366,24 +382,293 @@ func _boss_ai(delta: float) -> void:
 	if _boss_sync <= 0.0:
 		_boss_sync = 0.2
 		_boss_ui.rpc(true, horde.hp[_boss] / _boss_max)
-	_boss_t += delta
 	_minion_t += delta
-	if _boss_t >= 3.5:
-		_boss_t = 0.0
-		var bp: Vector2 = horde.pos[_boss]
-		_telegraph.rpc(bp, 3.4)
-		get_tree().create_timer(0.9).timeout.connect(func():
-			if _boss < 0 or horde.state[_boss] != 1:
-				return
-			var p2: Vector2 = horde.pos[_boss]
-			hg.call(&"_fx_boom_big", p2)
+	# giai đoạn 2: dưới 50% máu thì nổi giận
+	if _boss_phase == 1 and horde.hp[_boss] < _boss_max * 0.5:
+		_boss_phase = 2
+		_boss_enrage.rpc()
+	if _dash_t >= 0.0:
+		_dash_t -= delta
+		var k := clampf(1.0 - _dash_t / 0.35, 0.0, 1.0)
+		horde.pos[_boss] = _dash_from.lerp(_dash_to, k)
+		if _dash_t < 0.0:
+			_boss_hit_line(_dash_from, _dash_to, 1.1)
+			_impact.rpc(_dash_to, 2.0, 3)
+	else:
+		_boss_cd -= delta
+		if _boss_cd <= 0.0:
+			_boss_cast()
+	if _minion_t >= (9.0 if _boss_phase == 1 else 7.0):
+		_minion_t = 0.0
+		_fx_spawn.rpc(_spawn_points(horde.spawn_group(12 if _boss_phase == 1 else 16, 0.3, 1.0, 1.0)))
+
+
+## Chọn và tung một chiêu (chủ phòng). Mỗi chiêu: cảnh báo trên đất -> trúng đòn -> phá mặt đất.
+func _boss_cast() -> void:
+	var bp: Vector2 = horde.pos[_boss]
+	var target := _boss_target(bp)
+	var skills := ["slam", "barrage", "dash", "fan"]
+	if _boss_phase == 2:
+		skills.append("ring")
+		skills.append("ring")
+	skills.erase(_boss_last)
+	var sk: String = skills.pick_random()
+	if "--boss-skill" in OS.get_cmdline_user_args():
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--skill="):
+				sk = a.substr(8)
+	_boss_last = sk
+	var fast := 0.8 if _boss_phase == 2 else 1.0
+	match sk:
+		"slam":
+			_tele.rpc(FX.Tele.CIRCLE, bp, Vector2(7.0, 7.0), Vector2.RIGHT, 1.1 * fast, 0.0, 0.0)
+			_after(1.1 * fast, func():
+				var p2: Vector2 = horde.pos[_boss]
+				_boss_hit_circle(p2, 3.5, 0.0)
+				_impact.rpc(p2, 3.4, 0))
+			_boss_cd = 2.6 * fast
+		"barrage":
+			var pts: Array[Vector2] = []
 			for pl in hg.call(&"_players"):
 				var pp := Vector2(pl.global_position.x, pl.global_position.z)
-				if pp.distance_to(p2) < 3.4 and not pl.get(&"dead"):
-					hg.call(&"_on_contact", pl, Vector3(p2.x, 0, p2.y)))
-	if _minion_t >= 7.0:
-		_minion_t = 0.0
-		_fx_spawn.rpc(_spawn_points(horde.spawn_group(14, 0.3, 1.0, 1.0)))
+				pts.append(pp)
+				for k in (2 if _boss_phase == 1 else 3):
+					pts.append(pp + Vector2.from_angle(randf() * TAU) * randf_range(1.2, 2.6))
+			for k in pts.size():
+				var c := pts[k]
+				var dl := (0.9 + k * 0.18) * fast
+				_tele.rpc(FX.Tele.CIRCLE, c, Vector2(2.6, 2.6), Vector2.RIGHT, dl, 0.0, 0.0)
+				_after(dl, func():
+					_boss_hit_circle(c, 1.3, 0.0)
+					_impact.rpc(c, 1.3, 1))
+			_boss_cd = 2.8 * fast
+		"dash":
+			var dir := (target - bp).normalized()
+			if dir.length() < 0.1:
+				dir = Vector2.RIGHT
+			var len := 9.0
+			var to := bp + dir * len
+			to.x = clampf(to.x, -9.5, 9.5)
+			to.y = clampf(to.y, -6.6, 6.6)
+			len = bp.distance_to(to)
+			_tele.rpc(FX.Tele.LINE, bp, Vector2(maxf(len, 1.0), 2.2), dir, 0.95 * fast, 0.0, 0.0)
+			_after(0.95 * fast, func():
+				_dash_from = horde.pos[_boss]
+				_dash_to = to
+				_dash_t = 0.35)
+			_boss_cd = 2.4 * fast
+		"fan":
+			var dir2 := (target - bp).normalized()
+			_tele.rpc(FX.Tele.CONE, bp, Vector2(12.0, 12.0), dir2, 1.0 * fast, 0.0, 0.62)
+			_after(1.0 * fast, func():
+				var p3: Vector2 = horde.pos[_boss]
+				_boss_hit_cone(p3, dir2, 6.0, 0.62)
+				_impact.rpc(p3 + dir2 * 3.2, 2.4, 2)
+				_impact.rpc(p3 + dir2 * 5.0, 1.6, 2))
+			_boss_cd = 2.6 * fast
+		"ring":
+			_tele.rpc(FX.Tele.DONUT, bp, Vector2(15.0, 15.0), Vector2.RIGHT, 1.4, 0.3, 0.0)
+			_after(1.4, func():
+				var p4: Vector2 = horde.pos[_boss]
+				_boss_hit_circle(p4, 7.5, 2.25)
+				for k in 8:
+					_impact.rpc(p4 + Vector2.from_angle(k * TAU / 8.0 + 0.3) * 4.6, 1.8, 0))
+			_boss_cd = 3.0
+
+
+func _after(t: float, f: Callable) -> void:
+	get_tree().create_timer(t).timeout.connect(func():
+		if _boss >= 0 and horde.state[_boss] == 1:
+			f.call())
+
+
+func _boss_target(bp: Vector2) -> Vector2:
+	var best := bp + Vector2(0, 3)
+	var bd := INF
+	for pl in hg.call(&"_players"):
+		if pl.get(&"dead"):
+			continue
+		var pp := Vector2(pl.global_position.x, pl.global_position.z)
+		if pp.distance_to(bp) < bd:
+			bd = pp.distance_to(bp)
+			best = pp
+	return best
+
+
+func _boss_hurt_if(test: Callable) -> void:
+	for pl in hg.call(&"_players"):
+		if pl.get(&"dead"):
+			continue
+		var pp := Vector2(pl.global_position.x, pl.global_position.z)
+		if test.call(pp):
+			hg.call(&"_on_contact", pl, Vector3(horde.pos[_boss].x, 0, horde.pos[_boss].y))
+
+
+func _boss_hit_circle(c: Vector2, r: float, inner: float) -> void:
+	_boss_hurt_if(func(pp: Vector2) -> bool:
+		var d := pp.distance_to(c)
+		return d <= r and d >= inner)
+	# đòn boss cũng nghiền nát lính của chính nó
+	for i in horde.nearest_alive(c, 30, r, PackedInt32Array()):
+		if i != _boss and horde.pos[i].distance_to(c) >= inner:
+			horde.hit_one(i, 25.0)
+
+
+func _boss_hit_line(a: Vector2, b: Vector2, half_w: float) -> void:
+	_boss_hurt_if(func(pp: Vector2) -> bool:
+		var ab := b - a
+		var t := clampf((pp - a).dot(ab) / maxf(ab.length_squared(), 0.001), 0.0, 1.0)
+		return pp.distance_to(a + ab * t) <= half_w)
+	_impact_line.rpc(a, b)
+
+
+func _boss_hit_cone(o: Vector2, dir: Vector2, r: float, half: float) -> void:
+	_boss_hurt_if(func(pp: Vector2) -> bool:
+		var v := pp - o
+		return v.length() <= r and absf(v.angle_to(dir)) <= half)
+
+
+## Cảnh báo trên đất (mọi máy).
+@rpc("authority", "call_local", "reliable")
+func _tele(shape: int, at: Vector2, size: Vector2, dir: Vector2, dur: float, inner: float, half: float) -> void:
+	FX.telegraph(hg, shape, Vector3(at.x, 0, at.y), size, dir, dur,
+			inner if inner > 0.0 else 0.45, half if half > 0.0 else 0.6)
+
+
+## Đòn trúng đất: nổ + nứt + đất đá văng, rồi tan biến dần. kind: 0 dậm, 1 bom, 2 pháo, 3 lao.
+@rpc("authority", "call_local", "reliable")
+func _impact(at: Vector2, r: float, kind: int) -> void:
+	var p := Vector3(at.x, 0, at.y)
+	var glow: Color = [Color(1.0, 0.42, 0.1), Color(1.0, 0.3, 0.35), Color(1.0, 0.75, 0.25), Color(1.0, 0.5, 0.15)][kind]
+	FX.explosion(hg, p, r, Color(1.0, 0.9, 0.55), glow)
+	FX.ground_impact(hg, p, r, glow, 0.25 if kind == 1 else 0.55)
+	if kind == 0:
+		GameState.hitstop(0.07, 0.1)
+
+
+@rpc("authority", "call_local", "reliable")
+func _impact_line(a: Vector2, b: Vector2) -> void:
+	var n := int(a.distance_to(b) / 1.6) + 1
+	for k in n:
+		var q := a.lerp(b, float(k) / maxf(n - 1, 1))
+		FX.scorch(hg, Vector3(q.x, 0, q.y), 1.1, Color(1.0, 0.5, 0.15), 4.5 + k * 0.1)
+		FX.debris(hg, Vector3(q.x, 0, q.y), 3, 1.2)
+	GameState.shake(0.45)
+
+
+@rpc("authority", "call_local", "reliable")
+func _boss_enrage() -> void:
+	_show_banner("🔥 MOLTEN BLAST CHERRY IS ENRAGED!", Color(1.0, 0.4, 0.25))
+	GameState.shake(0.8)
+	if _arena and _arena.has_meta(&"crack"):
+		var m: ShaderMaterial = _arena.get_meta(&"crack")
+		m.set_shader_parameter("glow", Color(1.0, 0.25, 0.08))
+	if _env:
+		_env.volumetric_fog_albedo = Color(1.0, 0.62, 0.48)
+
+
+## Bản đồ boss "Bãi Pháo Tàn": sạp hội cháy dở, vết nứt dung nham thở theo nhịp, trời đỏ, tàn lửa bay.
+func _boss_arena(on: bool) -> void:
+	if _arena:
+		_arena.queue_free()
+		_arena = null
+	if _sky_mat:
+		_sky_mat.sky_top_color = Color(0.28, 0.2, 0.26) if on else Color(0.35, 0.55, 0.85)
+		_sky_mat.sky_horizon_color = Color(1.0, 0.6, 0.4) if on else Color(1.0, 0.8, 0.6)
+	if _env:
+		_env.volumetric_fog_density = 0.009 if on else 0.006
+		_env.volumetric_fog_albedo = Color(1.0, 0.78, 0.62) if on else Color(1.0, 0.9, 0.75)
+	if _ground_mat:
+		_ground_mat.set_shader_parameter("grass_a", Color(0.4, 0.44, 0.24) if on else Color(0.38, 0.55, 0.24))
+		_ground_mat.set_shader_parameter("grass_b", Color(0.22, 0.24, 0.14) if on else Color(0.22, 0.38, 0.15))
+		_ground_mat.set_shader_parameter("dirt_amount", 0.6 if on else 0.35)
+	if not on:
+		return
+	_arena = Node3D.new()
+	_arena.name = "BossArena"
+	hg.add_child(_arena)
+	# vết nứt dung nham lớn giữa sân, sáng lên tối đi theo nhịp thở
+	var crack := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(9, 9)
+	crack.mesh = pm
+	var cm := ShaderMaterial.new()
+	cm.shader = FX.SCORCH_SHADER
+	cm.set_shader_parameter("glow", Color(1.0, 0.4, 0.1))
+	cm.set_shader_parameter("seed", 3.0)
+	cm.set_shader_parameter("cracks", 11.0)
+	cm.set_shader_parameter("radius_m", 4.5)
+	crack.material_override = cm
+	crack.position = Vector3(0, 0.015, 0)
+	crack.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_arena.add_child(crack)
+	_arena.set_meta(&"crack", cm)
+	var tw := crack.create_tween().set_loops()
+	tw.tween_method(func(v: float): cm.set_shader_parameter("heat", v), 0.35, 1.0, 1.1).set_trans(Tween.TRANS_SINE)
+	tw.tween_method(func(v: float): cm.set_shader_parameter("heat", v), 1.0, 0.35, 1.1).set_trans(Tween.TRANS_SINE)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(1.0, 0.4, 0.15)
+	glow.light_energy = 2.0
+	glow.omni_range = 7.0
+	glow.position = Vector3(0, 0.8, 0)
+	_arena.add_child(glow)
+	# sạp hội pháo hoa cháy dở viền quanh sân
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.16, 0.11, 0.08)
+	wood.roughness = 1.0
+	var cloth := StandardMaterial3D.new()
+	cloth.albedo_color = Color(0.55, 0.12, 0.1)
+	cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var lamp := StandardMaterial3D.new()
+	lamp.albedo_color = Color(1.0, 0.55, 0.2)
+	lamp.emission_enabled = true
+	lamp.emission = Color(1.0, 0.45, 0.15)
+	lamp.emission_energy_multiplier = 2.5
+	for k in 10:
+		var a := TAU * k / 10.0 + 0.2
+		var pos := Vector3(cos(a) * 11.2, 0, sin(a) * 8.2)
+		if pos.z > 7.0:
+			continue   # phía camera: bỏ trống để không che cảnh đánh
+		if (absf(pos.z) < 3.0 and absf(pos.x) > 8.0) or (absf(pos.x) < 3.0 and pos.z < -6.0):
+			continue   # chừa chỗ cho cổng gỗ
+		var stall := Node3D.new()
+		stall.position = pos
+		stall.rotation.y = -a + PI * 0.5
+		stall.rotation.z = randf_range(-0.12, 0.12)   # nghiêng như sắp sập
+		_arena.add_child(stall)
+		for sx in [-0.8, 0.8]:
+			var post := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = Vector3(0.14, 2.0, 0.14)
+			post.mesh = bm
+			post.material_override = wood
+			post.position = Vector3(sx, 1.0, 0)
+			stall.add_child(post)
+		var roof := MeshInstance3D.new()
+		var rm := BoxMesh.new()
+		rm.size = Vector3(2.0, 0.06, 1.1)
+		roof.mesh = rm
+		roof.material_override = cloth
+		roof.position = Vector3(0, 2.0, 0.2)
+		roof.rotation.x = 0.35
+		stall.add_child(roof)
+		var lan := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.16
+		sm.height = 0.3
+		lan.mesh = sm
+		lan.material_override = lamp
+		lan.position = Vector3(randf_range(-0.6, 0.6), 1.65, 0.45)
+		stall.add_child(lan)
+		var lt := lan.create_tween().set_loops()
+		lt.tween_property(lan, "rotation:z", 0.25, 1.0 + randf()).set_trans(Tween.TRANS_SINE)
+		lt.tween_property(lan, "rotation:z", -0.25, 1.0 + randf()).set_trans(Tween.TRANS_SINE)
+		Nature.smoke(stall, Vector3(0, 2.1, 0.2), 0.7)
+	Nature.motes(_arena, Vector3(11, 2.5, 8), Color(1.0, 0.5, 0.2), 70, 3.5)
+	# thẻ tên boss
+	get_tree().create_timer(1.8).timeout.connect(func():
+		if _arena:
+			_show_banner("👑 MOLTEN BLAST CHERRY\nswallowed the page: Firework Festival", Color(1.0, 0.45, 0.3)))
 
 
 func _room_cleared_host(idx: int) -> void:
@@ -1100,11 +1385,16 @@ func _update_drops(delta: float) -> void:
 		# lơ lửng nhấp nhô
 		if d.t > 0.85:
 			sp.position.y = 0.35 + sin(d.t * 4.0) * 0.08
+		# HÀNG NGUY HIỂM: nguyên liệu nằm dưới đất không ngoan ngoãn
+		if d.t > 0.85 and _drop_hazard(d, delta):
+			sp.queue_free()
+			continue
 		if lp and d.t > 0.9:
 			var to := lp.global_position + Vector3.UP * 0.7
 			var dist := sp.position.distance_to(to)
-			if dist < 5.0:
-				var spd: float = 4.0 + (5.0 - dist) * 4.0 + d.t * 2.0
+			# phải tự chạy tới nhặt (hút nhẹ khi đã sát bên)
+			if dist < 2.2:
+				var spd: float = 6.0 + (2.2 - dist) * 8.0
 				sp.position = sp.position.move_toward(to, spd * delta)
 			if dist < 0.55:
 				_collect(d)
@@ -1114,9 +1404,61 @@ func _update_drops(delta: float) -> void:
 	_drops = keep
 
 
+## Trả về true nếu nguyên liệu tự huỷ (nổ / xì điện hết).
+## Anh Đào: ngòi cháy 3 giây (vàng 4 giây) rồi nổ, đau cả quái lẫn người đứng gần.
+## Bắp Sấm: cứ 1 giây phóng điện vào quái gần nhất, 8 giây thì xì hết điện, mất luôn.
+func _drop_hazard(d: Dictionary, delta: float) -> bool:
+	var sp: Sprite3D = d.node
+	var p := sp.position
+	var p2 := Vector2(p.x, p.z)
+	if d.kind == "firework":
+		var fuse: float = (4.0 if d.golden else 3.0) - (d.t - 0.85)
+		# nhấp nháy đỏ nhanh dần + tia lửa ở ngòi
+		var rate := lerpf(3.0, 16.0, clampf(1.0 - fuse / 3.0, 0.0, 1.0))
+		var blink := sin(d.t * rate * TAU) > 0.0
+		var base := Color(1.6, 1.3, 0.5) if d.golden else Color.WHITE
+		sp.modulate = Color(2.2, 0.6, 0.4) if blink else base
+		sp.scale = Vector3.ONE * (1.0 + (0.25 if blink and fuse < 1.0 else 0.0))
+		d["spark"] = float(d.get("spark", 0.0)) - delta
+		if d.spark <= 0.0:
+			d.spark = 0.12
+			FX.sparks(hg, p + Vector3(0.05, 0.25, 0), Color(1.0, 0.75, 0.3), 3, 1.5, 0.25)
+		if fuse <= 0.0:
+			var r := 2.0 if d.golden else 1.6
+			FX.explosion(hg, p, r)
+			FX.ground_impact(hg, p, r, Color(1.0, 0.5, 0.15), 0.35)
+			FX.damage_number(hg, p + Vector3.UP, "BOOM!", Color(1.0, 0.6, 0.3), true)
+			if multiplayer.is_server():
+				horde.apply_hit(p2, Vector2.ZERO, r + 0.4, 40.0, 6.0)
+			var lp: Node3D = hg.local_player()
+			if lp and Vector2(lp.global_position.x, lp.global_position.z).distance_to(p2) < r:
+				lp.call(&"take_damage", 1, p)
+			return true
+	elif d.kind == "thunder":
+		d["zap"] = float(d.get("zap", 0.6)) - delta
+		sp.modulate = (Color(1.6, 1.3, 0.5) if d.golden else Color.WHITE).lerp(Color(1.2, 1.8, 2.4), 0.5 + 0.5 * sin(d.t * 20.0))
+		if d.zap <= 0.0:
+			d.zap = 1.0
+			var near := horde.nearest_alive(p2, 1, 4.5, PackedInt32Array())
+			if near.size() > 0:
+				var e := horde.pos[near[0]]
+				FX.lightning(hg, p, Vector3(e.x, 0.6, e.y), 0.2, 0.7)
+				if multiplayer.is_server():
+					horde.hit_one(near[0], 14.0)
+			else:
+				FX.sparks(hg, p, Color(0.6, 0.9, 1.0), 6, 3.0, 0.2)
+		if d.t > 8.85:
+			FX.sparks(hg, p, Color(0.6, 0.9, 1.0), 14, 3.5, 0.35)
+			FX.damage_number(hg, p + Vector3.UP * 0.6, "fizzled…", Color(0.6, 0.85, 1.0))
+			return true
+	return false
+
+
 func _collect(d: Dictionary) -> void:
 	GameState.add_item(ITEM_IDS[d.kind], 2 if d.golden else 1)
 	hg.set(&"_insp", float(hg.get(&"_insp")) + (5.0 if d.golden else 2.0))
 	GameState.run_coins += 4 if d.golden else 1
 	_update_coins()
 	FX.sparks(hg, (d.node as Node3D).position, Color(1, 0.9, 0.5), 8, 2.0, 0.3)
+	if d.kind == "firework":
+		FX.damage_number(hg, (d.node as Node3D).position + Vector3.UP * 0.6, "DEFUSED!", Color(0.7, 1.0, 0.6))

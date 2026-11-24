@@ -1,0 +1,182 @@
+extends CanvasLayer
+## HUD: tim máu, đợt quái, túi nguyên liệu, buff đang có, thông báo, viền tối + nháy đỏ.
+
+const HEART := preload("res://assets/sprites/heart.png")
+const HEART_EMPTY := preload("res://assets/sprites/heart_empty.png")
+const VIGNETTE := preload("res://shaders/vignette.gdshader")
+
+const BUFF_NAMES := {
+	&"blast_step": ["Firework Step", Color(1, 0.55, 0.3)],
+	&"thunder_blade": ["Thunder Blade", Color(0.5, 0.85, 1)],
+	&"storm": ["Feast Storm", Color(1, 0.9, 0.5)],
+}
+
+var _hearts: HBoxContainer
+var _wave_label: Label
+var _left_label: Label
+var _inv_box: HBoxContainer
+var _buff_box: VBoxContainer
+var _toast_box: VBoxContainer
+var _menu_label: Label
+var _vignette_mat: ShaderMaterial
+
+
+func _ready() -> void:
+	layer = 5
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_build()
+	GameState.hp_changed.connect(_on_hp)
+	GameState.inventory_changed.connect(_refresh_inventory)
+	GameState.buffs_changed.connect(_refresh_buffs)
+	GameState.toast.connect(_on_toast)
+	GameState.recipe_discovered.connect(func(_r): _refresh_menu())
+	GameState.player_hurt.connect(_on_hurt)
+	var arena := get_tree().get_first_node_in_group(&"arena")
+	if arena:
+		arena.wave_started.connect(func(w, _n): _wave_label.text = "WAVE %d" % w)
+		arena.enemies_left_changed.connect(func(n): _left_label.text = "%d left" % n if n > 0 else "All clear")
+	_on_hp(GameState.hp, GameState.max_hp)
+	_refresh_inventory()
+	_refresh_buffs()
+	_refresh_menu()
+
+
+func _label(text: String, size: int, color := Color.WHITE) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override(&"font_size", size)
+	l.add_theme_color_override(&"font_color", color)
+	l.add_theme_color_override(&"font_outline_color", Color(0.05, 0.03, 0.06))
+	l.add_theme_constant_override(&"outline_size", 8)
+	return l
+
+
+func _build() -> void:
+	var vig := ColorRect.new()
+	vig.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vig.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_vignette_mat = ShaderMaterial.new()
+	_vignette_mat.shader = VIGNETTE
+	vig.material = _vignette_mat
+	add_child(vig)
+
+	var root := MarginContainer.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side in ["left", "right", "top", "bottom"]:
+		root.add_theme_constant_override("margin_" + side, 24)
+	add_child(root)
+
+	# góc trên trái: tim + buff
+	var tl := VBoxContainer.new()
+	tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tl.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	tl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	root.add_child(tl)
+	_hearts = HBoxContainer.new()
+	_hearts.add_theme_constant_override(&"separation", 2)
+	tl.add_child(_hearts)
+	_buff_box = VBoxContainer.new()
+	tl.add_child(_buff_box)
+
+	# giữa trên: đợt
+	var tc := VBoxContainer.new()
+	tc.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	tc.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	tc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(tc)
+	_wave_label = _label("", 30, Color(1, 0.85, 0.55))
+	_wave_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tc.add_child(_wave_label)
+	_left_label = _label("", 18, Color(0.9, 0.9, 0.9))
+	_left_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tc.add_child(_left_label)
+
+	# trên phải: sổ thực đơn
+	_menu_label = _label("", 18, Color(1, 0.9, 0.6))
+	_menu_label.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_menu_label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_menu_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	root.add_child(_menu_label)
+
+	# dưới trái: túi đồ + phím
+	var bl := VBoxContainer.new()
+	bl.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	bl.size_flags_vertical = Control.SIZE_SHRINK_END
+	root.add_child(bl)
+	_inv_box = HBoxContainer.new()
+	_inv_box.add_theme_constant_override(&"separation", 14)
+	bl.add_child(_inv_box)
+	bl.add_child(_label("WASD move · J/Left Click slash · Space dodge · E cook · Tab cookbook", 14,
+			Color(0.75, 0.72, 0.7)))
+
+	# thông báo giữa màn hình
+	_toast_box = VBoxContainer.new()
+	_toast_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_toast_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toast_box.custom_minimum_size = Vector2(0, 260)
+	_toast_box.alignment = BoxContainer.ALIGNMENT_END
+	root.add_child(_toast_box)
+
+
+func _on_hp(hp: int, max_hp: int) -> void:
+	for c in _hearts.get_children():
+		c.queue_free()
+	for i in max_hp:
+		var t := TextureRect.new()
+		t.texture = HEART if i < hp else HEART_EMPTY
+		t.custom_minimum_size = Vector2(36, 36)
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_hearts.add_child(t)
+
+
+func _refresh_inventory() -> void:
+	for c in _inv_box.get_children():
+		c.queue_free()
+	for id in GameState.ingredients:
+		var data: IngredientData = GameState.ingredients[id]
+		var h := HBoxContainer.new()
+		var t := TextureRect.new()
+		t.texture = data.icon
+		t.custom_minimum_size = Vector2(40, 40)
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		h.add_child(t)
+		h.add_child(_label("x%d" % GameState.count(id), 22))
+		_inv_box.add_child(h)
+
+
+func _refresh_buffs() -> void:
+	for c in _buff_box.get_children():
+		c.queue_free()
+	for id in GameState.buffs:
+		var info: Array = BUFF_NAMES.get(id, [str(id), Color.WHITE])
+		_buff_box.add_child(_label("✦ %s  %ds" % [info[0], ceili(GameState.buffs[id])], 18, info[1]))
+
+
+func _refresh_menu() -> void:
+	var total := GameState.recipes.size() + GameState.LOCKED_MENUS.size()
+	_menu_label.text = "Lost recipes: %d / %d" % [GameState.discovered.size(), total]
+
+
+func _on_toast(text: String, color: Color) -> void:
+	var l := _label(text, 26, color)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast_box.add_child(l)
+	l.modulate.a = 0.0
+	var tw := l.create_tween()
+	tw.tween_property(l, "modulate:a", 1.0, 0.15)
+	tw.tween_interval(1.8)
+	tw.tween_property(l, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(l.queue_free)
+	while _toast_box.get_child_count() > 4:
+		_toast_box.get_child(0).free()
+
+
+func _on_hurt() -> void:
+	var tw := create_tween()
+	tw.tween_method(func(v: float): _vignette_mat.set_shader_parameter("hurt", v), 0.8, 0.0, 0.5)

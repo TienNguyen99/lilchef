@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/icon_cherry_tart.png" id="1_psrsj"]
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="2_sd1o2"]
+
+[resource]
+script = ExtResource("2_sd1o2")
+id = &"cherry_tart"
+display_name = "Firework Cherry Tart"
+description = "A crisp crust with a cherry filling that crackles on your tongue like festival fireworks."
+region = "Firework Cliffs"
+icon = ExtResource("1_psrsj")
+ingredients = {
+&"blast_cherry": 2
+}
+heal = 2
+buff_id = &"blast_step"
+buff_duration = 45.0
+buff_text = "Firework Step (45s): every dodge roll leaves an explosion that only hurts enemies."

@@ -1,0 +1,1632 @@
+extends Node3D
+## Scene thử nghiệm Giai đoạn 1: tối đa 4 người chơi qua mạng + hàng trăm quái.
+## Chủ phòng (host) tính toàn bộ quái và gửi ảnh chụp vị trí 15 lần/giây.
+## Mỗi máy tự điều khiển nhân vật của mình; nhát chém gửi về chủ phòng để tính sát thương.
+##
+## Chạy nhanh bằng tham số dòng lệnh (sau dấu --):
+##   --host                 mở phòng
+##   --join=127.0.0.1       vào phòng
+##   --solo                 chơi một mình
+##   --horde=500            số quái
+##   --perf-log             in số đo hiệu năng ra console mỗi giây
+##   --lag=75               giả lập mạng chậm: trễ 75 ms mỗi chiều (≈150 ms đi-về)
+##   --loss=5               giả lập mất 5% ảnh chụp vị trí quái
+
+const PORT := 24680
+const MAX_PLAYERS := 4
+const SNAP_RATE := 15.0
+const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
+
+@onready var horde: HordeManager = $Horde
+@onready var players_root: Node3D = $Players
+@onready var spawner: MultiplayerSpawner = $PlayerSpawner
+@onready var cam_rig: Node3D = $CameraRig
+
+var role := ""
+var _overlay: Label
+var _lobby: Control
+var _ip_edit: LineEdit
+var _snap_acc := 0.0
+var _bytes := 0
+var _kbps := 0.0
+var _perf_acc := 0.0
+var _perf_log := false
+var _sim_ms := 0.0
+var _lag_ms := 0.0
+var _loss := 0.0
+var _raw_bytes := 0
+
+# ---- build của người chơi trên máy này (Cloche Reveal)
+const BASE_SPEED := 5.2
+const BASE_CRIT := 5.0
+var build := RunBuild.new()
+var _cloche: CanvasLayer
+var _build_hud: CanvasLayer
+var _insp := 0.0
+var _insp_need := 12.0
+var _chef_level := 1
+var _last_kills := 0
+var _heal_acc := 0.0
+var _ring_t := 0.0
+var _storm_t := 0.0
+
+# ---- Chuỗi Nấu
+var chain := ChainCook.new()
+var _chain_ui: CanvasLayer
+var _portions: Dictionary = {}   # chủ phòng: peer -> số khẩu phần của chuỗi đang nấu
+
+# ---- vũ khí: vũng rượu trên đất (chủ phòng quản lý, mọi máy vẽ)
+const PUDDLE_SHADER := preload("res://shaders/puddle.gdshader")
+var _puddles: Array[Dictionary] = []     # chủ phòng: {id, pos, r, t, burning, tick}
+var _puddle_nodes: Dictionary = {}       # mọi máy: id -> MeshInstance3D
+var _puddle_id := 0
+var _weapon_label: Label
+var _heat_bar: ProgressBar
+## Xiên Nướng: chủ phòng giữ danh sách quái đang bị xâu của từng người chơi (peer -> Array id)
+var _skewers: Dictionary = {}
+var _shabu_cd := 0.0
+var _broth_heal := 0.0
+## Chế độ thám hiểm: tầng nhiều phòng (mặc định khi vào từ làng). Không có thì là sân quái vô tận.
+var run_mode := false
+var floor_run: FloorRun
+## phím 1-6: đổi dụng cụ đang cầm (để thử)
+const WEAPON_ORDER := ["cleaver", "pan", "spear", "ladle", "sushi", "shaker"]
+
+
+func _ready() -> void:
+	GameState.net_mode = true
+	add_to_group(&"horde_game")
+	spawner.spawn_function = _spawn_player
+	players_root.child_entered_tree.connect(_on_player_added)
+	horde.player_contact.connect(_on_contact)
+	multiplayer.peer_connected.connect(_on_peer_connected)
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	multiplayer.connected_to_server.connect(func(): _set_role("CLIENT"))
+	multiplayer.connection_failed.connect(func(): _overlay.text = "Connection failed")
+	multiplayer.server_disconnected.connect(func(): _overlay.text = "Host left the game")
+	_build_ui()
+	_cloche = CanvasLayer.new()
+	_cloche.set_script(load("res://scripts/build/cloche_ui.gd"))
+	add_child(_cloche)
+	_cloche.picked.connect(_on_dish_picked)
+	_build_hud = CanvasLayer.new()
+	_build_hud.set_script(load("res://scripts/build/build_hud.gd"))
+	add_child(_build_hud)
+	build.changed.connect(_on_build_changed)
+	_build_hud.refresh(build)
+	_chain_ui = CanvasLayer.new()
+	_chain_ui.set_script(load("res://scripts/build/chain_ui.gd"))
+	add_child(_chain_ui)
+	# chuỗi mẫu cho bộ Chảo Gang + Bình Lắc: bình ướp rượu, chảo kích nổ Flambé Bùng giữa chuỗi
+	chain.steps = [
+		{"tech": "chop", "flavor": "boom"},
+		{"tech": "flambe", "flavor": ""},
+		{"tech": "sear", "flavor": ""},
+		{"tech": "season", "flavor": "boom"},
+		{"tech": "plate", "flavor": ""},
+	]
+	_chain_ui.set(&"performer_for", performer_for)
+	_chain_ui.set(&"natives", NATIVES)
+	_chain_ui.setup(chain)
+	_chain_ui.editor_toggled.connect(_on_editor_toggled)
+	GameState.player_hurt.connect(func(): chain.break_chain())
+	chain.step_done.connect(func(info: Dictionary):
+		if _perf_log and info.complete:
+			print("CHAIN served: ", info.get("recipe_name", info.get("dish", "?")), " flavors=", info.get("flavors", {})))
+	chain.chain_broken.connect(func():
+		if _perf_log:
+			print("CHAIN broken"))
+	var auto := ""
+	run_mode = GameState.run_active or "--run" in OS.get_cmdline_user_args()
+	if run_mode:
+		if not GameState.run_active:
+			GameState.begin_run()
+		horde.endless = false
+		floor_run = FloorRun.new()
+		floor_run.hg = self
+		floor_run.horde = horde
+		add_child(floor_run)
+		auto = "--solo"
+		# Kho Lương: Cảm Hứng đầy nhanh hơn
+		_insp_need *= 1.0 - 0.12 * GameState.building_level("pantry")
+		GameState.hp_changed.emit(GameState.hp, GameState.max_hp)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--horde="):
+			horde.target_count = clampi(a.trim_prefix("--horde=").to_int(), 1, HordeManager.MAX)
+		elif a == "--perf-log":
+			_perf_log = true
+		elif a.begins_with("--lag="):
+			_lag_ms = a.trim_prefix("--lag=").to_float()
+		elif a.begins_with("--recipe="):
+			# thử nghiệm: nạp sẵn quy trình của một công thức thất lạc
+			for r in ChainCook.RECIPES:
+				if r.id == a.trim_prefix("--recipe="):
+					chain.steps.clear()
+					for st in r.steps:
+						var p: PackedStringArray = st.split(":")
+						chain.steps.append({"tech": p[0], "flavor": p[1]})
+			chain.changed.emit()
+		elif a == "--chain-editor":
+			get_tree().create_timer(2.0).timeout.connect(func(): _chain_ui.toggle_editor())
+		elif a == "--no-cloche":
+			_insp_need = 999999.0
+		elif a == "--cloche":
+			_insp = 999.0  # thử nghiệm: mở nắp chuông ngay
+		elif a == "--god":
+			get_tree().create_timer(1.5).timeout.connect(func():
+				var lp := local_player()
+				if lp:
+					lp.set(&"_invuln", 9999.0))
+		elif a.begins_with("--loss="):
+			_loss = a.trim_prefix("--loss=").to_float() / 100.0
+		elif a == "--host" or a == "--solo" or a.begins_with("--join="):
+			auto = a
+	if auto == "--host":
+		host()
+	elif auto == "--solo":
+		solo()
+	elif auto.begins_with("--join="):
+		join(auto.trim_prefix("--join="))
+
+
+# ------------------------------------------------------------------ phòng chơi
+func solo() -> void:
+	_set_role("SOLO")
+	_start_host()
+
+
+func host() -> void:
+	var peer := ENetMultiplayerPeer.new()
+	var err := peer.create_server(PORT, MAX_PLAYERS - 1)
+	if err != OK:
+		_overlay.text = "Could not open port %d (error %d)" % [PORT, err]
+		return
+	multiplayer.multiplayer_peer = peer
+	_set_role("HOST")
+	_start_host()
+
+
+func join(ip: String) -> void:
+	var peer := ENetMultiplayerPeer.new()
+	var err := peer.create_client(ip, PORT)
+	if err != OK:
+		_overlay.text = "Could not connect (error %d)" % err
+		return
+	multiplayer.multiplayer_peer = peer
+	horde.is_host = false
+	_lobby.visible = false
+	role = "JOINING"
+
+
+func _start_host() -> void:
+	_lobby.visible = false
+	horde.is_host = true
+	if run_mode:
+		spawner.spawn(1)
+		get_tree().create_timer(0.4).timeout.connect(floor_run.begin)
+		_overlay.visible = _perf_log
+	else:
+		horde.start()
+		spawner.spawn(1)
+
+
+func _set_role(r: String) -> void:
+	role = r
+	_lobby.visible = false
+
+
+func _on_peer_connected(id: int) -> void:
+	if multiplayer.is_server():
+		spawner.spawn(id)
+		GameState.say("Player %d joined" % _players().size(), Color(0.6, 1, 0.6))
+
+
+func _on_peer_disconnected(id: int) -> void:
+	if multiplayer.is_server():
+		var p := players_root.get_node_or_null(str(id))
+		if p:
+			p.queue_free()
+
+
+func _spawn_player(id: int) -> Node:
+	var p: Node3D = PLAYER_SCENE.instantiate()
+	p.name = str(id)
+	p.set(&"peer_id", id)
+	var ws: Array[String] = ["pan", "shaker"]
+	if run_mode:
+		ws.assign(GameState.meta.loadout)
+	p.set(&"weapons", ws)
+	p.position = Vector3(randf_range(-1.5, 1.5), 0, randf_range(-1.0, 1.0))
+	return p
+
+
+func _on_player_added(node: Node) -> void:
+	if node.name == str(multiplayer.get_unique_id()):
+		node.connect(&"weapon_changed", func(): chain.changed.emit())
+		node.ready.connect(func(): chain.changed.emit(), CONNECT_ONE_SHOT)
+		cam_rig.call(&"set_target", node)
+
+
+func _players() -> Array[Node]:
+	var out: Array[Node] = []
+	for c in players_root.get_children():
+		if c is Player:
+			out.append(c)
+	return out
+
+
+func local_player() -> Node:
+	return players_root.get_node_or_null(str(multiplayer.get_unique_id()))
+
+
+# ------------------------------------------------------------------ vòng lặp
+func _physics_process(delta: float) -> void:
+	if role == "":
+		return
+	horde.players = _players()
+	var t0 := Time.get_ticks_usec()
+	if multiplayer.is_server():
+		horde.simulate(delta)
+		_tick_skewers()
+		_tick_puddles(delta)
+		_shabu_cd -= delta
+		_snap_acc += delta
+		var peers := multiplayer.get_peers().size()
+		if _snap_acc >= 1.0 / SNAP_RATE and peers > 0:
+			_snap_acc = 0.0
+			var raw := horde.make_snapshot()
+			# nén zstd: vị trí quái thay đổi ít giữa các ảnh nên nén khá tốt
+			var data := raw.compress(FileAccess.COMPRESSION_ZSTD)
+			_bytes += data.size() * peers
+			_raw_bytes += raw.size() * peers
+			if randf() >= _loss:
+				var n := raw.size()
+				_send_later(func(): _snap.rpc(data, n))
+	else:
+		horde.client_update(delta)
+	horde.render()
+	_sim_ms = lerpf(_sim_ms, (Time.get_ticks_usec() - t0) / 1000.0, 0.1)
+
+
+func _process(delta: float) -> void:
+	if role != "" and role != "JOINING":
+		_update_build(delta)
+		_update_weapon_hud()
+		_local_broth(delta)
+		var lp_t := local_player()
+		if lp_t == null or float(lp_t.get(&"shake_t")) < 0.0:
+			chain.tick(delta)
+		if Input.is_action_just_pressed(&"recipe_book") and not _cloche.is_open():
+			_chain_ui.toggle_editor()
+	_perf_acc += delta
+	if _perf_acc >= 1.0:
+		_kbps = _bytes / 1024.0 / _perf_acc
+		var raw_kbps := _raw_bytes / 1024.0 / _perf_acc
+		_bytes = 0
+		_raw_bytes = 0
+		var line := "%s | FPS %d | frame %.1f ms | horde sim+draw %.2f ms | enemies %d | kills %d | players %d | net %.1f KB/s (raw %.1f) | lag %d ms" % [
+			role, Engine.get_frames_per_second(), 1000.0 / maxf(Engine.get_frames_per_second(), 1),
+			_sim_ms, horde.alive_count, horde.kills, _players().size(), _kbps, raw_kbps, int(_lag_ms * 2.0)]
+		_overlay.text = line
+		if _perf_log:
+			if "--leak-debug" in OS.get_cmdline_user_args():
+				var cnt := {}
+				for c in get_children():
+					var key := c.get_class() + ":" + str(c.get_script().resource_path.get_file() if c.get_script() else "")
+					cnt[key] = cnt.get(key, 0) + 1
+				var lp_d := local_player()
+				if lp_d:
+					cnt["(player children)"] = lp_d.get_child_count()
+				print("LEAK ", cnt)
+			print("PERF ", line, " | nodes %d objs %d res %d" % [Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+					Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)])
+		_perf_acc = 0.0
+
+
+# ------------------------------------------------------------------ RPC
+## Chủ phòng → mọi máy khách: ảnh chụp vị trí đàn quái (không cần chắc chắn tới, mất thì bỏ qua).
+@rpc("authority", "call_remote", "unreliable_ordered")
+func _snap(data: PackedByteArray, raw_size: int) -> void:
+	_bytes += data.size()
+	_raw_bytes += raw_size
+	if role == "JOINING":
+		role = "CLIENT"
+	horde.apply_snapshot(data.decompress(raw_size, FileAccess.COMPRESSION_ZSTD))
+
+
+## Giả lập độ trễ mạng: hoãn việc gửi lại _lag_ms mili giây.
+func _send_later(f: Callable) -> void:
+	if _lag_ms <= 0.0:
+		f.call()
+	else:
+		get_tree().create_timer(_lag_ms / 1000.0, true, true, true).timeout.connect(f)
+
+
+## Nhân vật gọi khi chém. Chủ phòng tính luôn, máy khách gửi lên chủ phòng.
+func request_hit(origin: Vector2, facing: Vector2, radius: float, damage: float, knock: float, step: int) -> void:
+	# áp chỉ số build của người chơi trên máy này rồi mới gửi
+	radius *= 1.0 + build.stat("radius") / 100.0
+	damage *= 1.0 + build.stat("power") / 100.0
+	if randf() * 100.0 < BASE_CRIT + build.stat("crit"):
+		damage *= 2.0
+	var mods := _mods(step)
+	# --- Chuỗi Nấu: nhát chém này là bước nấu nào
+	if _chain_ui.is_editing():
+		return
+	var info := chain.next_step()
+	# hiệu ứng ngay trên máy mình: hạt lửa theo kỹ thuật + tia lửa tại quái bị trúng
+	var lp := local_player()
+	var fire := 0.35
+	if info.tech in ["sear", "flambe"] or info.flavor == "spicy":
+		fire = 1.0
+	if lp and lp.get(&"slash_fx"):
+		lp.slash_fx.set_fire(fire)
+	# chỉ quái bị lưỡi dao trúng mới tóe tia lửa + hạt lửa (chém hụt thì không)
+	if performer_for(info.tech) != "shaker":
+		var hit_pts := horde.enemies_in_arc(origin, facing, radius + 0.2, 6)
+		for k in hit_pts.size():
+			var hp2: Vector2 = hit_pts[k]
+			FX.hit_burst(self, Vector3(hp2.x, 0.7, hp2.y), fire, k == 0)
+	var tech_dmg: float = 12.0 * ChainCook.TECH[info.tech].dmg * info.mult
+	tech_dmg *= damage / 10.0 * (1.0 if step < 3 else 0.8)  # giữ ảnh hưởng chỉ số + chí mạng
+	# --- dụng cụ nào đánh bước này? (Kỹ Thuật Gốc của dụng cụ phụ thì tự đổi tay)
+	var performer := performer_for(info.tech)
+	info.performer = performer
+	info.native = info.tech in NATIVES.get(performer, [])
+	if lp == null:
+		return
+	if performer == "sushi" and lp.get(&"sushi_perfect") and lp.call(&"weapon") == "sushi":
+		# đúng nhịp: chí mạng chắc chắn (x2.2) và lộ thớ thịt
+		tech_dmg *= 2.2
+		info.perfect = true
+		lp.set(&"sushi_perfect", false)
+	if performer == "shaker":
+		# Bình Lắc: bước nấu bay thành chai, nổ ra tại chỗ chai vỡ
+		info.level = 2
+		var f3 := Vector3(facing.x, 0, facing.y)
+		lp.call(&"quick_throw", 2, func(pos: Vector3):
+			_send_tech(Vector2(pos.x, pos.z), Vector2(f3.x, f3.z), tech_dmg, info, mods, 1.6))
+		return
+	if performer == "pan":
+		var heat: float = lp.get(&"pan_heat")
+		info.slam = heat >= 100.0
+		if info.slam:
+			lp.set(&"pan_heat", 0.0)
+		else:
+			var n := horde.enemies_in_arc(origin, facing, 2.1, 20).size()
+			lp.set(&"pan_heat", minf(heat + 8.0 + n * 6.0, 100.0))
+	lp.call(&"play_weapon_swing", performer, step, info.get("slam", false), info.native)
+	_send_tech(origin, facing, tech_dmg, info, mods, radius)
+
+
+func _send_tech(origin: Vector2, facing: Vector2, dmg: float, info: Dictionary, mods: Dictionary, radius: float) -> void:
+	if multiplayer.is_server():
+		_tech_hit(1, origin, facing, dmg, info, mods)
+	else:
+		horde.predict_hit(origin, facing, radius)  # nháy trắng ngay trên máy mình
+		_send_later(func(): _req_tech.rpc_id(1, origin, facing, dmg, info, mods))
+
+
+## Kỹ Thuật Gốc của từng dụng cụ (mục 3C.1 trong tài liệu thiết kế)
+const NATIVES := {
+	"cleaver": ["chop", "slice"],
+	"pan": ["sear", "toss"],
+	"shaker": ["season", "flambe"],
+	"spear": ["skewer", "flambe"],
+	"ladle": ["simmer", "season"],
+	"sushi": ["slice", "plate"],
+}
+
+
+## Dụng cụ sẽ đánh kỹ thuật này: dụng cụ phụ nếu đó là Kỹ Thuật Gốc của nó (còn dụng cụ đang cầm
+## thì không), ngược lại là dụng cụ đang cầm.
+func performer_for(tech: String) -> String:
+	var lp := local_player()
+	if lp == null or lp.get(&"weapons") == null:
+		return "cleaver"
+	var cur: String = lp.weapons[lp.weapon_idx]
+	var other: String = lp.weapons[1 - lp.weapon_idx]
+	if tech in NATIVES.get(other, []) and not tech in NATIVES.get(cur, []):
+		return other
+	return cur
+
+
+## Bình Lắc là dụng cụ đang cầm: mỗi chai ném ra (lắc rồi thả) là một bước nấu, nổ tại chỗ chai vỡ.
+func request_throw(pos: Vector3, facing: Vector3, level: int) -> void:
+	if _chain_ui.is_editing():
+		return
+	var info := chain.next_step()
+	info.performer = "shaker"
+	info.native = info.tech in NATIVES["shaker"]
+	info.level = level
+	var dmg: float = 12.0 * ChainCook.TECH[info.tech].dmg * info.mult * (0.8 + 0.25 * level)
+	dmg *= 1.0 + build.stat("power") / 100.0
+	if randf() * 100.0 < BASE_CRIT + build.stat("crit"):
+		dmg *= 2.0
+	_send_tech(Vector2(pos.x, pos.z), Vector2(facing.x, facing.z), dmg, info, _mods(1), 1.4 + 0.4 * level)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _req_tech(origin: Vector2, facing: Vector2, dmg: float, info: Dictionary, mods: Dictionary) -> void:
+	if multiplayer.is_server():
+		_tech_hit(multiplayer.get_remote_sender_id(), origin, facing, dmg, info, mods)
+
+
+## Chủ phòng: đánh một bước nấu. Hình dạng đòn tuỳ kỹ thuật, vị nguyên liệu thêm hiệu ứng.
+func _tech_hit(peer: int, origin: Vector2, facing: Vector2, dmg: float, info: Dictionary, mods: Dictionary) -> void:
+	if info.first:
+		_portions[peer] = 0
+	if info.get("native", false):
+		dmg *= 1.25
+	var burn: float = mods.get("burn", 0.0)
+	var slow: float = mods.get("slow", 0.0)
+	match info.flavor:
+		"spicy": burn += 10.0
+		"sour": slow = maxf(slow, 0.4)
+		"umami": dmg *= 1.3
+	# Array thường là kiểu tham chiếu nên lambda gom kết quả được (Packed*Array sẽ bị sao chép)
+	var hits_acc: Array = []
+	var kills_acc: Array = []
+	var col := func():
+		hits_acc.append_array(Array(horde.last_hits))
+		kills_acc.append_array(Array(horde.last_kills))
+	match info.tech:
+		"chop":
+			horde.apply_hit(origin + facing * 0.4, facing, 1.5, dmg, 2.0, burn, slow); col.call()
+		"slice":
+			horde.apply_hit(origin, facing, 2.4, dmg, 4.0, burn, slow); col.call()
+		"skewer":
+			horde.apply_line(origin, facing, 5.5, 0.45, dmg, burn); col.call()
+		"sear":
+			horde.apply_hit(origin + facing * 1.3, Vector2.ZERO, 1.9, dmg, 3.0, burn + 10.0, slow); col.call()
+		"simmer":
+			horde.apply_hit(origin, Vector2.ZERO, 2.6, dmg, 1.0, burn, maxf(slow, 0.5)); col.call()
+		"flambe":
+			for k in 5:
+				var dir := facing.rotated(deg_to_rad(-24.0 + k * 12.0))
+				horde.apply_line(origin, dir, 4.2, 0.4, dmg * 0.5, burn + 12.0); col.call()
+		"toss":
+			horde.apply_hit(origin, Vector2.ZERO, 2.8, dmg, -7.0, burn, slow); col.call()
+		"season":
+			horde.apply_hit(origin, Vector2.ZERO, 2.4, dmg, 0.0, burn, slow); col.call()
+		"plate":
+			horde.apply_hit(origin, Vector2.ZERO, 2.4, dmg, 6.0, burn, slow); col.call()
+	_fx.rpc(StringName(info.tech), origin, facing)
+	var hit_ids := PackedInt32Array(hits_acc)
+	var kills := PackedVector2Array(kills_acc)
+	var perf: String = info.get("performer", "cleaver")
+	# Món Chớp Nhoáng: dụng cụ này kích nổ trạng thái do dụng cụ khác để lại (trước khi để lại trạng thái của mình)
+	var flash_n := _react(perf, hit_ids, origin, facing, peer)
+	_share_skewer(hit_ids, dmg)
+	match perf:
+		"pan":
+			# Chảo Gang: mọi con trúng bị Dần Mềm; đầy nhiệt thì kèm Đập Chảo
+			for i in hit_ids:
+				horde.tender_t[i] = 1.0
+			if info.get("slam", false):
+				horde.apply_hit(origin + facing * 0.8, Vector2.ZERO, 3.3, dmg * 1.6, 9.0, 10.0, 0.0)
+				var slam_ids := horde.last_hits.duplicate()
+				kills.append_array(horde.last_kills)
+				flash_n += _react("pan", slam_ids, origin, facing, peer)
+				for i in slam_ids:
+					horde.tender_t[i] = 1.0
+				hit_ids.append_array(slam_ids)
+				_ignite_near(origin + facing * 0.8, 3.3)
+		"shaker":
+			# Bình Lắc: mọi con trúng bị Ướp Rượu, để lại vũng rượu
+			for i in hit_ids:
+				horde.marin_t[i] = 7.0
+			var lv: int = info.get("level", 2)
+			_add_puddle(origin, 1.2 + 0.4 * lv)
+			_fx.rpc(&"splash", origin, Vector2(1.2 + 0.4 * lv, 0))
+		"spear":
+			# Xiên Nướng: quái trúng bị xâu vào que (tối đa 8 con)
+			_skewer_add(peer, hit_ids, 8)
+		"ladle":
+			# Muôi Lẩu: Ngấm Nước Dùng + tạt một vũng nước dùng trước mặt
+			for i in hit_ids:
+				horde.soak_t[i] = 6.0
+			_add_puddle(origin + facing * 1.3, 1.6, 1)
+		"sushi":
+			# Dao Sushi: Đánh Dấu Thớ; đúng nhịp thì lộ thớ cả vùng
+			for i in hit_ids:
+				horde.mark_t[i] = 6.0
+			if info.get("perfect", false):
+				_fx.rpc(&"fresh", origin + facing, Vector2.ZERO)
+		_:
+			# Dao Phay: mỗi nhát +1 tầng Thái Lát
+			for i in hit_ids:
+				horde.add_slice(i)
+	if info.tech in ["sear", "flambe"] or info.flavor == "spicy":
+		_ignite_near(origin + facing * 1.5, 2.5)
+	# chặt cây nguyên liệu (khu ngoài trời)
+	if floor_run:
+		floor_run.hit_trees(origin + facing * 0.8, 1.6)
+	# vị Điện: sét lan
+	var chain_n: int = mods.get("shock_chain", 0) + (2 if info.flavor == "shock" else 0)
+	if chain_n > 0 and hit_ids.size() > 0:
+		var zap_dmg: float = 8.0 * (1.0 + mods.get("shock_power", 0.0) / 100.0)
+		for j in horde.nearest_alive(origin, chain_n, 5.0, hit_ids):
+			var tp: Vector2 = horde.pos[j]
+			horde.apply_hit(tp, Vector2.ZERO, 0.4, zap_dmg, 0.0)
+			kills.append_array(horde.last_kills)
+			_fx.rpc(&"zap", origin, tp)
+	# vị Nổ: xác quái phát nổ
+	var boom: float = mods.get("boom_chance", 0.0) + (35.0 if info.flavor == "boom" else 0.0)
+	_booms(kills, boom, mods.get("boom_power", 0.0), 0)
+	# mỗi Món Chớp Nhoáng trong chuỗi = +5 khẩu phần
+	_portions[peer] = int(_portions.get(peer, 0)) + hit_ids.size() + flash_n * 5
+	var portions: int = _portions[peer]
+	if info.complete:
+		_serve_dish(origin, info, portions)
+	if peer == multiplayer.get_unique_id():
+		_chain_fb(portions)
+	else:
+		_chain_fb.rpc_id(peer, portions)
+
+
+@rpc("authority", "call_remote", "unreliable")
+func _chain_fb(portions: int) -> void:
+	_chain_ui.show_portions(portions)
+
+
+## Món Hoàn Thành: nổ theo tổ hợp vị, càng nhiều khẩu phần càng to.
+func _serve_dish(origin: Vector2, info: Dictionary, portions: int) -> void:
+	var strength := 30.0 + minf(portions, 120.0) * 2.0
+	var radius := 3.0 + minf(portions, 60.0) * 0.05
+	if info.has("recipe"):
+		horde.apply_hit(origin, Vector2.ZERO, 6.5, strength * 1.5, 9.0, 15.0)
+		_fx.rpc(&"ring", origin, Vector2(6.5, 0))
+		for k in 10:
+			var dir := Vector2.from_angle(k * TAU / 10.0)
+			_fx.rpc(&"boom", origin + dir * 4.0, Vector2.ZERO)
+		var msg := ("✨ LOST RECIPE RECOVERED: %s ✨" if info.get("first_time", false) else "✨ %s ✨") % info.recipe_name
+		_say_all.rpc(msg, Color(1, 0.85, 0.3))
+		return
+	match info.get("dish", "shockwave"):
+		"firework":
+			horde.apply_hit(origin, Vector2.ZERO, 2.0, strength * 0.6, 6.0)
+			_fx.rpc(&"boom", origin, Vector2.ZERO)
+			for k in 8:
+				var dir := Vector2.from_angle(k * TAU / 8.0)
+				horde.apply_line(origin, dir, radius + 2.5, 0.5, strength * 0.6)
+				_fx.rpc(&"boom", origin + dir * (radius + 2.5), Vector2.ZERO)
+		"bomb_storm":
+			for j in horde.nearest_alive(origin, 12, 9.0, PackedInt32Array()):
+				var tp: Vector2 = horde.pos[j]
+				horde.apply_hit(tp, Vector2.ZERO, 1.5, strength * 0.5, 5.0)
+				_fx.rpc(&"zap", origin, tp)
+				_fx.rpc(&"boom", tp, Vector2.ZERO)
+		"storm":
+			for j in horde.nearest_alive(origin, 12, 9.0, PackedInt32Array()):
+				var tp: Vector2 = horde.pos[j]
+				horde.apply_hit(tp, Vector2.ZERO, 0.9, strength * 0.6, 2.0)
+				_fx.rpc(&"storm", tp, Vector2.ZERO)
+		"hotpot_pool":
+			horde.apply_hit(origin, Vector2.ZERO, radius * 1.2, strength * 0.3, 0.0, strength * 0.2, 0.6)
+			_fx.rpc(&"pool", origin, Vector2(radius * 1.2, 0))
+		"sweet_feast":
+			horde.apply_hit(origin, Vector2.ZERO, radius, strength * 0.4, 6.0)
+			_fx.rpc(&"plate", origin, Vector2(radius, 0))
+			_heal_all.rpc(1)
+		_:
+			horde.apply_hit(origin, Vector2.ZERO, radius, strength * 0.5, 8.0)
+			_fx.rpc(&"ring", origin, Vector2(radius, 0))
+
+
+@rpc("authority", "call_local", "reliable")
+func _say_all(text: String, color: Color) -> void:
+	GameState.say(text, color)
+	if _perf_log:
+		print("SAY ", text)
+
+
+@rpc("authority", "call_local", "reliable")
+func _heal_all(n: int) -> void:
+	GameState.heal(n)
+
+
+func _on_editor_toggled(open: bool) -> void:
+	var lp := local_player()
+	if lp:
+		lp.set(&"input_locked", open)
+		lp.set(&"_invuln", 99.0 if open else 1.0)
+
+
+func _mods(step: int) -> Dictionary:
+	return {
+		"burn": build.stat("burn_dps"), "slow": build.stat("slow_on_hit") / 100.0,
+		"boom_chance": build.stat("boom_chance"), "boom_power": build.stat("boom_power"),
+		"shock_chain": int(build.stat("shock_chain")), "shock_power": build.stat("shock_power"),
+		"blades": int(build.stat("blades")) if step == 3 else 0,
+	}
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _req_hit(origin: Vector2, facing: Vector2, radius: float, damage: float, knock: float, mods: Dictionary) -> void:
+	if multiplayer.is_server():
+		_apply_hit(origin, facing, radius, damage, knock, mods)
+
+
+## Chủ phòng: tính nhát chém + mọi hiệu ứng món ăn kèm theo.
+func _apply_hit(origin: Vector2, facing: Vector2, radius: float, damage: float, knock: float, mods: Dictionary) -> void:
+	horde.apply_hit(origin, facing, radius, damage, knock, mods.get("burn", 0.0), mods.get("slow", 0.0))
+	var hit_ids := horde.last_hits.duplicate()
+	var kills := horde.last_kills.duplicate()
+	# sét lan
+	var chain: int = mods.get("shock_chain", 0)
+	if chain > 0 and hit_ids.size() > 0:
+		var zap_dmg: float = 8.0 * (1.0 + mods.get("shock_power", 0.0) / 100.0)
+		for j in horde.nearest_alive(origin, chain, 5.0, hit_ids):
+			var tp: Vector2 = horde.pos[j]
+			horde.apply_hit(tp, Vector2.ZERO, 0.4, zap_dmg, 0.0)
+			kills.append_array(horde.last_kills)
+			_fx.rpc(&"zap", origin, tp)
+	# dao bay ở nhát thứ 3
+	var blades: int = mods.get("blades", 0)
+	for b in blades:
+		var ang := facing.angle() + (b - (blades - 1) / 2.0) * (TAU / maxf(blades, 1) * 0.6)
+		var dir := Vector2.from_angle(ang)
+		horde.apply_line(origin, dir, 5.5, 0.35, damage * 0.6)
+		kills.append_array(horde.last_kills)
+		_fx.rpc(&"blade", origin, origin + dir * 5.5)
+	# xác quái phát nổ (nổ dây chuyền tối đa 3 lớp)
+	_booms(kills, mods.get("boom_chance", 0.0), mods.get("boom_power", 0.0), 0)
+
+
+func _booms(kills: PackedVector2Array, chance: float, power: float, depth: int) -> void:
+	if chance <= 0.0 or depth > 2:
+		return
+	var next := PackedVector2Array()
+	for kp in kills:
+		if randf() * 100.0 < chance:
+			horde.apply_hit(kp, Vector2.ZERO, 1.7, 20.0 * (1.0 + power / 100.0), 5.0)
+			next.append_array(horde.last_kills)
+			_fx.rpc(&"boom", kp, Vector2.ZERO)
+	if next.size() > 0:
+		_booms(next, chance, power, depth + 1)
+
+
+## Hiệu ứng hình ảnh cho mọi máy (chủ phòng gọi).
+@rpc("authority", "call_local", "unreliable")
+func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
+	var pa := Vector3(a.x, 0, a.y)
+	var pb := Vector3(b.x, 0, b.y)
+	match kind:
+		&"boom":
+			FX.explosion(self, pa, 1.7)
+		&"zap":
+			FX.lightning(self, pa + Vector3.UP * 0.6, pb + Vector3.UP * 0.6, 0.2, 0.8)
+		&"blade":
+			FX.lightning(self, pa + Vector3.UP * 0.5, pb + Vector3.UP * 0.5, 0.15, 0.5)
+		&"ring":
+			FX.explosion(self, pa, b.x, Color(1.0, 0.8, 0.4), Color(1.0, 0.35, 0.1))
+		&"storm":
+			FX.lightning(self, pa + Vector3(0, 7, 0), pa, 0.3, 1.2)
+		# --- kỹ thuật Chuỗi Nấu (b = hướng chém)
+		&"chop":
+			var f3 := Vector3(b.x, 0, b.y)
+			for k in 3:
+				FX.slash(self, pa + f3 * (0.2 + k * 0.2), f3, 1.2 + k * 0.15, k == 1, Color(0.85, 0.95, 1.0))
+		&"slice":
+			FX.slash(self, pa, Vector3(b.x, 0, b.y), 2.4, false, Color(1, 1, 1))
+		&"skewer":
+			FX.lightning(self, pa + Vector3.UP * 0.5, pa + Vector3(b.x, 0, b.y) * 5.5 + Vector3.UP * 0.5, 0.18, 0.45)
+		&"sear":
+			FX.explosion(self, pa + Vector3(b.x, 0, b.y) * 1.3, 1.9, Color(1, 0.8, 0.4), Color(1, 0.35, 0.05))
+		&"simmer":
+			FX.explosion(self, pa, 2.6, Color(0.9, 0.95, 1.0), Color(0.3, 0.6, 1.0))
+			FX.sparks(self, pa + Vector3.UP * 0.5, Color(0.85, 0.9, 1.0), 24, 2.0, 0.9, true)
+		&"flambe":
+			var f3 := Vector3(b.x, 0, b.y)
+			for d in [1.4, 2.6, 3.8]:
+				FX.explosion(self, pa + f3 * d, 0.6 + d * 0.25, Color(1, 0.9, 0.5), Color(1, 0.3, 0.05))
+		&"toss":
+			FX.explosion(self, pa, 2.8, Color(1, 0.9, 0.6), Color(0.8, 0.5, 0.2))
+		&"season":
+			FX.sparks(self, pa + Vector3.UP * 0.8, Color(1, 1, 0.8), 40, 4.0, 0.7)
+		&"plate":
+			FX.explosion(self, pa, 2.4 if b.y == 0.0 and b.x < 1.5 else maxf(b.x, 2.4), Color(1, 0.95, 0.6), Color(1, 0.75, 0.2))
+		&"pool":
+			FX.explosion(self, pa, b.x, Color(0.9, 1.0, 0.5), Color(1.0, 0.4, 0.1))
+		# --- vũ khí
+		&"pan":
+			FX.slash(self, pa, Vector3(b.x, 0, b.y), 2.1, false, Color(1.0, 0.85, 0.6))
+		&"splash":
+			FX.explosion(self, pa, maxf(b.x, 1.4), Color(0.95, 0.8, 1.0), Color(0.6, 0.25, 0.9))
+		&"flambe_burst":
+			FX.explosion(self, pa, 2.4, Color(1.0, 0.95, 0.5), Color(1.0, 0.35, 0.05))
+			FX.sparks(self, pa + Vector3.UP * 0.6, Color(1.0, 0.6, 0.2), 40, 7.0, 0.7)
+		&"acid":
+			FX.explosion(self, pa, 1.6, Color(0.9, 1.0, 0.6), Color(0.5, 0.9, 0.2))
+		&"guard":
+			FX.explosion(self, pa, 1.6, Color(0.9, 0.95, 1.0), Color(0.6, 0.7, 0.9))
+		&"smash":
+			FX.explosion(self, pa, 2.5, Color(1.0, 1.0, 0.9), Color(1.0, 0.5, 0.2))
+			FX.sparks(self, pa + Vector3.UP * 0.6, Color(1, 1, 0.8), 30, 8.0, 0.35)
+		&"shabu":
+			FX.explosion(self, pa, 1.3, Color(1.0, 0.9, 0.6), Color(0.9, 0.55, 0.2))
+		&"braise":
+			FX.explosion(self, pa, 1.4, Color(1.0, 0.8, 0.5), Color(0.6, 0.3, 0.1))
+			FX.sparks(self, pa + Vector3.UP * 0.4, Color(0.9, 0.9, 1.0), 14, 1.5, 0.9, true)
+		&"fresh":
+			FX.sparks(self, pa + Vector3.UP * 0.7, Color(0.6, 1.0, 1.0), 24, 5.0, 0.4)
+			FX.damage_number(self, pa, "FRESH!", Color(0.6, 1.0, 1.0), true)
+		&"boil":
+			FX.explosion(self, pa, maxf(b.x, 1.5), Color(1.0, 0.95, 0.7), Color(1.0, 0.6, 0.2))
+			FX.sparks(self, pa + Vector3.UP * 0.3, Color(1.0, 1.0, 0.9), 30, 2.5, 0.9, true)
+		&"homing":
+			var bt := Bottle.throw(self, pa + Vector3.UP * 1.0, pb, 1)
+			bt.landed.connect(func(lp3: Vector3):
+				FX.explosion(self, lp3, 1.4, Color(0.95, 0.8, 1.0), Color(0.6, 0.25, 0.9)))
+		&"lance":
+			FX.explosion(self, pa, 2.2, Color(1.0, 0.85, 0.5), Color(1.0, 0.45, 0.1))
+
+
+## Chiêu từ Đồ Uống / né có lửa: gửi lên chủ phòng.
+func request_skill(kind: StringName, origin: Vector2, value: float) -> void:
+	var pw := build.stat("power")
+	var sp := build.stat("shock_power")
+	if multiplayer.is_server():
+		_do_skill(kind, origin, value, pw, sp)
+	else:
+		_send_later(func(): _req_skill.rpc_id(1, kind, origin, value, pw, sp))
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _req_skill(kind: StringName, origin: Vector2, value: float, pw: float, sp: float) -> void:
+	if multiplayer.is_server():
+		_do_skill(kind, origin, value, pw, sp)
+
+
+func _do_skill(kind: StringName, origin: Vector2, value: float, pw: float, sp: float) -> void:
+	match kind:
+		&"ring":
+			horde.apply_hit(origin, Vector2.ZERO, 3.2, 25.0 * (1.0 + pw / 100.0), 7.0, 8.0)
+			_fx.rpc(&"ring", origin, Vector2(3.2, 0))
+		&"flame":
+			horde.apply_hit(origin, Vector2.ZERO, 1.6, value, 3.0, value * 0.5)
+			_fx.rpc(&"ring", origin, Vector2(1.6, 0))
+		&"storm":
+			for j in horde.nearest_alive(origin, 6, 8.0, PackedInt32Array()):
+				var tp: Vector2 = horde.pos[j]
+				horde.apply_hit(tp, Vector2.ZERO, 0.8, 30.0 * (1.0 + sp / 100.0), 2.0)
+				_fx.rpc(&"storm", tp, Vector2.ZERO)
+
+
+func on_dodge(pos: Vector3) -> void:
+	var dmg := build.stat("fire_trail")
+	if dmg > 0.0:
+		request_skill(&"flame", Vector2(pos.x, pos.z), dmg)
+
+
+# ------------------------------------------------------------------ Cảm Hứng & món ăn
+func _update_build(delta: float) -> void:
+	var lp := local_player()
+	var gained := maxi(horde.kills - _last_kills, 0)
+	_last_kills = horde.kills
+	_insp += gained
+	# hồi máu mỗi N kill
+	var heal_every := build.stat("heal_every", 0.0)
+	if heal_every > 0.0:
+		_heal_acc += gained
+		if _heal_acc >= heal_every:
+			_heal_acc = 0.0
+			if GameState.hp < GameState.max_hp:
+				GameState.heal(1)
+	# đồ uống tự kích hoạt theo nhịp
+	if lp and not lp.get(&"dead"):
+		var p2 := Vector2(lp.global_position.x, lp.global_position.z)
+		var ring_cd := build.stat("fire_ring_cd", 0.0)
+		if ring_cd > 0.0:
+			_ring_t += delta
+			if _ring_t >= ring_cd:
+				_ring_t = 0.0
+				request_skill(&"ring", p2, 0.0)
+		var storm_cd := build.stat("storm_cd", 0.0)
+		if storm_cd > 0.0:
+			_storm_t += delta
+			if _storm_t >= storm_cd:
+				_storm_t = 0.0
+				request_skill(&"storm", p2, 0.0)
+	# đầy Cảm Hứng -> mở nắp chuông
+	if _insp >= _insp_need and not _cloche.is_open() and lp and not lp.get(&"dead"):
+		_insp -= _insp_need
+		_chef_level += 1
+		_insp_need = maxf(_insp_need, 12.0 + _chef_level * 6.0) if _insp_need > 99999.0 else 12.0 + _chef_level * 6.0
+		lp.set(&"_invuln", 99.0)  # khiên hơi nóng của bếp trong lúc chọn món
+		_cloche.open(build)
+	_build_hud.set_inspiration(_insp, _insp_need, _chef_level)
+
+
+func _on_dish_picked(dish: Dictionary, plate: int) -> void:
+	var lp := local_player()
+	if lp:
+		lp.set(&"_invuln", 1.0)
+	var was_hp := GameState.max_hp
+	build.eat(dish, plate)
+	if GameState.max_hp > was_hp:
+		GameState.heal(99)
+	var pl: Dictionary = DishDB.PLATES[plate]
+	GameState.say("%s %s (%s)" % [dish.icon, dish.name, DishDB.LEVEL_NAMES[build.level_of(dish.id)]], pl.color)
+
+
+func _on_build_changed() -> void:
+	GameState.max_hp = 8 + int(build.stat("max_hp"))
+	GameState.hp_changed.emit(GameState.hp, GameState.max_hp)
+	var lp := local_player()
+	if lp:
+		lp.set(&"move_speed", BASE_SPEED * (1.0 + build.stat("speed") / 100.0))
+	_build_hud.refresh(build)
+
+
+## Quái cắn trúng một người chơi: báo cho máy sở hữu nhân vật đó.
+func _on_contact(player: Node3D, from: Vector3) -> void:
+	var pid: int = player.get(&"peer_id")
+	if pid == multiplayer.get_unique_id():
+		player.call(&"take_damage", 1, from)
+	else:
+		_send_later(func(): _hurt.rpc_id(pid, from))
+
+
+@rpc("authority", "call_remote", "reliable")
+func _hurt(from: Vector3) -> void:
+	var p := local_player()
+	if p:
+		p.call(&"take_damage", 1, from)
+
+
+# ------------------------------------------------------------------ UI
+func _build_ui() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 20
+	add_child(layer)
+	_overlay = Label.new()
+	_overlay.position = Vector2(20, 690)
+	_overlay.add_theme_font_size_override(&"font_size", 15)
+	_overlay.add_theme_color_override(&"font_color", Color(0.7, 1, 0.7))
+	_overlay.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	_overlay.add_theme_constant_override(&"outline_size", 6)
+	_overlay.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_overlay.offset_top = -60
+	_overlay.offset_left = 20
+	layer.add_child(_overlay)
+
+	_lobby = CenterContainer.new()
+	_lobby.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(_lobby)
+	var panel := PanelContainer.new()
+	_lobby.add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override(&"separation", 10)
+	panel.add_child(v)
+	var title := Label.new()
+	title.text = "HORDE CO-OP TEST"
+	title.add_theme_font_size_override(&"font_size", 28)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(title)
+	for pair in [["Solo", solo], ["Host game", host]]:
+		var b := Button.new()
+		b.text = pair[0]
+		b.custom_minimum_size = Vector2(320, 44)
+		b.pressed.connect(pair[1])
+		v.add_child(b)
+	_ip_edit = LineEdit.new()
+	_ip_edit.text = "127.0.0.1"
+	v.add_child(_ip_edit)
+	var jb := Button.new()
+	jb.text = "Join game"
+	jb.custom_minimum_size = Vector2(320, 44)
+	jb.pressed.connect(func(): join(_ip_edit.text))
+	v.add_child(jb)
+
+
+# =================================================================== VŨ KHÍ (Bình Lắc, Chảo Gang, Dao Phay)
+## Nhân vật gọi khi dùng vũ khí. Chủ phòng tính luôn, máy khách gửi lên.
+func weapon_action(kind: StringName, pos: Vector3, facing: Vector3, level: int) -> void:
+	var o := Vector2(pos.x, pos.z)
+	var f := Vector2(facing.x, facing.z)
+	var pw := build.stat("power")
+	if multiplayer.is_server():
+		_weapon_hit(kind, o, f, level, pw)
+	else:
+		horde.predict_hit(o, f, 2.0)
+		_send_later(func(): _req_weapon.rpc_id(1, kind, o, f, level, pw))
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _req_weapon(kind: StringName, o: Vector2, f: Vector2, level: int, pw: float) -> void:
+	if multiplayer.is_server():
+		_weapon_hit(kind, o, f, level, pw, multiplayer.get_remote_sender_id())
+
+
+func _weapon_hit(kind: StringName, o: Vector2, f: Vector2, level: int, pw: float, peer := 1) -> void:
+	var m := 1.0 + pw / 100.0
+	if floor_run:
+		floor_run.hit_trees(o, 2.2)
+	var MAR := HordeManager.STATUS_MARINATE
+	var TEN := HordeManager.STATUS_TENDER
+	match kind:
+		&"pan":
+			horde.apply_hit(o, f, 2.1, 16.0 * m, 7.0, 0.0, 0.0, TEN)
+			_react("pan", horde.last_hits.duplicate(), o, f, peer)
+			_fx.rpc(&"pan", o, f)
+		&"pan_slam":
+			horde.apply_hit(o, Vector2.ZERO, 3.3, 45.0 * m, 9.0, 10.0, 0.0, TEN)
+			_react("pan", horde.last_hits.duplicate(), o, f, peer)
+			_ignite_near(o, 3.3)
+		&"pan_guard":
+			horde.apply_hit(o, Vector2.ZERO, 1.7, 4.0, 9.0, 0.0, 0.0, TEN)
+			_fx.rpc(&"guard", o, Vector2.ZERO)
+		&"bottle":
+			var r: float = [1.4, 2.0, 2.7][clampi(level, 1, 3) - 1]
+			var dmg: float = [10.0, 18.0, 30.0][clampi(level, 1, 3) - 1]
+			horde.apply_hit(o, Vector2.ZERO, r, dmg * m, 1.5, 0.0, 0.0, MAR)
+			_fx.rpc(&"splash", o, Vector2(r, 0))
+			_add_puddle(o, r)
+		# --- Đòn Đổi Tay: luôn kích nổ trạng thái hợp với dụng cụ vừa rút ra
+		&"swap_pan":
+			horde.apply_hit(o, Vector2.ZERO, 2.6, 28.0 * m, 8.0, 0.0, 0.0)
+			var sp_ids := horde.last_hits.duplicate()
+			_react("pan", sp_ids, o, f, peer)
+			for i in sp_ids:
+				horde.tender_t[i] = 1.0
+			_ignite_near(o, 2.6)
+			_fx.rpc(&"ring", o, Vector2(2.6, 0))
+		&"swap_shaker":
+			horde.apply_hit(o, Vector2.ZERO, 2.2, 14.0 * m, 2.0, 0.0, 0.0)
+			var ss_ids := horde.last_hits.duplicate()
+			_react("shaker", ss_ids, o, f, peer)
+			for i in ss_ids:
+				horde.marin_t[i] = 7.0
+			_fx.rpc(&"splash", o, Vector2(2.2, 0))
+			_add_puddle(o, 2.2)
+		&"swap_cleaver":
+			horde.apply_hit(o, Vector2.ZERO, 2.3, 22.0 * m, 4.0)
+			var sc_ids := horde.last_hits.duplicate()
+			_react("cleaver", sc_ids, o, f, peer)
+			for i in sc_ids:
+				horde.add_slice(i)
+			_fx.rpc(&"ring", o, Vector2(2.3, 0))
+		&"swap_spear":
+			horde.apply_line(o - f * 0.6, f, 6.0, 0.6, 22.0 * m)
+			var sk_ids := horde.last_hits.duplicate()
+			_react("spear", sk_ids, o, f, peer)
+			_skewer_add(peer, sk_ids, 8)
+			_fx.rpc(&"skewer", o - f * 0.6, f)
+		&"swap_ladle":
+			horde.apply_hit(o, Vector2.ZERO, 2.4, 16.0 * m, 2.0)
+			var sl_ids := horde.last_hits.duplicate()
+			_react("ladle", sl_ids, o, f, peer)
+			for i in sl_ids:
+				horde.soak_t[i] = 6.0
+			_add_puddle(o, 2.0, 1)
+		&"swap_sushi":
+			horde.apply_hit(o, Vector2.ZERO, 2.4, 24.0 * m, 3.0)
+			var su_ids := horde.last_hits.duplicate()
+			_react("sushi", su_ids, o, f, peer)
+			for i in su_ids:
+				horde.mark_t[i] = 6.0
+			_fx.rpc(&"ring", o, Vector2(2.4, 0))
+		# --- chiêu riêng của từng dụng cụ
+		&"mince":
+			# Dao Phay - Băm Nát: sức mạnh theo số nhát vừa băm, mỗi con +2 tầng Thái Lát
+			horde.apply_hit(o, f, 2.5, (20.0 + 6.0 * level) * m, 6.0)
+			var mi_ids := horde.last_hits.duplicate()
+			_react("cleaver", mi_ids, o, f, peer)
+			for i in mi_ids:
+				horde.add_slice(i)
+				horde.add_slice(i)
+			_fx.rpc(&"ring", o, Vector2(2.5, 0))
+		&"spear_throw":
+			_spear_throw(peer, o, f, m)
+		&"ladle_stir":
+			_ladle_stir(peer, o, f, m)
+		&"sushi_dash":
+			horde.apply_line(o, f, 5.5, 0.65, 30.0 * m)
+			var sd_ids := horde.last_hits.duplicate()
+			_react("sushi", sd_ids, o, f, peer)
+			for i in sd_ids:
+				horde.mark_t[i] = 6.0
+			_fx.rpc(&"blade", o, o + f * 5.5)
+
+
+## Món Chớp Nhoáng "Flambé Bùng": Chảo Gang đập trúng quái đang Ướp Rượu.
+func _react_pan(ids: PackedInt32Array) -> int:
+	var n := 0
+	for i in ids:
+		if horde.marin_t[i] <= 0.0:
+			continue
+		horde.marin_t[i] = 0.0
+		var p: Vector2 = horde.pos[i]
+		horde.apply_hit(p, Vector2.ZERO, 2.2, 40.0, 6.0, 12.0)
+		_fx.rpc(&"flambe_burst", p, Vector2.ZERO)
+		_ignite_near(p, 2.2)
+		n += 1
+		if n >= 12:
+			break
+	if n > 0:
+		_say_all.rpc("🔥 FLAMBÉ BURST x%d!" % n, Color(1.0, 0.55, 0.2))
+	return n
+
+
+## Món Chớp Nhoáng "Gỏi Trộn": Dao Phay băm trúng quái đang Ướp Rượu, văng axit ăn mòn xung quanh.
+func _react_cleaver(ids: PackedInt32Array) -> int:
+	var n := 0
+	for i in ids:
+		if horde.marin_t[i] <= 0.0:
+			continue
+		horde.marin_t[i] = 0.0
+		var p: Vector2 = horde.pos[i]
+		horde.apply_hit(p, Vector2.ZERO, 1.6, 15.0, 2.0, 0.0, 0.35)
+		_fx.rpc(&"acid", p, Vector2.ZERO)
+		n += 1
+		if n >= 10:
+			break
+	if n > 0:
+		_say_all.rpc("🥗 TOSSED CEVICHE x%d!" % n, Color(0.7, 1.0, 0.4))
+	return n
+
+
+# ------------------------------------------------------------------ vũng rượu
+func _add_puddle(o: Vector2, r: float, kind := 0) -> void:
+	_puddle_id += 1
+	# nước dùng: nằm 6 giây, tối đa 3 vũng; rượu: 9 giây, tối đa 8 vũng
+	_puddles.append({"id": _puddle_id, "pos": o, "r": r, "t": 6.0 if kind == 1 else 9.0,
+			"burning": false, "tick": 0.0, "kind": kind})
+	_puddle_fx.rpc(_puddle_id, o, r, 0, kind)
+	var same: Array[Dictionary] = []
+	for pd in _puddles:
+		if pd.kind == kind:
+			same.append(pd)
+	if same.size() > (3 if kind == 1 else 8):
+		var old: Dictionary = same[0]
+		_puddles.erase(old)
+		_puddle_fx.rpc(old.id, old.pos, old.r, 2)
+
+
+## Lửa chạm vũng rượu: vũng bùng cháy, cháy lan sang các vũng chạm nhau.
+func _ignite_near(o: Vector2, r: float) -> void:
+	var queue: Array = [[o, r]]
+	while not queue.is_empty():
+		var src: Array = queue.pop_back()
+		for pd in _puddles:
+			if pd.burning or pd.kind == 1:
+				continue
+			if (pd.pos as Vector2).distance_to(src[0]) <= float(src[1]) + float(pd.r):
+				pd.burning = true
+				pd.t = minf(pd.t, 3.0)
+				_puddle_fx.rpc(pd.id, pd.pos, pd.r, 1)
+				queue.append([pd.pos, pd.r])
+
+
+func _tick_puddles(delta: float) -> void:
+	var gone: Array[Dictionary] = []
+	for pd in _puddles:
+		pd.t -= delta
+		if pd.kind == 1:
+			# nước dùng: quái đứng trong vũng bị chậm và Ngấm Nước Dùng
+			pd.tick -= delta
+			if pd.tick <= 0.0:
+				pd.tick = 0.3
+				horde.affect_area(pd.pos, pd.r, 0.4, 6.0)
+		elif pd.burning:
+			pd.tick -= delta
+			if pd.tick <= 0.0:
+				pd.tick = 0.35
+				horde.apply_hit(pd.pos, Vector2.ZERO, pd.r, 7.0, 0.0, 10.0)
+		if pd.t <= 0.0:
+			gone.append(pd)
+	for pd in gone:
+		_puddles.erase(pd)
+		_puddle_fx.rpc(pd.id, pd.pos, pd.r, 2)
+
+
+## Vẽ vũng trên mọi máy. state: 0 tạo, 1 bắt lửa, 2 xoá.
+@rpc("authority", "call_local", "reliable")
+func _puddle_fx(id: int, o: Vector2, r: float, state: int, kind := 0) -> void:
+	match state:
+		0:
+			var mi := MeshInstance3D.new()
+			var pm := PlaneMesh.new()
+			pm.size = Vector2(r * 2.2, r * 2.2)
+			mi.mesh = pm
+			var mat := ShaderMaterial.new()
+			mat.shader = PUDDLE_SHADER
+			mat.set_shader_parameter("seed", randf() * 50.0)
+			if kind == 1:
+				mat.set_shader_parameter("liquid_color", Color(0.95, 0.62, 0.22))
+				mi.set_meta(&"broth", r)
+			mi.material_override = mat
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(mi)
+			mi.global_position = Vector3(o.x, 0.03, o.y)
+			_puddle_nodes[id] = mi
+		1:
+			var mi: MeshInstance3D = _puddle_nodes.get(id)
+			if mi == null:
+				return
+			var mat: ShaderMaterial = mi.material_override
+			mi.create_tween().tween_method(func(v: float): mat.set_shader_parameter("burning", v), 0.0, 1.0, 0.2)
+			var l := OmniLight3D.new()
+			l.light_color = Color(1.0, 0.5, 0.15)
+			l.light_energy = 2.5
+			l.omni_range = r * 2.5 + 1.0
+			l.position.y = 0.6
+			mi.add_child(l)
+			FX.sparks(self, Vector3(o.x, 0.3, o.y), Color(1.0, 0.6, 0.2), 24, 3.0, 0.8)
+		3:
+			# nước dùng sôi lên (khuấy nồi / Cocktail Sôi)
+			var mi: MeshInstance3D = _puddle_nodes.get(id)
+			if mi == null:
+				return
+			var mat: ShaderMaterial = mi.material_override
+			var tw := mi.create_tween()
+			tw.tween_method(func(v: float): mat.set_shader_parameter("burning", v), 0.0, 0.55, 0.12)
+			tw.tween_method(func(v: float): mat.set_shader_parameter("burning", v), 0.55, 0.0, 0.6)
+			FX.sparks(self, Vector3(o.x, 0.3, o.y), Color(1.0, 0.95, 0.8), 20, 2.5, 0.8, true)
+		2:
+			var mi: MeshInstance3D = _puddle_nodes.get(id)
+			_puddle_nodes.erase(id)
+			if mi == null:
+				return
+			var mat: ShaderMaterial = mi.material_override
+			var tw := mi.create_tween()
+			tw.tween_method(func(v: float): mat.set_shader_parameter("fade", v), 1.0, 0.0, 0.5)
+			tw.tween_callback(mi.queue_free)
+
+
+# ------------------------------------------------------------------ HUD vũ khí
+func _build_weapon_hud() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 6
+	add_child(layer)
+	var v := VBoxContainer.new()
+	v.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	v.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	v.offset_left = 24
+	v.offset_bottom = -92
+	layer.add_child(v)
+	_weapon_label = Label.new()
+	_weapon_label.add_theme_font_size_override(&"font_size", 22)
+	_weapon_label.add_theme_color_override(&"font_outline_color", Color(0.05, 0.03, 0.06))
+	_weapon_label.add_theme_constant_override(&"outline_size", 8)
+	v.add_child(_weapon_label)
+	_heat_bar = ProgressBar.new()
+	_heat_bar.custom_minimum_size = Vector2(240, 12)
+	_heat_bar.show_percentage = false
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color(1.0, 0.45, 0.15)
+	fill.set_corner_radius_all(5)
+	_heat_bar.add_theme_stylebox_override(&"fill", fill)
+	v.add_child(_heat_bar)
+
+
+func _update_weapon_hud() -> void:
+	if _weapon_label == null:
+		_build_weapon_hud()
+	var lp := local_player()
+	if lp == null or lp.get(&"weapons") == null:
+		return
+	var ws: Array = lp.weapons
+	var info: Dictionary = lp.WEAPON_INFO
+	var main: String = ws[lp.weapon_idx]
+	var sub: String = ws[1 - lp.weapon_idx]
+	var alt: String = {"pan": "Guard", "spear": "Throw skewer", "ladle": "Stir", "sushi": "Dash slice"}.get(main, "")
+	_weapon_label.text = "%s %s  ⇄ [Q] %s\n%s[1-6] change tool" % [info[main].icon, info[main].name, info[sub].icon,
+			("[Shift] " + alt + " · ") if alt != "" else ""]
+	if main == "cleaver":
+		_heat_bar.visible = lp.chop_hold > 0.05 or lp.chop_count > 0
+		_heat_bar.value = (lp.anim_speed - 1.0) * 100.0
+		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxFlat).bg_color = Color(1.0, 0.4, 0.35)
+	elif main == "spear":
+		var n := 0
+		for i in horde.high:
+			if horde.state[i] == 1 and horde.skew_owner[i] != 0:
+				n += 1
+		_heat_bar.visible = n > 0
+		_heat_bar.value = n / 8.0 * 100.0
+		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxFlat).bg_color = Color(1.0, 0.7, 0.35)
+	elif main == "pan":
+		_heat_bar.visible = true
+		_heat_bar.value = lp.pan_heat
+		_heat_bar.tooltip_text = "Pan heat"
+		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxFlat).bg_color = Color(1.0, 0.45, 0.15) if lp.pan_heat < 100.0 else Color(1.0, 0.95, 0.4)
+	elif main == "shaker":
+		_heat_bar.visible = lp.shake_t >= 0.0
+		_heat_bar.value = lp.shake_level() / 3.0 * 100.0
+		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxFlat).bg_color = Color(0.75, 0.45, 1.0)
+	else:
+		_heat_bar.visible = false
+
+
+# =================================================================== MÓN CHỚP NHOÁNG (12 món)
+## Dụng cụ `perf` đánh trúng `ids`: kích nổ trạng thái do 2 dụng cụ khác để lại.
+## Trả về số Món Chớp Nhoáng đã kích (mỗi món +5 khẩu phần trong Chuỗi Nấu).
+func _react(perf: String, ids: PackedInt32Array, origin: Vector2, facing: Vector2, peer: int) -> int:
+	if ids.is_empty():
+		return 0
+	var res: Array[int] = []
+	match perf:
+		"pan": res = [_react_pan(ids), _fd_tenderize_smash(ids)]
+		"cleaver": res = [_react_cleaver(ids), _fd_kebab_chop(ids)]
+		"spear": res = [_fd_rolled_kebab(ids, facing), _fd_hotpot_skewer(ids, origin, peer)]
+		"ladle": res = [_fd_shabu(ids), _fd_braise(ids)]
+		"sushi": res = [_fd_fillet(ids), _fd_skewer_sashimi(ids)]
+		"shaker": res = [_fd_boiling(ids, origin), _fd_homing(ids, origin)]
+	var n := 0
+	for r in res:
+		if r > 0:
+			n += 1
+	return n
+
+
+## Đập Thớ: Chảo Gang đập vào chỗ Đánh Dấu Thớ -> chí mạng x3 cả vùng.
+func _fd_tenderize_smash(ids: PackedInt32Array) -> int:
+	var pts: Array[Vector2] = []
+	for i in ids:
+		if horde.mark_t[i] > 0.0 and pts.size() < 6:
+			horde.mark_t[i] = 0.0
+			pts.append(horde.pos[i])
+	for p in pts:
+		horde.apply_hit(p, Vector2.ZERO, 2.5, 60.0, 6.0)
+		_fx.rpc(&"smash", p, Vector2.ZERO)
+	if pts.size() > 0:
+		_say_all.rpc("💥 TENDERIZE SMASH x%d!" % pts.size(), Color(1.0, 0.95, 0.6))
+	return pts.size()
+
+
+## Cắt Khúc Xiên: Dao Phay chặt trúng một con trên que -> cả xâu cùng trúng.
+func _fd_kebab_chop(ids: PackedInt32Array) -> int:
+	var owners := _skewer_owners(ids)
+	var n := 0
+	for o in owners:
+		var mem: Array = _skewers.get(o, [])
+		for i in mem:
+			horde.hit_one(i, 35.0)
+			_fx.rpc(&"acid", horde.pos[i], Vector2.ZERO)
+			n += 1
+	if n > 0:
+		_say_all.rpc("🍢 KEBAB CHOP x%d!" % n, Color(1.0, 0.75, 0.4))
+	return n
+
+
+## Thịt Xiên Cuộn: Xiên Nướng đâm quái Thái Lát -> mỗi tầng = thêm một đường xuyên hàng.
+func _fd_rolled_kebab(ids: PackedInt32Array, facing: Vector2) -> int:
+	var n := 0
+	var lines: Array = []
+	for i in ids:
+		if horde.slice_n[i] > 0 and n < 8:
+			lines.append([horde.pos[i], int(horde.slice_n[i])])
+			horde.slice_n[i] = 0
+			n += 1
+	for l in lines:
+		var p: Vector2 = l[0]
+		for k in int(l[1]):
+			var d := facing.rotated(deg_to_rad((k - (int(l[1]) - 1) / 2.0) * 9.0))
+			horde.apply_line(p, d, 5.0, 0.35, 12.0)
+			_fx.rpc(&"blade", p, p + d * 5.0)
+	if n > 0:
+		_say_all.rpc("🥙 ROLLED KEBAB x%d!" % n, Color(1.0, 0.6, 0.5))
+	return n
+
+
+## Lẩu Xiên Que: Xiên Nướng đâm quái Ngấm Nước Dùng -> hút mọi con ngấm nước gần đó vào que (12 con).
+func _fd_hotpot_skewer(ids: PackedInt32Array, origin: Vector2, peer: int) -> int:
+	var any := false
+	for i in ids:
+		if horde.soak_t[i] > 0.0:
+			any = true
+			break
+	if not any:
+		return 0
+	var pull := PackedInt32Array()
+	for i in horde.high:
+		if horde.state[i] == 1 and horde.soak_t[i] > 0.0 and horde.skew_owner[i] == 0 \
+				and horde.pos[i].distance_to(origin) < 6.0:
+			horde.soak_t[i] = 0.0
+			pull.append(i)
+			if pull.size() <= 5:
+				_fx.rpc(&"zap", horde.pos[i], origin)
+			if pull.size() >= 12:
+				break
+	if pull.is_empty():
+		return 0
+	_skewer_add(peer, pull, 12)
+	_say_all.rpc("🍲 HOTPOT SKEWER x%d!" % pull.size(), Color(1.0, 0.8, 0.4))
+	return pull.size()
+
+
+## Lẩu Nhúng: Muôi Lẩu trúng quái Thái Lát -> mất máu theo số tầng, cả đội hồi máu.
+func _fd_shabu(ids: PackedInt32Array) -> int:
+	var n := 0
+	for i in ids:
+		if horde.slice_n[i] > 0:
+			var st := int(horde.slice_n[i])
+			horde.slice_n[i] = 0
+			var p: Vector2 = horde.pos[i]
+			horde.hit_one(i, 14.0 * st)
+			_fx.rpc(&"shabu", p, Vector2.ZERO)
+			n += 1
+	if n > 0:
+		if _shabu_cd <= 0.0:
+			_shabu_cd = 2.0
+			_heal_all.rpc(1)
+		_say_all.rpc("🍲 SHABU-SHABU x%d!" % n, Color(1.0, 0.85, 0.55))
+	return n
+
+
+## Hầm Nhừ: Muôi Lẩu trúng quái Dần Mềm -> phá giáp (nhận thêm sát thương), chậm 60%.
+func _fd_braise(ids: PackedInt32Array) -> int:
+	var n := 0
+	for i in ids:
+		if horde.tender_t[i] > 0.0:
+			horde.tender_t[i] = 0.0
+			horde.slow_t[i] = 4.0
+			horde.slow_amt[i] = 0.6
+			horde.mark_t[i] = maxf(horde.mark_t[i], 4.0)  # phá giáp: dùng chung hiệu ứng +30% sát thương
+			var p: Vector2 = horde.pos[i]
+			horde.hit_one(i, 25.0)
+			_fx.rpc(&"braise", p, Vector2.ZERO)
+			n += 1
+	if n > 0:
+		_say_all.rpc("🥘 SLOW BRAISE x%d!" % n, Color(0.95, 0.7, 0.45))
+	return n
+
+
+## Lọc Phi Lê: Dao Sushi chém quái Dần Mềm -> kết liễu con dưới 30% máu (rơi nguyên liệu Tươi Sống).
+func _fd_fillet(ids: PackedInt32Array) -> int:
+	var n := 0
+	var fresh := 0
+	for i in ids:
+		if horde.tender_t[i] > 0.0:
+			horde.tender_t[i] = 0.0
+			var p: Vector2 = horde.pos[i]
+			if horde.state[i] == 1 and horde.hp[i] < horde.max_hp_of(i) * 0.3:
+				horde.hit_one(i, horde.hp[i] + 1.0)
+				fresh += 1
+				_fx.rpc(&"fresh", p, Vector2.ZERO)
+			else:
+				horde.hit_one(i, 30.0)
+				_fx.rpc(&"blade", p - Vector2(0.6, 0), p + Vector2(0.6, 0))
+			n += 1
+	if n > 0:
+		_say_all.rpc("🐟 FILLET x%d!%s" % [n, ("  %d FRESH" % fresh) if fresh > 0 else ""], Color(0.6, 1.0, 1.0))
+	return n
+
+
+## Sashimi Xiên: Dao Sushi chém trúng que -> chí mạng chắc chắn từng con trên xâu.
+func _fd_skewer_sashimi(ids: PackedInt32Array) -> int:
+	var owners := _skewer_owners(ids)
+	var n := 0
+	for o in owners:
+		var mem: Array = _skewers.get(o, [])
+		var prev := Vector2.INF
+		for i in mem:
+			var p: Vector2 = horde.pos[i]
+			horde.hit_one(i, 50.0)
+			if prev != Vector2.INF:
+				_fx.rpc(&"blade", prev, p)
+			prev = p
+			n += 1
+	if n > 0:
+		_say_all.rpc("🍣 SKEWER SASHIMI x%d!" % n, Color(0.7, 1.0, 1.0))
+	return n
+
+
+## Cocktail Sôi: chai trúng quái Ngấm Nước Dùng -> vũng nước dùng gần đó sôi, lan gấp đôi, bỏng liên tục.
+func _fd_boiling(ids: PackedInt32Array, origin: Vector2) -> int:
+	var n := 0
+	for i in ids:
+		if horde.soak_t[i] > 0.0:
+			horde.soak_t[i] = 0.0
+			n += 1
+	if n == 0:
+		return 0
+	horde.apply_hit(origin, Vector2.ZERO, 2.6, 20.0, 1.0, 12.0)
+	_fx.rpc(&"boil", origin, Vector2(2.6, 0))
+	for pd in _puddles:
+		if pd.kind == 1 and (pd.pos as Vector2).distance_to(origin) < 6.0:
+			horde.apply_hit(pd.pos, Vector2.ZERO, pd.r * 2.0, 20.0, 1.0, 12.0)
+			_fx.rpc(&"boil", pd.pos, Vector2(pd.r * 2.0, 0))
+			_puddle_fx.rpc(pd.id, pd.pos, pd.r, 3)
+	_say_all.rpc("♨️ BOILING COCKTAIL x%d!" % n, Color(1.0, 0.75, 0.4))
+	return n
+
+
+## Cocktail Nhắm Trúng: chai trúng quái Đánh Dấu -> chai tự bay vào mọi con bị đánh dấu trong tầm.
+func _fd_homing(ids: PackedInt32Array, origin: Vector2) -> int:
+	var any := false
+	for i in ids:
+		if horde.mark_t[i] > 0.0:
+			any = true
+			break
+	if not any:
+		return 0
+	var targets: Array[int] = []
+	for i in horde.high:
+		if horde.state[i] == 1 and horde.mark_t[i] > 0.0 and horde.pos[i].distance_to(origin) < 9.0:
+			targets.append(i)
+			if targets.size() >= 10:
+				break
+	for i in targets:
+		horde.mark_t[i] = 0.0
+		var p: Vector2 = horde.pos[i]
+		horde.apply_hit(p, Vector2.ZERO, 1.3, 24.0, 1.5, 0.0, 0.0, HordeManager.STATUS_MARINATE)
+		_fx.rpc(&"homing", origin, p)
+	_say_all.rpc("🎯 HOMING COCKTAIL x%d!" % targets.size(), Color(0.9, 0.7, 1.0))
+	return targets.size()
+
+
+# =================================================================== XIÊN NƯỚNG: xâu que
+func _skewer_owners(ids: PackedInt32Array) -> Array[int]:
+	var out: Array[int] = []
+	for i in ids:
+		var o: int = horde.skew_owner[i]
+		if o != 0 and not o in out and _skewers.has(o):
+			out.append(o)
+	return out
+
+
+func _skewer_add(peer: int, ids: PackedInt32Array, cap: int) -> void:
+	var mem: Array = _skewers.get(peer, [])
+	for i in ids:
+		if mem.size() >= cap:
+			break
+		if horde.state[i] == 1 and horde.skew_owner[i] == 0:
+			horde.skew_owner[i] = peer
+			horde.skew_t[i] = 6.0
+			mem.append(i)
+	_skewers[peer] = mem
+
+
+## Đánh một con trên que thì cả xâu cùng chịu 35% sát thương.
+func _share_skewer(ids: PackedInt32Array, dmg: float) -> void:
+	for o in _skewer_owners(ids):
+		for i in _skewers[o]:
+			if not ids.has(i):
+				horde.hit_one(i, dmg * 0.35)
+
+
+## Chủ phòng: quái trên que nằm thành hàng trước mũi xiên của người cầm.
+func _tick_skewers() -> void:
+	for peer in _skewers.keys():
+		var pl := players_root.get_node_or_null(str(peer)) as Node3D
+		var mem: Array = _skewers[peer]
+		var keep: Array = []
+		for i in mem:
+			if horde.state[i] == 1 and horde.skew_owner[i] == peer and pl != null:
+				keep.append(i)
+			elif horde.skew_owner[i] == peer:
+				horde.skew_owner[i] = 0
+		_skewers[peer] = keep
+		if pl == null or keep.is_empty():
+			continue
+		var f3: Vector3 = pl.get(&"facing")
+		var f := Vector2(f3.x, f3.z).normalized()
+		var base := Vector2(pl.global_position.x, pl.global_position.z)
+		for k in keep.size():
+			var i: int = keep[k]
+			var want := base + f * (1.0 + k * 0.42)
+			horde.pos[i] = horde.pos[i].lerp(want, 0.35)
+			horde.vel[i] = Vector2.ZERO
+
+
+## Ném cả xâu như một quả lao: kéo theo quái trên que đập vào bầy phía trước.
+func _spear_throw(peer: int, o: Vector2, f: Vector2, m: float) -> void:
+	var mem: Array = _skewers.get(peer, [])
+	var n := mem.size()
+	horde.apply_line(o, f, 8.0, 0.7, (14.0 + 5.0 * n) * m)
+	var line_ids := horde.last_hits.duplicate()
+	for i in mem:
+		horde.skew_owner[i] = 0
+	_skewers[peer] = []
+	for i in mem:
+		horde.hit_one(i, 15.0 + 3.0 * n)
+		horde.vel[i] = f * 30.0 + Vector2(randf_range(-3, 3), randf_range(-3, 3))
+		horde.tender_t[i] = 0.6
+	for i in line_ids:
+		if not mem.has(i):
+			horde.vel[i] = f * 12.0
+	if n > 0:
+		var end := o + f * 6.5
+		horde.apply_hit(end, Vector2.ZERO, 2.2, (10.0 + 6.0 * n) * m, 6.0)
+		_fx.rpc(&"lance", end, Vector2.ZERO)
+		if n >= 4:
+			_say_all.rpc("🍢 KEBAB LANCE x%d!" % n, Color(1.0, 0.7, 0.35))
+	_fx.rpc(&"skewer", o, f)
+
+
+# =================================================================== MUÔI LẨU: khuấy nồi
+## Mọi vũng nước dùng sôi lên cùng lúc. Chưa có vũng thì tạt một vũng quanh chân.
+func _ladle_stir(peer: int, o: Vector2, f: Vector2, m: float) -> void:
+	var broth: Array[Dictionary] = []
+	for pd in _puddles:
+		if pd.kind == 1:
+			broth.append(pd)
+	if broth.is_empty():
+		_add_puddle(o, 2.0, 1)
+		return
+	for pd in broth:
+		horde.apply_hit(pd.pos, Vector2.ZERO, pd.r * 1.25, 22.0 * m, 1.5, 6.0, 0.5)
+		var ids := horde.last_hits.duplicate()
+		_react("ladle", ids, pd.pos, f, peer)
+		for i in ids:
+			horde.soak_t[i] = 6.0
+		pd.t = maxf(pd.t, 3.0)
+		_fx.rpc(&"boil", pd.pos, Vector2(pd.r * 1.25, 0))
+		_puddle_fx.rpc(pd.id, pd.pos, pd.r, 3)
+
+
+## Mọi máy: nhân vật của mình đứng trong vũng nước dùng thì chạy nhanh hơn và hồi máu dần.
+func _local_broth(delta: float) -> void:
+	var lp := local_player()
+	if lp == null:
+		return
+	var inside := false
+	var p := Vector2(lp.global_position.x, lp.global_position.z)
+	for id in _puddle_nodes:
+		var mi: MeshInstance3D = _puddle_nodes[id]
+		if is_instance_valid(mi) and mi.has_meta(&"broth"):
+			if Vector2(mi.global_position.x, mi.global_position.z).distance_to(p) <= float(mi.get_meta(&"broth")):
+				inside = true
+				break
+	lp.set(&"speed_mult", 1.3 if inside else 1.0)
+	if inside:
+		_broth_heal += delta
+		if _broth_heal >= 2.0:
+			_broth_heal = 0.0
+			GameState.heal(1)
+	else:
+		_broth_heal = 0.0
+
+
+## Phím 1-6: đổi dụng cụ đang cầm (thử nghiệm).
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	var k: int = (event as InputEventKey).physical_keycode - KEY_1
+	if k < 0 or k >= WEAPON_ORDER.size():
+		return
+	var lp := local_player()
+	if lp == null:
+		return
+	var ws: Array[String] = lp.weapons.duplicate()
+	var w: String = WEAPON_ORDER[k]
+	if ws[1 - lp.weapon_idx] == w:
+		ws[1 - lp.weapon_idx] = ws[lp.weapon_idx]
+	ws[lp.weapon_idx] = w
+	lp.weapons = ws
+	lp.call(&"_update_weapon_label")
+	lp.emit_signal(&"weapon_changed")
+	GameState.say("%s %s" % [lp.WEAPON_INFO[w].icon, lp.WEAPON_INFO[w].name], Color(1, 0.9, 0.6))
+
+
+# =================================================================== THÁM HIỂM
+## Sang phòng mới: xoá vũng, thả xâu que.
+func clear_room_fx() -> void:
+	for pd in _puddles:
+		_puddle_fx.rpc(pd.id, pd.pos, pd.r, 2)
+	_puddles.clear()
+	_skewers.clear()
+
+
+## Boss đập xuống đất.
+func _fx_boom_big(p: Vector2) -> void:
+	_fx.rpc(&"ring", p, Vector2(3.4, 0))
+	GameState.shake(0.6)
+
+
+## Kết thúc lượt (thắng boss hoặc gục): cộng xu, về làng.
+func end_run(victory: bool) -> void:
+	if not run_mode or not GameState.run_active:
+		return
+	var rooms_done := floor_run.rooms_cleared if floor_run else 0
+	GameState.run_coins += horde.kills / 10
+	var gain := GameState.end_run(rooms_done)
+	GameState.say(("🏆 Expedition complete! +%d coins" if victory else "Back to the village... +%d coins") % gain,
+			Color(1, 0.85, 0.3))
+	if multiplayer.multiplayer_peer:
+		multiplayer.multiplayer_peer.close()
+	GameState.net_mode = false
+	get_tree().change_scene_to_file("res://scenes/village.tscn")

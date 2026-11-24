@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="IngredientData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/icon_lightning_corn.png" id="1_f5bua"]
+[ext_resource type="Script" path="res://scripts/data/ingredient_data.gd" id="2_g43bm"]
+
+[resource]
+script = ExtResource("2_g43bm")
+id = &"lightning_corn"
+display_name = "Lightning Corn"
+description = "Corn charged by the thunderstorms over the Stormgrass Plains. Every row of kernels is a tiny capacitor."
+icon = ExtResource("1_f5bua")
+danger_level = 4
+color = Color(0.5, 0.85, 1, 1)
+prep_name = "Discharge each row"
+prep_hint = "Ground 3 rows of kernels in a row. Each hit moves the safe zone somewhere else."
+prep_speed = 1.1
+prep_zone_size = 0.16
+prep_hits = 3
+fail_effect = &"shock"

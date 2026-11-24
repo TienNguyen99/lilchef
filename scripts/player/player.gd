@@ -1,0 +1,731 @@
+class_name Player
+extends CharacterBody3D
+## Đầu bếp thợ săn. Di chuyển 8 hướng, combo chém 3 nhát, lăn né.
+## Hoạt ảnh do AnimationTree (state machine) điều khiển:
+##   idle <-> run tự chuyển bằng advance_expression "is_moving"
+##   attack_1 -> attack_2 -> attack_3 bằng playback.travel() khi bấm nối combo
+##   roll / hurt bằng playback.start(), tự về idle khi hết hoạt ảnh.
+
+@export var move_speed := 5.2
+@export var acceleration := 45.0
+@export var roll_speed := 12.0
+@export var roll_cooldown := 0.35
+@export var invuln_time := 0.9
+## Thời điểm (giây) trong đòn chém mà bấm tiếp sẽ nối combo
+@export var combo_window := 0.12
+
+@onready var sprite: Sprite3D = $Sprite3D
+@onready var anim_tree: AnimationTree = $AnimationTree
+@onready var hitbox: Area3D = $Hitbox
+@onready var light: SpotLight3D = $SpotLight3D
+
+var playback: AnimationNodeStateMachinePlayback
+var mat: ShaderMaterial
+
+## Đọc bởi advance_expression trong AnimationTree
+var is_moving := false
+var facing := Vector3.RIGHT
+var input_locked := false
+var dead := false
+
+var _roll_dir := Vector3.RIGHT
+var _roll_cd := 0.0
+var _attack_buffered := false
+var _invuln := 0.0
+var _flash := 0.0
+var _combo_step := 0
+
+## --- chơi qua mạng
+## Id người chơi sở hữu nhân vật này (1 = chủ phòng)
+@export var peer_id := 1
+## Đồng bộ qua MultiplayerSynchronizer: vị trí, hướng, trạng thái hoạt ảnh
+var net_pos := Vector3.ZERO
+var net_anim: StringName = &"idle"
+## Vệt sáng lưỡi dao + tia lửa + hạt lửa
+var slash_fx: SlashFX
+
+const ATTACK_STATES := [&"attack_1", &"attack_2", &"attack_3"]
+
+## --- vũ khí (dụng cụ bếp): mang 2 cái, Q để đổi tay
+signal weapon_changed
+const WEAPON_INFO := {
+	"cleaver": {"name": "Cleaver", "icon": "🔪"},
+	"pan": {"name": "Iron Pan", "icon": "🍳"},
+	"shaker": {"name": "Cocktail Shaker", "icon": "🍸"},
+	"spear": {"name": "Grill Spear", "icon": "🍢"},
+	"ladle": {"name": "Hotpot Ladle", "icon": "🥄"},
+	"sushi": {"name": "Sushi Blade", "icon": "🍣"},
+}
+var weapons: Array[String] = ["cleaver", "cleaver"]
+var weapon_idx := 0
+## Chảo Gang: nhiệt chảo 0..100, đầy thì nhát sau là Đập Chảo
+var pan_heat := 0.0
+## Bình Lắc: thời gian đang lắc (< 0 = không lắc)
+var shake_t := -1.0
+## Chảo Gang: đang giơ chảo đỡ
+var guarding := false
+var _last_hit_time := -10.0
+var _weapon_label: Label3D
+## Dao Phay "Nhịp Băm": giữ chuột thì băm nhanh dần; thả rồi bấm lại ngay = Băm Nát
+var chop_hold := 0.0
+var chop_count := 0
+var _chop_release := -10.0
+var anim_speed := 1.0
+## Dao Sushi "Nhịp Chuẩn": vạch nhịp dưới chân, bấm đúng nhịp = chí mạng chắc chắn
+const BEAT := 0.5
+const BEAT_WINDOW := 0.1
+var sushi_perfect := false
+var _beat_ring: MeshInstance3D
+var _dash_t := 0.0
+## hồi chiêu của nút phụ (Shift / LB): ném xâu, khuấy nồi, lướt thái
+var _alt_cd := 0.0
+## vũng nước dùng: chạy nhanh hơn
+var speed_mult := 1.0
+## Trong làng: không chém, chỉ đi lại / né / tương tác
+var peaceful := false
+
+
+func _enter_tree() -> void:
+	if not GameState.net_mode:
+		return
+	set_multiplayer_authority(peer_id)
+	var sync := MultiplayerSynchronizer.new()
+	sync.name = "Sync"
+	var cfg := SceneReplicationConfig.new()
+	for prop in [":net_pos", ":facing", ":net_anim", ":is_moving", ":dead"]:
+		var path := NodePath("." + prop)
+		cfg.add_property(path)
+		cfg.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
+	sync.replication_config = cfg
+	sync.replication_interval = 1.0 / 30.0
+	add_child(sync)
+
+
+## Nơi gắn hiệu ứng (không gắn vào node cha, vì khi chơi mạng node cha là danh sách người chơi)
+func _fx_root() -> Node:
+	return get_tree().current_scene
+
+
+func is_local() -> bool:
+	return not GameState.net_mode or is_multiplayer_authority()
+
+
+func _ready() -> void:
+	add_to_group(&"player")
+	net_pos = global_position
+	slash_fx = SlashFX.new()
+	add_child(slash_fx)
+	_weapon_label = Label3D.new()
+	_weapon_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_weapon_label.font_size = 64
+	_weapon_label.pixel_size = 0.006
+	_weapon_label.outline_size = 10
+	_weapon_label.position = Vector3(0.4, 0.75, 0.05)
+	add_child(_weapon_label)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--weapons="):
+			var parts := a.trim_prefix("--weapons=").split(",")
+			if parts.size() == 2:
+				weapons = [parts[0], parts[1]]
+	_update_weapon_label()
+	_build_beat_ring()
+	# tự tua hoạt ảnh để Dao Phay băm nhanh dần được
+	anim_tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	motion_mode = MOTION_MODE_FLOATING
+	mat = sprite.material_override
+	playback = anim_tree.get("parameters/playback")
+	GameState.hp_changed.emit(GameState.hp, GameState.max_hp)
+
+
+func _physics_process(delta: float) -> void:
+	if not is_local():
+		anim_tree.advance(delta)
+		_remote_update(delta)
+		return
+	anim_tree.advance(delta * anim_speed)
+	_alt_cd -= delta
+	var state: StringName = playback.get_current_node()
+	var input := Vector2.ZERO
+	if not input_locked and not dead:
+		input = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	var dir := Vector3(input.x, 0.0, input.y)
+
+	_roll_cd -= delta
+	_invuln -= delta
+
+	if _dash_t > 0.0:
+		_dash_t -= delta
+		state = &"dash"
+	match state:
+		&"dash":
+			velocity = facing * 24.0
+		&"roll":
+			velocity = _roll_dir * roll_speed
+		&"hurt":
+			velocity = velocity.move_toward(Vector3.ZERO, acceleration * 0.5 * delta)
+		&"attack_1", &"attack_2", &"attack_3":
+			# lướt nhẹ về phía trước khi chém
+			velocity = velocity.move_toward(Vector3.ZERO, acceleration * delta)
+		_:
+			var spd := move_speed * speed_mult
+			if guarding:
+				spd *= 0.35
+			elif shake_t >= 0.0:
+				spd *= 0.7
+			velocity = velocity.move_toward(dir * spd, acceleration * delta)
+			if dir.length() > 0.1:
+				facing = dir.normalized()
+
+	velocity.y = 0.0
+	move_and_slide()
+	global_position.y = 0.0
+
+	is_moving = dir.length() > 0.1 and not dead
+	if absf(facing.x) > 0.1:
+		sprite.flip_h = facing.x < 0.0
+	hitbox.rotation.y = atan2(-facing.z, facing.x)
+
+	if not input_locked and not dead:
+		_handle_combat(state, dir, delta)
+	_update_weapon_visual(delta)
+
+	# hiệu ứng nháy khi bất tử sau khi trúng đòn
+	_flash = move_toward(_flash, 0.0, delta * 5.0)
+	mat.set_shader_parameter("flash_amount", _flash)
+	if _invuln > 0.0 and state != &"roll":
+		sprite.visible = fmod(_invuln, 0.12) > 0.05
+	else:
+		sprite.visible = true
+	# hào quang buff
+	var glow := 0.0
+	var glow_col := Color.BLACK
+	if GameState.has_buff(&"thunder_blade"):
+		glow = 0.6
+		glow_col = Color(0.4, 0.8, 1.0)
+	if GameState.has_buff(&"blast_step"):
+		glow = 0.6
+		glow_col = glow_col.lerp(Color(1.0, 0.4, 0.2), 0.5) if glow_col != Color.BLACK else Color(1.0, 0.4, 0.2)
+	mat.set_shader_parameter("glow_amount", glow)
+	mat.set_shader_parameter("glow_color", glow_col)
+	net_pos = global_position
+	net_anim = playback.get_current_node()
+
+
+## Nhân vật của người khác: trượt mượt tới vị trí nhận được, phát đúng hoạt ảnh.
+func _remote_update(delta: float) -> void:
+	global_position = global_position.lerp(net_pos, 1.0 - exp(-18.0 * delta))
+	if absf(facing.x) > 0.1:
+		sprite.flip_h = facing.x < 0.0
+	if net_anim != &"" and playback.get_current_node() != net_anim:
+		playback.start(net_anim)
+	light.shadow_enabled = false
+
+
+func weapon() -> String:
+	return weapons[weapon_idx]
+
+
+func _horde_game() -> Node:
+	return get_tree().get_first_node_in_group(&"horde_game")
+
+
+func _handle_combat(state: StringName, dir: Vector3, delta := 0.016) -> void:
+	if peaceful:
+		_dodge_input(state, dir)
+		return
+	if Input.is_action_just_pressed(&"swap_weapon"):
+		_swap_weapon()
+	var w := weapon()
+	guarding = w == "pan" and Input.is_action_pressed(&"guard") and (state == &"idle" or state == &"run")
+	if Input.is_action_just_pressed(&"guard") and w != "pan" and _alt_cd <= 0.0 and state != &"hurt":
+		_alt_action(w, dir)
+	_cleaver_rhythm(w, delta)
+	if w == "shaker":
+		_shaker_input(state, dir, delta)
+	elif not guarding:
+		_melee_input(state, dir)
+	_dodge_input(state, dir)
+
+
+## Dao Phay: giữ chuột băm nhanh dần (tối đa x2 sau 2 giây). Thả rồi bấm lại trong 0.35 giây = Băm Nát.
+func _cleaver_rhythm(w: String, delta: float) -> void:
+	if w != "cleaver":
+		chop_hold = 0.0
+		anim_speed = 1.25 if w == "sushi" else 1.0
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	if Input.is_action_just_pressed(&"attack") and now - _chop_release < 0.35 and chop_count >= 3:
+		_mince()
+	if Input.is_action_pressed(&"attack"):
+		chop_hold += delta
+	elif chop_hold > 0.0:
+		chop_hold = 0.0
+		_chop_release = now
+	if not Input.is_action_pressed(&"attack") and now - _chop_release > 0.35:
+		chop_count = 0
+	anim_speed = 1.0 + minf(chop_hold / 2.0, 1.0)
+
+
+## Băm Nát: một nhát nặng, sức mạnh theo số nhát vừa băm.
+func _mince() -> void:
+	var n := mini(chop_count, 24)
+	chop_count = 0
+	_chop_release = -10.0
+	var hg := _horde_game()
+	var at := global_position + facing * 0.9
+	FX.damage_number(_fx_root(), global_position, "MINCE x%d!" % n, Color(1, 0.5, 0.4), true)
+	FX.slash(_fx_root(), global_position + facing * 0.3, facing, 2.6, false, Color(1, 0.55, 0.45))
+	FX.slash(_fx_root(), global_position + facing * 0.5, facing, 2.2, true, Color(1, 0.8, 0.7))
+	slash_fx.swing(global_position + facing * 0.15, facing, 2.2, false, Color(1, 0.6, 0.5), 1.0, 260.0)
+	FX.sparks(_fx_root(), at + Vector3.UP * 0.5, Color(1, 0.5, 0.4), 30, 7.0, 0.4)
+	GameState.shake(0.3 + n * 0.015)
+	GameState.hitstop(0.07)
+	if hg:
+		hg.weapon_action(&"mince", at, facing, n)
+
+
+## Nút phụ (Shift / LB) theo dụng cụ: Xiên Nướng ném cả xâu, Muôi Lẩu khuấy nồi, Dao Sushi lướt thái.
+func _alt_action(w: String, dir: Vector3) -> void:
+	var hg := _horde_game()
+	if dir.length() > 0.1:
+		facing = dir.normalized()
+	match w:
+		"spear":
+			_alt_cd = 0.9
+			FX.lightning(_fx_root(), global_position + Vector3.UP * 0.6,
+					global_position + facing * 8.0 + Vector3.UP * 0.6, 0.25, 1.0)
+			slash_fx.swing(global_position, facing, 1.6, false, Color(1, 0.7, 0.35), 0.9, 60.0)
+			FX.damage_number(_fx_root(), global_position, "KEBAB LANCE!", Color(1, 0.7, 0.35), true)
+			GameState.shake(0.3)
+			if hg:
+				hg.weapon_action(&"spear_throw", global_position, facing, 0)
+		"ladle":
+			_alt_cd = 1.5
+			FX.sparks(_fx_root(), global_position + Vector3.UP * 0.6, Color(1, 0.85, 0.5), 20, 3.0, 0.5)
+			FX.damage_number(_fx_root(), global_position, "STIR!", Color(1, 0.85, 0.5), true)
+			GameState.shake(0.2)
+			if hg:
+				hg.weapon_action(&"ladle_stir", global_position, facing, 0)
+		"sushi":
+			_alt_cd = 1.0
+			_dash_t = 0.22
+			_invuln = maxf(_invuln, 0.35)
+			var from := global_position
+			FX.slash(_fx_root(), from + facing * 2.6, facing, 2.8, false, Color(0.85, 0.95, 1.0))
+			slash_fx.swing(from + facing * 1.5, facing, 2.6, false, Color(0.85, 0.95, 1.0), 0.2, 40.0)
+			GameState.shake(0.2)
+			if hg:
+				hg.weapon_action(&"sushi_dash", from, facing, 0)
+
+
+## Vạch nhịp của Dao Sushi: vòng sáng thu nhỏ dần, chạm chân = đúng nhịp.
+func _build_beat_ring() -> void:
+	_beat_ring = MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.42
+	tm.outer_radius = 0.5
+	tm.rings = 32
+	tm.ring_segments = 4
+	_beat_ring.mesh = tm
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = Color(0.8, 0.95, 1.0, 0.6)
+	_beat_ring.material_override = m
+	_beat_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_beat_ring.position.y = 0.05
+	_beat_ring.scale = Vector3(1, 0.1, 1)
+	_beat_ring.visible = false
+	add_child(_beat_ring)
+
+
+## 0 = đúng nhịp, 0.5 = lệch xa nhất (tính theo phần nhịp)
+func beat_offset() -> float:
+	var ph := fmod(Time.get_ticks_msec() / 1000.0, BEAT) / BEAT
+	return minf(ph, 1.0 - ph)
+
+
+func on_beat() -> bool:
+	return beat_offset() * BEAT <= BEAT_WINDOW
+
+
+## Bình Lắc: giữ chuột để lắc (3 mức lực), thả ra để ném chai.
+func _shaker_input(state: StringName, dir: Vector3, delta: float) -> void:
+	var can := state == &"idle" or state == &"run"
+	if Input.is_action_pressed(&"attack") and can:
+		if shake_t < 0.0:
+			shake_t = 0.0
+		shake_t += delta
+	elif shake_t >= 0.0:
+		if dir.length() > 0.1:
+			facing = dir.normalized()
+		_throw_bottle(shake_level())
+		shake_t = -1.0
+
+
+func shake_level() -> int:
+	if shake_t < 0.0:
+		return 0
+	return 1 + (1 if shake_t >= 0.35 else 0) + (1 if shake_t >= 0.8 else 0)
+
+
+func _throw_bottle(level: int) -> void:
+	var dist: float = [3.5, 5.0, 6.5][level - 1]
+	var from := global_position + Vector3(facing.x * 0.3, 1.0, facing.z * 0.3)
+	var to := global_position + facing * dist
+	to.y = 0.0
+	playback.travel(&"attack_3")
+	_last_hit_time = Time.get_ticks_msec() / 1000.0
+	var b := Bottle.throw(_fx_root(), from, to, level)
+	var hg := _horde_game()
+	if hg and is_local():
+		var f := facing
+		b.landed.connect(func(pos: Vector3): hg.request_throw(pos, f, level))
+
+
+func _melee_input(state: StringName, dir: Vector3) -> void:
+	# giữ nút chém (chuột trái / J) là chém liên tục: combo 1-2-3 rồi lặp lại
+	# Dao Sushi: giữ vẫn chém được, nhưng chỉ cú BẤM đúng nhịp mới chí mạng chắc chắn
+	var sushi := weapon() == "sushi"
+	var pressed := Input.is_action_pressed(&"attack")
+	if sushi and Input.is_action_just_pressed(&"attack"):
+		sushi_perfect = on_beat()
+		if sushi_perfect:
+			FX.damage_number(_fx_root(), global_position + Vector3.UP * 0.4, "PERFECT!", Color(0.7, 1.0, 1.0), false)
+			(_beat_ring.material_override as StandardMaterial3D).albedo_color = Color(1, 1, 1, 1)
+	if pressed:
+		if state == &"idle" or state == &"run":
+			if dir.length() > 0.1:
+				facing = dir.normalized()
+			_combo_step = 1
+			playback.travel(&"attack_1")
+			velocity = facing * 3.0
+		elif state in ATTACK_STATES:
+			_attack_buffered = true
+
+	# nối combo
+	if _attack_buffered and state in ATTACK_STATES:
+		var pos := playback.get_current_play_position()
+		if state == &"attack_1" and pos >= combo_window:
+			_attack_buffered = false
+			_next_attack(&"attack_2", dir)
+		elif state == &"attack_2" and pos >= combo_window:
+			_attack_buffered = false
+			_next_attack(&"attack_3", dir)
+	if state == &"idle" or state == &"run":
+		_attack_buffered = false
+	# Chảo Gang chỉ có 2 nhát nặng: không nối sang nhát 3
+	if weapon() == "pan" and state == &"attack_2":
+		_attack_buffered = false
+
+
+func _dodge_input(state: StringName, dir: Vector3) -> void:
+	if Input.is_action_just_pressed(&"dodge") and _roll_cd <= 0.0 \
+			and state != &"roll" and state != &"hurt":
+		_roll_dir = dir.normalized() if dir.length() > 0.1 else facing
+		facing = _roll_dir
+		_roll_cd = roll_cooldown + 0.3
+		_invuln = max(_invuln, 0.3)
+		playback.start(&"roll")
+		var hg := get_tree().get_first_node_in_group(&"horde_game")
+		if hg:
+			hg.on_dodge(global_position)
+		if GameState.has_buff(&"blast_step"):
+			_blast_step()
+
+
+func _next_attack(anim: StringName, dir: Vector3) -> void:
+	if dir.length() > 0.1:
+		facing = dir.normalized()
+	playback.travel(anim)
+	velocity = facing * (4.0 if anim == &"attack_3" else 3.0)
+
+
+## Gọi từ method track trong AnimationPlayer đúng khung hình lưỡi dao chém xuống.
+func _do_hit(damage: int, knockback: float, step: int) -> void:
+	var w := weapon()
+	if w == "shaker":
+		return  # Bình Lắc ném chai lúc thả chuột, hoạt ảnh chỉ để nhìn
+	_last_hit_time = Time.get_ticks_msec() / 1000.0
+	if w == "cleaver" and is_local():
+		chop_count += 1
+	var hg0 := _horde_game()
+	if hg0:
+		if is_local():
+			# Chuỗi Nấu quyết định bước này là gì và dụng cụ nào đánh
+			hg0.request_hit(Vector2(global_position.x, global_position.z), Vector2(facing.x, facing.z),
+					1.9 if step == 3 else 1.6, float(damage), knockback, step)
+		else:
+			play_weapon_swing(w, step, false, false)
+		return
+	var col := Color(1.0, 0.75, 0.4) if step == 3 else Color(0.75, 0.92, 1.0)
+	FX.slash(_fx_root(), global_position + facing * 0.3, facing,
+			1.9 if step == 3 else 1.5, step == 2, col)
+	slash_fx.swing(global_position + facing * 0.15, facing, 1.75 if step == 3 else 1.4,
+			step == 2, col, 0.75 if step == 3 else 0.35, 200.0 if step == 3 else 150.0)
+	if not is_local():
+		return  # chỉ máy sở hữu nhân vật mới tính sát thương
+	var horde_game := get_tree().get_first_node_in_group(&"horde_game")
+	if horde_game:
+		horde_game.request_hit(Vector2(global_position.x, global_position.z),
+				Vector2(facing.x, facing.z), 1.9 if step == 3 else 1.6, float(damage), knockback, step)
+		GameState.shake(0.1 if step < 3 else 0.25)
+		return
+	var hit_any := false
+	var hit_list: Array[Node3D] = []
+	for body in hitbox.get_overlapping_bodies():
+		if body.has_method(&"take_hit"):
+			var d: Vector3 = body.global_position - global_position
+			d.y = 0.0
+			body.take_hit(damage, d.normalized() * knockback, self)
+			FX.hit_burst(_fx_root(), body.global_position + Vector3.UP * 0.6, slash_fx.fire_amount(), not hit_any)
+			hit_any = true
+			hit_list.append(body)
+	if hit_any:
+		GameState.hitstop(0.05 if step < 3 else 0.09)
+		GameState.shake(0.12 if step < 3 else 0.3)
+		if GameState.has_buff(&"thunder_blade"):
+			_chain_lightning(hit_list)
+
+
+## Buff "Lưỡi Sấm": mỗi nhát trúng phóng sét sang tối đa 3 kẻ địch gần đó.
+func _chain_lightning(from_list: Array[Node3D]) -> void:
+	var src: Node3D = from_list[0]
+	var count := 0
+	for e in get_tree().get_nodes_in_group(&"enemies"):
+		if count >= 3:
+			break
+		if e in from_list or not is_instance_valid(e) or e.dead:
+			continue
+		if e.global_position.distance_to(src.global_position) < 4.5:
+			FX.lightning(_fx_root(), src.global_position + Vector3.UP * 0.6,
+					e.global_position + Vector3.UP * 0.6, 0.25, 0.8)
+			e.take_hit(10, Vector3.ZERO, self)
+			count += 1
+
+
+## Buff "Bước Pháo Hoa": lăn né để lại vụ nổ chỉ gây hại kẻ địch.
+func _blast_step() -> void:
+	var p := global_position
+	FX.explosion(_fx_root(), p, 1.8)
+	GameState.shake(0.15)
+	for e in get_tree().get_nodes_in_group(&"enemies"):
+		if is_instance_valid(e) and not e.dead and e.global_position.distance_to(p) < 1.8:
+			var d: Vector3 = e.global_position - p
+			e.take_hit(20, d.normalized() * 6.0, self)
+
+
+func take_damage(amount: int, from_pos: Vector3) -> void:
+	if dead or _invuln > 0.0 or playback.get_current_node() == &"roll":
+		return
+	if guarding:
+		# Chảo Gang đỡ: không mất máu, hất lùi và làm choáng quái xung quanh
+		_invuln = 0.35
+		FX.damage_number(_fx_root(), global_position, "BLOCK!", Color(0.8, 0.9, 1.0), true)
+		FX.sparks(_fx_root(), global_position + facing * 0.4 + Vector3.UP * 0.7, Color(1, 0.9, 0.6), 18, 6.0, 0.25)
+		GameState.shake(0.15)
+		pan_heat = minf(pan_heat + 15.0, 100.0)
+		var hg := _horde_game()
+		if hg:
+			hg.weapon_action(&"pan_guard", global_position, facing, 0)
+		return
+	GameState.damage_player(amount)
+	_invuln = invuln_time
+	_flash = 1.0
+	var d := global_position - from_pos
+	d.y = 0.0
+	velocity = d.normalized() * 7.0
+	GameState.shake(0.35)
+	GameState.hitstop(0.08, 0.1)
+	FX.damage_number(_fx_root(), global_position, "-%d" % amount, Color(1.0, 0.35, 0.35), true)
+	if GameState.hp <= 0:
+		_die()
+	else:
+		playback.start(&"hurt")
+
+
+func _die() -> void:
+	dead = true
+	playback.start(&"hurt")
+	GameState.say("The chef is down... Try again!", Color(1, 0.4, 0.4))
+	var tw := create_tween()
+	tw.tween_interval(0.5)
+	tw.tween_method(func(v: float): mat.set_shader_parameter("dissolve", v), 0.0, 1.0, 1.2)
+	tw.tween_interval(1.0)
+	tw.tween_callback(func():
+		var hg := _horde_game()
+		if GameState.run_active and hg and multiplayer.get_peers().is_empty():
+			hg.call(&"end_run", false)
+			return
+		GameState.reset_run()
+		if GameState.net_mode:
+			_respawn()
+		else:
+			get_tree().reload_current_scene())
+
+
+## Chơi qua mạng: không tải lại scene, chỉ hồi sinh tại giữa sân.
+func _respawn() -> void:
+	dead = false
+	mat.set_shader_parameter("dissolve", 0.0)
+	global_position = Vector3(randf_range(-1, 1), 0, randf_range(-1, 1))
+	_invuln = 2.0
+	playback.start(&"idle")
+
+
+# =================================================================== VŨ KHÍ
+## Chảo Gang: mỗi nhát nóng thêm theo số quái trúng; đầy nhiệt thì nhát này là Đập Chảo.
+func _pan_hit() -> void:
+	var hg := _horde_game()
+	var slam := pan_heat >= 100.0
+	var col := Color(1.0, 0.45, 0.15) if slam else Color(0.95, 0.8, 0.6)
+	slash_fx.swing(global_position + facing * 0.15, facing, 2.2 if slam else 1.8, false, col,
+			1.0 if slam else 0.5, 220.0 if slam else 170.0)
+	if slam:
+		pan_heat = 0.0
+		FX.explosion(_fx_root(), global_position + facing * 0.8, 3.3, Color(1, 0.85, 0.4), Color(1, 0.3, 0.05))
+		GameState.shake(0.5)
+		GameState.hitstop(0.08)
+		if hg:
+			hg.weapon_action(&"pan_slam", global_position + facing * 0.8, facing, 0)
+		return
+	GameState.shake(0.18)
+	if hg:
+		var n: int = hg.horde.enemies_in_arc(Vector2(global_position.x, global_position.z),
+				Vector2(facing.x, facing.z), 2.1, 20).size()
+		pan_heat = minf(pan_heat + 8.0 + n * 6.0, 100.0)
+		hg.weapon_action(&"pan", global_position, facing, 0)
+
+
+## Đổi tay. Đổi ngay sau một nhát (0.6 giây) thì ra Đòn Đổi Tay của dụng cụ mới.
+func _swap_weapon() -> void:
+	weapon_idx = 1 - weapon_idx
+	shake_t = -1.0
+	guarding = false
+	_update_weapon_label()
+	weapon_changed.emit()
+	var now := Time.get_ticks_msec() / 1000.0
+	var hg := _horde_game()
+	if now - _last_hit_time < 0.6 and hg:
+		_last_hit_time = -10.0
+		var w := weapon()
+		FX.damage_number(_fx_root(), global_position, "SWAP STRIKE!", Color(1, 0.9, 0.4), true)
+		FX.slash(_fx_root(), global_position, facing, 2.4, false, Color(1, 0.9, 0.5))
+		slash_fx.swing(global_position, facing, 2.0, false, Color(1, 0.9, 0.5), 0.8, 300.0)
+		GameState.shake(0.3)
+		hg.weapon_action(StringName("swap_" + w), global_position + facing * 0.6, facing, 0)
+	else:
+		FX.sparks(_fx_root(), global_position + Vector3.UP * 0.9, Color(1, 1, 0.8), 8, 2.0, 0.3)
+
+
+func _update_weapon_label() -> void:
+	if _weapon_label:
+		_weapon_label.text = WEAPON_INFO[weapon()].icon
+
+
+## Hình ảnh: bình rung khi lắc, chảo đỏ dần theo nhiệt, giơ chảo khi đỡ.
+func _update_weapon_visual(_delta: float) -> void:
+	if not _weapon_label:
+		return
+	var side := -1.0 if sprite.flip_h else 1.0
+	var base := Vector3(0.4 * side, 0.75, 0.05)
+	var w := weapon()
+	_beat_ring.visible = w == "sushi" and is_local()
+	if _beat_ring.visible:
+		var off := beat_offset()
+		var k := fmod(Time.get_ticks_msec() / 1000.0, BEAT) / BEAT   # 0 -> 1 trong một nhịp
+		var sc := lerpf(2.2, 1.0, k)
+		_beat_ring.scale = Vector3(sc, 0.1, sc)
+		var mat3: StandardMaterial3D = _beat_ring.material_override
+		var hot := off * BEAT <= BEAT_WINDOW
+		mat3.albedo_color = mat3.albedo_color.lerp(Color(1, 1, 1, 0.95) if hot else Color(0.55, 0.85, 1.0, 0.45), 0.35)
+	if w == "shaker" and shake_t >= 0.0:
+		var lv := shake_level()
+		var t := Time.get_ticks_msec() / 1000.0
+		base += Vector3(sin(t * 55.0) * 0.06 * lv, cos(t * 47.0) * 0.05 * lv, 0)
+		_weapon_label.modulate = Color(1, 1, 1).lerp(Color(1.0, 0.6, 1.3), lv / 3.0)
+		_weapon_label.font_size = 64 + lv * 10
+	elif w == "cleaver":
+		var sp := clampf(anim_speed - 1.0, 0.0, 1.0)
+		_weapon_label.modulate = Color(1, 1, 1).lerp(Color(1.8, 0.7, 0.6), sp)
+		_weapon_label.font_size = 64 + int(sp * 12.0)
+		var t2 := Time.get_ticks_msec() / 1000.0
+		base += Vector3(0, sin(t2 * 40.0) * 0.04 * sp, 0)
+	elif w == "pan":
+		var h := pan_heat / 100.0
+		_weapon_label.modulate = Color(1, 1, 1).lerp(Color(2.0, 0.6, 0.3), h)
+		_weapon_label.font_size = 80 if guarding else 64
+		if guarding:
+			base = Vector3(0.35 * side, 0.6, 0.3)
+	else:
+		_weapon_label.modulate = Color.WHITE
+		_weapon_label.font_size = 64
+	_weapon_label.position = base
+
+
+
+## Hình ảnh nhát đánh theo dụng cụ thực sự ra tay (có thể khác dụng cụ đang cầm khi tự đổi tay).
+func play_weapon_swing(performer: String, step: int, slam: bool, native: bool) -> void:
+	match performer:
+		"pan":
+			var col := Color(1.0, 0.45, 0.15) if slam else Color(0.95, 0.8, 0.6)
+			slash_fx.swing(global_position + facing * 0.15, facing, 2.2 if slam else 1.8, false, col,
+					1.0 if slam else 0.5, 220.0 if slam else 170.0)
+			GameState.shake(0.45 if slam else 0.18)
+			if slam:
+				FX.explosion(_fx_root(), global_position + facing * 0.8, 3.3, Color(1, 0.85, 0.4), Color(1, 0.3, 0.05))
+				FX.damage_number(_fx_root(), global_position, "PAN SLAM!", Color(1, 0.6, 0.2), true)
+				GameState.hitstop(0.08)
+		"spear":
+			# đâm thẳng: vệt sáng dài, hẹp
+			var tip := global_position + facing * 4.5 + Vector3.UP * 0.55
+			FX.lightning(_fx_root(), global_position + facing * 0.3 + Vector3.UP * 0.55, tip, 0.14, 0.55)
+			slash_fx.swing(global_position + facing * 0.6, facing, 1.2, step == 2, Color(1.0, 0.75, 0.4), 0.7, 40.0)
+			FX.sparks(_fx_root(), tip, Color(1.0, 0.7, 0.35), 8, 3.0, 0.25)
+			GameState.shake(0.12 if step < 3 else 0.22)
+		"ladle":
+			# múc rộng, tạt nước dùng vàng
+			var col := Color(1.0, 0.82, 0.45)
+			slash_fx.swing(global_position + facing * 0.15, facing, 1.9, step == 2, col, 0.25, 210.0)
+			FX.sparks(_fx_root(), global_position + facing * 1.3 + Vector3.UP * 0.5, Color(1.0, 0.85, 0.5), 18, 4.0, 0.4)
+			GameState.shake(0.14)
+		"sushi":
+			var perfect := sushi_perfect and performer == weapon()
+			var col := Color(0.7, 1.0, 1.0) if perfect else Color(0.92, 0.97, 1.0)
+			FX.slash(_fx_root(), global_position + facing * 0.35, facing, 1.7, step == 2, col)
+			slash_fx.swing(global_position + facing * 0.15, facing, 1.6, step == 2, col, 0.1, 170.0)
+			if perfect:
+				FX.sparks(_fx_root(), global_position + facing * 1.0 + Vector3.UP * 0.7, Color(0.7, 1.0, 1.0), 16, 6.0, 0.3)
+				GameState.hitstop(0.05)
+			GameState.shake(0.1 if not perfect else 0.25)
+		_:
+			var col := Color(1.0, 0.75, 0.4) if step == 3 else Color(0.75, 0.92, 1.0)
+			FX.slash(_fx_root(), global_position + facing * 0.3, facing, 1.9 if step == 3 else 1.5, step == 2, col)
+			slash_fx.swing(global_position + facing * 0.15, facing, 1.75 if step == 3 else 1.4,
+					step == 2, col, 0.75 if step == 3 else 0.35, 200.0 if step == 3 else 150.0)
+			GameState.shake(0.1 if step < 3 else 0.25)
+	if native:
+		FX.sparks(_fx_root(), global_position + facing * 0.8 + Vector3.UP * 0.8, Color(1.0, 0.85, 0.3), 10, 3.0, 0.35)
+	if performer != weapon():
+		_flash_auto_swap(performer)
+
+
+## Chuỗi Nấu tự rút dụng cụ phụ ném một chai nhanh (không cần lắc).
+func quick_throw(level: int, on_land: Callable) -> void:
+	var dist: float = [3.5, 4.5, 5.5][clampi(level, 1, 3) - 1]
+	var from := global_position + Vector3(facing.x * 0.3, 1.0, facing.z * 0.3)
+	var to := global_position + facing * dist
+	to.y = 0.0
+	var b := Bottle.throw(_fx_root(), from, to, level)
+	b.landed.connect(on_land)
+	if weapon() != "shaker":
+		_flash_auto_swap("shaker")
+
+
+## Hiện icon dụng cụ phụ trong chốc lát khi Chuỗi Nấu tự đổi tay.
+func _flash_auto_swap(performer: String) -> void:
+	if not _weapon_label:
+		return
+	_weapon_label.text = WEAPON_INFO[performer].icon
+	FX.sparks(_fx_root(), global_position + Vector3.UP * 0.9, Color(1, 1, 0.8), 6, 2.0, 0.25)
+	get_tree().create_timer(0.35).timeout.connect(_update_weapon_label)

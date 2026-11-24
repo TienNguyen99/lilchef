@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="IngredientData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/icon_blast_cherry.png" id="1_j6umy"]
+[ext_resource type="Script" path="res://scripts/data/ingredient_data.gd" id="2_jno3u"]
+
+[resource]
+script = ExtResource("2_jno3u")
+id = &"blast_cherry"
+display_name = "Blast Cherry"
+description = "Twin cherries from the Firework Cliffs. Its stem is a live fuse — the sweetness is only for those brave enough to cut it."
+icon = ExtResource("1_j6umy")
+danger_level = 3
+color = Color(1, 0.35, 0.35, 1)
+prep_name = "Defuse the stem"
+prep_hint = "The fuse is sizzling! Cut the stem while the needle is in the green zone. Miss by a hair and it blows."
+prep_speed = 1.4
+prep_zone_size = 0.17

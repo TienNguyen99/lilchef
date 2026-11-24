@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/icon_storm_stew.png" id="1_2xo7q"]
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="2_amehv"]
+
+[resource]
+script = ExtResource("2_amehv")
+id = &"storm_stew"
+display_name = "Storm Hotpot"
+description = "The legendary hotpot of hunter chefs: a broth boiled by lightning, seasoned with exploding cherries."
+region = "Ancient Kitchen Vault"
+icon = ExtResource("1_2xo7q")
+ingredients = {
+&"blast_cherry": 2,
+&"lightning_corn": 2
+}
+heal = 99
+buff_id = &"storm"
+buff_duration = 30.0
+buff_text = "Feast Storm (30s): grants both Firework Step and Thunder Blade."

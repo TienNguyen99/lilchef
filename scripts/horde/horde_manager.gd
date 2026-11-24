@@ -1,0 +1,681 @@
+class_name HordeManager
+extends Node3D
+## Quản lý cả đàn quái bằng mảng dữ liệu (không dùng mỗi con một vật thể vật lý) và vẽ bằng
+## MultiMesh, mỗi loại quái một lần vẽ.
+## - Chủ phòng (host): tính di chuyển, đẩy nhau, trúng đòn, chết, hồi sinh; gửi ảnh chụp vị trí.
+## - Máy khách: chỉ nhận ảnh chụp rồi trượt mượt tới vị trí mới (nội suy).
+
+signal player_contact(player: Node3D, from: Vector3)
+
+const MAX := 600
+const CELL := 1.2
+const SHADER := preload("res://shaders/horde_sprite.gdshader")
+const TYPES := [
+	{"tex": "res://assets/sprites/blast_cherry.png", "hp": 30.0, "speed": 2.5, "radius": 0.36,
+		"walk": [4, 5, 6, 7], "hurt": 12},
+	{"tex": "res://assets/sprites/lightning_corn.png", "hp": 40.0, "speed": 1.8, "radius": 0.34,
+		"walk": [0, 1, 2, 3], "hurt": 12},
+]
+
+@export var target_count := 300
+@export var arena_half := Vector2(10.6, 7.6)
+@export var pixel_size := 0.042
+## Cột đá trong sân: (x, z, bán kính)
+@export var pillars: Array[Vector3] = [
+	Vector3(-5.5, -3.0, 0.7), Vector3(5.5, -3.0, 0.7), Vector3(-5.5, 3.5, 0.7), Vector3(5.5, 3.5, 0.7)]
+
+var is_host := true
+## true: quái chết thì hồi sinh ở mép sân (sân thử nghiệm). false: chế độ phòng, đợt quái hữu hạn.
+var endless := true
+## kích thước từng con (1 = thường, ~1.6 tinh anh, ~3 boss): phóng to hình, tầm va chạm, chậm hơn
+var big := PackedFloat32Array()
+## đang chui từ dưới đất lên (giây còn lại); trong lúc chui chưa đi, chưa cắn
+const RISE := 0.5
+var rise := PackedFloat32Array()
+var players: Array[Node] = []
+var kills := 0
+var alive_count := 0
+
+# ---- dữ liệu theo từng ô (slot)
+var pos := PackedVector2Array()
+var vel := PackedVector2Array()
+var target := PackedVector2Array()   # máy khách: vị trí đích từ ảnh chụp
+var hp := PackedFloat32Array()
+var kind := PackedByteArray()
+var state := PackedByteArray()       # 0 trống, 1 sống, 2 đang chết
+var flash := PackedFloat32Array()
+var timer := PackedFloat32Array()    # đang chết: thời gian tan biến · đang sống: hồi đòn cắn
+var anim_t := PackedFloat32Array()
+var frame := PackedByteArray()
+var burn_t := PackedFloat32Array()     # còn cháy bao lâu
+var burn_dps := PackedFloat32Array()
+var slow_t := PackedFloat32Array()
+var slow_amt := PackedFloat32Array()
+## Kết quả nhát chém gần nhất (để tính hiệu ứng món: nổ, sét lan...)
+var last_hits := PackedInt32Array()
+var last_kills := PackedVector2Array()
+var flip := PackedByteArray()
+## Trạng thái do vũ khí để lại (giây còn lại)
+var marin_t := PackedFloat32Array()   # Ướp Rượu (Bình Lắc): dễ cháy
+var tender_t := PackedFloat32Array()  # Dần Mềm (Chảo Gang): choáng
+var slice_n := PackedByteArray()     # Thái Lát (Dao Phay): số tầng 0..5
+var slice_t := PackedFloat32Array()
+var soak_t := PackedFloat32Array()    # Ngấm Nước Dùng (Muôi Lẩu)
+var mark_t := PackedFloat32Array()    # Đánh Dấu Thớ (Dao Sushi): nhận thêm 30% sát thương
+var skew_owner := PackedInt32Array()  # Xâu Que (Xiên Nướng): peer đang xâu con này, 0 = không
+var skew_t := PackedFloat32Array()
+const STATUS_MARINATE := 1
+const STATUS_TENDER := 2
+const STATUS_SLICE := 3
+const STATUS_SOAK := 4
+const STATUS_MARK := 5
+var high := 0
+
+## Bật để quái đổ bóng thật (đẹp nhưng nặng: mỗi đèn đuốc phải vẽ lại cả đàn 6 lần)
+@export var real_shadows := false
+
+var _mm: Array[MultiMesh] = []
+var _shadow_mm: MultiMesh
+var _shadow_buf := PackedFloat32Array()
+var _buf: Array[PackedFloat32Array] = []
+
+
+## Kiểu bóng của đàn quái: "blob" (bóng tròn), "real" (bóng thật), "none"
+var shadow_mode := "blob"
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--shadows="):
+			shadow_mode = a.trim_prefix("--shadows=")
+	real_shadows = shadow_mode == "real"
+	for arr in [pos, vel, target]:
+		arr.resize(MAX)
+	for arr in [hp, flash, timer, anim_t, burn_t, burn_dps, slow_t, slow_amt, marin_t, tender_t,
+			slice_t, soak_t, mark_t, skew_t, big, rise]:
+		arr.resize(MAX)
+	for arr in [kind, state, frame, flip, slice_n]:
+		arr.resize(MAX)
+	skew_owner.resize(MAX)
+	for t in TYPES:
+		var tex: Texture2D = load(t.tex)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = true
+		mm.use_colors = true  # màu từng con: tô màu theo trạng thái
+		var q := QuadMesh.new()
+		q.size = Vector2(32, 32) * pixel_size
+		q.center_offset = Vector3(0, q.size.y * 0.5, 0)
+		var mat := ShaderMaterial.new()
+		mat.shader = SHADER
+		mat.set_shader_parameter("sprite_texture", tex)
+		q.material = mat
+		mm.mesh = q
+		mm.instance_count = MAX
+		mm.visible_instance_count = 0
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if real_shadows 				else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.custom_aabb = AABB(Vector3(-20, -1, -20), Vector3(40, 6, 40))
+		add_child(mmi)
+		_mm.append(mm)
+		var b := PackedFloat32Array()
+		b.resize(MAX * 20)
+		_buf.append(b)
+	# bóng tròn dưới chân cả đàn: một MultiMesh duy nhất, rất nhẹ
+	_shadow_mm = MultiMesh.new()
+	_shadow_mm.transform_format = MultiMesh.TRANSFORM_3D
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(0.9, 0.9)
+	var sm := StandardMaterial3D.new()
+	sm.albedo_texture = load("res://assets/sprites/blob_shadow.png")
+	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.albedo_color = Color(1, 1, 1, 0.75)
+	pm.material = sm
+	_shadow_mm.mesh = pm
+	_shadow_mm.instance_count = MAX
+	_shadow_mm.visible_instance_count = 0
+	var smi := MultiMeshInstance3D.new()
+	smi.multimesh = _shadow_mm
+	smi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	smi.custom_aabb = AABB(Vector3(-20, -1, -20), Vector3(40, 2, 40))
+	add_child(smi)
+	_shadow_buf.resize(MAX * 12)
+
+
+# =================================================================== HOST
+func start() -> void:
+	for i in target_count:
+		_spawn(i, true)
+	high = target_count
+
+
+func _spawn(i: int, anywhere := false) -> void:
+	var k := 0 if randf() < 0.7 else 1
+	var p := Vector2.ZERO
+	if anywhere:
+		p = Vector2(randf_range(-arena_half.x, arena_half.x), randf_range(-arena_half.y, arena_half.y))
+		if p.length() < 4.0:
+			p = p.normalized() * 4.0 + Vector2(0.01, 0)
+	else:
+		# hồi sinh ở mép sân
+		var side := randi() % 4
+		match side:
+			0: p = Vector2(randf_range(-arena_half.x, arena_half.x), -arena_half.y)
+			1: p = Vector2(randf_range(-arena_half.x, arena_half.x), arena_half.y)
+			2: p = Vector2(-arena_half.x, randf_range(-arena_half.y, arena_half.y))
+			3: p = Vector2(arena_half.x, randf_range(-arena_half.y, arena_half.y))
+	pos[i] = p
+	target[i] = p
+	vel[i] = Vector2.ZERO
+	kind[i] = k
+	hp[i] = TYPES[k].hp
+	state[i] = 1
+	flash[i] = 0.0
+	timer[i] = randf()
+	anim_t[i] = randf() * 2.0
+	burn_t[i] = 0.0
+	slow_t[i] = 0.0
+	marin_t[i] = 0.0
+	tender_t[i] = 0.0
+	slice_n[i] = 0
+	big[i] = 1.0
+	rise[i] = RISE
+	soak_t[i] = 0.0
+	mark_t[i] = 0.0
+	skew_owner[i] = 0
+
+
+# ---- lưới ô phẳng: head[ô] = con đầu tiên, nxt[con] = con tiếp theo cùng ô (-1 = hết)
+var _gw := 0
+var _gh := 0
+var _gorigin := Vector2.ZERO
+var _head := PackedInt32Array()
+var _nxt := PackedInt32Array()
+# thông số từng loại quái chép ra mảng cho nhanh (tránh tra Dictionary mỗi con)
+var _t_speed := PackedFloat32Array()
+var _t_radius := PackedFloat32Array()
+var _t_hurt := PackedInt32Array()
+var _t_walk: Array[PackedInt32Array] = []
+
+
+func _init_tables() -> void:
+	_gorigin = -arena_half - Vector2(2, 2)
+	_gw = int(ceil((arena_half.x * 2.0 + 4.0) / CELL)) + 1
+	_gh = int(ceil((arena_half.y * 2.0 + 4.0) / CELL)) + 1
+	_head.resize(_gw * _gh)
+	_nxt.resize(MAX)
+	for t in TYPES:
+		_t_speed.append(t.speed)
+		_t_radius.append(t.radius)
+		_t_hurt.append(t.hurt)
+		_t_walk.append(PackedInt32Array(t.walk))
+
+
+func _cell_xy(p: Vector2) -> Vector2i:
+	return Vector2i(clampi(int((p.x - _gorigin.x) / CELL), 0, _gw - 1),
+			clampi(int((p.y - _gorigin.y) / CELL), 0, _gh - 1))
+
+
+func _build_grid() -> void:
+	if _gw == 0:
+		_init_tables()
+	_head.fill(-1)
+	for i in high:
+		if state[i] != 1:
+			continue
+		var c := _cell_xy(pos[i])
+		var idx := c.y * _gw + c.x
+		_nxt[i] = _head[idx]
+		_head[idx] = i
+
+
+func simulate(delta: float) -> void:
+	last_kills.clear()
+	_build_grid()
+	var pl_pos: Array[Vector2] = []
+	var pl_nodes: Array[Node3D] = []
+	for p in players:
+		if p is Node3D and not p.get(&"dead"):
+			pl_pos.append(Vector2(p.global_position.x, p.global_position.z))
+			pl_nodes.append(p)
+	var npl := pl_pos.size()
+	var steer := minf(1.0, 6.0 * delta)
+	alive_count = 0
+	for i in high:
+		var st := state[i]
+		if st == 0:
+			continue
+		if st == 2:
+			timer[i] += delta
+			flash[i] = 0.0
+			if timer[i] > 0.45:
+				if endless:
+					_spawn(i)
+				else:
+					state[i] = 0
+			continue
+		# cháy: mất máu theo thời gian
+		if burn_t[i] > 0.0:
+			burn_t[i] -= delta
+			hp[i] -= burn_dps[i] * delta
+			if hp[i] <= 0.0:
+				_kill(i)
+				continue
+		alive_count += 1
+		var k := kind[i]
+		if rise[i] > 0.0:
+			rise[i] -= delta
+			anim_t[i] += delta
+			flash[i] = maxf(0.0, flash[i] - delta * 6.0)
+			continue
+		var p := pos[i]
+		var r := _t_radius[k] * big[i]
+		var spd_mult := 1.0 / sqrt(big[i])
+		if slow_t[i] > 0.0:
+			slow_t[i] -= delta
+			spd_mult *= 1.0 - slow_amt[i]
+		if marin_t[i] > 0.0:
+			marin_t[i] -= delta
+		if tender_t[i] > 0.0:
+			tender_t[i] -= delta
+			spd_mult = 0.0  # choáng: đứng yên
+		if slice_n[i] > 0:
+			slice_t[i] -= delta
+			if slice_t[i] <= 0.0:
+				slice_n[i] = 0
+		if soak_t[i] > 0.0:
+			soak_t[i] -= delta
+		if mark_t[i] > 0.0:
+			mark_t[i] -= delta
+		if skew_owner[i] != 0:
+			# đang bị xâu trên que: người chơi giữ vị trí (horde_test đặt), không đi, không cắn
+			skew_t[i] -= delta
+			if skew_t[i] <= 0.0:
+				skew_owner[i] = 0
+			anim_t[i] += delta
+			flash[i] = maxf(0.0, flash[i] - delta * 6.0)
+			frame[i] = _t_hurt[k]
+			continue
+		# đuổi theo người chơi gần nhất
+		var best := -1
+		var best_d := INF
+		for j in npl:
+			var d := p.distance_squared_to(pl_pos[j])
+			if d < best_d:
+				best_d = d
+				best = j
+		var desired := Vector2.ZERO
+		if best >= 0:
+			var dl := sqrt(best_d)
+			# dừng ở rìa người chơi (vây quanh) thay vì chồng lên đúng tâm
+			if dl > r + 0.55:
+				desired = (pl_pos[best] - p) * (_t_speed[k] * spd_mult / dl)
+			elif dl > 0.01:
+				desired = (p - pl_pos[best]) * (1.5 / dl)
+			# cắn người chơi
+			timer[i] -= delta
+			if dl < r + 0.45 and timer[i] <= 0.0:
+				timer[i] = 1.2
+				player_contact.emit(pl_nodes[best], Vector3(p.x, 0, p.y))
+		# đẩy nhau ra (chỉ xét 9 ô lưới xung quanh)
+		var push := Vector2.ZERO
+		var c := _cell_xy(p)
+		var min_d := r * 2.0
+		var min_d2 := min_d * min_d
+		for gz in range(maxi(c.y - 1, 0), mini(c.y + 2, _gh)):
+			for gx in range(maxi(c.x - 1, 0), mini(c.x + 2, _gw)):
+				var j := _head[gz * _gw + gx]
+				while j != -1:
+					if j != i:
+						var dv := p - pos[j]
+						var dd := dv.length_squared()
+						if dd < min_d2 and dd > 0.000001:
+							var dist := sqrt(dd)
+							push += dv * ((min_d - dist) / dist)
+					j = _nxt[j]
+		var v := vel[i].lerp(desired, steer)
+		vel[i] = v
+		p += v * delta + push * 0.5
+		# cột đá + tường
+		for pil in pillars:
+			var dp := p - Vector2(pil.x, pil.y)
+			var need := pil.z + r
+			if dp.length_squared() < need * need:
+				p = Vector2(pil.x, pil.y) + dp.normalized() * need
+		p.x = clampf(p.x, -arena_half.x, arena_half.x)
+		p.y = clampf(p.y, -arena_half.y, arena_half.y)
+		pos[i] = p
+		var f := maxf(0.0, flash[i] - delta * 6.0)
+		flash[i] = f
+		var at := anim_t[i] + delta
+		anim_t[i] = at
+		if absf(v.x) > 0.1:
+			flip[i] = 1 if v.x < 0.0 else 0
+		var walk := _t_walk[k]
+		frame[i] = _t_hurt[k] if f > 0.3 else walk[int(at * 8.0) % walk.size()]
+
+
+func _kill(i: int) -> void:
+	state[i] = 2
+	timer[i] = 0.0
+	frame[i] = _t_hurt[kind[i]]
+	kills += 1
+	last_kills.append(pos[i])
+
+
+## Chế độ phòng: gọi một đợt quái ở mép sân (xa người chơi). Trả về các ô đã dùng.
+func spawn_group(count: int, corn_ratio := 0.3, scale := 1.0, hp_mult := 1.0) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var i := 0
+	while out.size() < count and i < MAX:
+		if state[i] == 0:
+			_spawn(i)
+			kind[i] = 1 if randf() < corn_ratio else 0
+			big[i] = scale
+			hp[i] = TYPES[kind[i]].hp * hp_mult
+			flash[i] = 1.0
+			out.append(i)
+			high = maxi(high, i + 1)
+		i += 1
+	return out
+
+
+## Xoá sạch quái (khi sang phòng mới).
+func clear_all() -> void:
+	for j in high:
+		state[j] = 0
+		skew_owner[j] = 0
+	high = 0
+	alive_count = 0
+
+
+## Chủ phòng tính một nhát chém: trúng mọi con trong cung trước mặt. Trả về số con trúng.
+## facing = Vector2.ZERO: trúng cả vòng tròn. burn/slow: hiệu ứng từ món ăn.
+func apply_hit(origin: Vector2, facing: Vector2, radius: float, damage: float, knock: float,
+		burn := 0.0, slow := 0.0, status := 0) -> int:
+	if _gw == 0:
+		_build_grid()
+	last_hits.clear()
+	last_kills.clear()
+	var hits := 0
+	var cmin := _cell_xy(origin - Vector2(radius + 0.5, radius + 0.5))
+	var cmax := _cell_xy(origin + Vector2(radius + 0.5, radius + 0.5))
+	for gz in range(cmin.y, cmax.y + 1):
+		for gx in range(cmin.x, cmax.x + 1):
+			var i := _head[gz * _gw + gx]
+			while i != -1:
+				var nxt_i := _nxt[i]
+				if state[i] == 1 and _in_arc(pos[i], _t_radius[kind[i]] * big[i], origin, facing, radius):
+					var dv: Vector2 = pos[i] - origin
+					_damage(i, damage, dv.normalized() * knock, burn, slow)
+					if status == STATUS_MARINATE:
+						marin_t[i] = 7.0
+					elif status == STATUS_TENDER:
+						tender_t[i] = 1.0
+					elif status == STATUS_SLICE:
+						add_slice(i)
+					elif status == STATUS_SOAK:
+						soak_t[i] = 6.0
+					elif status == STATUS_MARK:
+						mark_t[i] = 6.0
+					hits += 1
+				i = nxt_i
+	return hits
+
+
+func add_slice(i: int) -> void:
+	slice_n[i] = mini(slice_n[i] + 1, 5)
+	slice_t[i] = 5.0
+
+
+## Gây hiệu ứng vùng không kèm sát thương (vũng nước dùng): chậm + Ngấm Nước Dùng.
+func affect_area(origin: Vector2, radius: float, slow: float, soak: float) -> void:
+	for i in high:
+		if state[i] == 1 and pos[i].distance_squared_to(origin) <= radius * radius:
+			if slow > 0.0:
+				if slow_t[i] <= 0.0:
+					slow_amt[i] = 0.0
+				slow_t[i] = maxf(slow_t[i], 0.5)
+				slow_amt[i] = maxf(slow_amt[i], slow)
+			if soak > 0.0:
+				soak_t[i] = maxf(soak_t[i], soak)
+
+
+## Đánh đúng một con (Món Chớp Nhoáng nhắm từng con). Kết quả nằm trong last_hits / last_kills.
+func hit_one(i: int, damage: float) -> void:
+	last_hits.clear()
+	last_kills.clear()
+	if state[i] == 1:
+		_damage(i, damage, Vector2.ZERO)
+
+
+func max_hp_of(i: int) -> float:
+	return float(TYPES[kind[i]].hp)
+
+
+func _damage(i: int, damage: float, knock_v: Vector2, burn := 0.0, slow := 0.0) -> void:
+	if mark_t[i] > 0.0:
+		damage *= 1.3
+	if skew_owner[i] != 0:
+		knock_v = Vector2.ZERO  # đang nằm trên que: không bị hất văng
+	hp[i] -= damage
+	flash[i] = 1.0
+	if knock_v != Vector2.ZERO:
+		vel[i] = knock_v
+	last_hits.append(i)
+	if burn > 0.0:
+		burn_t[i] = 3.0
+		burn_dps[i] = maxf(burn_dps[i], burn)
+	if slow > 0.0:
+		slow_t[i] = 2.0
+		slow_amt[i] = clampf(slow, 0.0, 0.8)
+	if hp[i] <= 0.0:
+		_kill(i)
+
+
+## Chém theo đường thẳng (dao bay). Trả về số con trúng.
+func apply_line(origin: Vector2, dir: Vector2, length: float, width: float, damage: float,
+		burn := 0.0) -> int:
+	last_hits.clear()
+	last_kills.clear()
+	var hits := 0
+	for i in high:
+		if state[i] != 1:
+			continue
+		var rel := pos[i] - origin
+		var t := rel.dot(dir)
+		if t < 0.0 or t > length:
+			continue
+		if absf(rel.cross(dir)) <= width + _t_radius[kind[i]] * big[i]:
+			_damage(i, damage, dir * 3.0, burn)
+			hits += 1
+	return hits
+
+
+## Các con còn sống gần một điểm nhất (cho sét lan), bỏ qua những con trong exclude.
+func nearest_alive(origin: Vector2, count: int, max_dist: float, exclude: PackedInt32Array) -> PackedInt32Array:
+	var cand: Array = []
+	var md2 := max_dist * max_dist
+	for i in high:
+		if state[i] != 1 or exclude.has(i):
+			continue
+		var d := pos[i].distance_squared_to(origin)
+		if d <= md2:
+			cand.append([d, i])
+	cand.sort_custom(func(a, b): return a[0] < b[0])
+	var out := PackedInt32Array()
+	for c in cand.slice(0, count):
+		out.append(c[1])
+	return out
+
+
+## Vị trí các con trong tầm chém (chỉ để vẽ tia lửa trúng đòn, chạy trên mọi máy).
+func enemies_in_arc(origin: Vector2, facing: Vector2, radius: float, max_n: int) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if _gw == 0:
+		_init_tables()
+	for i in high:
+		if state[i] == 1 and _in_arc(pos[i], _t_radius[kind[i]] * big[i], origin, facing, radius):
+			out.append(pos[i])
+			if out.size() >= max_n:
+				break
+	return out
+
+
+func _in_arc(p: Vector2, r: float, origin: Vector2, facing: Vector2, radius: float) -> bool:
+	var dv := p - origin
+	var d := dv.length()
+	if d > radius + r:
+		return false
+	return d <= 0.3 or dv.normalized().dot(facing) >= -0.1
+
+
+## Máy khách: nháy trắng ngay những con trong tầm chém (chỉ là hình ảnh, chủ phòng vẫn quyết định
+## sát thương). Giúp đòn chém có cảm giác tức thì dù mạng chậm.
+func predict_hit(origin: Vector2, facing: Vector2, radius: float) -> void:
+	if _gw == 0:
+		_init_tables()
+	for i in high:
+		if state[i] == 1 and _in_arc(pos[i], _t_radius[kind[i]] * big[i], origin, facing, radius):
+			flash[i] = 1.0
+			frame[i] = _t_hurt[kind[i]]
+
+
+# =================================================================== MẠNG
+## Ảnh chụp: 6 byte đầu (số ô, số con đã giết) + 9 byte mỗi con (byte cuối: trạng thái).
+func make_snapshot() -> PackedByteArray:
+	var sp := StreamPeerBuffer.new()
+	sp.put_u16(high)
+	sp.put_u32(kills)
+	for i in high:
+		var p := pos[i]
+		sp.put_16(int(p.x * 100.0))
+		sp.put_16(int(p.y * 100.0))
+		sp.put_u8(kind[i] | (state[i] << 4))
+		sp.put_u8(frame[i])
+		sp.put_u8(int(flash[i] * 127.0) << 1 | flip[i])
+		sp.put_u8(int(clampf(timer[i] / 0.45, 0.0, 1.0) * 255.0) if state[i] == 2 else 0)
+		sp.put_u8((1 if marin_t[i] > 0.0 else 0) | (2 if tender_t[i] > 0.0 else 0)
+				| (4 if slice_n[i] > 0 else 0) | (8 if skew_owner[i] != 0 else 0)
+				| (16 if soak_t[i] > 0.0 else 0) | (32 if mark_t[i] > 0.0 else 0))
+		sp.put_u8(clampi(int(big[i] * 20.0), 1, 255))
+	return sp.data_array
+
+
+func apply_snapshot(data: PackedByteArray) -> void:
+	var sp := StreamPeerBuffer.new()
+	sp.data_array = data
+	var n := sp.get_u16()
+	kills = sp.get_u32()
+	alive_count = 0
+	for i in n:
+		var x := sp.get_16() / 100.0
+		var z := sp.get_16() / 100.0
+		var ks := sp.get_u8()
+		var was := state[i]
+		kind[i] = ks & 15
+		state[i] = ks >> 4
+		frame[i] = sp.get_u8()
+		var fl := sp.get_u8()
+		flip[i] = fl & 1
+		flash[i] = maxf(flash[i], float(fl >> 1) / 127.0)
+		timer[i] = sp.get_u8() / 255.0
+		var stb := sp.get_u8()
+		marin_t[i] = 1.0 if stb & 1 else 0.0
+		tender_t[i] = 1.0 if stb & 2 else 0.0
+		slice_n[i] = 1 if stb & 4 else 0
+		skew_owner[i] = 1 if stb & 8 else 0
+		soak_t[i] = 1.0 if stb & 16 else 0.0
+		mark_t[i] = 1.0 if stb & 32 else 0.0
+		big[i] = sp.get_u8() / 20.0
+		target[i] = Vector2(x, z)
+		if was == 0 and state[i] == 1:
+			rise[i] = RISE   # máy khách cũng thấy quái chui lên
+		if was == 0 or pos[i].distance_squared_to(target[i]) > 9.0:
+			pos[i] = target[i]   # vừa hồi sinh hoặc lệch quá xa: dịch chuyển thẳng
+		if state[i] == 1:
+			alive_count += 1
+	for i in range(n, high):
+		state[i] = 0
+	high = n
+
+
+func client_update(delta: float) -> void:
+	if _gw == 0:
+		_init_tables()
+	var a := 1.0 - exp(-15.0 * delta)
+	for i in high:
+		if state[i] != 0:
+			if rise[i] > 0.0:
+				rise[i] -= delta
+			pos[i] = pos[i].lerp(target[i], a)
+			var f := maxf(0.0, flash[i] - delta * 6.0)
+			flash[i] = f
+			if f > 0.3 and state[i] == 1:
+				frame[i] = _t_hurt[kind[i]]
+
+
+# =================================================================== VẼ
+func render() -> void:
+	# mỗi loại quái: điền một buffer rồi giao cho MultiMesh trong một lần gọi
+	for k in _mm.size():
+		var b: PackedFloat32Array = _buf[k]
+		var c := 0
+		for i in high:
+			var st := state[i]
+			if st == 0 or kind[i] != k:
+				continue
+			var o := c * 20
+			var p := pos[i]
+			var sc := big[i]
+			b[o] = sc; b[o + 1] = 0.0; b[o + 2] = 0.0; b[o + 3] = p.x
+			var dy := -0.95 * sc * clampf(rise[i] / RISE, 0.0, 1.0)   # chui từ đất lên
+			b[o + 4] = 0.0; b[o + 5] = sc; b[o + 6] = 0.0; b[o + 7] = dy
+			b[o + 8] = 0.0; b[o + 9] = 0.0; b[o + 10] = sc; b[o + 11] = p.y
+			# màu theo trạng thái: tím bóng = Ướp Rượu, vàng nhấp nháy = Dần Mềm
+			var cr := 1.0
+			var cg := 1.0
+			var cb := 1.0
+			if big[i] > 1.2:
+				cr = 1.2; cg = 1.05; cb = 0.8   # tinh anh / boss: ánh vàng
+			if marin_t[i] > 0.0:
+				cr = 0.85; cg = 0.6; cb = 1.25
+			if slice_n[i] > 0:
+				var sk := slice_n[i] / 5.0
+				cr = 1.0 + 0.4 * sk; cg = 1.0 - 0.45 * sk; cb = 1.0 - 0.4 * sk
+			if soak_t[i] > 0.0:
+				cr = 0.7; cg = 1.05; cb = 1.3
+			if skew_owner[i] != 0:
+				cr = 1.25; cg = 0.85; cb = 0.55
+			if mark_t[i] > 0.0:
+				var mb := 0.5 + 0.5 * sin(anim_t[i] * 18.0)
+				cr += 0.5 * mb; cg += 0.5 * mb; cb += 0.5 * mb
+			if tender_t[i] > 0.0:
+				var blink := 0.75 + 0.25 * sin(anim_t[i] * 30.0)
+				cr = 1.3; cg = 1.15 * blink; cb = 0.5
+			b[o + 12] = cr; b[o + 13] = cg; b[o + 14] = cb; b[o + 15] = 1.0
+			b[o + 16] = frame[i]
+			b[o + 17] = flash[i]
+			b[o + 18] = flip[i]
+			b[o + 19] = (timer[i] / 0.45 if is_host else timer[i]) if st == 2 else 0.0
+			c += 1
+		_buf[k] = b
+		_mm[k].buffer = b
+		_mm[k].visible_instance_count = c
+	var sb := _shadow_buf
+	var n := 0
+	for i in high:
+		if state[i] != 1:
+			continue
+		var o := n * 12
+		var p := pos[i]
+		var ss := big[i] * (1.0 - clampf(rise[i] / RISE, 0.0, 1.0) * 0.7)
+		sb[o] = ss; sb[o + 1] = 0.0; sb[o + 2] = 0.0; sb[o + 3] = p.x
+		sb[o + 4] = 0.0; sb[o + 5] = 1.0; sb[o + 6] = 0.0; sb[o + 7] = 0.02
+		sb[o + 8] = 0.0; sb[o + 9] = 0.0; sb[o + 10] = ss; sb[o + 11] = p.y
+		n += 1
+	_shadow_buf = sb
+	_shadow_mm.buffer = sb
+	_shadow_mm.visible_instance_count = n if shadow_mode == "blob" else 0

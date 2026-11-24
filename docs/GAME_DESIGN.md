@@ -1,0 +1,819 @@
+# Lilchef — Tài liệu thiết kế (v2: Horde Co-op Roguelite)
+
+> **Một câu:** 1–4 đầu bếp thợ săn lao vào những vùng đất đầy quái nguyên liệu, chém hàng trăm
+> con mỗi màn, rồi **nấu chính chiến lợi phẩm thành món ăn để tạo build** cho cả đội.
+
+## 0. Ngôn ngữ & bảng tên tiếng Anh
+
+Game phát hành bằng **tiếng Anh** (thị trường Steam toàn cầu). Mọi chữ trong game dùng tên ở
+bảng này; tài liệu vẫn viết tiếng Việt để team dễ đọc. Có thể thêm bản tiếng Việt sau bằng hệ
+thống dịch của Godot (file CSV + `tr()`).
+
+| Tiếng Việt (tài liệu) | Tiếng Anh (trong game) |
+|---|---|
+| Thực Đơn Tối Thượng / Sổ Thực Đơn | **The Ultimate Menu** / **The Lost Cookbook** |
+| trang thực đơn thất lạc | Lost Recipe page |
+| Hứng Bếp / Cảm Hứng | Inspiration |
+| Mở nắp chuông | Cloche Reveal |
+| Đĩa gỗ / sứ xanh / bạc / vàng | Wooden / Porcelain / Silver / Golden Plate |
+| Khay Thực Đơn | Meal Tray |
+| Khai Vị / Món Chính / Đồ Uống / Tráng Miệng / Lẩu | Appetizer / Main Course / Drink / Dessert / Hotpot |
+| Sơ → Ngon → Tuyệt Hảo | Simple → Tasty → Exquisite |
+| Món Huyền Thoại / Món Đôi | Legendary Dish / Duo Dish |
+| Vị: Cay / Nổ / Điện / Ngọt / Chua / Umami | Flavor: Spicy / Boom / Shock / Sweet / Sour / Umami |
+| Cháy khét / Thường / Tươi Sống / Hoàng Kim | Burnt / Common / Fresh / Golden |
+| Lưới Bếp / Ghì dây | Chef's Net / Rope Pull |
+| Chợ Gia Vị / Chợ Đen Gia Vị | Spice Market / Spice Black Market |
+| Độ Cay 1–10 | Spice Level 1–10 |
+| Thực Đơn Trong Ngày | Daily Special |
+| Chỉ số: Tim, Sức mạnh, Chí mạng, Tốc độ, Nhanh nhẹn, Đỡ đòn, May mắn | Hearts, Power, Crit, Speed, Haste, Guard, Luck |
+| Đầu bếp: Dao Phay, Thợ Nướng, Pha Chế, Thợ Bánh, Sushi | Chefs: Cleaver, Grillmaster, Mixologist, Baker, Sushi Master |
+| Món Khai Mở / Món Kết Hợp / Món Huyền Thoại / Đại Tiệc | Opening Dish / Fusion Dish / Legendary Dish / Grand Feast |
+| Món Tủ | Signature Dish |
+| Kỹ Thuật Gốc / Mài Dao / Thức Tỉnh / Lò Rèn | Native Technique / Sharpen / Awaken / Forge |
+| Vũ khí: Dao Phay, Chảo Gang, Xiên Nướng, Muôi Lẩu, Dao Sushi, Bình Lắc | Weapons: Cleaver, Iron Pan, Grill Spear, Hotpot Ladle, Sushi Blade, Cocktail Shaker |
+| Trạng thái: Thái Lát, Dần Mềm, Xâu Que, Ngấm Nước Dùng, Đánh Dấu Thớ, Ướp Rượu | States: Sliced, Tenderized, Skewered, Soaked, Marked, Marinated |
+| Món Chớp Nhoáng / Đòn Đổi Tay | Flash Dish / Swap Strike |
+
+**Nguyên liệu & nguồn**
+
+| Tiếng Việt | Tiếng Anh | Nguồn (tiếng Anh) |
+|---|---|---|
+| Anh Đào Bùng Nổ | Blast Cherry | Firework Tree |
+| Bắp Sấm Sét | Lightning Corn | Thunderstorm Cornfield |
+| Ớt Hoả Long | Dragon Chili | Dragon Chili Bush |
+| Nấm Ru Ngủ | Lullaby Shroom | Cave Shroom Patch |
+| Phi Lê Cá Kiếm | Swordfish Fillet | Mud Marsh (Burrowing Swordfish) |
+| Hành Tím Mít Ướt | Weeping Onion | Onion Bed |
+| Trứng Thiết Giáp | Ironshell Egg | Steelbird Nest |
+| Mật Ong Ngòi Độc | Stinger Honey | Stinger Hive |
+| Thịt Bò Dung Nham | Magma Beef | Roaring Magma Bull (boss) |
+| Xúc Tu Vực Thẳm | Abyss Tentacle | Abyss Squid (boss) |
+
+**Vùng đất:** Rừng Pháo Hoa = Firework Grove · Vực Sâu San Hô = Coral Abyss · Đồng Cỏ Giông
+Bão = Stormgrass Plains · Núi Lò Rèn = Forge Mountain · Lãnh Nguyên Trắng = White Tundra · Quần
+Đảo Lơ Lửng = Floating Isles · Vách Núi Pháo Hoa = Firework Cliffs.
+
+**Món ví dụ:** Tart Anh Đào Pháo Hoa = Firework Cherry Tart · Bỏng Ngô Sấm Sét = Thunder Popcorn ·
+Lẩu Bão Sấm Nổ = Storm Hotpot · Gỏi Ngòi Nổ = Fuse Salad · Chả Giò Tụ Điện = Capacitor Spring
+Rolls · Ớt Xào Lăn = Wok-Fired Chili · Cá Kiếm Áp Chảo = Seared Swordfish · Mì Quạt Gió = Whirlwind
+Noodles · Bò Lúc Lắc = Shaking Beef · Trà Gừng Bùng Cháy = Blazing Ginger Tea · Sinh Tố Sấm =
+Thunder Smoothie · Lẩu Đoàn Kết = Party Hotpot · Bít Tết Pháo Hoa = Firework Steak · Mực Nướng
+Bão Dao = Bladestorm Grilled Squid · Bỏng Ngô Sấm Rền = Thunderclap Popcorn · Lẩu Thái Chua Cay =
+Sweet & Spicy Hotpot.
+
+## 1. Ba trụ cột (mọi tính năng phải phục vụ ít nhất một)
+
+1. **Chém đã tay giữa biển quái** — điều khiển chủ động (combo, lăn né), không auto-attack như
+   Vampire Survivors. 150–300 quái trên màn, chết hàng loạt, nổ dây chuyền.
+2. **Nấu ăn = tạo build** — điểm khác biệt duy nhất của game. Nguyên liệu rơi ra là "vật phẩm",
+   công thức là "combo", vị (Cay/Nổ/Điện/Ngọt/Chua/Umami) là "hệ" kích hoạt cộng hưởng.
+3. **Bếp chung của đội** — coop không chỉ là đánh cùng nhau mà còn **nấu cùng nhau**: mỗi người
+   sơ chế một khâu, món chung buff cả đội.
+
+## 2. Vòng chơi
+
+Mỗi chuyến đi săn là một **vùng đất ngoài trời** (không phải hầm ngục nhiều tầng), chia thành
+nhiều **khu** nối nhau bằng cổng gỗ. Mỗi khu một loại thử thách. Mỗi khu đánh có
+**30–120 quái theo từng đợt** (dùng công nghệ đàn quái đã thử ở Giai đoạn 1), vì game là chém
+quái số lượng lớn.
+
+```
+Chuyến đi săn (~20–25 phút, 1 vùng đất)
+ Vùng đất: ~10 khu ngoài trời, người chơi chọn đường đi
+  ├─ Bãi săn: các đợt quái, rơi Cảm Hứng + nguyên liệu
+  ├─ Cây nguyên liệu: mọc ngẫu nhiên ở khu xa (tỉ lệ gặp, mục 6B)
+  ├─ Tổ tinh anh: quái mạnh, bắt sống được thì ra nguyên liệu Hoàng Kim
+  ├─ Lùm cây bí mật: món miễn phí + xu, luôn có 1 cây nguyên liệu
+  ├─ Lửa trại: sắp xếp lại Chuỗi Nấu, nạp nguyên liệu vào từng bước, hồi máu
+  └─ BOSS vùng → nguyên liệu huyền thoại
+
+Sau lượt: Xu Bạc + trang thực đơn tìm được → Sổ Thực Đơn (tiến trình vĩnh viễn)
+```
+
+### Trong màn (30 giây đầu phải thấy build hình thành)
+- Giết quái → **Hứng Bếp** (điểm kinh nghiệm). Đầy thanh Hứng Bếp → bếp dọn **3 đĩa úp nắp chuông**, chọn 1 món để ăn ngay (chi tiết ở mục 3).
+- Quái rơi **nguyên liệu** (mang vị). Tinh anh rơi **Nguyên liệu Hoàng Kim** (bản nâng cấp hiếm).
+- Mỗi người có túi riêng, nhưng **nồi là của chung**.
+
+### Lửa trại (60 giây, nơi coop toả sáng)
+- **Món cá nhân:** cho người nấu một hiệu ứng (vd. Tart Anh Đào: lăn né để lại vụ nổ).
+- **Món chung (lẩu):** cả đội góp nguyên liệu. Sơ chế đồng thời: mỗi người một mini-game
+  (canh nhịp cắt ngòi, xả điện, quạt lửa...). Ai trượt thì nồi nổ, cả đội cười.
+- **Cộng hưởng vị** (giống cơ chế "hệ/tộc" trong game Đấu Trường Chân Lý): ăn đủ 2/4/6 món cùng vị thì mở bonus tăng dần.
+  - Nổ (2): đòn chém có 15% gây nổ nhỏ · (4) nổ dây chuyền · (6) mỗi xác quái là một quả bom
+  - Điện (2): sét lan 2 mục tiêu · (4) lăn né phóng sét · (6) sét mạnh gấp đôi theo số đồng đội
+  - Cay (2): vệt lửa sau lưng · (4) quái đang cháy nhận thêm sát thương · (6) bùng hoả ngục
+  - Ngọt (2): hồi máu khi nhặt đồ · (4) hồi máu đồng đội quanh mình · (6) hồi sinh nhanh
+  - Chua (2): giảm giáp quái · (4) làm chậm diện rộng · (6) quái tan chảy theo thời gian
+  - Umami (2): +sát thương với tinh anh/boss · (4) +rơi đồ · (6) nguyên liệu hoàng kim x2
+- **Chợ Gia Vị:** tiêu xu trong lượt để mua, đổi lại (reroll) hoặc nâng cấp món.
+
+## 3. Hệ thống build: "Săn gì, ăn nấy"
+
+**Bối cảnh:** Cuốn *Thực Đơn Tối Thượng* của vị đầu bếp huyền thoại đã bị xé nát, các trang rơi
+khắp thế giới và bị quái nguyên liệu canh giữ. Mỗi chuyến đi săn là một ván chơi. Trong ván,
+đầu bếp **nấu và ăn ngay** để mạnh lên. Cuối ván, nấu được món huyền thoại thì **tìm lại một
+trang thực đơn**, giữ vĩnh viễn.
+
+Không có thẻ bài. Mọi lựa chọn build đều là **món ăn được dọn lên đĩa**.
+
+### 3.1 Khoảnh khắc chọn món: "Mở nắp chuông"
+
+Khi đầu bếp có **Cảm Hứng** (đầy thanh Hứng Bếp nhờ giết quái), một chiếc bếp mini hiện ra bên
+cạnh và dọn lên **3 đĩa món ăn được úp nắp chuông bạc**. Người chơi chọn 1 đĩa để nấu và ăn
+ngay, nhận hiệu ứng tới hết ván.
+
+- Nắp chuông nhấc lên mới thấy món. **Loại đĩa cho biết độ quý:**
+
+| Đĩa | Hạng món | Tỉ lệ gốc | Sức mạnh |
+|---|---|---|---|
+| Đĩa gỗ | Bình Dân | 60% | 1x |
+| Đĩa sứ xanh | Đặc Sản | 28% | 1.5x |
+| Đĩa bạc | Cao Cấp | 10% | 2.2x, thêm hiệu ứng phụ |
+| Đĩa vàng | Huyền Thoại | 2% | đổi hẳn lối chơi |
+
+- Nắp nhấc lên bung ánh tím hoặc ánh vàng, có tiếng chuông và rung màn hình. Đây là **cảm giác
+  gacha**, nằm ngay trong động tác dọn món chứ không phải mở thẻ.
+- **Bảo đảm:** 8 lần liền không ra đĩa bạc thì lần thứ 9 chắc chắn ra đĩa bạc.
+- Coop không dừng game được: người đang chọn món được **hơi nóng của bếp che chắn** (khiên, tối
+  đa 8 giây, hết giờ tự ăn đĩa bên trái). Những người khác vẫn đánh tiếp.
+
+### 3.2 Săn gì, ăn nấy (điểm khác biệt)
+
+**Món được dọn lên phụ thuộc vào nguyên liệu trong giỏ.** Săn nhiều Anh Đào Bùng Nổ thì món vị
+Nổ xuất hiện nhiều. Săn Bắp Sấm Sét thì ra món vị Điện.
+
+- Trên bản đồ, quái, thú và cây hiện rõ mang nguyên liệu gì (biểu tượng nhỏ trên đầu), nên người
+  chơi **chủ động chọn hái cây nào, săn con nào để lái build** chứ không phó mặc may rủi
+  (cách hái và bắt ở mục 4).
+- Nguyên liệu Tươi Sống và Hoàng Kim (bắt sống, hái khéo) nâng loại đĩa tiếp theo (mục 4.2).
+- Ở lửa trại giữa các màn, người chơi tự **chọn công thức** trong Sổ Thực Đơn để nấu từ giỏ
+  nguyên liệu, có mini-game sơ chế (sai nhịp là nổ). Đây là cách lấy chính xác món mình muốn,
+  không cần may mắn.
+
+### 3.3 Các loại món (món ăn dạy Kỹ Thuật Bếp cho Chuỗi Nấu ở mục 3A)
+
+Ăn món ở Mở Nắp Chuông cho bạn một **Kỹ Thuật Bếp** để gắn vào Chuỗi Nấu, hoặc nâng cấp kỹ thuật đang có. Tráng Miệng cộng chỉ số. *Bảng dưới là bản cũ (khay đếm số chỗ), giữ lại để tham khảo hiệu ứng; số chỗ giờ là số bước của Chuỗi Nấu.*
+
+| Loại món | Chỗ trên khay | Vai trò trong build | Ví dụ |
+|---|---|---|---|
+| **Khai Vị** | 4 | hiệu ứng tự kích hoạt khi chém / giết / lăn né. **Mang vị** | *Gỏi Ngòi Nổ*: quái chết có 20% phát nổ (Nổ) · *Chả Giò Tụ Điện*: mỗi 5 nhát phóng sét (Điện) · *Ớt Xào Lăn*: chém gây cháy (Cay) |
+| **Món Chính** | 2 | thay đổi đòn chém cơ bản | *Cá Kiếm Áp Chảo*: nhát 3 phóng 3 lưỡi dao · *Mì Quạt Gió*: vệt chém rộng gấp đôi · *Bò Lúc Lắc*: thêm nhát chém thứ 4 |
+| **Đồ Uống** | 1 | chiêu chủ động có hồi chiêu | *Trà Gừng Bùng Cháy*: vòng lửa quanh người · *Sinh Tố Sấm*: lướt xuyên quái để lại sét · *Nước Lẩu Nóng*: phun vũng nước sôi |
+| **Tráng Miệng** | không giới hạn | cộng chỉ số | *Bánh Flan*: +1 tim · *Chè Ớt*: +12% sát thương · *Kem Gió*: +10% tốc độ |
+| **Món Chung (Lẩu)** | 1 cho cả đội (chỉ coop) | tác dụng lên cả đội | *Lẩu Đoàn Kết*: nhặt máu thì đồng đội hồi theo · *Nồi Thợ Săn*: ai giết tinh anh, cả đội được Cảm Hứng |
+
+- **Ăn lại món đã có thì món ngon hơn:** *Sơ* → *Ngon* → *Tuyệt Hảo* (cấp 1 → 3).
+- Khay đầy mà muốn món mới thì phải bỏ bớt một món cũ.
+
+### 3.4 Cộng hưởng vị
+
+Đếm vị trên các bước của Chuỗi Nấu (mục 3A). Đủ 2 / 4 / 6 bước cùng vị thì mở thưởng tăng dần. Ví dụ: đang có 3 món Nổ, thấy một đĩa vị Nổ + Điện thì biết lấy nó để lên Nổ 4.
+
+### 3.5 Cao trào của ván: nấu Món Huyền Thoại = tìm lại trang thực đơn
+
+Đây là chỗ build gặp chủ đề chính của game:
+
+- **Món Huyền Thoại** (giống tiến hoá vũ khí của Vampire Survivors): có đủ 2 món nhất định ở cấp
+  *Tuyệt Hảo* + nguyên liệu boss → nấu thành món huyền thoại cực mạnh. Ví dụ:
+  - *Gỏi Ngòi Nổ* (Tuyệt Hảo) + *Mì Quạt Gió* (Tuyệt Hảo) + Thịt Bò Dung Nham →
+    **Bít Tết Pháo Hoa**: mỗi nhát chém bắn ra một vệt pháo hoa nổ dọc đường.
+  - *Chả Giò Tụ Điện* (Tuyệt Hảo) + *Cá Kiếm Áp Chảo* (Tuyệt Hảo) + Xúc Tu Vực Thẳm →
+    **Mực Nướng Bão Dao**: lưỡi dao xoay quanh người, chạm quái thì phóng sét.
+- Lần đầu nấu được một món huyền thoại → **tìm lại trang đó của Thực Đơn Tối Thượng**: lưu vĩnh
+  viễn trong Sổ Thực Đơn, mở **thưởng chỉ số vĩnh viễn** (lần đầu ăn), và từ ván sau món đó có
+  thể xuất hiện trên đĩa vàng.
+- Mỗi vùng đất giấu khoảng 8 trang. Gom đủ các trang của vùng thì **mở vùng đất tiếp theo**.
+  Mục tiêu cuối cùng là khôi phục toàn bộ thực đơn.
+
+### 3.6 Món Đôi (chỉ coop): hai đầu bếp cùng nấu
+
+Khi hai người **khác nhau** có vị phù hợp, bếp dọn ra một **Món Đôi** cho cả hai cùng ăn (giống
+"Duo Boon" của Hades):
+- Người A thiên Điện + người B thiên Nổ → **Bỏng Ngô Sấm Rền**: sét của A làm quái phát nổ, vụ nổ
+  của B phóng sét.
+- Người A thiên Ngọt + người B thiên Cay → **Lẩu Thái Chua Cay**: vệt lửa của B hồi máu cho A.
+
+→ Người chơi có lý do bàn nhau "mày săn bắp đi, tao săn anh đào". Một số trang thực đơn **chỉ tìm
+được bằng Món Đôi**, nên chơi coop có phần thưởng riêng.
+
+### 3.7 Chống xui
+
+- **Gọi món khác:** 3 lần mỗi ván, dọn lại 3 đĩa mới (mua thêm lượt ở Chợ Gia Vị).
+- **Không ăn món này:** 2 lần mỗi ván, gạch hẳn một món khỏi thực đơn của ván đó.
+- **Nhịn:** không ăn gì, nhận xu.
+- **Săn có chủ đích:** như mục 3.2, người chơi luôn có cách lái build theo ý mình.
+
+### 3.8 Ví dụ các build người chơi sẽ tự tìm ra
+
+| Build | Món chủ chốt | Cách chơi |
+|---|---|---|
+| Bom Dây Chuyền | Gỏi Ngòi Nổ, Xác Bom, Nổ 6 | gom quái thành cụm rồi kích nổ một lần |
+| Thần Sấm | Chả Giò Tụ Điện, Cá Kiếm Áp Chảo, Điện 4 | đánh nhanh, sét lan khắp màn |
+| Hoả Ngục | Ớt Xào Lăn, Trà Gừng Bùng Cháy | chạy vòng, quái tự cháy chết |
+| Bếp Trưởng Hồi Máu | Ngọt 4, Lẩu Đoàn Kết | hỗ trợ trong coop, giữ cả đội sống |
+| Sát Thủ Sushi | món chí mạng, Sinh Tố Sấm, Umami 4 | chuyên diệt tinh anh và boss |
+| Axit Tan Chảy | Chua 6, Nước Lẩu Nóng | đứng giữ chỗ, quái tan dần |
+
+### 3.9 Số lượng món lúc ra mắt (đủ cho 1 vùng)
+
+Khoảng 60 món: 30 Khai Vị (5 món mỗi vị), 12 Món Chính, 6 Đồ Uống, 8 Tráng Miệng, 4 Món Chung.
+Thêm 6 Món Huyền Thoại và 6 Món Đôi, tổng cộng 12 trang thực đơn để tìm. Mỗi vùng đất mới bổ sung
+khoảng 15 món và 8–12 trang.
+
+## 3A. Combo Nấu Ăn: mỗi nhát chém là một bước nấu (cơ chế riêng của Lilchef)
+
+> **Ý tưởng gốc:** đầu bếp không "đánh quái", đầu bếp **nấu ngay trên lưng quái**. Chuỗi combo
+> của bạn chính là **quy trình nấu một món**: chặt → ướp → áp chảo → nêm. Đánh hết chuỗi lên bầy
+> quái là **nấu xong một món**, và món đó nổ ra thành hiệu ứng. Build = **bạn sắp xếp quy trình
+> nấu thế nào**. Công thức thất lạc = **một quy trình đúng**.
+
+### 3A.1 Chuỗi Nấu (Cooking Chain)
+
+- Combo chém có **3 bước** lúc đầu, nâng dần lên tối đa **6 bước**.
+- Mỗi bước gắn một **Kỹ Thuật Bếp**, lấy từ món ăn ở Mở Nắp Chuông. Ví dụ:
+
+| Nhóm | Kỹ thuật | Đòn chém trông thế nào | Vai trò trong quy trình |
+|---|---|---|---|
+| **Sơ chế** | *Chặt* (Chop) | 3 nhát nhanh liên tiếp | chuẩn bị nguyên liệu |
+| | *Thái Lát* (Slice) | vệt chém rộng 200° | chuẩn bị, trúng nhiều con |
+| | *Xiên* (Skewer) | đâm thẳng xuyên hàng quái | chuẩn bị, xâu quái lại |
+| **Nấu** | *Áp Chảo* (Sear) | đập chảo xuống, sóng nhiệt | nấu, gây cháy |
+| | *Hầm* (Simmer) | vòng nước sôi quanh người | nấu, làm chậm |
+| | *Flambé* | phun lửa hình nón | nấu, sát thương lớn |
+| | *Tung Chảo* (Toss) | hất tung quái lên không | nấu, gom quái |
+| **Nêm** | *Rắc Gia Vị* (Season) | rắc bụi vị lên vùng trúng | khuếch đại vị |
+| | *Bày Đĩa* (Plate) | nhát kết thúc, xoay một vòng | chốt món, nổ hiệu ứng |
+
+- Mỗi bước còn có thể **nạp một nguyên liệu** săn được (Anh Đào Bùng Nổ, Bắp Sấm Sét...). Nguyên
+  liệu cho bước đó **vị** và hiệu ứng riêng: *Chặt + Anh Đào* thì mỗi nhát chặt rắc bom nhỏ.
+  Nguyên liệu Tươi Sống hoặc Hoàng Kim (mục 4) làm bước đó mạnh hơn.
+
+### 3A.2 Luật quy trình: đúng thứ tự thì ngon
+
+Giống nấu ăn thật, **thứ tự** quyết định món ngon hay hỏng:
+
+1. **Sơ chế trước khi nấu:** bước Nấu đứng sau bước Sơ chế được **x1.5** sức mạnh.
+2. **Nêm sau khi nấu:** bước Nêm đứng sau bước Nấu nhân đôi hiệu ứng vị của các bước trước.
+3. **Bày Đĩa phải là bước cuối:** kích nổ **Món Hoàn Thành** (xem 3A.3).
+4. **Sai quy trình** (nấu khi chưa sơ chế, nêm khi chưa nấu): vẫn đánh được nhưng yếu, và hiện
+   chữ "Undercooked!" để người chơi hiểu mà sắp lại.
+
+Người chơi sắp xếp lại chuỗi ở **lửa trại** hoặc ngay trong phòng (có khiên hơi nóng che chắn).
+
+### 3A.3 Món Hoàn Thành: đánh trọn chuỗi = nấu xong một món
+
+- Đánh **trọn chuỗi** mà không bị ngắt (bị đánh trúng hoặc chờ quá 1.2 giây thì mất) → bước cuối
+  kích nổ một **Món Hoàn Thành**. Hiệu ứng tuỳ theo **tổ hợp vị trong chuỗi**:
+  - Toàn vị Nổ: cột lửa pháo hoa toả ra 8 hướng.
+  - Nổ + Điện: quái dính "bom sét", nổ lan theo chuỗi sét.
+  - Cay + Chua: vũng lẩu thái cháy và làm chậm.
+- **Khẩu Phần:** mỗi con quái trúng trong cả chuỗi là 1 khẩu phần. Càng nhiều khẩu phần, món nổ
+  càng to. Vì vậy **chém vào chỗ đông quái nhất là có lợi**, đúng chất game chém biển quái.
+
+### 3A.4 Công thức thất lạc = quy trình đúng
+
+- Mỗi trang thực đơn là một **quy trình cụ thể**. Ví dụ *Tart Anh Đào Pháo Hoa* =
+  **Chặt (Anh Đào) → Chặt (Anh Đào) → Áp Chảo → Rắc Gia Vị (Ngọt) → Bày Đĩa**.
+- Đánh trọn đúng quy trình đó lần đầu → Món Hoàn Thành biến thành **món huyền thoại** nổ cực
+  lớn, đồng thời **tìm lại trang thực đơn** (lưu vĩnh viễn, thưởng chỉ số vĩnh viễn).
+- Sổ Thực Đơn chỉ ghi lời đầu bếp xưa dạng câu đố: *"Hai lần dao xuống quả đỏ, lửa liếm một lần,
+  ngọt rắc sau cùng."* Người chơi tự giải, thử nghiệm và chia sẻ với nhau.
+- Đã tìm được trang nào thì từ ván sau, quy trình đó **hiện gợi ý** trên chuỗi nấu khi bạn có đủ
+  kỹ thuật.
+
+### 3A.5 Coop: Nấu Tiếp Sức (đội bếp)
+
+Đây là phần **chỉ chơi chung mới có**:
+
+- Khi người A vừa đánh một bước lên một bầy quái, người B đánh trúng **cùng bầy đó trong vòng
+  1.5 giây** thì bước của B **nối tiếp quy trình của A**. Chuỗi nấu của đội có thể dài tới 12 bước.
+- Quy trình chung dùng kỹ thuật của **nhiều người**. Một số công thức thất lạc **cần kỹ thuật mà
+  một người không thể có đủ** → **chỉ nấu được khi phối hợp**. Ví dụ *Lẩu Bão Sấm Nổ*: A Chặt
+  (Anh Đào), B Xiên (Bắp), C Hầm, D Bày Đĩa.
+- Tự nhiên hình thành **vai trò như đội bếp nhà hàng**: người chuyên sơ chế (gom và chặt quái),
+  người chuyên nấu (sát thương lớn), người chuyên nêm và bày đĩa (chốt món).
+- Trên màn hình, chuỗi nấu chung hiện thành **một dải nguyên liệu bay giữa các nhân vật**. Ai
+  thấy cũng hiểu "đang nấu dở món gì, ai chốt".
+
+### 3A.6 Ví dụ một build
+
+```
+Chuỗi 5 bước của người chơi:
+ [Thái Lát + Bắp Sấm] → [Chặt + Anh Đào] → [Flambé] → [Rắc Gia Vị: Nổ] → [Bày Đĩa]
+   sơ chế, vị Điện      sơ chế, vị Nổ      nấu x1.5    nêm: vị Nổ x2       chốt món
+
+→ Món Hoàn Thành "Nổ + Điện": quái dính bom sét, nổ lan dây chuyền.
+→ Quét được 40 con trong chuỗi = 40 khẩu phần, vụ nổ phủ gần hết phòng.
+```
+
+### 3A.7 Vì sao cơ chế này là của riêng Lilchef
+
+- **Build nằm ngay trong tay**: người chơi cảm nhận build qua từng nhát chém, không phải qua một
+  màn hình kho đồ. Sắp xếp thứ tự chính là sắp xếp lối đánh.
+- **Gắn chặt với chủ đề**: "chặt chém" theo nghĩa đen là chặt nguyên liệu, và công thức thất lạc
+  là một quy trình nấu.
+- **Coop có cơ chế riêng** (Nấu Tiếp Sức), không chỉ là bốn người đánh cạnh nhau.
+- Các game có tuỳ chỉnh combo (như Absolver) chỉ là lắp ghép đòn đánh. Ở đây **thứ tự có luật nấu
+  ăn**, đánh trọn chuỗi ra **món theo tổ hợp vị**, và **đánh tiếp sức qua người khác**.
+
+## 3B. Cây Món Ăn (cây công thức thất lạc)
+
+Mỗi vùng đất có một **cây công thức** trong Sổ Thực Đơn. Mỗi ô là một **trang thực đơn thất lạc**
+= một **quy trình Chuỗi Nấu** (mục 3A). Tìm được món cha thì **mở câu đố** của món con. Lần đầu
+nấu thành công mỗi món → **thưởng chỉ số vĩnh viễn**.
+
+### 3B.1 Bốn tầng món
+
+| Tầng | Tên | Quy trình | Nguyên liệu | Mở khi | Thưởng vĩnh viễn |
+|---|---|---|---|---|---|
+| T1 | **Món Khai Mở** | 3–4 bước | 1 loại | có sẵn câu đố | nhỏ (+1 tim, +5%...) |
+| T2 | **Món Kết Hợp** | 5 bước | 2 loại | đã nấu 2 món T1 cha | vừa |
+| T3 | **Món Huyền Thoại** | 6 bước | 2 loại + **nguyên liệu boss** | đã nấu 2 món T2 cha | lớn + hiệu ứng nổ riêng trong ván |
+| T4 | **Đại Tiệc** (chỉ coop) | 8–12 bước, **Nấu Tiếp Sức** | nhiều loại | đã nấu 2 món T3 | rất lớn + danh hiệu |
+
+### 3B.2 Cây món vùng 1: Rừng Pháo Hoa
+
+Nguyên liệu vùng 1: **Anh Đào Bùng Nổ** (Nổ), **Bắp Sấm Sét** (Điện), **Ớt Hoả Long** (Cay),
+**Nấm Ru Ngủ** (Umami). Boss: **Bò Dung Nham** (Thịt Bò Dung Nham).
+
+```
+T1   ①Gỏi Anh Đào Nổ    ②Bỏng Ngô Sấm      ③Xiên Ớt Rồng      ④Súp Nấm Ru Ngủ
+          │   └──────┬──────┘   │    └──────┬───────┘    │
+          │          │          └───────────┼────────────┤
+          └────┬─────┼──────────────┐       │            │
+T2        ⑤Đĩa Bom Sấm   ⑥Xào Pháo Ớt   ⑦Lẩu Nấm Bão   ⑧Xiên Nấm Rồng
+            (①+②)          (①+③)          (②+④)          (③+④)
+               └─────┬───────┘               └──────┬───────┘
+T3      ⑨Bít Tết Pháo Hoa Dung Nham        ⑩Lẩu Dung Nham Gầm Thét
+             (⑤+⑥ + Thịt Bò Dung Nham)        (⑦+⑧ + Thịt Bò Dung Nham)
+                         └──────────────┬──────────────┘
+T4 (coop)                    ⑪Đại Tiệc Rừng Pháo Hoa
+```
+
+| # | Món (tiếng Anh) | Quy trình Chuỗi Nấu | Vĩnh viễn |
+|---|---|---|---|
+| ① | Gỏi Anh Đào Nổ (*Cherry Pop Salad*) | Chặt(Anh Đào) → Rắc Gia Vị → Bày Đĩa | +1 Tim |
+| ② | Bỏng Ngô Sấm (*Thunder Popcorn*) | Thái Lát(Bắp) → Tung Chảo(Bắp) → Rắc Gia Vị → Bày Đĩa | +5% Chí mạng |
+| ③ | Xiên Ớt Rồng (*Dragon Chili Skewer*) | Xiên(Ớt) → Áp Chảo → Bày Đĩa | +8% Tốc độ |
+| ④ | Súp Nấm Ru Ngủ (*Lullaby Shroom Soup*) | Thái Lát(Nấm) → Hầm → Rắc Gia Vị(Nấm) → Bày Đĩa | +6% Đỡ đòn |
+| ⑤ | Đĩa Bom Sấm (*Thunderbomb Platter*) | Chặt(Anh Đào) → Thái Lát(Bắp) → Flambé → Rắc Gia Vị(Anh Đào) → Bày Đĩa | +10% Sức mạnh |
+| ⑥ | Xào Pháo Ớt (*Firecracker Stir-Fry*) | Chặt(Anh Đào) → Xiên(Ớt) → Áp Chảo → Rắc Gia Vị(Ớt) → Bày Đĩa | +1 Tim |
+| ⑦ | Lẩu Nấm Bão (*Storm Shroom Hotpot*) | Thái Lát(Bắp) → Thái Lát(Nấm) → Hầm → Rắc Gia Vị(Bắp) → Bày Đĩa | +5% Chí mạng |
+| ⑧ | Xiên Nấm Rồng (*Dragon Shroom Skewers*) | Xiên(Ớt) → Xiên(Nấm) → Áp Chảo → Rắc Gia Vị → Bày Đĩa | +10% Nhanh nhẹn |
+| ⑨ | Bít Tết Pháo Hoa Dung Nham (*Magma Firework Steak*) | Chặt(Anh Đào) → Xiên(Ớt) → Áp Chảo(Thịt Bò) → Flambé → Rắc Gia Vị(Anh Đào) → Bày Đĩa | +2 Tim, +10% Sức mạnh |
+| ⑩ | Lẩu Dung Nham Gầm Thét (*Roaring Magma Hotpot*) | Thái Lát(Bắp) → Xiên(Nấm) → Hầm(Thịt Bò) → Tung Chảo → Rắc Gia Vị(Ớt) → Bày Đĩa | +15% Tốc độ, +5% Chí mạng |
+| ⑪ | Đại Tiệc Rừng Pháo Hoa (*Grove Grand Feast*) | 8 bước tiếp sức, cần kỹ thuật gốc của **4 họ vũ khí khác nhau** (mục 3C) | +2 Tim, +15% Sức mạnh, +10% Nhanh nhẹn, danh hiệu *Bếp Trưởng Rừng Pháo Hoa* |
+
+Mỗi vùng sau có cây riêng cùng khung 4 tầng (4 món T1, 4 món T2, 2 món T3, 1 món T4 = **11 trang**).
+6 vùng = **66 trang thực đơn** để sưu tầm.
+
+### 3B.3 Món Tủ: dùng cây món để chọn lối chơi trước mỗi ván
+
+- Trước khi vào ván, chọn **1 món đã tìm được làm Món Tủ**: Chuỗi Nấu khởi đầu được nạp sẵn quy
+  trình của món đó, và nguyên liệu của nó rơi nhiều hơn trong ván.
+- Món T3 làm Món Tủ thì có cả **hiệu ứng huyền thoại** ngay từ đầu, nhưng vẫn phải săn đủ nguyên
+  liệu boss mới kích hoạt được.
+- → Cây món vừa là **bộ sưu tập** vừa là **cách chọn build trước trận**.
+
+## 3C. Cây Vũ Khí (Dụng Cụ Bếp)
+
+Vũ khí là **dụng cụ bếp**. Mỗi vũ khí quyết định **cách chém** (số nhát, tốc độ, tầm), **2 Kỹ
+Thuật Gốc** (mạnh hơn +25% và có hình ảnh riêng khi dùng trong Chuỗi Nấu), và **độ dài Chuỗi Nấu
+khởi đầu**. Kỹ thuật không phải gốc vẫn dùng được, chỉ không có thưởng.
+
+### 3C.1 Sáu họ vũ khí: mỗi họ một cơ chế riêng
+
+Mỗi vũ khí có 4 thứ riêng:
+1. **Cơ chế riêng:** cách điều khiển đặc trưng mà vũ khí khác không có.
+2. **Công dụng:** vai trò trong trận.
+3. **Trạng thái để lại** trên quái.
+4. **Kích nổ** trạng thái của 2 vũ khí khác (mục 3C.2).
+
+---
+
+**🔪 DAO PHAY (Cleaver): "Nhịp Băm", tăng tốc khi giữ chuột**
+- **Cơ chế riêng:** giữ chuột thì băm **nhanh dần** (tối đa x2 tốc độ sau 2 giây). Thả chuột rồi
+  bấm lại ngay thì ra **Băm Nát**: một nhát chém nặng, sức mạnh theo số nhát vừa băm.
+- **Công dụng:** dọn quái đông trước mặt, sát thương đều tay.
+- **Để lại: Thái Lát** (*Sliced*): mỗi nhát +1 tầng, tối đa 5 tầng.
+- **Kích nổ:** Xâu Que (của Xiên Nướng), Ướp Rượu (của Bình Lắc).
+- **Kỹ Thuật Gốc:** Chặt, Thái Lát.
+
+**🍳 CHẢO GANG (Iron Pan): "Nhiệt Chảo" + đỡ đạn**
+- **Cơ chế riêng:**
+  - Mỗi nhát trúng làm **chảo nóng dần**. Chảo đỏ rực thì nhát tiếp theo là **Đập Chảo**: sóng
+    xung kích lớn, nhiệt về 0.
+  - **Giữ Shift (LB) = giơ chảo đỡ:** chặn và **phản đạn** (tia sét của Bắp, giọt lệ của Hành...)
+    về phía quái. Đây là vũ khí duy nhất phản được đạn.
+- **Công dụng:** đỡ đòn, gây choáng, bảo vệ đồng đội khỏi quái bắn xa.
+- **Để lại: Dần Mềm** (*Tenderized*): quái choáng 1 giây, bị đánh thêm sát thương.
+- **Kích nổ:** Ướp Rượu (Bình Lắc), Đánh Dấu (Dao Sushi).
+- **Kỹ Thuật Gốc:** Áp Chảo, Tung Chảo.
+
+**🍢 XIÊN NƯỚNG (Grill Spear): "Xâu Que", nối quái thành chuỗi**
+- **Cơ chế riêng:**
+  - Đâm xuyên, quái bị đâm **bị xâu vào que** (tối đa 8 con): chúng bị **nối với nhau**, đánh
+    một con thì cả xâu cùng chịu một phần sát thương.
+  - **Bấm Shift (LB) = ném cả xâu** như một quả lao, kéo theo cả 8 con đập vào bầy khác.
+- **Công dụng:** gom quái, đánh xa theo đường thẳng, kéo quái khỏi đồng đội.
+- **Để lại: Xâu Que** (*Skewered*).
+- **Kích nổ:** Ngấm Nước Dùng (Muôi Lẩu), Thái Lát (Dao Phay).
+- **Kỹ Thuật Gốc:** Xiên, Flambé.
+
+**🥄 MUÔI LẨU (Hotpot Ladle): "Vũng Nước Dùng" trên mặt đất**
+- **Cơ chế riêng:**
+  - Mỗi nhát múc tạt ra một **vũng nước dùng** nằm lại trên đất 6 giây (tối đa 3 vũng).
+  - Đồng đội đứng trong vũng được **hồi máu dần và chạy nhanh hơn**; quái đứng trong vũng bị
+    chậm.
+  - **Bấm Shift (LB) = khuấy nồi:** tất cả vũng sôi lên cùng lúc.
+- **Công dụng:** khống chế khu vực, hỗ trợ cả đội, giữ chỗ khi bị vây.
+- **Để lại: Ngấm Nước Dùng** (*Soaked*).
+- **Kích nổ:** Thái Lát (Dao Phay), Dần Mềm (Chảo Gang).
+- **Kỹ Thuật Gốc:** Hầm, Rắc Gia Vị.
+
+**🍣 DAO SUSHI (Sushi Blade): "Nhịp Chuẩn" + lướt chém**
+- **Cơ chế riêng:**
+  - Có **vạch nhịp** nhỏ dưới chân. Chém đúng nhịp thì **chắc chắn chí mạng** và lộ ra
+    **thớ thịt** (điểm yếu) của quái.
+  - **Bấm Shift (LB) = Lướt Thái:** lướt xuyên qua cả hàng quái, chém tất cả trên đường đi, không bị
+    trúng đòn khi đang lướt.
+- **Công dụng:** diệt quái tinh anh và boss, kết liễu, cơ động cao. Khó chơi nhưng mạnh.
+- **Để lại: Đánh Dấu Thớ** (*Marked*): quái nhận thêm 30% sát thương chí mạng từ mọi người.
+- **Kích nổ:** Dần Mềm (Chảo Gang), Xâu Que (Xiên Nướng).
+- **Kỹ Thuật Gốc:** Thái Lát, Bày Đĩa.
+
+**🍸 BÌNH LẮC (Cocktail Shaker): "Lắc Bình", tích lực rồi ném**
+- **Cơ chế riêng:**
+  - **Giữ chuột = lắc bình:** càng lắc lâu, chai ném ra càng to và nổ càng rộng (3 mức).
+  - Mỗi chai để lại một vệt rượu trên đất. Vệt rượu **bắt lửa** từ bất kỳ đòn lửa nào của cả
+    đội.
+- **Công dụng:** đánh xa, sát thương diện rộng theo đợt, đặt bẫy cho đồng đội kích nổ.
+- **Để lại: Ướp Rượu** (*Marinated*): dễ cháy, dễ dẫn điện.
+- **Kích nổ:** Ngấm Nước Dùng (Muôi Lẩu), Đánh Dấu Thớ (Dao Sushi).
+- **Kỹ Thuật Gốc:** Rắc Gia Vị, Flambé.
+
+---
+
+| Họ | Cơ chế riêng | Công dụng | Để lại | Kích nổ | Chuỗi Nấu đầu |
+|---|---|---|---|---|---|
+| Dao Phay | băm nhanh dần, Băm Nát | dọn đông, đều tay | Thái Lát | Xâu Que, Ướp Rượu | 4 bước |
+| Chảo Gang | nhiệt chảo, **đỡ & phản đạn** | đỡ đòn, choáng | Dần Mềm | Ướp Rượu, Đánh Dấu | 3 bước |
+| Xiên Nướng | xâu 8 con, **ném cả xâu** | gom quái, đánh xa | Xâu Que | Ngấm Nước Dùng, Thái Lát | 4 bước |
+| Muôi Lẩu | **vũng nước dùng** trên đất | khống chế, hỗ trợ | Ngấm Nước Dùng | Thái Lát, Dần Mềm | 4 bước |
+| Dao Sushi | **chém đúng nhịp**, Lướt Thái | diệt boss, kết liễu | Đánh Dấu Thớ | Dần Mềm, Xâu Que | 5 bước |
+| Bình Lắc | **lắc tích lực**, ném chai | đánh xa, đặt bẫy | Ướp Rượu | Ngấm Nước Dùng, Đánh Dấu | 4 bước |
+
+### 3C.2 Combo giữa các vũ khí: "Món Chớp Nhoáng"
+
+Khi một vũ khí **kích nổ** trạng thái do vũ khí khác để lại, phản ứng đó thành một **Món Chớp
+Nhoáng**. Mỗi trạng thái bị đúng **2 vũ khí** kích nổ, nên mỗi vũ khí nối được với **4 vũ khí
+khác**. Có tổng cộng **12 Món Chớp Nhoáng**:
+
+| Trạng thái (do ai để lại) ↓ · Vũ khí kích nổ → | Món Chớp Nhoáng | Hiệu ứng |
+|---|---|---|
+| **Thái Lát** (Dao Phay) · **Xiên Nướng** | Thịt Xiên Cuộn (*Rolled Kebab*) | các lát thịt bay dọc theo cây xiên, mỗi tầng Thái Lát = thêm 1 nhát xuyên hàng |
+| **Thái Lát** (Dao Phay) · **Muôi Lẩu** | Lẩu Nhúng (*Shabu-Shabu*) | quái mất máu theo số tầng Thái Lát, đồng đội trong vũng được hồi máu |
+| **Dần Mềm** (Chảo Gang) · **Muôi Lẩu** | Hầm Nhừ (*Slow Braise*) | quái choáng bị "hầm nhừ": phá giáp, chậm 60% |
+| **Dần Mềm** (Chảo Gang) · **Dao Sushi** | Lọc Phi Lê (*Fillet*) | kết liễu quái dưới 30% máu, **rơi nguyên liệu Tươi Sống** |
+| **Xâu Que** (Xiên Nướng) · **Dao Phay** | Cắt Khúc Xiên (*Kebab Chop*) | một nhát chặt trúng **cả xâu 8 con cùng lúc** |
+| **Xâu Que** (Xiên Nướng) · **Dao Sushi** | Sashimi Xiên (*Skewer Sashimi*) | Lướt Thái dọc cây xiên, chí mạng chắc chắn từng con |
+| **Ngấm Nước Dùng** (Muôi Lẩu) · **Xiên Nướng** | Lẩu Xiên Que (*Hotpot Skewer*) | quái ngấm nước bị hút về cây xiên, xâu được 12 con thay vì 8 |
+| **Ngấm Nước Dùng** (Muôi Lẩu) · **Bình Lắc** | Cocktail Sôi (*Boiling Cocktail*) | vũng nước dùng sôi, lan rộng gấp đôi, bỏng liên tục |
+| **Đánh Dấu Thớ** (Dao Sushi) · **Chảo Gang** | Đập Thớ (*Tenderize Smash*) | Đập Chảo vào chỗ đánh dấu: chí mạng x3 cả vùng |
+| **Đánh Dấu Thớ** (Dao Sushi) · **Bình Lắc** | Cocktail Nhắm Trúng (*Homing Cocktail*) | chai tự bay vào mọi con bị đánh dấu trong tầm |
+| **Ướp Rượu** (Bình Lắc) · **Dao Phay** | Gỏi Trộn (*Tossed Ceviche*) | quái ướp bị băm thì văng nước axit, ăn mòn quái xung quanh |
+| **Ướp Rượu** (Bình Lắc) · **Chảo Gang** | Flambé Bùng (*Flambé Burst*) | Đập Chảo vào quái ướp: **nổ lửa lớn**, vệt rượu gần đó bắt lửa dây chuyền |
+
+Vũ khí nào nối với vũ khí nào (mũi tên = "để lại trạng thái cho ... kích nổ"):
+
+```
+Dao Phay   ──Thái Lát──────▶ Xiên Nướng, Muôi Lẩu
+Chảo Gang  ──Dần Mềm───────▶ Muôi Lẩu, Dao Sushi
+Xiên Nướng ──Xâu Que───────▶ Dao Phay, Dao Sushi
+Muôi Lẩu   ──Ngấm Nước Dùng▶ Xiên Nướng, Bình Lắc
+Dao Sushi  ──Đánh Dấu Thớ──▶ Chảo Gang, Bình Lắc
+Bình Lắc   ──Ướp Rượu──────▶ Dao Phay, Chảo Gang
+
+Cặp kích nổ qua lại cho nhau: Dao Phay ⇄ Xiên Nướng · Chảo Gang ⇄ Dao Sushi
+```
+
+- **Vị nguyên liệu của bước đang đánh** được cộng vào Món Chớp Nhoáng: Flambé Bùng nạp vị Nổ thì
+  nổ to hơn, Lẩu Nhúng nạp vị Điện thì giật điện cả vũng...
+- Mỗi Món Chớp Nhoáng kích nổ trong một Chuỗi Nấu được tính **+5 khẩu phần** cho Món Hoàn Thành.
+
+### 3C.3 Combo một mình: mang 2 dụng cụ, đổi tay
+
+- Mỗi người mang **1 dụng cụ chính + 1 dụng cụ phụ**. Bấm **Q** (hoặc lăn chuột) để đổi.
+- **Đòn Đổi Tay:** đổi dụng cụ ngay sau một nhát chém thì ra một đòn chuyển tiếp miễn phí, và đòn
+  đó **luôn kích nổ** trạng thái hợp với dụng cụ mới. Ví dụ: Bình Lắc ném chai (Ướp Rượu) → đổi
+  sang Chảo Gang → Đổi Tay đập xuống = **Flambé Bùng** ngay lập tức.
+- **Chuỗi Nấu tự đổi tay:** bước nào là Kỹ Thuật Gốc của dụng cụ phụ thì tự rút dụng cụ phụ ra
+  đánh, rồi cất lại. Một Chuỗi Nấu như
+  `Thái Lát (Dao Phay) → Xiên (Xiên Nướng) → Chặt (Dao Phay) → ...`
+  tự động thành một combo đổi vũ khí liên hoàn, kích nổ Cắt Khúc Xiên giữa chuỗi.
+- Đổi tay **không làm ngắt** Chuỗi Nấu.
+
+### 3C.4 Combo coop: trạng thái của người này, người kia kích nổ
+
+- Trạng thái trên quái **dùng chung cho cả đội**: người A cầm Bình Lắc ướp rượu cả bầy, người B
+  cầm Chảo Gang lao vào đập là Flambé Bùng.
+- Cộng với **Nấu Tiếp Sức** (mục 3A.5), đội 4 người với 4 vũ khí khác nhau có thể nối 3–4 Món
+  Chớp Nhoáng trong một Chuỗi Nấu chung.
+- Gợi ý đội hình:
+
+| Đội hình | Vũ khí | Vòng combo |
+|---|---|---|
+| **Lò Lửa** | Bình Lắc + Chảo Gang + Dao Phay | ướp rượu → Flambé Bùng → băm Gỏi Trộn |
+| **Xiên Que** | Muôi Lẩu + Xiên Nướng + Dao Sushi | vũng nước dùng → Lẩu Xiên Que 12 con → Sashimi Xiên |
+| **Đồ Tể** | Dao Phay + Xiên Nướng | Thái Lát ↔ Xâu Que kích nổ qua lại liên tục |
+| **Săn Boss** | Chảo Gang + Dao Sushi + Muôi Lẩu | Dần Mềm → Lọc Phi Lê, Đánh Dấu → Đập Thớ, Hầm Nhừ phá giáp |
+
+### 3C.5 Nhánh nâng cấp thay đổi phản ứng
+
+Nhánh T2/T3 ở mục 3C.6 không chỉ cộng sát thương mà **đổi hoặc mở rộng phản ứng**. Ví dụ:
+- *Dao Phay Sấm*: Thái Lát giờ cũng dẫn điện, nên **Bình Lắc kích nổ được Thái Lát** (thêm một đường
+  nối mới).
+- *Chảo Trọng Lực*: Tung Chảo hút quái nên mọi trạng thái của quái bị hút **gom về một điểm**,
+  Món Chớp Nhoáng tiếp theo trúng cả cụm.
+
+### 3C.6 Cây nâng cấp mỗi họ: 1 gốc → 2 nhánh → 2 huyền thoại
+
+Mỗi nhánh gắn với một **nguyên liệu dùng để rèn**, nên vũ khí cũng là lý do để săn nguyên liệu.
+
+```
+                         ┌─ Nhánh A (T2) ── Huyền thoại A (T3)
+   Vũ khí gốc (T1) ──────┤
+                         └─ Nhánh B (T2) ── Huyền thoại B (T3)
+```
+
+**Dao Phay**
+
+| Tầng | Vũ khí | Rèn bằng | Hiệu ứng thêm |
+|---|---|---|---|
+| T1 | Dao Phay Thợ Săn (*Hunter's Cleaver*) | có sẵn | — |
+| T2-A | Dao Phay Sấm (*Thunder Cleaver*) | 20 Bắp Sấm Sét + 1 Bắp Hoàng Kim | Thái Lát phóng thêm vòng cung sét |
+| T3-A | Đồ Tể Bão Tố (*Stormbutcher*) | T2-A + 3 Xúc Tu Vực Thẳm | trọn chuỗi thì sét đánh xuống **mọi** con đã trúng trong chuỗi |
+| T2-B | Dao Phay Than Hồng (*Ember Cleaver*) | 20 Ớt Hoả Long + 1 Ớt Hoàng Kim | Chặt gây cháy |
+| T3-B | Dao Núi Lửa (*Volcano Cleaver*) | T2-B + 3 Thịt Bò Dung Nham | nhát chặt để lại vết nứt dung nham trên đất |
+
+**Chảo Gang**
+
+| Tầng | Vũ khí | Rèn bằng | Hiệu ứng thêm |
+|---|---|---|---|
+| T1 | Chảo Gang Cũ (*Old Iron Pan*) | hạ boss vùng 1 | — |
+| T2-A | Chảo Pháo Hoa (*Firework Wok*) | 20 Anh Đào + 1 Anh Đào Hoàng Kim | quái bị Tung Chảo **nổ khi rơi xuống** |
+| T3-A | Chảo Siêu Tân Tinh (*Supernova Wok*) | T2-A + 3 Thịt Bò Dung Nham | Áp Chảo gọi một thiên thạch nhỏ |
+| T2-B | Vỉ Nướng Sấm (*Thunder Griddle*) | 20 Bắp + 1 Bắp Hoàng Kim | Áp Chảo để lại vùng điện trên đất |
+| T3-B | Chảo Trọng Lực (*Gravity Wok*) | T2-B + 3 Xúc Tu Vực Thẳm | Tung Chảo hút quái cả phòng về một điểm |
+
+**Xiên Nướng**
+
+| Tầng | Vũ khí | Rèn bằng | Hiệu ứng thêm |
+|---|---|---|---|
+| T1 | Xiên Tre (*Bamboo Skewer*) | tìm trong vùng 1 | — |
+| T2-A | Xiên Rồng (*Dragon Spit*) | 20 Ớt + 1 Ớt Hoàng Kim | Flambé phun xa gấp đôi |
+| T3-A | Xiên Phượng Hoàng (*Phoenix Spit*) | T2-A + 3 Thịt Bò | quái chết vì cháy hồi sinh thành lửa bay vào quái khác |
+| T2-B | Xiên Lao Móc (*Harpoon Skewer*) | 20 Phi Lê Cá Kiếm + 1 bản Hoàng Kim | Xiên kéo quái về phía mình |
+| T3-B | Lao Thủy Quái (*Leviathan Harpoon*) | T2-B + 3 Xúc Tu | Xiên phóng xuyên cả phòng, để lại dòng nước xoáy |
+
+**Muôi Lẩu**
+
+| Tầng | Vũ khí | Rèn bằng | Hiệu ứng thêm |
+|---|---|---|---|
+| T1 | Muôi Gỗ (*Wooden Ladle*) | mua ở Chợ Đen | — |
+| T2-A | Muôi Nấm Mộng (*Dreamshroom Ladle*) | 20 Nấm + 1 Nấm Hoàng Kim | Hầm làm quái ngủ 2 giây |
+| T3-A | Vạc Giấc Mơ (*Dream Cauldron*) | T2-A + 3 Xúc Tu | quái ngủ bị đánh thức thì nổ bào tử |
+| T2-B | Muôi Mật Ong (*Honey Ladle*) | 20 Mật Ong + 1 Mật Hoàng Kim | Rắc Gia Vị hồi máu nhiều gấp đôi |
+| T3-B | Muôi Sữa Ong Chúa (*Royal Jelly Ladle*) | T2-B + 3 Thịt Bò | đồng đội gục được hồi sinh ngay khi bạn trọn chuỗi |
+
+**Dao Sushi**
+
+| Tầng | Vũ khí | Rèn bằng | Hiệu ứng thêm |
+|---|---|---|---|
+| T1 | Dao Sushi Học Việc (*Apprentice Yanagiba*) | hạ boss vùng 2 | — |
+| T2-A | Dao Ánh Trăng (*Moonlight Yanagiba*) | 20 Cá Kiếm + 1 bản Hoàng Kim | chí mạng lan sang con bên cạnh |
+| T3-A | Nguyệt Thực (*Eclipse Blade*) | T2-A + 3 Xúc Tu | mỗi lần chém đúng nhịp +1 bước Chuỗi Nấu (tối đa +3) |
+| T2-B | Dao Lọc Vực (*Abyss Fillet Knife*) | 20 Hành + 1 Hành Hoàng Kim | Bày Đĩa kết liễu quái dưới 20% máu |
+| T3-B | Kiếm Bếp Trưởng (*Master Chef's Blade*) | T2-B + 3 Thịt Bò | mỗi con bị kết liễu cho thêm 1 khẩu phần x3 |
+
+**Bình Lắc**
+
+| Tầng | Vũ khí | Rèn bằng | Hiệu ứng thêm |
+|---|---|---|---|
+| T1 | Bình Lắc Thiếc (*Tin Shaker*) | hạ boss vùng 3 | — |
+| T2-A | Bình Lắc Lửa (*Flaming Shaker*) | 20 Ớt + 1 Ớt Hoàng Kim | chai ném ra nổ thành vũng lửa |
+| T3-A | Quầy Bar Hoả Ngục (*Inferno Bar*) | T2-A + 3 Thịt Bò | mỗi chai trúng tạo thêm 2 chai nhỏ |
+| T2-B | Bình Lắc Băng (*Frost Shaker*) | 20 Kem Băng + 1 bản Hoàng Kim (vùng Lãnh Nguyên) | chai làm đóng băng |
+| T3-B | Tháp Cocktail (*Cocktail Tower*) | T2-B + 3 Xúc Tu | ném 3 chai cùng lúc theo hình quạt |
+
+### 3C.7 Rèn và nâng cấp ở đâu
+
+- **Lò Rèn ở làng (giữa các ván):** rèn vũ khí T2, T3 bằng nguyên liệu Hoàng Kim và bộ phận boss
+  mang về, cộng Xu Bạc. Đây là **tiến trình vĩnh viễn** song song với Sổ Thực Đơn.
+- **Trong ván:**
+  - Chọn **1 vũ khí** đã mở khoá khi bắt đầu.
+  - **Mài Dao** ở lửa trại: cấp I → II → III, tăng sức mạnh Kỹ Thuật Gốc.
+  - **Thức Tỉnh:** ở cấp III, trọn chuỗi đủ 10 lần trong ván thì vũ khí sáng lên và Chuỗi Nấu
+    được thêm 1 bước.
+
+### 3C.8 Vũ khí hợp món (nơi hai cây gặp nhau)
+
+- Mỗi Món Huyền Thoại có một **dụng cụ hợp**. Nấu bằng đúng dụng cụ đó thì hiệu ứng nổ **mạnh
+  gấp đôi**. Ví dụ *Bít Tết Pháo Hoa Dung Nham* hợp **Chảo Gang**, *Lẩu Dung Nham Gầm Thét* hợp
+  **Muôi Lẩu**.
+- Kỹ thuật gốc của vũ khí khiến một số quy trình dễ nấu hơn hẳn. Đổi vũ khí là đổi món dễ săn.
+- Vòng lặp: **săn nguyên liệu → rèn vũ khí mới → mở được lối nấu mới → săn nguyên liệu khác**.
+
+## 4. Thu hoạch nguyên liệu: hái, bắt, đào, câu
+
+Không phải nguyên liệu nào cũng lấy bằng cách chém chết quái. Mỗi màn có các **điểm thu hoạch**
+(cây, ruộng, tổ, đầm) nằm giữa biển quái. Mỗi nguyên liệu có **cách lấy riêng** và **lấy khéo thì
+ngon hơn**.
+
+### 4.1 Ba cách lấy nguyên liệu
+
+| Cách | Làm gì | Ví dụ |
+|---|---|---|
+| **Hái / chặt** (cây, bụi, ruộng) | đứng cạnh, chém hoặc giữ nút thu hoạch, canh đúng thời điểm | chặt cành Cây Pháo Hoa lấy Anh Đào Bùng Nổ |
+| **Săn / bắt sống** (thú) | đánh cho kiệt sức rồi quăng lưới bắt sống, hoặc hạ luôn | bắt sống Bò Dung Nham bằng dây thừng |
+| **Đào / câu / lấy trộm** (tổ, đầm, hang) | dùng mẹo hoặc đồ nghề | hun khói tổ ong lấy mật, câu Cá Kiếm dưới đầm bùn |
+
+### 4.2 Chất lượng nguyên liệu (nối thẳng với loại đĩa ở mục 3)
+
+| Chất lượng | Cách có | Tác dụng khi nấu |
+|---|---|---|
+| **Cháy khét** | giết bằng lửa hoặc nổ quá tay | món yếu đi, chắc chắn ra đĩa gỗ |
+| **Thường** | chém chết bình thường | như bình thường |
+| **Tươi sống** | bắt sống, hoặc hái đúng nhịp | món tiếp theo ít nhất ra đĩa sứ xanh |
+| **Hoàng Kim** | bắt sống quái tinh anh, hoặc hái hoàn hảo trên cây quý | món tiếp theo ít nhất ra đĩa bạc, có cơ hội ra đĩa vàng |
+
+→ Người chơi muốn đĩa vàng thì phải **săn khéo** chứ không chỉ chém bừa.
+
+### 4.3 Bắt sống (cơ chế chính khi săn thú)
+
+1. Đánh thú xuống dưới 25% máu → nó **kiệt sức** (lảo đảo, có biểu tượng sợi dây trên đầu).
+2. Quăng **Lưới Bếp** (nút riêng). Lưới trúng thì thú vùng vẫy.
+3. **Ghì dây:** bấm liên tục hoặc canh nhịp. Thành công thì được nguyên liệu Tươi Sống, thất bại
+   thì thú thoát và nổi điên (mạnh hơn trong 10 giây).
+4. Trong coop: **nhiều người cùng ghì dây thì nhanh hơn**. Thú lớn và boss **bắt buộc 2–4 người**
+   ghì từ nhiều phía. Đây là khoảnh khắc làm việc nhóm đáng nhớ nhất.
+
+### 4.4 Từng nguyên liệu lấy thế nào
+
+| Nguyên liệu | Nguồn | Cách lấy | Nguy hiểm / mẹo |
+|---|---|---|---|
+| **Anh Đào Bùng Nổ** | **Cây Pháo Hoa** | chém 3 nhát vào cành → chùm anh đào rơi xuống, ngòi bắt đầu cháy (3 giây). Nhặt lên **cắt ngòi** kịp thì được Tươi Sống | không kịp thì nổ. Mẹo: **ném chùm anh đào đang cháy vào bầy quái làm bom**. Chém thân cây quá mạnh thì cả cây nổ dây chuyền. Anh đào rụng lâu không ai nhặt sẽ **chín quá hoá quái** (quái Anh Đào biết nhảy) |
+| **Bắp Sấm Sét** | **Ruộng Bắp Giông** | sét đánh xuống ruộng theo chu kỳ có báo trước. **Bẻ bắp trong khoảng lặng giữa hai lần sét** | đang bẻ mà sét đánh thì bị giật. Mẹo: cắm **cột thu lôi** (đồ nghề) để hút sét ra chỗ khác |
+| **Ớt Hoả Long** | **Bụi Ớt Rồng** | bụi ớt phun lửa về phía trước, phải **vòng ra sau lưng** mới hái được | quái ớt con chạy ra để lại vệt lửa |
+| **Nấm Ru Ngủ** | **Bãi nấm trong hang** | **giữ nút nín thở** trong lúc hái | thở ra giữa chừng thì hít phải bào tử, ngủ gục 2 giây |
+| **Phi Lê Cá Kiếm** | **Đầm Bùn** (thú) | câu lên hoặc dụ nó phóng vào cột đá cho **cắm kẹt**, rồi bắt sống | cá phóng thẳng như mũi giáo khi bị câu hụt |
+| **Hành Tím Mít Ướt** | **Luống hành** | nhổ lên: bấm liên tục để kéo | nhổ lên là nó khóc, phun hơi cay làm mờ màn hình |
+| **Trứng Thiết Giáp** | **Tổ Chim Thép** | **lấy trộm** khi chim mẹ bay đi kiếm ăn | chim mẹ quay về thì thành quái tinh anh. Bắt sống được chim mẹ thì có trứng Hoàng Kim |
+| **Mật Ong Ngòi Độc** | **Tổ Ong** | **hun khói** cho ong ngủ (cần lửa: món vị Cay hoặc Ớt Hoả Long) rồi lấy mật | lấy khi ong còn thức thì cả đàn ong lao ra |
+| **Thịt Bò Dung Nham** | **Bò Dung Nham** (boss) | hạ: Thường. **Bắt sống bằng 2–4 dây thừng**: Thượng Hạng (Hoàng Kim) | |
+| **Xúc Tu Vực Thẳm** | **Mực Vực Thẳm** (boss) | chém đứt từng xúc tu trong trận (mỗi xúc tu là 1 nguyên liệu). Chém đủ 8 thì mực kiệt sức, có thể bắt sống | |
+
+### 4.5 Vì sao cách này hay cho coop
+
+- **Chia vai tự nhiên:** một người hái hoặc ghì dây, người kia giữ quái khỏi lao vào. Giống
+  Monster Hunter hay Overcooked nhưng giữa biển quái.
+- **Đánh đổi:** thu hoạch tốn thời gian trong lúc quái vẫn kéo tới. Hái hết cây quý hay chạy về
+  lửa trại? Bắt sống boss (khó, thưởng to) hay hạ nhanh (an toàn)?
+- **Nguyên liệu kiêm vũ khí:** anh đào làm bom, bắp làm cột hút sét, ớt để hun tổ ong. Thu hoạch
+  thành một phần của chiến đấu chứ không phải việc vặt.
+
+## 5. Lớp "gacha" giữ chân (không bán bằng tiền thật lúc ra mắt)
+
+Cảm giác gacha đến từ **ngẫu nhiên có hy vọng**, không cần nạp tiền:
+
+| Lớp | Cái gì ngẫu nhiên | Cảm giác |
+|---|---|---|
+| Mở nắp chuông (mục 3) | loại đĩa (gỗ / sứ / bạc / vàng) | nhấc nắp thấy ánh vàng, "ra món huyền thoại rồi!" |
+| Tinh anh | nguyên liệu hoàng kim | săn rare drop |
+| Mâm cỗ boss | vòng quay trúng 1 trong 5 món huyền thoại | khoảnh khắc slot machine cả đội cùng xem |
+| **Chợ Đen Gia Vị (meta)** | dùng Xu Bạc (kiếm khi chơi) quay ra: đầu bếp mới, dụng cụ khởi đầu, Gia Vị Gia Truyền (relic), skin | gacha thật, **quay 30 lần chắc chắn ra đồ hiếm**, **công khai tỉ lệ** |
+
+**Kiếm tiền khuyến nghị:** game bán đứt (premium, 10–15$) + DLC skin/đầu bếp. Không bán xu gacha.
+Lý do: loot box trả tiền thật bị cấm hoặc phải công bố tỉ lệ ở nhiều nước (Bỉ, Hà Lan, Trung
+Quốc...), và người chơi PC/Steam ghét pay-to-win. Nếu sau này muốn live-service, vẫn có thể thêm
+season pass chỉ bán đồ ngoại hình.
+
+## 6. Tiến trình vĩnh viễn (lý do chơi tiếp sau khi thua)
+
+- **Sổ Thực Đơn:** lần đầu nấu thành công một công thức → tăng vĩnh viễn 1 chỉ số (Tim, Sức
+  mạnh, Chí mạng, Tốc độ, Nhanh nhẹn, Đỡ đòn). Mục tiêu sưu tầm 100%.
+- **Đầu bếp (5 lớp nhân vật):** Dao Phay (cận chiến, combo), Thợ Nướng (AoE lửa), Pha Chế
+  (ném chai tầm xa), Thợ Bánh (hỗ trợ, hồi máu), Sushi (lướt chí mạng). Mỗi người có cây kỹ năng.
+- **Độ Cay 1–10** (người chơi tự chọn độ khó cao hơn để nhận thêm thưởng): người chơi tự tăng độ khó để được thêm phần thưởng.
+- **Thực Đơn Trong Ngày:** mỗi ngày mọi người chơi cùng một bản đồ và cùng loại quái giống hệt nhau, có bảng xếp hạng.
+- **Bách khoa quái vật** và bộ sưu tập nguyên liệu.
+
+### 6A. Làng Đầu Bếp (nơi về sau mỗi lượt)
+
+Mỗi lượt thám hiểm (thắng boss hay gục giữa đường) đều kết thúc ở **Làng Đầu Bếp**. Xu kiếm
+được trong lượt dùng để **xây và nâng cấp nhà**; mỗi nhà cho một thưởng vĩnh viễn, nên thua vẫn
+tiến bộ.
+
+```
+Làng ──[Đường Săn]──▶ Vùng đất nhiều khu ──(boss / gục)──▶ về Làng, cộng xu ──▶ xây nhà
+```
+
+| Nhà | Thưởng mỗi cấp (tối đa 3 cấp) | Giá xây (cấp 1 / 2 / 3) |
+|---|---|---|
+| 🍲 Bếp Chính (*Chef's Kitchen*) | +1 tim tối đa | 40 / 90 / 160 |
+| ⚒ Lò Rèn (*Tool Forge*) | mở thêm 1 dụng cụ: Xiên Nướng → Muôi Lẩu → Dao Sushi | 50 / 110 / 180 |
+| 🥫 Kho Lương (*Pantry*) | Cảm Hứng đầy nhanh hơn 12% (ra món sớm hơn) | 35 / 80 / 140 |
+| 🌶 Chợ Gia Vị (*Spice Market*) | +20% xu nhận được sau mỗi lượt | 45 / 100 / 170 |
+
+- **Giá Dụng Cụ:** chọn 2 dụng cụ mang theo (chính + phụ) trong số dụng cụ đã mở. Lúc đầu có Dao
+  Phay, Chảo Gang, Bình Lắc.
+- **Đường Săn (cổng làng):** đi săn ở vùng Rừng Pháo Hoa.
+- Nhà lớn dần theo cấp (thêm mái hiên, thùng hàng, cờ) để người chơi **nhìn thấy làng mình
+  giàu lên**.
+- Về sau thêm: Chợ Đen Gia Vị (gacha mục 5), Sổ Thực Đơn trưng bày món đã nấu, nhà cho đồng đội
+  coop ghé thăm.
+
+### 6B. Một vùng đất gồm nhiều khu ngoài trời (cách đang chạy trong bản thử)
+
+- Bản đồ ở **trên mặt đất**: đồng cỏ, bụi cây, đá dựng, rừng bao quanh, gió lay cỏ, mây trôi.
+- Mỗi vùng ~10 khu, sinh ngẫu nhiên. Khu Boss là khu xa lối vào nhất. "Độ sâu" = số khu phải đi
+  qua từ lối vào.
+- Vào khu thì **cổng gỗ đóng** (màn đỏ), quái **chui từ đất lên** theo **3 đợt hữu hạn**. Đợt
+  sau đến khi bầy còn ít.
+- Dọn sạch thì **cổng bật mở** (hai cánh xoay ra, bụi + lấp lánh). Trên cổng hiện loại khu phía
+  sau, người chơi tự chọn đường.
+- Bản đồ nhỏ góc phải: khu đã đi, khu kề (thấy loại), khu đang đứng.
+- Loại khu: Đầu Đường Mòn (🚩) · Bãi Săn (⚔) · Tổ Tinh Anh (💀, quái to máu trâu) · Lửa Trại
+  (🔥, hồi 3 tim) · Lùm Cây Bí Mật (🎁, một món miễn phí + xu) · Bãi Boss (👑).
+- Khu càng sâu càng đông quái.
+
+**Cây nguyên liệu (tỉ lệ gặp):**
+
+| Độ sâu khu | Tỉ lệ có cây | Ghi chú |
+|---|---|---|
+| 0–1 | 0% | gần lối vào, chưa có |
+| 2 | 30% | cộng 12% mỗi độ sâu, tối đa 80% |
+| 4 trở lên | như trên | 20% cây là **Cây Hoàng Kim** (máu nhiều hơn, rơi nhiều hơn, phát sáng) |
+
+- Có cây thì 35% là mọc 2 cây. Lùm Cây Bí Mật luôn có 1 cây. Khu boss không có.
+- Vùng 1 có **Cây Anh Đào Pháo Hoa** và **Bụi Bắp Sấm Sét**.
+- Chém cây: cây rung lắc, lá rơi. Chém đủ thì cây **nổ** (pháo hoa / sét đánh), gây sát thương
+  quái xung quanh, quả văng ra rồi tự bay vào người chơi gần nhất. Nhặt quả: +nguyên liệu,
+  +Cảm Hứng, +xu.
+
+**Chuyển động (để game không "thô"):** cỏ, lá cây, bụi lắc theo gió · bóng mây trôi trên đất ·
+phấn hoa bay · quái chui từ đất lên kèm đất văng · cổng gỗ bật mở · cây rung khi chém · quả
+nảy và bay về người · khói bếp, đèn lồng chập chờn, đom đóm ở làng · nhà xây xong "nảy" lên.
+
+- Boss đầu tiên: **Anh Đào Dung Nham** (to gấp 3). Cứ 3,5 giây nó đập xuống, có vòng đỏ báo trước.
+  Cứ 7 giây nó gọi thêm lính. Hạ boss = săn xong vùng, về làng.
+
+## 7. Vùng đất (mỗi vùng: 8 nguyên liệu với nguồn riêng như cây, thú, tổ, đầm, kèm 2 quái tinh anh, 1 boss, 8–12 trang thực đơn)
+
+1. Rừng Pháo Hoa (Nổ/Điện): Anh Đào Bùng Nổ, Bắp Sấm Sét... · Boss: Bò Dung Nham Gầm Thét
+2. Vực Sâu San Hô (Chua/Umami): Cá Kiếm Đất, Mực con... · Boss: Mực Vực Thẳm
+3. Đồng Cỏ Giông Bão · 4. Núi Lò Rèn · 5. Lãnh Nguyên Trắng · 6. Quần Đảo Lơ Lửng
+
+Bản ra mắt chỉ cần **3 vùng**. Các vùng còn lại để làm DLC hoặc cập nhật miễn phí.
+
+## 8. Phần kỹ thuật phải làm lại
+
+Bản chơi thử hiện tại làm cho 1 người và khoảng 10 con quái. Muốn 4 người chơi qua mạng với
+300 con quái cùng lúc thì phải đổi cách làm:
+
+| Hiện tại | Phải đổi thành | Vì sao |
+|---|---|---|
+| Mỗi con quái là một vật thể vật lý riêng (`CharacterBody3D`) | Một "bộ quản lý quái" giữ thông tin cả đàn trong một danh sách, vẽ cả đàn trong một lần (`MultiMeshInstance3D`) | 300 vật thể vật lý riêng sẽ làm game giật |
+| Chỉ chơi được trên một máy | Một máy làm "chủ phòng", tính toán toàn bộ quái; máy của 3 người còn lại chỉ nhận vị trí quái khoảng 15 lần/giây. Kết nối qua Steam (thư viện GodotSteam) | Không phải gửi từng con quái liên tục, mạng nhẹ hơn nhiều |
+| Mỗi đòn chém kiểm tra va chạm bằng vùng vật lý | Chia sân thành ô lưới, chỉ kiểm tra quái nằm trong ô gần lưỡi dao | Nhanh hơn rất nhiều khi có hàng trăm quái |
+| Mỗi hiệu ứng (nổ, tia lửa) tạo mới rồi xoá | Tạo sẵn một kho hiệu ứng, dùng xong thì trả lại kho | Tránh giật khi nổ dây chuyền hàng loạt |
+
+## 9. Lộ trình (để không lặp lại thất bại của game RPG trước)
+
+Nguyên tắc: **chứng minh game vui trước, làm nhiều nội dung sau.** Mỗi giai đoạn có điều kiện
+rõ ràng: đạt thì làm tiếp, không đạt thì đổi hướng.
+
+**Giai đoạn 1 — Thử xem kỹ thuật có làm nổi không (3–4 tuần)**
+- Làm: 2 người chơi cùng nhau qua mạng, 300 con quái trên màn, game vẫn mượt 60 hình/giây.
+- Đạt khi: chạy mượt, không bị trễ khó chịu.
+- Không đạt: bỏ chơi qua mạng, chuyển sang chơi chung một máy (2–4 tay cầm). Game vẫn bán được.
+
+**Giai đoạn 2 — Thử xem game có vui không (6–8 tuần)**
+- Làm: 1 vùng đất, 1 đầu bếp, 20 kỹ năng, 12 món ăn, 3 vị, 1 boss, lửa trại nấu chung.
+- Đạt khi: cho 10 người lạ chơi thử, phần lớn tự muốn chơi thêm ván nữa mà không cần nhắc.
+- Không đạt: sửa vòng chơi, chưa làm thêm nội dung.
+
+**Giai đoạn 3 — Thử xem có người muốn mua không (4 tuần)**
+- Làm: trang game trên Steam, video giới thiệu 30 giây, bản chơi thử miễn phí cho sự kiện
+  Steam Next Fest.
+- Đạt khi: 5.000–10.000 người bấm "thêm vào danh sách mong muốn" (wishlist) trên Steam.
+- Không đạt: xem lại chủ đề, hình ảnh, video trước khi đổ thêm công sức.
+
+**Giai đoạn 4 — Làm đầy nội dung rồi bán sớm (4–6 tháng)**
+- Làm: 3 vùng đất, 5 đầu bếp, Chợ Đen Gia Vị (gacha), Độ Cay, Thực Đơn Trong Ngày.
+- Kết thúc: phát hành dạng "truy cập sớm" (Early Access) trên Steam, vừa bán vừa cập nhật.
+
+**Chưa làm trước khi qua giai đoạn 3:** cốt truyện dài, nhiều vùng đất, cây kỹ năng lớn, gacha.
+Game RPG thường thất bại vì làm quá nhiều nội dung trước khi biết phần chơi cốt lõi có vui hay không.

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/icon_thunder_popcorn.png" id="1_p57lq"]
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="2_vpa14"]
+
+[resource]
+script = ExtResource("2_vpa14")
+id = &"thunder_popcorn"
+display_name = "Thunder Popcorn"
+description = "Every kernel pops with a tiny spark. Your hair stands on end and your knife hand tingles."
+region = "Stormgrass Plains"
+icon = ExtResource("1_p57lq")
+ingredients = {
+&"lightning_corn": 2
+}
+heal = 2
+buff_id = &"thunder_blade"
+buff_duration = 45.0
+buff_text = "Thunder Blade (45s): every hit chains lightning to up to 3 nearby enemies."

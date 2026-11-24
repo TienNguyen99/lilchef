@@ -1,0 +1,9 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# test screenshots / OS junk
+shot_*.png
+*.tmp
+Thumbs.db
+.DS_Store

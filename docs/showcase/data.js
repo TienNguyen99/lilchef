@@ -14,7 +14,7 @@ window.LILCHEF = (() => {
     ["ladle", "Hotpot Ladle", "Muôi Lẩu", "🥄", "ingame", "Múc vũng nước dùng trên đất (tối đa 3). Đứng trong vũng: chạy nhanh x1.3, hồi máu.", ["simmer", "season"], "soaked", ["sliced", "tenderized"], { "Chuỗi Nấu đầu": "4 bước", "Vai trò": "khống chế, hỗ trợ" }, "Cây Lò Rèn: nhánh Pan (1 điểm, x2 nếu đã có Đèn Khò)"],
     ["sushi", "Sushi Blade", "Dao Sushi", "🍣", "ingame", "Chém theo nhịp 0.5 giây: bấm đúng nhịp = PERFECT x2.2 sát thương. Phím phụ Lướt Thái.", ["slice", "plate"], "marked", ["tenderized", "skewered"], { "Chuỗi Nấu đầu": "5 bước", "Vai trò": "diệt boss, kết liễu" }, "Cây Lò Rèn: nhánh Cleaver (1 điểm, x2 nếu đã có Xiên Nướng)"],
   ];
-  // Trường phái (chọn ở Cây Lò Rèn, 1 điểm; khi cầm = +1 món Khai Vị cùng vị cho cộng hưởng)
+  // Trường phái (chọn ở Cây Lò Rèn, 1 điểm; khi cầm = +1 nguồn vị trên Bánh Xe Vị)
   const STYLES_VI = {
     cleaver: "Butcher 💥 (+20% nổ, +30% sát thương nổ) / Julienne ⚡ (+1 mục tiêu sét, +15% tầm chém)",
     pan: "Iron Wall 🍄 (+12% chí mạng, +10% sát thương) / Wok Hei 🌶 (+8 đốt/giây)",
@@ -358,8 +358,45 @@ window.LILCHEF = (() => {
       tags: ["cốt truyện", "vùng đất"], stats: { "Trang bị nuốt": page, "Boss": boss, "Khi lấy lại": reward } });
   }
 
+  // Ghép Vị (Bánh Xe Vị) + gắn món Khai Vị vào Chuỗi Nấu — thay hệ cộng hưởng 2/4/6 cũ
+  add({ id: "flavor_wheel", cat: "flavor", name: "Flavor Wheel", vi: "Bánh Xe Vị", icon: "🎡", img: "flavor_wheel.png", status: "ingame",
+    desc: "6 vị xếp vòng: Nổ → Cay → Ngọt → Chua → Umami → Điện → Nổ. Hai vị kề nhau (mỗi vị ≥1 nguồn) ghép thành món fusion; hai vị đối diện (mỗi vị ≥2 nguồn) là fusion Tương Phản, khó gom hơn nhưng mạnh hơn. Độ mạnh = min(nguồn 2 vị). Nguồn vị: món Khai Vị trên khay, trường phái dụng cụ đang cầm, món gắn vào Chuỗi (x2 nếu đứng trước bước Season đã qua Cook).",
+    tags: ["ghép vị", "build"], stats: { "Cặp kề": "6", "Cặp Tương Phản": "3 (Nổ/Chua, Cay/Umami, Ngọt/Điện)", "Ở đâu": "HUD góc phải dưới" } });
+  add({ id: "garnish_chain", cat: "flavor", name: "Attach Dish to Chain", vi: "Gắn món vào Chuỗi Nấu", icon: "🔗", status: "ingame",
+    desc: "Trong bảng sửa chuỗi (Tab), mỗi bước gắn được tối đa 1 món Khai Vị. Món gắn không còn luôn bật mà kích hoạt khi bước đó đánh trúng, mạnh x2. Gắn đúng nhóm kỹ thuật (ái lực) thêm x1.5. Món đứng trước một bước Season (đã qua Cook) đếm 2 nguồn vị. Honey Glaze vẫn hồi máu như cũ, gắn vào thì mỗi lần trúng +3 kill vào bộ đếm.",
+    tags: ["chuỗi nấu", "build"], stats: { "Ái lực": "Cay/Điện → Cook · Chua/Nổ → Prep · Ngọt → Season · Umami → Plate", "Ô bước": "hiện icon món, ✦ = đúng ái lực" } });
+  const fusions = [
+    ["firecracker", "Firecracker", "Pháo Tép", "🧨", "Nổ + Cay", "Vụ nổ bắn mảnh cháy: quái dính nổ bị đốt thêm 6+4n/giây."],
+    ["caramel_chili", "Caramel Chili", "Ớt Rim Đường", "🍬", "Cay + Ngọt", "Đòn có đốt phủ kẹo lên quái, làm chậm 15+10n% (tối đa 60%)."],
+    ["sweet_sour", "Sweet & Sour", "Chua Ngọt", "🥢", "Ngọt + Chua", "Giết quái bằng đòn làm chậm đổ đầy nồi sốt: hồi 1 tim mỗi 34−6n kill như vậy (tối thiểu 12)."],
+    ["ceviche", "Ceviche", "Gỏi Chanh", "🐟", "Chua + Umami", "Chí mạng bằng đòn làm chậm gây 250+50n% thay vì 200% (x3 ở n=1)."],
+    ["dashi_spark", "Dashi Spark", "Tia Dashi", "🍥", "Umami + Điện", "Tia sét có thể chí mạng (theo tỉ lệ chí mạng của bạn); sét chí mạng nhảy tiếp sang n+1 con."],
+    ["popcorn_storm", "Popcorn Storm", "Bão Bắp Rang", "🍿", "Điện + Nổ", "Mỗi vụ nổ phóng n tia sét vào quái gần đó (sét giết quái lại có thể nổ tiếp)."],
+    ["pickle_bomb", "Pickle Bomb", "Bom Dưa Muối", "🫙", "Nổ ⇄ Chua (Tương Phản)", "Quái chết vì đòn làm chậm luôn phát nổ, vụ nổ +30+20n% sát thương."],
+    ["maillard", "Maillard Crust", "Lớp Vỏ Maillard", "🥩", "Cay ⇄ Umami (Tương Phản)", "Chí mạng áp chảo mặt đất dưới mục tiêu: vụ nổ lửa 20+15n sát thương + đốt nặng."],
+    ["sugar_rush", "Sugar Rush", "Cơn Sốt Đường", "🍭", "Ngọt ⇄ Điện (Tương Phản)", "Cứ mỗi 30−4n kill (tối thiểu 14), bão kẹo đánh sét 8 con."],
+  ];
+  for (const [id, name, vi, icon, pair, desc] of fusions) {
+    add({ id: "fusion_" + id, cat: "flavor", name, vi, icon, status: "ingame", desc, tags: ["ghép vị", pair.includes("Tương Phản") ? "tương phản" : "cặp kề"],
+      stats: { "Cặp vị": pair, "n": "độ mạnh = min(nguồn 2 vị)" + (pair.includes("Tương Phản") ? " − 1" : "") }, links: ["flavor_wheel"] });
+  }
+  const dominants = [
+    ["boom", "Big Bang", "Nổ", "💥", "+25% tỉ lệ nổ, +80% sát thương nổ", "−1 tim tối đa"],
+    ["spicy", "Ghost Pepper", "Cay", "🌶", "+20 đốt/giây, +15% sát thương", "Mỗi 40 giây tự bỏng mất 1 tim (không chết)"],
+    ["sweet", "Sugar High", "Ngọt", "🍯", "+2 tim tối đa, hồi máu sớm hơn 20 kill", "Tụt đường: −20% sát thương"],
+    ["sour", "Puckered", "Chua", "🍋", "+30% làm chậm, +15% sát thương", "−15% tốc chạy"],
+    ["umami", "Kokumi", "Umami", "🍄", "+25% chí mạng", "Đòn không chí mạng −20% sát thương"],
+    ["shock", "Overcharged", "Điện", "⚡", "+3 mục tiêu sét, +60% sát thương sét", "Thời gian nối Chuỗi Nấu −25%"],
+  ];
+  for (const [id, name, fl, icon, good, bad] of dominants) {
+    add({ id: "dominant_" + id, cat: "flavor", name, vi: "Át vị " + fl, icon, status: "ingame",
+      desc: "Khi vị " + fl + " có ≥3 nguồn và nhiều hơn gấp đôi mọi vị khác. Thưởng: " + good + ". Nhược điểm: " + bad + ".",
+      tags: ["ghép vị", "át vị"], stats: { "Thưởng": good, "Nhược điểm": bad }, links: ["flavor_wheel"] });
+  }
+
   const cats = {
     weapon: { label: "Dụng cụ", icon: "🔪" },
+    flavor: { label: "Ghép Vị", icon: "🎡" },
     technique: { label: "Kỹ thuật", icon: "🥢" },
     state: { label: "Trạng thái", icon: "🏷" },
     flash: { label: "Món Chớp Nhoáng", icon: "⚡" },

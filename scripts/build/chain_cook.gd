@@ -49,6 +49,8 @@ var steps: Array = [
 	{"tech": "plate", "flavor": ""},
 ]
 var index := 0
+## Hệ số thời gian giữa hai nhát (Át vị Điện làm ngắn lại)
+var gap_mult := 1.0
 var discovered: Dictionary = {}
 
 var _gap := 0.0
@@ -62,12 +64,12 @@ func tick(delta: float) -> void:
 	if index == 0:
 		return
 	_gap += delta
-	if _gap > GAP:
+	if _gap > GAP * gap_mult:
 		break_chain()
 
 
 func gap_ratio() -> float:
-	return clampf(1.0 - _gap / GAP, 0.0, 1.0) if index > 0 else 0.0
+	return clampf(1.0 - _gap / (GAP * gap_mult), 0.0, 1.0) if index > 0 else 0.0
 
 
 func break_chain() -> void:
@@ -183,6 +185,23 @@ func cycle_tech(i: int, dir := 1) -> void:
 func cycle_flavor(i: int, dir := 1) -> void:
 	var k := INGREDIENTS.find(steps[i].flavor)
 	steps[i].flavor = INGREDIENTS[(k + dir + INGREDIENTS.size()) % INGREDIENTS.size()]
+	_reset()
+	changed.emit()
+
+
+## Gắn món Khai Vị vào bước i: xoay vòng qua pool (id món trên khay) + "" (bỏ gắn).
+## Mỗi món chỉ gắn được 1 bước, mỗi bước tối đa 1 món.
+func cycle_garnish(i: int, pool: Array, dir := 1) -> void:
+	var opts: Array = [""]
+	for id in pool:
+		var used := false
+		for j in steps.size():
+			if j != i and steps[j].get("garnish", "") == id:
+				used = true
+		if not used:
+			opts.append(id)
+	var k := opts.find(steps[i].get("garnish", ""))
+	steps[i].garnish = opts[(k + dir + opts.size()) % opts.size()]
 	_reset()
 	changed.emit()
 

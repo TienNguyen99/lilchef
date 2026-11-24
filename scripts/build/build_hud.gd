@@ -1,10 +1,12 @@
 extends CanvasLayer
-## HUD của build: thanh Cảm Hứng (Inspiration), khay thực đơn, cộng hưởng vị.
+## HUD của build: thanh Cảm Hứng (Inspiration), khay thực đơn, Bánh Xe Vị (Ghép Vị).
 
 var _insp_bar: ProgressBar
 var _insp_label: Label
 var _tray_box: VBoxContainer
-var _syn_box: HBoxContainer
+var _wheel: Control
+const WHEEL_SIZE := 150.0
+const WHEEL_R := 54.0
 var _wpn_box: HBoxContainer
 var _build: RunBuild
 var _weapons: Array = []
@@ -61,9 +63,13 @@ func _ready() -> void:
 	v.add_child(_label("MEAL TRAY", 14, Color(1, 0.85, 0.5)))
 	_tray_box = VBoxContainer.new()
 	v.add_child(_tray_box)
-	_syn_box = HBoxContainer.new()
-	_syn_box.add_theme_constant_override(&"separation", 10)
-	v.add_child(_syn_box)
+	v.add_child(_label("FLAVOR WHEEL", 14, Color(1, 0.85, 0.5)))
+	_wheel = Control.new()
+	_wheel.custom_minimum_size = Vector2(WHEEL_SIZE, WHEEL_SIZE)
+	_wheel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_wheel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_wheel.draw.connect(_draw_wheel)
+	v.add_child(_wheel)
 
 
 func _label(text: String, size: int, color := Color.WHITE) -> Label:
@@ -131,7 +137,7 @@ func refresh(build: RunBuild) -> void:
 	_refresh_weapons()
 	for c in _tray_box.get_children():
 		c.queue_free()
-	for c in _syn_box.get_children():
+	for c in _wheel.get_children():
 		c.queue_free()
 	for course in ["appetizer", "main", "drink", "dessert"]:
 		var row := HBoxContainer.new()
@@ -150,21 +156,91 @@ func refresh(build: RunBuild) -> void:
 			RichTip.attach(dl, func(): return Tips.dish_tip(build, did))
 			row.add_child(dl)
 		_tray_box.add_child(row)
+	_fill_wheel(build)
+
+
+static func _wheel_pos(k: int) -> Vector2:
+	var ang := deg_to_rad(-90.0 + k * 60.0)
+	return Vector2(WHEEL_SIZE / 2.0, WHEEL_SIZE / 2.0) + Vector2.from_angle(ang) * WHEEL_R
+
+
+## Vẽ Bánh Xe Vị: cạnh lục giác = cặp kề, đường chéo (nét đứt) = cặp Tương Phản; cặp đang bật thì sáng.
+func _draw_wheel() -> void:
+	if _build == null:
+		return
+	var fus := _build.fusions()
+	var fc := _build.flavor_counts()
+	for f in DishDB.FUSIONS:
+		var pa := _wheel_pos(DishDB.WHEEL.find(f.a))
+		var pb := _wheel_pos(DishDB.WHEEL.find(f.b))
+		var on: bool = fus.has(f.id)
+		var col: Color = (DishDB.FLAVORS[f.a].color as Color).lerp(DishDB.FLAVORS[f.b].color, 0.5)
+		if on:
+			var w := 3.0 + 1.5 * mini(int(fus[f.id]), 3)
+			if f.clash:
+				_wheel.draw_dashed_line(pa, pb, col, w, 6.0)
+			else:
+				_wheel.draw_line(pa, pb, Color(col, 0.35), w + 6.0)
+				_wheel.draw_line(pa, pb, col.lightened(0.25), w)
+		else:
+			if f.clash:
+				_wheel.draw_dashed_line(pa, pb, Color(0.5, 0.5, 0.5, 0.18), 1.5, 5.0)
+			else:
+				_wheel.draw_line(pa, pb, Color(0.5, 0.5, 0.5, 0.25), 2.0)
+	var dom := _build.dominant()
+	for k in DishDB.WHEEL.size():
+		var fl: String = DishDB.WHEEL[k]
+		var p := _wheel_pos(k)
+		var col: Color = DishDB.FLAVORS[fl].color
+		var n: int = fc.get(fl, 0)
+		_wheel.draw_circle(p, 15.0, Color(0.08, 0.06, 0.07, 0.95))
+		_wheel.draw_arc(p, 15.0, 0.0, TAU, 24, col if n > 0 else Color(col, 0.3), 3.0 if fl == dom else 2.0)
+
+
+## Biểu tượng vị, số nguồn và vùng rê chuột (tooltip) trên Bánh Xe Vị
+func _fill_wheel(build: RunBuild) -> void:
 	var fc := build.flavor_counts()
-	for f in fc:
-		var info: Dictionary = DishDB.FLAVORS[f]
-		var tier := build.synergy_tier(f)
-		var col: Color = info.color if tier > 0 else Color(0.55, 0.55, 0.55)
-		var l := _label("%s %d" % [info.icon, fc[f]], 16, col)
-		var ff: String = f
-		var n: int = fc[f]
+	var fus := build.fusions()
+	var dom := build.dominant()
+	for k in DishDB.WHEEL.size():
+		var fl: String = DishDB.WHEEL[k]
+		var info: Dictionary = DishDB.FLAVORS[fl]
+		var n: int = fc.get(fl, 0)
+		var l := _label("%s%s" % [info.icon, str(n) if n > 0 else ""], 13, info.color if n > 0 else Color(0.5, 0.5, 0.5))
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.size = Vector2(34, 30)
+		l.position = _wheel_pos(k) - l.size / 2.0
+		var ff: String = fl
 		RichTip.attach(l, func():
-			var lines: Array[String] = []
-			for t in 3:
-				var need: int = [2, 4, 6][t]
-				var on := t < tier
-				lines.append("%s [b]%d[/b]  %s" % ["[color=#ffffff]●[/color]" if on else "[color=#555555]○[/color]", need,
-						Tips.colorize(RunBuild.SYNERGY_TEXT[ff][t]) if on else "[color=#777777]%s[/color]" % RunBuild.SYNERGY_TEXT[ff][t]])
-			lines.append("[color=#8a8070]%d %s appetizers (held tool style counts)[/color]" % [n, info.name])
-			return {"title": "%s %s synergy" % [info.icon, info.name], "rarity": tier, "body": "\n".join(lines)})
-		_syn_box.add_child(l)
+			var lines: Array[String] = ["%d source(s): tray appetizers, held tool style, attached dishes (x2 before Season)" % n]
+			for f in DishDB.FUSIONS:
+				if f.a == ff or f.b == ff:
+					var on: bool = build.fusions().has(f.id)
+					lines.append("%s %s %s" % ["[color=#ffffff]●[/color]" if on else "[color=#555555]○[/color]", f.icon,
+							("[color=#ffd27a]%s[/color]" if on else "[color=#888888]%s[/color]") % f.name])
+			return {"title": "%s %s" % [info.icon, info.name], "rarity": mini(n, 3), "body": "\n".join(lines)})
+		_wheel.add_child(l)
+	for f in DishDB.FUSIONS:
+		var pa := _wheel_pos(DishDB.WHEEL.find(f.a))
+		var pb := _wheel_pos(DishDB.WHEEL.find(f.b))
+		var hz := Control.new()
+		hz.size = Vector2(18, 18)
+		hz.position = pa.lerp(pb, 0.32 if f.clash else 0.5) - hz.size / 2.0
+		var fid: String = f.id
+		RichTip.attach(hz, func(): return Tips.fusion_tip(build, fid))
+		if fus.has(f.id):
+			var ic := _label(f.icon, 11)
+			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			ic.position = Vector2(-1, -3)
+			hz.add_child(ic)
+		_wheel.add_child(hz)
+	if dom != "":
+		var cr := _label("👑", 18, Color(1, 0.85, 0.3))
+		cr.size = Vector2(28, 28)
+		cr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cr.position = Vector2(WHEEL_SIZE, WHEEL_SIZE) / 2.0 - cr.size / 2.0
+		var dd := dom
+		RichTip.attach(cr, func(): return Tips.dominant_tip(dd))
+		_wheel.add_child(cr)
+	_wheel.queue_redraw()

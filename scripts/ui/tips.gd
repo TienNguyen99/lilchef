@@ -119,7 +119,7 @@ static func weapon_tip(w: String, held: bool, build: RunBuild) -> Dictionary:
 			lines.append("[color=#ffd27a]★★ %s[/color]" % GameState.SIG3_DESC[st.sig])
 		else:
 			lines.append("[color=#8a8070]★★ Master at the Forge: %s[/color]" % GameState.SIG3_DESC[st.sig])
-		lines.append("[color=#bbaa88]Counts as 1 %s appetizer while held[/color]" % f.name)
+		lines.append("[color=#bbaa88]Counts as 1 %s flavor source while held[/color]" % f.name)
 	else:
 		lines.append("[color=#8a8070]No style yet: pick one in the Forge Tool Tree[/color]")
 	return {"title": title, "icon": Icons.weapon(w), "rarity": r, "body": "\n".join(lines)}
@@ -195,9 +195,73 @@ static func chain_step_tip(i: int, step: Dictionary, perf: String, native: bool,
 		lines.append("")
 		lines.append("[b][color=#%s]%s %s ingredient[/color][/b]" % [hex(f.color), f.icon, f.name])
 		lines.append(colorize(FLAVOR_STEP.get(step.flavor, "")))
+	var g: Dictionary = b.garnish_at(i) if b else {}
+	lines.append("")
+	if g.is_empty():
+		var want: Array[String] = []
+		for fl in DishDB.AFFINITY:
+			if DishDB.AFFINITY[fl] == t.cat:
+				var ff: Dictionary = DishDB.FLAVORS[fl]
+				want.append("[color=#%s]%s %s[/color]" % [hex(ff.color), ff.icon, ff.name])
+		lines.append("[color=#8a8070]No dish attached. Affinity: %s[/color]" % ", ".join(want))
+	else:
+		var gd: Dictionary = g.dish
+		var gf: Dictionary = DishDB.FLAVORS[gd.flavor]
+		lines.append("[b]Attached: %s %s[/b]  [color=#%s]%s %s[/color]" % [gd.icon, gd.name, hex(gf.color), gf.icon, gf.name])
+		lines.append(colorize(garnish_text(gd, g.v)) + "  [color=#8a8070](on this step)[/color]")
+		lines.append("[color=#ffd27a]✦ Affinity with %s: x1.5[/color]" % ChainCook.CAT_NAMES[t.cat] if g.aff
+				else "[color=#8a8070]No affinity (%s fits %s)[/color]" % [gf.name, ChainCook.CAT_NAMES[DishDB.AFFINITY[gd.flavor]]])
+		if g.seasoned:
+			lines.append("[color=#e6e680]🧂 Seasoned later: counts as 2 %s sources[/color]" % gf.name)
 	lines.append("")
 	lines.append("[color=#8a8070]Tab: edit chain · each step must land within the gap timer[/color]")
 	return {"title": "%s %s" % [t.icon, t.name], "rarity": 1 if native else 0, "body": "\n".join(lines)}
+
+
+## Hiệu ứng của món khi gắn vào bước (giá trị đã nhân x2 / ái lực)
+static func garnish_text(d: Dictionary, v: float) -> String:
+	match String(d.stat):
+		"fire_trail": return "Leaves a fire patch (%d burn dmg/s)" % roundi(v)
+		"heal_every": return "Each hit adds %d kills toward healing" % roundi(v)
+		"shock_chain": return d.desc % roundi(v)
+	return d.desc % roundi(v)
+
+
+## Tooltip một món fusion trên Bánh Xe Vị
+static func fusion_tip(build: RunBuild, id: String) -> Dictionary:
+	var f := DishDB.fusion(id)
+	var fc := build.flavor_counts() if build else {}
+	var n: int = build.fusions().get(id, 0) if build else 0
+	var fa: Dictionary = DishDB.FLAVORS[f.a]
+	var fb: Dictionary = DishDB.FLAVORS[f.b]
+	var need := 2 if f.clash else 1
+	var lines: Array[String] = []
+	lines.append("[color=#%s]%s %s[/color] + [color=#%s]%s %s[/color]  %s" % [hex(fa.color), fa.icon, fa.name,
+			hex(fb.color), fb.icon, fb.name, "[color=#ff8a6a]Clash pairing[/color]" if f.clash else "[color=#a0d0ff]Neighbor pairing[/color]"])
+	lines.append("Sources: %d / %d  (need %d each)" % [fc.get(f.a, 0), fc.get(f.b, 0), need])
+	lines.append("")
+	if n > 0:
+		lines.append("[b]Strength %d[/b]  %s" % [n, colorize(RunBuild.fusion_text(id, n))])
+		lines.append("[color=#8a8070]Next: %s[/color]" % colorize(RunBuild.fusion_text(id, n + 1)))
+	else:
+		lines.append("[color=#777777]%s[/color]" % RunBuild.fusion_text(id, 1))
+	lines.append("[color=#8a8070]Sources: tray appetizers, held tool style, attached dishes (x2 before Season)[/color]")
+	return {"title": "%s %s" % [f.icon, f.name], "rarity": clampi(n + (1 if f.clash and n > 0 else 0), 0, 3), "body": "
+".join(lines)}
+
+
+## Tooltip Át Vị
+static func dominant_tip(flavor: String) -> Dictionary:
+	var d: Dictionary = DishDB.DOMINANT[flavor]
+	var f: Dictionary = DishDB.FLAVORS[flavor]
+	var body := "[color=#%s]%s %s overpowers every other flavor[/color]
+
+%s
+[color=#ff6a6a]Drawback: %s[/color]
+
+[color=#8a8070]Needs 3+ sources and more than double any other flavor[/color]" % [
+			hex(f.color), f.icon, f.name, colorize(d.good), d.bad]
+	return {"title": "👑 %s" % d.name, "rarity": 3, "body": body}
 
 
 ## Tooltip nguyên liệu trong túi: phẩm chất theo độ nguy hiểm khi sơ chế

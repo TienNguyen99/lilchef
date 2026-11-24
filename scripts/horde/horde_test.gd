@@ -50,6 +50,10 @@ var _heal_acc := 0.0
 ## peer -> [số bước liên tiếp, ms lần cuối] cho trường phái umami_stack
 var _umami := {}
 var _ring_t := 0.0
+## chủ phòng: peer -> bộ đếm kill của fusion Sweet & Sour / Sugar Rush
+var _ss_pot := {}
+var _rush := {}
+var _selfburn_t := 0.0
 var _storm_t := 0.0
 
 # ---- Chuỗi Nấu
@@ -111,6 +115,9 @@ func _ready() -> void:
 		{"tech": "season", "flavor": "boom"},
 		{"tech": "plate", "flavor": ""},
 	]
+	build.chain = chain
+	chain.changed.connect(build.recompute)
+	_chain_ui.set(&"build", build)
 	_chain_ui.set(&"performer_for", performer_for)
 	_chain_ui.set(&"natives", NATIVES)
 	_chain_ui.setup(chain)
@@ -151,6 +158,19 @@ func _ready() -> void:
 					for st in r.steps:
 						var p: PackedStringArray = st.split(":")
 						chain.steps.append({"tech": p[0], "flavor": p[1]})
+			chain.changed.emit()
+		elif a.begins_with("--dishes="):
+			# thử nghiệm: ăn sẵn các món (đĩa gỗ)
+			for id in a.trim_prefix("--dishes=").split(","):
+				var dd := DishDB.get_dish(id)
+				if not dd.is_empty() and build.can_offer(dd):
+					build.eat(dd, 0)
+		elif a.begins_with("--garnish="):
+			# thử nghiệm: gắn món vào bước, vd --garnish=0:sour_pickles,2:wok_chili
+			for pr in a.trim_prefix("--garnish=").split(","):
+				var p2 := pr.split(":")
+				if p2.size() == 2 and p2[0].to_int() < chain.steps.size():
+					chain.steps[p2[0].to_int()].garnish = p2[1]
 			chain.changed.emit()
 		elif a == "--chain-editor":
 			get_tree().create_timer(2.0).timeout.connect(func(): _chain_ui.toggle_editor())
@@ -386,6 +406,7 @@ func request_hit(origin: Vector2, facing: Vector2, radius: float, damage: float,
 			FX.hit_burst(self, Vector3(hp2.x, 0.7, hp2.y), fire, k == 0)
 	var tech_dmg: float = 12.0 * ChainCook.TECH[info.tech].dmg * info.mult
 	tech_dmg *= damage / 10.0 * (1.0 if step < 3 else 0.8)  # giữ ảnh hưởng chỉ số + chí mạng
+	tech_dmg *= _garnish(info, mods)
 	# --- dụng cụ nào đánh bước này? (Kỹ Thuật Gốc của dụng cụ phụ thì tự đổi tay)
 	var performer := performer_for(info.tech)
 	info.performer = performer
@@ -466,6 +487,7 @@ func request_throw(pos: Vector3, facing: Vector3, level: int) -> void:
 	mods.crit = randf() * 100.0 < BASE_CRIT + build.stat("crit")
 	if mods.crit:
 		dmg *= 2.0
+	dmg *= _garnish(info, mods)
 	_send_tech(Vector2(pos.x, pos.z), Vector2(facing.x, facing.z), dmg, info, mods, 1.4 + 0.4 * level)
 
 
@@ -482,7 +504,35 @@ func request_custom(perf: String, pos: Vector3, facing: Vector3, power: float, r
 	mods.crit = randf() * 100.0 < BASE_CRIT + build.stat("crit")
 	if mods.crit:
 		dmg *= 2.0
+	dmg *= _garnish(info, mods)
 	_send_tech(Vector2(pos.x, pos.z), Vector2(facing.x, facing.z), dmg, info, mods, radius)
+
+
+## Máy người chơi: món Khai Vị gắn vào bước vừa đánh -> cộng hiệu ứng vào nhát này. Trả về hệ số sát thương.
+func _garnish(info: Dictionary, mods: Dictionary) -> float:
+	var m := 1.0
+	var g := build.garnish_at(int(info.index))
+	if not g.is_empty():
+		var v: float = g.v
+		info.garnish = String(g.dish.id)
+		match String(g.dish.stat):
+			"boom_chance": mods.boom_chance = float(mods.boom_chance) + v
+			"boom_power": mods.boom_power = float(mods.boom_power) + v
+			"shock_chain": mods.shock_chain = int(mods.shock_chain) + roundi(v)
+			"shock_power": mods.shock_power = float(mods.shock_power) + v
+			"burn_dps": mods.burn = float(mods.burn) + v
+			"slow_on_hit": mods.slow = minf(float(mods.slow) + v / 100.0, 0.85)
+			"fire_trail": mods.g_trail = v
+			"heal_every": _heal_acc += v
+			"crit":
+				if not mods.get("crit", false) and randf() * 100.0 < v:
+					mods.crit = true
+					m *= 2.0
+	# Át vị Umami: đòn không chí mạng yếu đi
+	var pen := build.stat("noncrit_pen")
+	if pen > 0.0 and not mods.get("crit", false):
+		m *= 1.0 - pen / 100.0
+	return m
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -509,6 +559,14 @@ func _tech_hit(peer: int, origin: Vector2, facing: Vector2, dmg: float, info: Di
 		"spicy": burn += 10.0
 		"sour": slow = maxf(slow, 0.4)
 		"umami": dmg *= 1.3
+	# --- Ghép Vị (fusion trên Bánh Xe Vị)
+	var fus: Dictionary = mods.get("fus", {})
+	if OS.is_debug_build() and "--sig-log" in OS.get_cmdline_user_args():
+		print("FUS %s dom=%s garnish=%s step=%d" % [fus, mods.get("dom", ""), info.get("garnish", ""), int(info.index)])
+	if fus.has("caramel_chili") and burn > 0.0:
+		slow = maxf(slow, RunBuild.fusion_value("caramel_chili", fus.caramel_chili) / 100.0)
+	if fus.has("ceviche") and mods.get("crit", false) and slow > 0.0:
+		dmg *= RunBuild.fusion_value("ceviche", fus.ceviche) / 200.0
 	# Array thường là kiểu tham chiếu nên lambda gom kết quả được (Packed*Array sẽ bị sao chép)
 	var hits_acc: Array = []
 	var kills_acc: Array = []
@@ -603,19 +661,41 @@ func _tech_hit(peer: int, origin: Vector2, facing: Vector2, dmg: float, info: Di
 	# chặt cây nguyên liệu (khu ngoài trời)
 	if floor_run:
 		floor_run.hit_trees(origin + facing * 0.8, 1.6)
-	# vị Điện: sét lan
+	# món gắn: Ember Skewers -> vệt lửa tại chỗ bước nấu trúng
+	var trail: float = mods.get("g_trail", 0.0)
+	if trail > 0.0:
+		var tp0 := origin + facing
+		horde.apply_hit(tp0, Vector2.ZERO, 2.2, trail * 0.5, 0.0, trail)
+		kills.append_array(horde.last_kills)
+		_fx.rpc(&"ember", tp0, Vector2.ZERO)
+	# vị Điện: sét lan (Dashi Spark: tia sét chí mạng nhảy tiếp)
 	var chain_n: int = mods.get("shock_chain", 0) + (2 if info.flavor == "shock" else 0)
 	if chain_n > 0 and hit_ids.size() > 0:
 		var zap_dmg: float = 8.0 * (1.0 + mods.get("shock_power", 0.0) / 100.0)
 		for j in horde.nearest_alive(origin, chain_n, 5.0, hit_ids):
 			var tp: Vector2 = horde.pos[j]
-			horde.apply_hit(tp, Vector2.ZERO, 0.4, zap_dmg, 0.0)
+			var zc: bool = fus.has("dashi_spark") and randf() * 100.0 < float(mods.get("critc", 0.0))
+			horde.apply_hit(tp, Vector2.ZERO, 0.4, zap_dmg * (2.0 if zc else 1.0), 0.0)
 			kills.append_array(horde.last_kills)
 			_fx.rpc(&"zap", origin, tp)
+			if zc:
+				for j2 in horde.nearest_alive(tp, RunBuild.fusion_value("dashi_spark", fus.dashi_spark), 4.0, hit_ids):
+					var tp2: Vector2 = horde.pos[j2]
+					horde.apply_hit(tp2, Vector2.ZERO, 0.4, zap_dmg, 0.0)
+					kills.append_array(horde.last_kills)
+					_fx.rpc(&"zap", tp, tp2)
 	# vị Nổ: xác quái phát nổ
 	kills = _signature(mods, origin, facing, kills)
+	kills = _fusion_kills(peer, mods, fus, origin, hit_ids, kills, slow)
 	var boom: float = mods.get("boom_chance", 0.0) + (35.0 if info.flavor == "boom" else 0.0)
-	_booms(kills, boom, mods.get("boom_power", 0.0), 0)
+	var bopts := {"burn": float(RunBuild.fusion_value("firecracker", fus.firecracker)) if fus.has("firecracker") else 0.0,
+		"zaps": RunBuild.fusion_value("popcorn_storm", fus.popcorn_storm) if fus.has("popcorn_storm") else 0,
+		"sp": float(mods.get("shock_power", 0.0))}
+	if fus.has("pickle_bomb") and slow > 0.0:
+		# Tương Phản Nổ/Chua: quái chết vì đòn làm chậm luôn nổ (1 lớp)
+		_booms(kills, 100.0, float(mods.get("boom_power", 0.0)) + RunBuild.fusion_value("pickle_bomb", fus.pickle_bomb), 2, bopts)
+	else:
+		_booms(kills, boom, mods.get("boom_power", 0.0), 0, bopts)
 	# mỗi Món Chớp Nhoáng trong chuỗi = +5 khẩu phần
 	_portions[peer] = int(_portions.get(peer, 0)) + hit_ids.size() + flash_n * 5
 	var portions: int = _portions[peer]
@@ -708,6 +788,7 @@ func _mods(step: int) -> Dictionary:
 		"blades": int(build.stat("blades")) if step == 3 else 0,
 		"sig": String(build.style.get("sig", "")),
 		"m3": bool(build.style.get("mastered", false)),
+		"fus": build.fusions(), "dom": build.dominant(), "critc": BASE_CRIT + build.stat("crit"),
 	}
 
 
@@ -777,17 +858,57 @@ func _signature(mods: Dictionary, origin: Vector2, facing: Vector2, kills: Packe
 	return kills
 
 
-func _booms(kills: PackedVector2Array, chance: float, power: float, depth: int) -> void:
+## opts: burn (Firecracker: nổ để lại cháy), zaps (Popcorn Storm: mỗi vụ nổ phóng N tia sét), sp (sức sét)
+func _booms(kills: PackedVector2Array, chance: float, power: float, depth: int, opts := {}) -> void:
 	if chance <= 0.0 or depth > 2:
 		return
 	var next := PackedVector2Array()
+	var zn: int = opts.get("zaps", 0)
 	for kp in kills:
 		if randf() * 100.0 < chance:
-			horde.apply_hit(kp, Vector2.ZERO, 1.7, 20.0 * (1.0 + power / 100.0), 5.0)
+			horde.apply_hit(kp, Vector2.ZERO, 1.7, 20.0 * (1.0 + power / 100.0), 5.0, float(opts.get("burn", 0.0)))
 			next.append_array(horde.last_kills)
 			_fx.rpc(&"boom", kp, Vector2.ZERO)
+			if zn > 0:
+				for j in horde.nearest_alive(kp, zn, 5.0, PackedInt32Array()):
+					var tp: Vector2 = horde.pos[j]
+					horde.apply_hit(tp, Vector2.ZERO, 0.4, 10.0 * (1.0 + float(opts.get("sp", 0.0)) / 100.0), 0.0)
+					next.append_array(horde.last_kills)
+					_fx.rpc(&"zap", kp, tp)
 	if next.size() > 0:
-		_booms(next, chance, power, depth + 1)
+		_booms(next, chance, power, depth + 1, opts)
+
+
+## Chủ phòng: fusion dựa trên kill/chí mạng (Sweet & Sour, Maillard Crust, Sugar Rush). Trả về kills đã cộng thêm.
+func _fusion_kills(peer: int, mods: Dictionary, fus: Dictionary, origin: Vector2, hit_ids: PackedInt32Array,
+		kills: PackedVector2Array, slow: float) -> PackedVector2Array:
+	if fus.has("sweet_sour") and slow > 0.0 and kills.size() > 0:
+		var c: int = int(_ss_pot.get(peer, 0)) + kills.size()
+		var need := RunBuild.fusion_value("sweet_sour", fus.sweet_sour)
+		if c >= need:
+			c -= need
+			_heal_all.rpc(1)
+			_fx.rpc(&"plate", origin, Vector2(1.5, 0))
+		_ss_pot[peer] = c
+	if fus.has("maillard") and mods.get("crit", false) and hit_ids.size() > 0:
+		var tp: Vector2 = horde.pos[hit_ids[0]]
+		horde.apply_hit(tp, Vector2.ZERO, 2.0, float(RunBuild.fusion_value("maillard", fus.maillard)), 3.0, 14.0)
+		kills.append_array(horde.last_kills)
+		_fx.rpc(&"ember", tp, Vector2.ZERO)
+		_fx.rpc(&"boom", tp, Vector2.ZERO)
+	if fus.has("sugar_rush") and kills.size() > 0:
+		var c2: int = int(_rush.get(peer, 0)) + kills.size()
+		var need2 := RunBuild.fusion_value("sugar_rush", fus.sugar_rush)
+		if c2 >= need2:
+			c2 -= need2
+			var zd: float = 45.0 * (1.0 + float(mods.get("shock_power", 0.0)) / 100.0)
+			for j in horde.nearest_alive(origin, 8, 9.0, PackedInt32Array()):
+				var tp3: Vector2 = horde.pos[j]
+				horde.apply_hit(tp3, Vector2.ZERO, 0.9, zd, 2.0)
+				kills.append_array(horde.last_kills)
+				_fx.rpc(&"storm", tp3, Vector2.ZERO)
+		_rush[peer] = c2
+	return kills
 
 
 ## Hiệu ứng hình ảnh cho mọi máy (chủ phòng gọi).
@@ -1008,6 +1129,15 @@ func _update_build(delta: float) -> void:
 			if build.style.get("sig", "") == "sweet_wave" and lp and not lp.get(&"dead"):
 				request_skill(&"sugar", Vector2(lp.global_position.x, lp.global_position.z),
 						1.0 if build.style.get("mastered", false) else 0.0)
+	# Át vị Cay: thỉnh thoảng tự bỏng (không chết)
+	var sb := build.stat("self_burn")
+	if sb > 0.0 and lp and not lp.get(&"dead"):
+		_selfburn_t += delta
+		if _selfburn_t >= sb:
+			_selfburn_t = 0.0
+			if GameState.hp > 1:
+				GameState.damage_player(1)
+				GameState.say("🌶 Too spicy! -1 heart", Color(1, 0.4, 0.2))
 	# đồ uống tự kích hoạt theo nhịp
 	if lp and not lp.get(&"dead"):
 		var p2 := Vector2(lp.global_position.x, lp.global_position.z)
@@ -1055,6 +1185,7 @@ func _apply_style(p: Node) -> void:
 
 
 func _on_build_changed() -> void:
+	chain.gap_mult = 1.0 - build.stat("gap_pen") / 100.0
 	GameState.max_hp = 8 + int(build.stat("max_hp"))
 	GameState.hp_changed.emit(GameState.hp, GameState.max_hp)
 	var lp := local_player()

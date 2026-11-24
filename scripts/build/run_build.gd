@@ -1,26 +1,14 @@
 class_name RunBuild
 extends RefCounted
-## Build của MỘT người chơi trong một ván: khay món, cấp món, cộng hưởng vị, chỉ số tổng.
+## Build của MỘT người chơi trong một ván: khay món, cấp món, Ghép Vị (Bánh Xe Vị), chỉ số tổng.
 
 signal changed
 
-## Thưởng cộng hưởng (cộng vào chỉ số) cho mốc 2 / 4 / 6 món Khai Vị cùng vị
-const SYNERGY_STATS := {
-	"boom": [{"boom_chance": 10}, {"boom_power": 50}, {"boom_chance": 30}],
-	"shock": [{"shock_chain": 1}, {"shock_power": 50}, {"shock_chain": 2, "shock_power": 100}],
-	"spicy": [{"burn_dps": 4}, {"burn_dps": 8}, {"burn_dps": 15}],
-	"sweet": [{"heal_every": -15}, {"heal_every": -15}, {"max_hp": 1}],
-	"sour": [{"slow_on_hit": 15}, {"slow_on_hit": 15}, {"power": 20}],
-	"umami": [{"crit": 15}, {"crit": 10}, {"power": 30}],
-}
-const SYNERGY_TEXT := {
-	"boom": ["+10% blast chance", "+50% blast damage", "+30% blast chance"],
-	"shock": ["+1 chain target", "+50% lightning damage", "+2 chains, +100% lightning"],
-	"spicy": ["+4 burn dmg/s", "+8 burn dmg/s", "+15 burn dmg/s"],
-	"sweet": ["Heal 15 kills sooner", "Heal 15 kills sooner", "+1 max heart"],
-	"sour": ["+15% slow", "+15% slow", "+20% damage"],
-	"umami": ["+15% crit", "+10% crit", "+30% damage"],
-}
+## Món gắn vào một bước Chuỗi Nấu: chỉ kích hoạt khi bước đó trúng, nhưng mạnh x2 (dồn vào 1 nhát)
+const GARNISH_MULT := 2.0
+const AFFINITY_MULT := 1.5
+## Món "theo nhịp" không gắn được vào bước nấu (giữ hiệu ứng luôn bật)
+const ALWAYS_ON := ["heal_every"]
 
 ## id -> {"level": 0..2, "mult": hệ số đĩa cao nhất từng ăn}
 var tray: Dictionary = {}
@@ -30,6 +18,8 @@ var _pity := 0
 var stats: Dictionary = {}
 ## Trường phái của dụng cụ đang cầm (GameState.STYLES): cộng chỉ số + 1 vị
 var style: Dictionary = {}
+## Chuỗi Nấu của người chơi (để biết món nào đang gắn vào bước nào)
+var chain: ChainCook
 
 
 func set_style(s: Dictionary) -> void:
@@ -51,20 +41,107 @@ func course_count(course: String) -> int:
 	return n
 
 
+## Nguồn vị: món Khai Vị trên khay (gắn trước một bước Season đã qua Cook thì đếm x2) + trường phái dụng cụ.
 func flavor_counts() -> Dictionary:
 	var out := {}
+	var att := attached()
 	for id in tray:
 		var d := DishDB.get_dish(id)
 		if d.course == "appetizer" and d.flavor != "":
-			out[d.flavor] = out.get(d.flavor, 0) + 1
+			var n := 1
+			if att.has(id) and seasoned(att[id]):
+				n = 2
+			out[d.flavor] = out.get(d.flavor, 0) + n
 	if style.has("flavor"):
 		out[style.flavor] = out.get(style.flavor, 0) + 1
 	return out
 
 
-func synergy_tier(flavor: String) -> int:
-	var n: int = flavor_counts().get(flavor, 0)
-	return 3 if n >= 6 else (2 if n >= 4 else (1 if n >= 2 else 0))
+## id món -> chỉ số bước đang gắn (chỉ món có trên khay)
+func attached() -> Dictionary:
+	var out := {}
+	if chain == null:
+		return out
+	for i in chain.steps.size():
+		var g: String = chain.steps[i].get("garnish", "")
+		if g != "" and tray.has(g):
+			out[g] = i
+	return out
+
+
+## Bước i có một bước Season đứng sau, và Season đó có Cook đứng trước (khớp luật ChainCook.next_step)
+func seasoned(i: int) -> bool:
+	if chain == null:
+		return false
+	var cooked := false
+	for j in chain.steps.size():
+		var cat: String = ChainCook.TECH[chain.steps[j].tech].cat
+		if cat == "cook":
+			cooked = true
+		elif cat == "season" and cooked and j > i:
+			return true
+	return false
+
+
+## Món gắn ở bước i: {dish, v (giá trị đã nhân), aff (đúng ái lực), seasoned}. Rỗng nếu không có.
+func garnish_at(i: int) -> Dictionary:
+	if chain == null or i < 0 or i >= chain.steps.size():
+		return {}
+	var g: String = chain.steps[i].get("garnish", "")
+	if g == "" or not tray.has(g):
+		return {}
+	var d := DishDB.get_dish(g)
+	var aff: bool = DishDB.AFFINITY.get(d.flavor, "") == ChainCook.TECH[chain.steps[i].tech].cat
+	var v := value(d) * GARNISH_MULT * (AFFINITY_MULT if aff else 1.0)
+	if d.stat == "heal_every":
+		v = 3.0 * (AFFINITY_MULT if aff else 1.0)  # mỗi lần trúng = +3 kill vào bộ đếm hồi máu
+	return {"dish": d, "v": v, "aff": aff, "seasoned": seasoned(i)}
+
+
+## Các fusion đang bật: id -> độ mạnh n (>=1)
+func fusions() -> Dictionary:
+	var fc := flavor_counts()
+	var out := {}
+	for f in DishDB.FUSIONS:
+		var n: int = mini(fc.get(f.a, 0), fc.get(f.b, 0))
+		if f.clash:
+			n -= 1
+		if n >= 1:
+			out[f.id] = n
+	return out
+
+
+## Vị Át (>=3 nguồn và > 2 lần mọi vị khác), "" nếu không có
+func dominant() -> String:
+	var fc := flavor_counts()
+	for f in fc:
+		if fc[f] < 3:
+			continue
+		var ok := true
+		for g in fc:
+			if g != f and fc[f] <= 2 * int(fc[g]):
+				ok = false
+		if ok:
+			return f
+	return ""
+
+
+static func fusion_value(id: String, n: int) -> int:
+	match id:
+		"firecracker": return 6 + 4 * n
+		"caramel_chili": return mini(15 + 10 * n, 60)
+		"sweet_sour": return maxi(34 - 6 * n, 12)
+		"ceviche": return 250 + 50 * n
+		"dashi_spark": return n + 1
+		"popcorn_storm": return n
+		"pickle_bomb": return 30 + 20 * n
+		"maillard": return 20 + 15 * n
+		"sugar_rush": return maxi(30 - 4 * n, 14)
+	return 0
+
+
+static func fusion_text(id: String, n: int) -> String:
+	return DishDB.fusion(id).desc % fusion_value(id, n)
 
 
 ## Có thể dọn món này lên không (chưa tối đa cấp, còn chỗ trên khay)
@@ -158,8 +235,12 @@ func value(dish: Dictionary) -> float:
 
 func recompute() -> void:
 	stats = {}
+	var att := attached()
 	for id in tray:
 		var d := DishDB.get_dish(id)
+		# món đã gắn vào Chuỗi Nấu chỉ kích hoạt khi bước đó trúng (horde_test._garnish)
+		if att.has(id) and not d.stat in ALWAYS_ON:
+			continue
 		var v := value(d)
 		if d.stat in ["fire_ring_cd", "storm_cd", "heal_every"]:
 			stats[d.stat] = minf(stats.get(d.stat, 999.0), v)
@@ -171,14 +252,14 @@ func recompute() -> void:
 			stats[k] = minf(stats.get(k, 999.0), v)
 		else:
 			stats[k] = stats.get(k, 0.0) + v
-	for f in SYNERGY_STATS:
-		var tier := synergy_tier(f)
-		for t in tier:
-			for k in SYNERGY_STATS[f][t]:
-				# vị Ngọt chỉ rút ngắn hồi máu khi đã có nguồn hồi máu (trước đây ép về 15 kill)
-				if k == "heal_every" and not stats.has("heal_every"):
-					continue
-				stats[k] = stats.get(k, 0.0) + float(SYNERGY_STATS[f][t][k])
+	var dom := dominant()
+	if dom != "":
+		var ds: Dictionary = DishDB.DOMINANT[dom].stats
+		for k in ds:
+			# Ngọt chỉ rút ngắn hồi máu khi đã có nguồn hồi máu
+			if k == "heal_every" and not stats.has("heal_every"):
+				continue
+			stats[k] = stats.get(k, 0.0) + float(ds[k])
 	if stats.has("heal_every"):
 		stats["heal_every"] = maxf(stats["heal_every"], 15.0)
 	changed.emit()

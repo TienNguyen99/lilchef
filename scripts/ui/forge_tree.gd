@@ -164,7 +164,7 @@ func _show_style_tip(i: int) -> void:
 		t += "
 [color=#ffd27a]★ Signature: %s[/color]" % s.sig_desc
 	t += "
-[color=#bbaa88]While held, counts as 1 %s appetizer toward flavor synergy.[/color]" % f.name
+[color=#bbaa88]While held, counts as 1 %s flavor source on the Flavor Wheel.[/color]" % f.name
 	var cur := GameState.style_of(_selected)
 	if not GameState.has_weapon(_selected):
 		t += "

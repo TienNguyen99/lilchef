@@ -3,7 +3,7 @@ extends RefCounted
 ## Danh sách món ăn dùng để tạo build trong một ván (Cloche Reveal).
 ## Tên hiển thị tiếng Anh (chữ trong game), chú thích tiếng Việt.
 ##
-## course: appetizer (hiệu ứng tự kích hoạt, mang vị) · main (đổi đòn chém) · drink (chiêu) ·
+## course: appetizer (hiệu ứng tự kích hoạt hoặc gắn vào một bước Chuỗi Nấu, mang vị) · main (đổi đòn chém) · drink (chiêu) ·
 ##         dessert (chỉ số)
 ## flavor: boom, shock, spicy, sweet, sour, umami ("" = không vị)
 ## lv: giá trị theo cấp Simple / Tasty / Exquisite
@@ -28,15 +28,55 @@ const FLAVORS := {
 	"umami": {"name": "Umami", "color": Color(0.95, 0.8, 0.55), "icon": "🍄"},
 }
 
-## Thưởng cộng hưởng vị: đủ 2 / 4 / 6 món Khai Vị cùng vị
-const SYNERGY := {
-	"boom": ["Kills have +10% blast chance", "Blasts chain", "Every corpse is a bomb"],
-	"shock": ["Hits chain +1 target", "Dodging releases lightning", "Lightning damage x2"],
-	"spicy": ["Burn +50% duration", "Burning enemies take +25% dmg", "Burn spreads on death"],
-	"sweet": ["Heal 1 heart every 60 kills", "Heal nearby allies too", "+1 max heart"],
-	"sour": ["Hits slow enemies", "Slow aura around you", "Slowed enemies take +30% dmg"],
-	"umami": ["+15% crit", "Crits deal x2.5", "+30% damage to big enemies"],
+## Bánh Xe Vị: 6 vị xếp vòng. Hai vị KỀ nhau ghép thành món fusion (cần >=1 nguồn mỗi vị);
+## hai vị ĐỐI DIỆN là fusion Tương Phản (cần >=2 nguồn mỗi vị, mạnh hơn).
+## Độ mạnh n = min(nguồn vị a, nguồn vị b) (Tương Phản: trừ 1). Giá trị %d tính ở RunBuild.fusion_value.
+const WHEEL := ["boom", "spicy", "sweet", "sour", "umami", "shock"]
+const FUSIONS := [
+	{"id": "firecracker", "a": "boom", "b": "spicy", "name": "Firecracker", "icon": "🧨", "clash": false,
+		"desc": "Explosions spray burning shrapnel: +%d burn dmg/s on blasted enemies."},
+	{"id": "caramel_chili", "a": "spicy", "b": "sweet", "name": "Caramel Chili", "icon": "🍬", "clash": false,
+		"desc": "Burning hits glaze enemies in caramel, slowing them %d%%."},
+	{"id": "sweet_sour", "a": "sweet", "b": "sour", "name": "Sweet & Sour", "icon": "🥢", "clash": false,
+		"desc": "Killing slowed enemies fills a sauce pot: heal 1 heart every %d such kills."},
+	{"id": "ceviche", "a": "sour", "b": "umami", "name": "Ceviche", "icon": "🐟", "clash": false,
+		"desc": "Crits on hits that slow deal %d%% damage instead of 200%%."},
+	{"id": "dashi_spark", "a": "umami", "b": "shock", "name": "Dashi Spark", "icon": "🍥", "clash": false,
+		"desc": "Lightning can crit (your crit chance); crit zaps jump to %d more enemies."},
+	{"id": "popcorn_storm", "a": "shock", "b": "boom", "name": "Popcorn Storm", "icon": "🍿", "clash": false,
+		"desc": "Every explosion pops %d lightning bolt(s) at nearby enemies."},
+	{"id": "pickle_bomb", "a": "boom", "b": "sour", "name": "Pickle Bomb", "icon": "🫙", "clash": true,
+		"desc": "Clash! Enemies killed by hits that slow always explode, blasts +%d%% damage."},
+	{"id": "maillard", "a": "spicy", "b": "umami", "name": "Maillard Crust", "icon": "🥩", "clash": true,
+		"desc": "Clash! Crits sear the ground under the target: a fire burst for %d damage + heavy burn."},
+	{"id": "sugar_rush", "a": "sweet", "b": "shock", "name": "Sugar Rush", "icon": "🍭", "clash": true,
+		"desc": "Clash! Every %d kills, a candy storm strikes 8 enemies for heavy lightning damage."},
+]
+## Át Vị: một vị có >=3 nguồn và nhiều hơn gấp đôi MỌI vị khác. Thưởng lớn kèm nhược điểm.
+const DOMINANT := {
+	"boom": {"name": "Big Bang", "stats": {"boom_chance": 25, "boom_power": 80, "max_hp": -1},
+		"good": "+25% blast chance, +80% blast damage", "bad": "-1 max heart"},
+	"spicy": {"name": "Ghost Pepper", "stats": {"burn_dps": 20, "power": 15, "self_burn": 40},
+		"good": "+20 burn dmg/s, +15% damage", "bad": "Every 40s you scorch yourself for 1 heart (never lethal)"},
+	"sweet": {"name": "Sugar High", "stats": {"max_hp": 2, "heal_every": -20, "power": -20},
+		"good": "+2 max hearts, heal 20 kills sooner", "bad": "Sugar crash: -20% damage"},
+	"sour": {"name": "Puckered", "stats": {"slow_on_hit": 30, "power": 15, "speed": -15},
+		"good": "+30% slow, +15% damage", "bad": "-15% move speed"},
+	"umami": {"name": "Kokumi", "stats": {"crit": 25, "noncrit_pen": 20},
+		"good": "+25% crit", "bad": "Non-crit hits deal -20% damage"},
+	"shock": {"name": "Overcharged", "stats": {"shock_chain": 3, "shock_power": 60, "gap_pen": 25},
+		"good": "+3 chain targets, +60% lightning damage", "bad": "Cooking Chain gap timer -25%"},
 }
+## Ái lực vị – nhóm kỹ thuật: món gắn vào bước đúng nhóm thì hiệu ứng x1.5
+const AFFINITY := {"spicy": "cook", "shock": "cook", "sour": "prep", "boom": "prep", "sweet": "season", "umami": "plate"}
+
+
+static func fusion(id: String) -> Dictionary:
+	for f in FUSIONS:
+		if f.id == id:
+			return f
+	return {}
+
 
 const DISHES := [
 	# ---------------- KHAI VỊ (mang vị, hiệu ứng tự kích hoạt)

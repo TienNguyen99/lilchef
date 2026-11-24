@@ -4,6 +4,8 @@ extends CanvasLayer
 signal editor_toggled(open: bool)
 
 var chain: ChainCook
+## Build của người chơi (khay món để gắn vào bước)
+var build: RunBuild
 ## Hàm cho biết dụng cụ nào đánh một kỹ thuật (do scene cung cấp)
 var performer_for: Callable
 var natives: Dictionary = {}
@@ -99,7 +101,7 @@ func _build() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 	_editor = PanelContainer.new()
-	_editor.custom_minimum_size = Vector2(760, 0)
+	_editor.custom_minimum_size = Vector2(980, 0)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.08, 0.06, 0.07, 0.97)
 	sb.border_color = Color(0.8, 0.62, 0.35)
@@ -114,6 +116,10 @@ func _build() -> void:
 	_editor.add_child(v)
 	v.add_child(_label("🔪 COOKING CHAIN", 26, Color(1, 0.85, 0.5)))
 	v.add_child(_label("Each slash is a cooking step. Prep → Cook → Season → Plate. Finish the chain to serve a dish!", 14, Color(0.8, 0.78, 0.74)))
+	var hint := _label("Attach appetizers to steps: they fire x2 when that step lands. Right category ✦ x1.5 (Spicy/Shock→Cook, Sour/Boom→Prep, Sweet→Season, Umami→Plate). Dishes before a Season (after Cook) count as 2 flavor sources.", 13, Color(1, 0.8, 0.5))
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.custom_minimum_size = Vector2(720, 0)
+	v.add_child(hint)
 	_slots_box = VBoxContainer.new()
 	v.add_child(_slots_box)
 	var len_row := HBoxContainer.new()
@@ -171,6 +177,12 @@ func _rebuild() -> void:
 					RichTip.get_inst().show_tip(cell, Tips.chain_step_tip(si, sd, pf, nt, chain.steps.size())))
 		var fl: String = DishDB.FLAVORS[s.flavor].icon if s.flavor != "" else "·"
 		vv.add_child(_label("%s %s" % [t.name, fl], 11, _cat_color(t.cat)))
+		# món Khai Vị gắn vào bước này (viền vàng chữ = đúng ái lực)
+		var g: Dictionary = build.garnish_at(i) if build else {}
+		if not g.is_empty():
+			var gl := _label("%s%s" % [g.dish.icon, " ✦" if g.aff else ""], 15,
+					Color(1, 0.85, 0.3) if g.aff else Color(0.9, 0.88, 0.85))
+			vv.add_child(gl)
 		if performer_for.is_valid():
 			var perf: String = performer_for.call(s.tech)
 			var is_native: bool = s.tech in natives.get(perf, [])
@@ -240,6 +252,26 @@ func _rebuild_editor() -> void:
 				elif ev.button_index == MOUSE_BUTTON_RIGHT:
 					chain.cycle_flavor(idx, -1))
 		row.add_child(fb)
+		var gb := Button.new()
+		var g: Dictionary = build.garnish_at(i) if build else {}
+		if g.is_empty():
+			gb.text = "+ attach dish"
+		else:
+			gb.text = "%s %s%s" % [g.dish.icon, g.dish.name, " ✦x1.5" if g.aff else ""]
+		gb.custom_minimum_size = Vector2(200, 38)
+		gb.disabled = build == null
+		gb.gui_input.connect(func(ev):
+			if ev is InputEventMouseButton and ev.pressed and build:
+				var pool: Array = []
+				for id in build.order:
+					if DishDB.get_dish(id).course == "appetizer":
+						pool.append(id)
+				if ev.button_index == MOUSE_BUTTON_LEFT:
+					chain.cycle_garnish(idx, pool, 1)
+				elif ev.button_index == MOUSE_BUTTON_RIGHT:
+					chain.cycle_garnish(idx, pool, -1))
+		RichTip.attach(gb, func(): return Tips.chain_step_tip(idx, chain.steps[idx], "", false, chain.steps.size()))
+		row.add_child(gb)
 		var desc := _label(t.desc, 13, Color(0.75, 0.72, 0.7))
 		desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		row.add_child(desc)

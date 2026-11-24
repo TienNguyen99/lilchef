@@ -10,9 +10,9 @@ window.LILCHEF = (() => {
     ["cleaver", "Cleaver", "Dao Phay", "🔪", "ingame", "Băm nhanh dần khi giữ chuột, tối đa x2 tốc độ. Đủ nhịp thì Băm Nát (Mince) một tràng.", ["chop", "slice"], "sliced", ["skewered", "marinated"], { "Chuỗi Nấu đầu": "4 bước", "Vai trò": "dọn đông" }, "Có sẵn"],
     ["pan", "Iron Pan", "Chảo Gang", "🍳", "ingame", "Nhiệt chảo tăng mỗi nhát; đầy nhiệt thì Đập Chảo. Giữ phím phụ để đỡ và phản đạn.", ["sear", "toss"], "tenderized", ["marinated", "marked"], { "Chuỗi Nấu đầu": "3 bước", "Vai trò": "đỡ đòn, choáng" }, "Có sẵn"],
     ["shaker", "Cocktail Shaker", "Bình Lắc", "🍸", "ingame", "Giữ để lắc tích lực, thả ra ném chai. Chai vỡ để lại vũng rượu.", ["season", "flambe"], "marinated", ["soaked", "marked"], { "Chuỗi Nấu đầu": "4 bước", "Vai trò": "đánh xa, đặt bẫy" }, "Có sẵn"],
-    ["spear", "Grill Spear", "Xiên Nướng", "🍢", "ingame", "Đâm xuyên hàng, xâu tối đa 8 con. Phím phụ ném cả xâu đi.", ["skewer", "flambe"], "skewered", ["soaked", "sliced"], { "Chuỗi Nấu đầu": "4 bước", "Vai trò": "gom quái, đánh xa" }, "Lò Rèn cấp 1"],
-    ["ladle", "Hotpot Ladle", "Muôi Lẩu", "🥄", "ingame", "Múc vũng nước dùng trên đất (tối đa 3). Đứng trong vũng: chạy nhanh x1.3, hồi máu.", ["simmer", "season"], "soaked", ["sliced", "tenderized"], { "Chuỗi Nấu đầu": "4 bước", "Vai trò": "khống chế, hỗ trợ" }, "Lò Rèn cấp 2"],
-    ["sushi", "Sushi Blade", "Dao Sushi", "🍣", "ingame", "Chém theo nhịp 0.5 giây: bấm đúng nhịp = PERFECT x2.2 sát thương. Phím phụ Lướt Thái.", ["slice", "plate"], "marked", ["tenderized", "skewered"], { "Chuỗi Nấu đầu": "5 bước", "Vai trò": "diệt boss, kết liễu" }, "Lò Rèn cấp 3"],
+    ["spear", "Grill Spear", "Xiên Nướng", "🍢", "ingame", "Đâm xuyên hàng, xâu tối đa 8 con. Phím phụ ném cả xâu đi.", ["skewer", "flambe"], "skewered", ["soaked", "sliced"], { "Chuỗi Nấu đầu": "4 bước", "Vai trò": "gom quái, đánh xa" }, "Cây Lò Rèn: nhánh Cleaver (1 điểm, x2 nếu đã có Dao Sushi)"],
+    ["ladle", "Hotpot Ladle", "Muôi Lẩu", "🥄", "ingame", "Múc vũng nước dùng trên đất (tối đa 3). Đứng trong vũng: chạy nhanh x1.3, hồi máu.", ["simmer", "season"], "soaked", ["sliced", "tenderized"], { "Chuỗi Nấu đầu": "4 bước", "Vai trò": "khống chế, hỗ trợ" }, "Cây Lò Rèn: nhánh Pan (1 điểm, x2 nếu đã có Đèn Khò)"],
+    ["sushi", "Sushi Blade", "Dao Sushi", "🍣", "ingame", "Chém theo nhịp 0.5 giây: bấm đúng nhịp = PERFECT x2.2 sát thương. Phím phụ Lướt Thái.", ["slice", "plate"], "marked", ["tenderized", "skewered"], { "Chuỗi Nấu đầu": "5 bước", "Vai trò": "diệt boss, kết liễu" }, "Cây Lò Rèn: nhánh Cleaver (1 điểm, x2 nếu đã có Xiên Nướng)"],
   ];
   for (const [id, name, vi, icon, status, desc, natives, leaves, triggers, stats, unlock] of weapons) {
     add({ id, cat: "weapon", name, vi, icon, status, desc, tags: ["vũ khí", ...natives], stats: Object.assign({ "Mở khoá": unlock }, stats),
@@ -126,13 +126,13 @@ window.LILCHEF = (() => {
   // ── Nhà trong làng ───────────────────────────────────────────
   const buildings = [
     ["kitchen", "Chef's Kitchen", "Bếp Chính", "🍲", "+1 tim tối đa mỗi cấp", "40 / 90 / 160"],
-    ["forge", "Tool Forge", "Lò Rèn", "⚒", "Mỗi cấp mở 1 dụng cụ: Xiên Nướng → Muôi Lẩu → Dao Sushi", "50 / 110 / 180"],
+    ["forge", "Tool Forge", "Lò Rèn", "⚒", "Mỗi cấp +1 điểm rèn. [F] mở Cây Dụng Cụ: 3 gốc → 6 nhánh → Cán Bột ghép, nhánh anh em giá x2", "50 / 110 / 180"],
     ["pantry_house", "Pantry", "Kho Lương", "🥫", "Cảm Hứng đầy nhanh hơn 12% mỗi cấp (ra món sớm hơn)", "35 / 80 / 140"],
     ["market", "Spice Market", "Chợ Gia Vị", "🌶", "+20% xu sau mỗi chuyến mỗi cấp", "45 / 100 / 170"],
   ];
   for (const [id, name, vi, icon, desc, cost] of buildings) {
     add({ id, cat: "building", name, vi, icon, status: "ingame", desc, region: "village", tags: ["làng", "xây nhà"],
-      stats: { "Giá cấp 1/2/3": cost + " xu", "ID trong code": id === "pantry_house" ? "pantry" : id }, links: id === "forge" ? ["spear", "ladle", "sushi"] : [] });
+      stats: { "Giá cấp 1/2/3": cost + " xu", "ID trong code": id === "pantry_house" ? "pantry" : id }, links: id === "forge" ? ["spear", "sushi", "blowtorch", "ladle", "pepper_mill", "whisk", "rolling_pin"] : [] });
   }
 
   // ── Món ăn: 3 món trong bản thử + cây món vùng 1 ───────────────
@@ -205,10 +205,10 @@ window.LILCHEF = (() => {
 
   // ── 4 họ vũ khí mới (đã có trong game) ────────────────────────────────
   const weapons2 = [
-    ["rolling_pin", "Rolling Pin", "Cán Bột", "🥖", "Giữ chuột: cục bột lăn trước mặt, to dần và hút quái xung quanh vào. Thả ra: cục bột đập bẹp cả vùng (Cán Dẹt). Phím phụ: ném cán bột lăn dọc đất như bowling.", ["chop", "toss"], "flattened", ["skewered", "whipped"], "Lò Rèn cấp 4"],
-    ["whisk", "Whisk", "Phới Lồng", "🥚", "Giữ chuột quay phới: càng lâu càng lên nấc (3 nấc), hút quái vào quanh mình; nấc 3 nhấc quái lên không. Thả ra: vòng kem văng (Đánh Bông). Phím phụ: thả lốc kem đứng yên 4 giây làm bẫy.", ["toss", "season"], "whipped", ["soaked", "peppered"], "Lò Rèn cấp 5"],
-    ["blowtorch", "Blowtorch", "Đèn Khò", "🔥", "Giữ chuột phun tia lửa thẳng, nhiệt tăng dần. Thả lúc thanh nhiệt xanh (55–90) = Khò Bùng mạnh gấp đôi. Đầy 100 thì quá nhiệt, tắt 1,5 giây. Phím phụ: quét lửa nửa vòng.", ["sear", "flambe"], "caramelized", ["marinated", "flattened"], "Lò Rèn cấp 6"],
-    ["pepper_mill", "Pepper Mill", "Cối Xay Tiêu", "🌶", "Giữ chuột quay cối: bắn hạt tiêu nhanh dần từ 3 lên 12 hạt/giây, mỗi hạt trúng con đầu tiên trên đường bay. Cứ 8 hạt = 1 bước Chuỗi Nấu. Phím phụ: úp cối xả mây tiêu (+3 tầng).", ["season", "slice"], "peppered", ["marked", "caramelized"], "Lò Rèn cấp 7"],
+    ["rolling_pin", "Rolling Pin", "Cán Bột", "🥖", "Giữ chuột: cục bột lăn trước mặt, to dần và hút quái xung quanh vào. Thả ra: cục bột đập bẹp cả vùng (Cán Dẹt). Phím phụ: ném cán bột lăn dọc đất như bowling.", ["chop", "toss"], "flattened", ["skewered", "whipped"], "Cây Lò Rèn: ghép 1 nhánh Cleaver + 1 nhánh Pan (2 điểm)"],
+    ["whisk", "Whisk", "Phới Lồng", "🥚", "Giữ chuột quay phới: càng lâu càng lên nấc (3 nấc), hút quái vào quanh mình; nấc 3 nhấc quái lên không. Thả ra: vòng kem văng (Đánh Bông). Phím phụ: thả lốc kem đứng yên 4 giây làm bẫy.", ["toss", "season"], "whipped", ["soaked", "peppered"], "Cây Lò Rèn: nhánh Shaker (1 điểm, x2 nếu đã có Cối Xay Tiêu)"],
+    ["blowtorch", "Blowtorch", "Đèn Khò", "🔥", "Giữ chuột phun tia lửa thẳng, nhiệt tăng dần. Thả lúc thanh nhiệt xanh (55–90) = Khò Bùng mạnh gấp đôi. Đầy 100 thì quá nhiệt, tắt 1,5 giây. Phím phụ: quét lửa nửa vòng.", ["sear", "flambe"], "caramelized", ["marinated", "flattened"], "Cây Lò Rèn: nhánh Pan (1 điểm, x2 nếu đã có Muôi Lẩu)"],
+    ["pepper_mill", "Pepper Mill", "Cối Xay Tiêu", "🌶", "Giữ chuột quay cối: bắn hạt tiêu nhanh dần từ 3 lên 12 hạt/giây, mỗi hạt trúng con đầu tiên trên đường bay. Cứ 8 hạt = 1 bước Chuỗi Nấu. Phím phụ: úp cối xả mây tiêu (+3 tầng).", ["season", "slice"], "peppered", ["marked", "caramelized"], "Cây Lò Rèn: nhánh Shaker (1 điểm, x2 nếu đã có Phới Lồng)"],
   ];
   for (const [id, name, vi, icon, desc, natives, leaves, triggers, unlock] of weapons2) {
     add({ id, cat: "weapon", name, vi, icon, status: "ingame", desc, tags: ["vũ khí", "mới", "giữ chuột", ...natives],

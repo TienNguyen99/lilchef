@@ -39,9 +39,21 @@ var net_mode := false
 ## --- Tiến trình vĩnh viễn (Làng Đầu Bếp), lưu vào máy
 const SAVE_PATH := "user://lilchef_save.json"
 const BASE_WEAPONS := ["cleaver", "pan", "shaker"]
-## Lò Rèn: mỗi cấp mở thêm một dụng cụ
-const FORGE_UNLOCKS := ["spear", "ladle", "sushi", "rolling_pin", "whisk", "blowtorch", "pepper_mill"]
-var meta := {"coins": 150, "buildings": {}, "loadout": ["cleaver", "pan"], "runs": 0, "best_rooms": 0}
+## Cây Lò Rèn: mỗi cấp Lò Rèn = 1 điểm rèn. Dụng cụ con cần dụng cụ cha.
+## requires: mỗi nhóm cần có ít nhất 1 dụng cụ trong nhóm · sibling: nhánh anh em (mở sau tốn x2)
+## kế thừa 1 kỹ thuật nấu của cha. Vị trí ô trên cây nằm trong scenes/ui/forge_tree.tscn.
+const WEAPON_TREE := {
+	"spear": {"requires": [["cleaver"]], "sibling": "sushi", "branch": "Pierce", "cost": 1},
+	"sushi": {"requires": [["cleaver"]], "sibling": "spear", "branch": "Precision", "cost": 1},
+	"blowtorch": {"requires": [["pan"]], "sibling": "ladle", "branch": "Fire", "cost": 1},
+	"ladle": {"requires": [["pan"]], "sibling": "blowtorch", "branch": "Stew", "cost": 1},
+	"pepper_mill": {"requires": [["shaker"]], "sibling": "whisk", "branch": "Spice", "cost": 1},
+	"whisk": {"requires": [["shaker"]], "sibling": "pepper_mill", "branch": "Vortex", "cost": 1},
+	"rolling_pin": {"requires": [["spear", "sushi"], ["blowtorch", "ladle"]], "sibling": "",
+		"branch": "Fusion", "cost": 2},
+}
+var meta := {"coins": 150, "buildings": {}, "loadout": ["cleaver", "pan"], "runs": 0, "best_rooms": 0,
+		"forged": []}
 ## Đang trong một lượt thám hiểm (tầng nhiều phòng)
 var run_active := false
 var run_coins := 0
@@ -240,9 +252,52 @@ func building_level(id: String) -> int:
 func unlocked_weapons() -> Array[String]:
 	var out: Array[String] = []
 	out.assign(BASE_WEAPONS)
-	for k in mini(building_level("forge"), FORGE_UNLOCKS.size()):
-		out.append(FORGE_UNLOCKS[k])
+	for w in meta.forged:
+		out.append(String(w))
 	return out
+
+
+func has_weapon(id: String) -> bool:
+	return id in BASE_WEAPONS or id in meta.forged
+
+
+## Điểm rèn còn lại = cấp Lò Rèn - điểm đã tiêu
+func forge_points() -> int:
+	var spent := 0
+	for w in meta.forged:
+		spent += int(meta.get("forge_paid", {}).get(w, 1))
+	return building_level("forge") - spent
+
+
+## Giá mở: nhánh anh em đã mở rồi thì x2
+func forge_cost(id: String) -> int:
+	var t: Dictionary = WEAPON_TREE[id]
+	var c := int(t.cost)
+	if t.sibling != "" and has_weapon(t.sibling):
+		c *= 2
+	return c
+
+
+func forge_requirements_met(id: String) -> bool:
+	for group in WEAPON_TREE[id].requires:
+		if not (group as Array).any(func(w): return has_weapon(w)):
+			return false
+	return true
+
+
+func can_forge(id: String) -> bool:
+	return not has_weapon(id) and forge_requirements_met(id) and forge_points() >= forge_cost(id)
+
+
+func forge(id: String) -> bool:
+	if not can_forge(id):
+		return false
+	var paid: Dictionary = meta.get("forge_paid", {})
+	paid[id] = forge_cost(id)
+	meta.forge_paid = paid
+	meta.forged.append(id)
+	save_meta()
+	return true
 
 
 ## Bắt đầu lượt thám hiểm: áp thưởng của các nhà đã xây.

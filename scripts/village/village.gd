@@ -13,6 +13,7 @@ extends Node3D
 @onready var _coins: Label = %Coins
 @onready var _info: Label = %Info
 @onready var _prompt: Label = %Prompt
+@onready var _forge_tree: ForgeTree = %ForgeTree
 
 ## Thứ người chơi đang đứng gần (null = không có gì)
 var _near: Node = null
@@ -32,6 +33,8 @@ func _ready() -> void:
 	for zone in find_children("*", "InteractZone", true, false):
 		zone.player_entered.connect(_on_near)
 		zone.player_exited.connect(_on_leave)
+	_forge_tree.closed.connect(func(): get_tree().paused = false; _refresh_prompt())
+	_forge_tree.forged.connect(func(_id): _refresh_ui())
 	_refresh_ui()
 	_refresh_prompt()
 	GameState.hp = GameState.max_hp
@@ -65,6 +68,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo \
 			and event.physical_keycode == KEY_R and _near == _rack:
 		_cycle_tool(1)
+	elif event is InputEventKey and event.pressed and not event.echo 			and event.physical_keycode == KEY_F and _near is VillageBuilding and _near.id == "forge" 			and _near.level() > 0:
+		open_forge_tree()
+
+
+func open_forge_tree() -> void:
+	get_tree().paused = true
+	_forge_tree.open()
 
 
 func _interact() -> void:
@@ -94,8 +104,7 @@ func _build(b: VillageBuilding) -> void:
 	b.play_build_fx()
 	var msg := "%s reached Lv%d!" % [b.display_name, lv + 1]
 	if b.id == "forge":
-		var w: String = GameState.FORGE_UNLOCKS[mini(lv, GameState.FORGE_UNLOCKS.size() - 1)]
-		msg += "  New tool: " + _tool_text(w)
+		msg += "  +1 forge point — press [F] to open the Tool Tree"
 	GameState.say(msg, Color(1, 0.85, 0.4))
 	_refresh_ui()
 	_refresh_prompt()
@@ -149,6 +158,8 @@ func _refresh_prompt() -> void:
 		var lv := b.level()
 		if lv >= b.max_level():
 			_prompt.text = "%s  Lv%d (max)  ·  %s" % [b.display_name, lv, b.desc]
+			if b.id == "forge":
+				_prompt.text = "[F] Tool Tree (%d points)  ·  %s Lv%d (max)" % [GameState.forge_points(), b.display_name, lv]
 		else:
 			var cost := b.next_cost()
 			var can := int(GameState.meta.coins) >= cost
@@ -166,3 +177,6 @@ func _maybe_autotest() -> void:
 			_build(b)
 			await get_tree().create_timer(0.3).timeout
 	player.global_position = _rack.global_position + Vector3(0, 0, 1.1)
+	if "--forge-tree" in OS.get_cmdline_user_args():
+		GameState.forge("spear")
+		open_forge_tree()

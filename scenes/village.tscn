@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://scripts/world/camera_rig.gd" id="24_l8n4v"]
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="25_o0j8d"]
 
+[ext_resource type="PackedScene" path="res://scenes/ui/forge_tree.tscn" id="90_forgetree"]
 [sub_resource type="PlaneMesh" id="PlaneMesh_j3t0u"]
 size = Vector2(70, 50)
 
@@ -129,8 +130,8 @@ roof_material = ExtResource("8_ga4m5")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -4)
 id = "forge"
 display_name = "Tool Forge"
-desc = "unlocks a new kitchen tool per level"
-costs = Array[int]([50, 110, 180, 250, 330, 420, 520])
+desc = "+1 forge point per level · [F] open the Tool Tree"
+costs = Array[int]([50, 110, 180, 250, 330, 420, 520, 640, 780, 940, 1120])
 roof_material = ExtResource("9_cm0pc")
 
 [node name="Pantry" type="Node3D" parent="Buildings" unique_id=1565124417 instance=ExtResource("6_1grk4")]
@@ -463,3 +464,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.05, 0.03, 0.06, 1)
 theme_override_constants/outline_size = 8
 horizontal_alignment = 1
+
+[node name="ForgeTree" parent="VillageUI" instance=ExtResource("90_forgetree")]
+unique_name_in_owner = true
+process_mode = 3

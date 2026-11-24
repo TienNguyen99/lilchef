@@ -1,0 +1,99 @@
+@tool
+class_name ForgeCell
+extends Button
+## Một ô vuông trên Cây Lò Rèn. Kéo thả ô trong scenes/ui/forge_tree.tscn để đổi vị trí,
+## đặt weapon_id ở Inspector. Ô tự vẽ khung + icon theo trạng thái (đã có / mở được / khoá).
+
+enum State { OWNED, AVAILABLE, LOCKED, BLOCKED }
+
+@export var weapon_id := "cleaver":
+	set(v):
+		weapon_id = v
+		_icon = Icons.weapon(v)
+		queue_redraw()
+
+const COL := {
+	State.OWNED: Color(1, 1, 1),
+	State.AVAILABLE: Color(1, 0.82, 0.3),
+	State.LOCKED: Color(0.45, 0.45, 0.5),
+	State.BLOCKED: Color(0.75, 0.45, 0.35),
+}
+
+var state := State.LOCKED:
+	set(v):
+		state = v
+		queue_redraw()
+var _icon: Texture2D
+var _hover := 0.0     # 0..1, tween khi rê chuột
+var _glow := 0.0      # nháy khi là ô cha cần có (Rolling Pin)
+var _bob := 0.0
+
+
+func _ready() -> void:
+	custom_minimum_size = Vector2(76, 76)
+	size = custom_minimum_size
+	pivot_offset = size * 0.5
+	flat = true
+	focus_mode = Control.FOCUS_ALL
+	_icon = Icons.weapon(weapon_id)
+	if Engine.is_editor_hint():
+		return
+	mouse_entered.connect(_set_hover.bind(true))
+	mouse_exited.connect(_set_hover.bind(false))
+	focus_entered.connect(_set_hover.bind(true))
+	focus_exited.connect(_set_hover.bind(false))
+
+
+func _set_hover(on: bool) -> void:
+	var tw := create_tween().set_parallel()
+	tw.tween_method(func(x): _hover = x; queue_redraw(), _hover, 1.0 if on else 0.0, 0.12)
+	tw.tween_property(self, "scale", Vector2.ONE * (1.08 if on else 1.0), 0.12) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func flash() -> void:
+	var tw := create_tween()
+	tw.tween_method(func(x): _glow = x; queue_redraw(), 1.0, 0.0, 0.9)
+
+
+func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
+	# ô mở được thì nảy nhẹ để mời bấm
+	if state == State.AVAILABLE:
+		_bob += delta * 4.0
+		queue_redraw()
+
+
+func _draw() -> void:
+	var c: Color = COL[state]
+	var r := Rect2(Vector2.ZERO, size)
+	var lift := sin(_bob) * 2.0 if state == State.AVAILABLE else 0.0
+	r.position.y += lift
+	# nền ô vuông
+	var bg := Color(0.09, 0.07, 0.1, 0.95).lerp(Color(0.2, 0.15, 0.12, 0.98), _hover)
+	draw_rect(r, bg)
+	# viền + phát sáng
+	var glow := maxf(_hover, _glow)
+	if glow > 0.0:
+		for i in 3:
+			var g := r.grow(2.0 + i * 3.0)
+			draw_rect(g, Color(c, 0.18 * glow * (1.0 - i * 0.3)), false, 3.0)
+	draw_rect(r, c if state != State.LOCKED else Color(c, 0.7), false, 3.0 if state == State.OWNED else 2.0)
+	# góc bo kiểu khung bếp
+	var k := 10.0
+	for p in [r.position, r.position + Vector2(r.size.x, 0), r.end, r.position + Vector2(0, r.size.y)]:
+		draw_circle(p, 3.0, c)
+	# icon
+	if _icon:
+		var isz := r.size * 0.62
+		var ir := Rect2(r.position + (r.size - isz) * 0.5, isz)
+		var mod := Color.WHITE if state == State.OWNED else (c if state == State.AVAILABLE else Color(0.4, 0.4, 0.45))
+		draw_texture_rect(_icon, ir, false, mod)
+	if state == State.LOCKED or state == State.BLOCKED:
+		_draw_lock(r.position + Vector2(r.size.x - k - 6, r.size.y - k - 6), c)
+
+
+func _draw_lock(p: Vector2, c: Color) -> void:
+	draw_rect(Rect2(p, Vector2(12, 9)), c)
+	draw_arc(p + Vector2(6, 0), 4.0, PI, TAU, 8, c, 2.0)

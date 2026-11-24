@@ -4,6 +4,8 @@
 [ext_resource type="Material" path="res://assets/materials/run/lava_crack.tres" id="2_dktt3"]
 [ext_resource type="PackedScene" path="res://scenes/run/props/burnt_stall.tscn" id="3_go2kq"]
 [ext_resource type="PackedScene" path="res://scenes/run/mechanics/fuse_pits.tscn" id="m_fusepits"]
+[ext_resource type="PackedScene" path="res://scenes/run/props/rock_cliff.tscn" id="p_cliff"]
+[ext_resource type="Material" path="res://assets/materials/run/arena_floor.tres" id="m_floor"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_cl6y0"]
 size = Vector2(9, 9)
@@ -45,6 +47,12 @@ size = Vector2(0.07, 0.07)
 
 [node name="BossArena" type="Node3D" unique_id=1100292707]
 script = ExtResource("1_6nipq")
+ground_material = ExtResource("m_floor")
+sky_top = Color(0.08, 0.07, 0.1, 1)
+sky_horizon = Color(0.45, 0.25, 0.2, 1)
+fog_density = 0.005
+fog_albedo = Color(0.6, 0.52, 0.5, 1)
+sun_energy = 0.55
 
 [node name="LavaCrack" type="MeshInstance3D" parent="." unique_id=2039245809]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)
@@ -55,7 +63,7 @@ mesh = SubResource("PlaneMesh_cl6y0")
 [node name="LavaGlow" type="OmniLight3D" parent="." unique_id=783137746]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 light_color = Color(1, 0.4, 0.15, 1)
-light_energy = 2.0
+light_energy = 1.3
 omni_range = 7.0
 
 [node name="Stalls" type="Node3D" parent="." unique_id=753854023]
@@ -85,3 +93,29 @@ process_material = SubResource("ParticleProcessMaterial_mi3eo")
 draw_pass_1 = SubResource("QuadMesh_1mscg")
 
 [node name="FusePits" parent="." instance=ExtResource("m_fusepits")]
+
+[node name="Cliffs" type="Node3D" parent="."]
+
+[node name="Cliff1" parent="Cliffs" instance=ExtResource("p_cliff")]
+transform = Transform3D(1.0945, 0, 0.1098, 0, 1.1000, 0, -0.1098, 0, 1.0945, -8.50, 0, -9.70)
+
+[node name="Cliff2" parent="Cliffs" instance=ExtResource("p_cliff")]
+transform = Transform3D(0.9988, 0, -0.0500, 0, 1.0000, 0, 0.0500, 0, 0.9988, -3.20, 0, -10.10)
+
+[node name="Cliff3" parent="Cliffs" instance=ExtResource("p_cliff")]
+transform = Transform3D(1.1463, 0, 0.0919, 0, 1.1500, 0, -0.0919, 0, 1.1463, 2.20, 0, -9.90)
+
+[node name="Cliff4" parent="Cliffs" instance=ExtResource("p_cliff")]
+transform = Transform3D(0.9928, 0, -0.1197, 0, 1.0000, 0, 0.1197, 0, 0.9928, 7.60, 0, -9.60)
+
+[node name="Cliff5" parent="Cliffs" instance=ExtResource("p_cliff")]
+transform = Transform3D(0.0707, 0, 0.9975, 0, 1.0000, 0, -0.9975, 0, 0.0707, -12.60, 0, -5.50)
+
+[node name="Cliff6" parent="Cliffs" instance=ExtResource("p_cliff")]
+transform = Transform3D(-0.0443, 0, 0.8989, 0, 0.9000, 0, -0.8989, 0, -0.0443, -12.90, 0, 0.50)
+
+[node name="Cliff7" parent="Cliffs" instance=ExtResource("p_cliff")]
+transform = Transform3D(0.0218, 0, -1.0498, 0, 1.0500, 0, 1.0498, 0, 0.0218, 12.60, 0, -5.20)
+
+[node name="Cliff8" parent="Cliffs" instance=ExtResource("p_cliff")]
+transform = Transform3D(0.0637, 0, -0.8977, 0, 0.9000, 0, 0.8977, 0, 0.0637, 12.90, 0, 0.80)

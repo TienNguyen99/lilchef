@@ -67,6 +67,7 @@ var _dash_to := Vector2.ZERO
 var _env: Environment
 var _sky_mat: ProceduralSkyMaterial
 var _arena: BossArena
+var _hidden: Array[Node3D] = []
 var _move_cd := 0.0
 # hình ảnh
 var _doors: Array = [null, null, null, null]
@@ -569,6 +570,22 @@ func _boss_arena(on: bool) -> void:
 		_arena.name = &"BossArena"   # cùng tên trên mọi máy (cơ chế boss gửi tin qua mạng theo đường dẫn node)
 		hg.add_child(_arena)
 	var a := _arena
+	for nd in _hidden:
+		if is_instance_valid(nd):
+			nd.visible = true
+	_hidden.clear()
+	if a:
+		for nm in a.hide_region_nodes:
+			var nd := region.get_node_or_null(nm) as Node3D
+			if nd and nd.visible:
+				nd.visible = false
+				_hidden.append(nd)
+	var fl := hg.get_node_or_null("Floor") as MeshInstance3D
+	if fl:
+		fl.material_override = a.ground_material if a and a.ground_material else _ground_mat
+	var moon := hg.get_node_or_null("MoonLight") as DirectionalLight3D
+	if moon and a:
+		moon.light_energy = a.sun_energy
 	if _sky_mat and _mood.has("top"):
 		_sky_mat.sky_top_color = a.sky_top if a else _mood.top
 		_sky_mat.sky_horizon_color = a.sky_horizon if a else _mood.horizon

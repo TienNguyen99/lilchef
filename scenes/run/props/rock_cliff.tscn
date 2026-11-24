@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/run/rock_cliff.tres" id="1_mat"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_rock"]
+size = Vector3(5, 4.5, 3.5)
+subdivide_width = 16
+subdivide_height = 14
+subdivide_depth = 10
+
+[sub_resource type="BoxMesh" id="BoxMesh_boulder"]
+size = Vector3(2.8, 2.4, 2.4)
+subdivide_width = 10
+subdivide_height = 9
+subdivide_depth = 9
+
+[sub_resource type="BoxMesh" id="BoxMesh_stone"]
+size = Vector3(1.8, 1.4, 1.6)
+subdivide_width = 7
+subdivide_height = 6
+subdivide_depth = 6
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rock"]
+size = Vector3(4.6, 4.5, 3)
+
+[node name="RockCliff" type="Node3D"]
+
+[node name="Rock" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+material_override = ExtResource("1_mat")
+mesh = SubResource("BoxMesh_rock")
+
+[node name="Boulder" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8369, 0.1448, -0.5278, 0.0148, 0.9580, 0.2863, 0.5471, -0.2474, 0.7997, -1.6, 0.9, 1.4)
+material_override = ExtResource("1_mat")
+mesh = SubResource("BoxMesh_boulder")
+
+[node name="Boulder2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8596, 0.2922, 0.4193, -0.1909, 0.9446, -0.2670, -0.4740, 0.1494, 0.8677, 1.9, 1.5, 0.6)
+material_override = ExtResource("1_mat")
+mesh = SubResource("BoxMesh_boulder")
+
+[node name="Stone" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.3308, -0.2722, -0.9036, 0.4656, 0.8799, -0.0946, 0.8209, -0.3894, 0.4178, 0.4, 0.5, 2.0)
+material_override = ExtResource("1_mat")
+mesh = SubResource("BoxMesh_stone")
+
+[node name="Collider" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Collider"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
+shape = SubResource("BoxShape3D_rock")

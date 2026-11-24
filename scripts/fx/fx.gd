@@ -65,6 +65,23 @@ static func explosion(parent: Node, pos: Vector3, radius := 2.2,
 	_flash_light(parent, pos, outer.lerp(inner, 0.5), 12.0, radius * 3.0, 0.5)
 
 
+## Nổ kiểu bom: vụ nổ + khói đen cuộn bốc lên + mặt đất nám đen vài giây.
+## Hình khói / vết nám chỉnh trong scenes/fx/cherry_bomb_fx.tscn.
+const BOMB_SCENE := preload("res://scenes/fx/cherry_bomb_fx.tscn")
+
+
+static func bomb(parent: Node, pos: Vector3, radius := 1.6,
+		inner := Color(1.0, 0.85, 0.45), outer := Color(1.0, 0.3, 0.08)) -> void:
+	explosion(parent, pos, radius, inner, outer)
+	if not parent.is_inside_tree():
+		return
+	var fx: CherryBombFX = BOMB_SCENE.instantiate()
+	fx.radius = radius
+	parent.add_child(fx)
+	fx.global_position = Vector3(pos.x, 0.0, pos.z)
+	debris(parent, pos, int(clampf(radius * 3.0, 4.0, 10.0)), radius)
+
+
 ## Hạt bắn tung toé (one-shot). smoke = hạt to, chậm, bay lên.
 static var _spark_cache := {}
 

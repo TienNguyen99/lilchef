@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/fx/cherry_bomb_fx.gd" id="1_fx"]
+[ext_resource type="Shader" path="res://shaders/smoke_puff.gdshader" id="2_smoke"]
+[ext_resource type="Shader" path="res://shaders/scorch.gdshader" id="3_scorch"]
+
+[sub_resource type="Gradient" id="Gradient_smoke"]
+offsets = PackedFloat32Array(0, 0.12, 0.45, 1)
+colors = PackedColorArray(0.3, 0.18, 0.1, 1, 0.13, 0.115, 0.105, 0.95, 0.15, 0.14, 0.135, 0.75, 0.17, 0.17, 0.17, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_smoke"]
+gradient = SubResource("Gradient_smoke")
+
+[sub_resource type="Curve" id="Curve_grow"]
+_data = [Vector2(0, 0.35), 0.0, 3.0, 0, 0, Vector2(0.3, 0.8), 0.9, 0.9, 0, 0, Vector2(1, 1), 0.2, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_grow"]
+curve = SubResource("Curve_grow")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_smoke"]
+emission_shape = 1
+emission_sphere_radius = 0.45
+direction = Vector3(0, 1, 0)
+spread = 35.0
+initial_velocity_min = 1.5
+initial_velocity_max = 4.0
+gravity = Vector3(0, 1.4, 0)
+damping_min = 1.2
+damping_max = 2.0
+angle_min = -180.0
+angle_max = 180.0
+scale_min = 0.9
+scale_max = 1.6
+scale_curve = SubResource("CurveTexture_grow")
+color_ramp = SubResource("GradientTexture1D_smoke")
+hue_variation_min = -0.02
+hue_variation_max = 0.02
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_puff"]
+render_priority = 0
+shader = ExtResource("2_smoke")
+
+[sub_resource type="QuadMesh" id="QuadMesh_puff"]
+material = SubResource("ShaderMaterial_puff")
+size = Vector2(1.4, 1.4)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_char"]
+render_priority = 0
+shader = ExtResource("3_scorch")
+shader_parameter/soot = 1.0
+shader_parameter/soot_reach = 0.95
+shader_parameter/rubble = 0.5
+shader_parameter/crack_width = 0.02
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_char"]
+size = Vector2(2, 2)
+
+[node name="CherryBombFX" type="Node3D"]
+script = ExtResource("1_fx")
+
+[node name="Smoke" type="GPUParticles3D" parent="."]
+emitting = false
+amount = 30
+lifetime = 3.2
+one_shot = true
+explosiveness = 0.85
+randomness = 0.3
+visibility_aabb = AABB(-4, -1, -4, 8, 10, 8)
+process_material = SubResource("ParticleProcessMaterial_smoke")
+draw_pass_1 = SubResource("QuadMesh_puff")
+
+[node name="Char" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0)
+material_override = SubResource("ShaderMaterial_char")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_char")

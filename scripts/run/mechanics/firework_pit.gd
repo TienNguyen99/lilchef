@@ -61,7 +61,7 @@ func snuff() -> void:
 	_spark.visible = false
 	_fuse_mat.emission_enabled = false
 	_fuse_mat.albedo_color = fuse_dead_color
-	FX.explosion(get_parent(), global_position, 1.3, Color(1, 0.9, 0.6), Color(1, 0.5, 0.2))
+	FX.bomb(get_parent(), global_position, 1.3, Color(1, 0.9, 0.6), Color(1, 0.5, 0.2))
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(_seed, "scale", Vector3.ZERO, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 	tw.tween_property(_glow, "light_energy", 0.0, 0.3)

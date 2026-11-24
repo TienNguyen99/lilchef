@@ -746,8 +746,7 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 	var pb := Vector3(b.x, 0, b.y)
 	match kind:
 		&"boom":
-			FX.explosion(self, pa, 1.7)
-			_scar(pa, 1.2, Color(1.0, 0.5, 0.15), 3, 0.0)
+			FX.bomb(self, pa, 1.7)
 		&"zap":
 			FX.lightning(self, pa + Vector3.UP * 0.6, pb + Vector3.UP * 0.6, 0.2, 0.8)
 		&"blade":

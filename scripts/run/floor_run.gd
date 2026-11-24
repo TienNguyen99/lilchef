@@ -26,6 +26,8 @@ const ROOM_COUNT := 10
 ## Vùng săn hiện tại (đổi scene này để sang vùng khác)
 const REGION_SCENE := preload("res://scenes/run/regions/firework_grove.tscn")
 const GATE_SCENE := preload("res://scenes/run/props/room_gate.tscn")
+## Quả anh đào bom boss ném (chiêu Mưa Bom)
+const LOB_SCENE := preload("res://scenes/fx/lobbed_bomb.tscn")
 ## Cổng phía camera (nam) là hàng rào thấp để không che nhân vật
 const GATE_LOW_SCENE := preload("res://scenes/run/props/room_gate_low.tscn")
 const ICONS := {"firework": preload("res://assets/sprites/icon_blast_cherry.png"),
@@ -430,6 +432,7 @@ func _boss_cast() -> void:
 				var c := pts[k]
 				var dl := (0.9 + k * 0.18) * fast
 				_tele.rpc(FX.Tele.CIRCLE, c, Vector2(2.6, 2.6), Vector2.RIGHT, dl, 0.0, 0.0)
+				_lob.rpc(bp, c, dl)
 				_after(dl, func():
 					_boss_hit_circle(c, 1.3, 0.0)
 					_impact.rpc(c, 1.3, 1))
@@ -527,13 +530,26 @@ func _tele(shape: int, at: Vector2, size: Vector2, dir: Vector2, dur: float, inn
 			inner if inner > 0.0 else 0.45, half if half > 0.0 else 0.6)
 
 
+## Boss ném một quả anh đào bom bay vòng cung tới `to`, chạm đất sau `time` giây (mọi máy).
+@rpc("authority", "call_local", "reliable")
+func _lob(from: Vector2, to: Vector2, time: float) -> void:
+	var b: LobbedBomb = LOB_SCENE.instantiate()
+	hg.add_child(b)
+	b.launch(Vector3(from.x, 0, from.y), Vector3(to.x, 0, to.y), time)
+
+
 ## Đòn trúng đất: nổ + nứt + đất đá văng, rồi tan biến dần. kind: 0 dậm, 1 bom, 2 pháo, 3 lao.
 @rpc("authority", "call_local", "reliable")
 func _impact(at: Vector2, r: float, kind: int) -> void:
 	var p := Vector3(at.x, 0, at.y)
 	var glow: Color = [Color(1.0, 0.42, 0.1), Color(1.0, 0.3, 0.35), Color(1.0, 0.75, 0.25), Color(1.0, 0.5, 0.15)][kind]
-	FX.explosion(hg, p, r, Color(1.0, 0.9, 0.55), glow)
-	FX.ground_impact(hg, p, r, glow, 0.25 if kind == 1 else 0.55)
+	if kind == 1 or kind == 2:
+		# bom anh đào / pháo: nổ kiểu bom, khói bốc, đất nám
+		FX.bomb(hg, p, r, Color(1.0, 0.9, 0.55), glow)
+		GameState.shake(0.3)
+	else:
+		FX.explosion(hg, p, r, Color(1.0, 0.9, 0.55), glow)
+		FX.ground_impact(hg, p, r, glow, 0.55)
 	if kind == 0:
 		GameState.hitstop(0.07, 0.1)
 

@@ -72,7 +72,7 @@ func explode() -> void:
 	var p := global_position
 	die(false)
 	visible = false
-	FX.explosion(get_parent(), p, blast_radius)
+	FX.bomb(get_parent(), p, blast_radius)
 	GameState.shake(0.5)
 	if is_instance_valid(player) and player.global_position.distance_to(p) < blast_radius:
 		player.take_damage(blast_damage, p)

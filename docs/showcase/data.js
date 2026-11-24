@@ -14,8 +14,21 @@ window.LILCHEF = (() => {
     ["ladle", "Hotpot Ladle", "Muôi Lẩu", "🥄", "ingame", "Múc vũng nước dùng trên đất (tối đa 3). Đứng trong vũng: chạy nhanh x1.3, hồi máu.", ["simmer", "season"], "soaked", ["sliced", "tenderized"], { "Chuỗi Nấu đầu": "4 bước", "Vai trò": "khống chế, hỗ trợ" }, "Cây Lò Rèn: nhánh Pan (1 điểm, x2 nếu đã có Đèn Khò)"],
     ["sushi", "Sushi Blade", "Dao Sushi", "🍣", "ingame", "Chém theo nhịp 0.5 giây: bấm đúng nhịp = PERFECT x2.2 sát thương. Phím phụ Lướt Thái.", ["slice", "plate"], "marked", ["tenderized", "skewered"], { "Chuỗi Nấu đầu": "5 bước", "Vai trò": "diệt boss, kết liễu" }, "Cây Lò Rèn: nhánh Cleaver (1 điểm, x2 nếu đã có Xiên Nướng)"],
   ];
+  // Trường phái (chọn ở Cây Lò Rèn, 1 điểm; khi cầm = +1 món Khai Vị cùng vị cho cộng hưởng)
+  const STYLES_VI = {
+    cleaver: "Butcher 💥 (+20% nổ, +30% sát thương nổ) / Julienne ⚡ (+1 mục tiêu sét, +15% tầm chém)",
+    pan: "Iron Wall 🍄 (+12% chí mạng, +10% sát thương) / Wok Hei 🌶 (+8 đốt/giây)",
+    shaker: "Salt Storm 🍋 (làm chậm 25%) / Sugar Rush 🍯 (hồi 1 tim mỗi 60 kill, +10% tốc chạy)",
+    spear: "Kebab 🍄 (+15% chí mạng, +5% sát thương) / Torch Skewer 🌶 (+6 đốt, vệt lửa khi lướt)",
+    sushi: "Omakase 🍄 (+20% sát thương) / Flash Cut ⚡ (+1 mục tiêu sét, +40% sát thương sét)",
+    blowtorch: "Crème Brûlée 🍯 (chậm 20%, hồi tim mỗi 70 kill) / Inferno 💥 (+15% nổ, +5 đốt)",
+    ladle: "Bone Broth 🍯 (hồi tim mỗi 50 kill) / Acid Stock 🍋 (chậm 30%, +5% sát thương)",
+    pepper_mill: "Ghost Pepper 🌶 (+10 đốt) / Lemon Pepper 🍋 (chậm 20%, +10% tầm)",
+    whisk: "Meringue 🍯 (hồi tim mỗi 60 kill, +15% tầm) / Charged Whip ⚡ (+2 mục tiêu sét)",
+    rolling_pin: "Bowling 💥 (+20% nổ, +40% sát thương nổ) / Dough Wall 🍄 (+10% chí mạng, +15% sát thương)",
+  };
   for (const [id, name, vi, icon, status, desc, natives, leaves, triggers, stats, unlock] of weapons) {
-    add({ id, cat: "weapon", name, vi, icon, status, desc, tags: ["vũ khí", ...natives], stats: Object.assign({ "Mở khoá": unlock }, stats),
+    add({ id, cat: "weapon", name, vi, icon, status, desc, tags: ["vũ khí", ...natives], stats: Object.assign({ "Mở khoá": unlock, "Trường phái": STYLES_VI[id] }, stats),
       links: [...natives, leaves, ...triggers] });
   }
 
@@ -212,7 +225,7 @@ window.LILCHEF = (() => {
   ];
   for (const [id, name, vi, icon, desc, natives, leaves, triggers, unlock] of weapons2) {
     add({ id, cat: "weapon", name, vi, icon, status: "ingame", desc, tags: ["vũ khí", "mới", "giữ chuột", ...natives],
-      stats: { "Mở khoá": unlock, "Để lại": leaves, "Kích nổ": triggers.join(", ") }, links: [...natives, leaves, ...triggers] });
+      stats: { "Mở khoá": unlock, "Trường phái": STYLES_VI[id], "Để lại": leaves, "Kích nổ": triggers.join(", ") }, links: [...natives, leaves, ...triggers] });
   }
   const states2 = [
     ["flattened", "Flattened", "Cán Dẹt", "🥞", "rolling_pin", "Quái dẹt lép như bánh, bị đánh thì trượt đi như đĩa khúc côn cầu, va vào quái khác."],

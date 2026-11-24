@@ -28,6 +28,15 @@ var order: Array[String] = []
 var rerolls := 3
 var _pity := 0
 var stats: Dictionary = {}
+## Trường phái của dụng cụ đang cầm (GameState.STYLES): cộng chỉ số + 1 vị
+var style: Dictionary = {}
+
+
+func set_style(s: Dictionary) -> void:
+	if s == style:
+		return
+	style = s
+	recompute()
 
 
 func level_of(id: String) -> int:
@@ -48,6 +57,8 @@ func flavor_counts() -> Dictionary:
 		var d := DishDB.get_dish(id)
 		if d.course == "appetizer" and d.flavor != "":
 			out[d.flavor] = out.get(d.flavor, 0) + 1
+	if style.has("flavor"):
+		out[style.flavor] = out.get(style.flavor, 0) + 1
 	return out
 
 
@@ -154,6 +165,12 @@ func recompute() -> void:
 			stats[d.stat] = minf(stats.get(d.stat, 999.0), v)
 		else:
 			stats[d.stat] = stats.get(d.stat, 0.0) + v
+	for k in style.get("stats", {}):
+		var v := float(style.stats[k])
+		if k in ["fire_ring_cd", "storm_cd", "heal_every"]:
+			stats[k] = minf(stats.get(k, 999.0), v)
+		else:
+			stats[k] = stats.get(k, 0.0) + v
 	for f in SYNERGY_STATS:
 		var tier := synergy_tier(f)
 		for t in tier:

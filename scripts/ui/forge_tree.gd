@@ -20,6 +20,11 @@ const TECH: Dictionary = ChainCook.TECH
 
 var _cells := {}          # id -> ForgeCell
 var _hovered := ""
+var _hover_style := -1    # ô trường phái đang rê (-1 = không)
+var _selected := "cleaver"   # dụng cụ đang xem trường phái
+@onready var _style_title: Label = %StyleTitle
+@onready var _style_cells: Array[ForgeCell] = [%Style0, %Style1]
+@onready var _style_texts: Array[RichTextLabel] = [%StyleText0, %StyleText1]
 
 
 func _ready() -> void:
@@ -29,6 +34,12 @@ func _ready() -> void:
 		c.focus_entered.connect(_on_hover.bind(c.weapon_id))
 		c.mouse_exited.connect(_on_unhover.bind(c.weapon_id))
 		c.pressed.connect(_on_press.bind(c.weapon_id))
+	for i in 2:
+		var sc := _style_cells[i]
+		sc.mouse_entered.connect(_on_style_hover.bind(i))
+		sc.focus_entered.connect(_on_style_hover.bind(i))
+		sc.mouse_exited.connect(_on_style_unhover.bind(i))
+		sc.pressed.connect(_on_style_press.bind(i))
 	_lines.draw.connect(_draw_lines)
 	%Close.pressed.connect(close)
 	_tip.visible = false
@@ -58,12 +69,100 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func refresh() -> void:
 	for id in _cells:
-		_cells[id].state = _state_of(id)
+		var c: ForgeCell = _cells[id]
+		c.state = _state_of(id)
+		c.selected = id == _selected
+		var sty := GameState.active_style(id)
+		c.badge = DishDB.FLAVORS[sty.flavor].color if not sty.is_empty() else Color(0, 0, 0, 0)
+	_refresh_styles()
 	_points.text = "Forge points: %d   (Forge Lv%d · +1 point per level)" % [
 		GameState.forge_points(), GameState.building_level("forge")]
 	_lines.queue_redraw()
 	if _hovered != "":
 		_show_tip(_hovered)
+	elif _hover_style >= 0:
+		_show_style_tip(_hover_style)
+
+
+# ---------------------------------------------------------------- trường phái
+func _refresh_styles() -> void:
+	var owned := GameState.has_weapon(_selected)
+	_style_title.text = "%s styles%s" % [Player.WEAPON_INFO[_selected].name,
+			"" if owned else "  (forge it first)"]
+	var cur := GameState.style_of(_selected)
+	for i in 2:
+		var s: Dictionary = GameState.STYLES[_selected][i]
+		var f: Dictionary = DishDB.FLAVORS[s.flavor]
+		var sc := _style_cells[i]
+		sc.weapon_id = _selected
+		sc.style_idx = i
+		sc.accent = f.color
+		if not owned:
+			sc.state = ForgeCell.State.LOCKED
+		elif cur == i:
+			sc.state = ForgeCell.State.OWNED
+		elif GameState.can_choose_style(_selected, i):
+			sc.state = ForgeCell.State.AVAILABLE
+		else:
+			sc.state = ForgeCell.State.BLOCKED
+		_style_texts[i].text = "[b][color=#%s]%s[/color][/b]  [color=#%s]%s[/color]%s
+[font_size=13]%s[/font_size]" % [
+			f.color.to_html(false), s.name, f.color.lerp(Color.WHITE, 0.4).to_html(false), f.name,
+			"  [color=#ffffff]✓ active[/color]" if cur == i else "", s.desc]
+
+
+func _on_style_hover(i: int) -> void:
+	_hover_style = i
+	_show_style_tip(i)
+
+
+func _on_style_unhover(i: int) -> void:
+	if _hover_style == i:
+		_hover_style = -1
+		_tip.visible = false
+
+
+func _on_style_press(i: int) -> void:
+	var sc := _style_cells[i]
+	if GameState.choose_style(_selected, i):
+		sc.scale = Vector2.ONE * 1.35
+		create_tween().tween_property(sc, "scale", Vector2.ONE * 1.08, 0.25).set_trans(Tween.TRANS_BACK)
+		GameState.say("%s: %s style" % [Player.WEAPON_INFO[_selected].name, GameState.STYLES[_selected][i].name],
+				DishDB.FLAVORS[GameState.STYLES[_selected][i].flavor].color)
+		forged.emit(_selected)
+		refresh()
+	elif GameState.style_of(_selected) != i:
+		var x := sc.position.x
+		var tw := create_tween()
+		for d in [6.0, -6.0, 3.0, 0.0]:
+			tw.tween_property(sc, "position:x", x + d, 0.04)
+
+
+func _show_style_tip(i: int) -> void:
+	var s: Dictionary = GameState.STYLES[_selected][i]
+	var f: Dictionary = DishDB.FLAVORS[s.flavor]
+	var t := "[b][color=#%s]%s[/color][/b]   %s flavor" % [f.color.to_html(false), s.name, f.name]
+	t += "
+" + s.desc
+	t += "
+[color=#bbaa88]While held, counts as 1 %s appetizer toward flavor synergy.[/color]" % f.name
+	var cur := GameState.style_of(_selected)
+	if not GameState.has_weapon(_selected):
+		t += "
+[color=#ff8866]Forge %s first[/color]" % Player.WEAPON_INFO[_selected].name
+	elif cur == i:
+		t += "
+[color=#ffffff]Active[/color]"
+	elif cur >= 0:
+		t += "
+[color=#ffd24d]Click to switch (free)[/color]"
+	elif GameState.forge_points() >= 1:
+		t += "
+[color=#ffd24d]Click to learn: 1 forge point[/color]"
+	else:
+		t += "
+[color=#ff8866]Needs 1 forge point — upgrade the Forge[/color]"
+	_place_tip(t, _style_cells[i])
 
 
 func _state_of(id: String) -> int:
@@ -142,7 +241,9 @@ func _on_unhover(id: String) -> void:
 
 
 func _on_press(id: String) -> void:
+	_selected = id
 	if GameState.has_weapon(id) or not GameState.WEAPON_TREE.has(id):
+		refresh()
 		return
 	if GameState.forge(id):
 		var c: ForgeCell = _cells[id]
@@ -153,6 +254,7 @@ func _on_press(id: String) -> void:
 		refresh()
 	else:
 		var c: ForgeCell = _cells[id]
+		refresh()
 		var x := c.position.x
 		var tw := create_tween()
 		for d in [6.0, -6.0, 3.0, 0.0]:
@@ -190,10 +292,20 @@ func _show_tip(id: String) -> void:
 				t += "\n[color=#ffd24d]Click to forge[/color]"
 			else:
 				t += "\n[color=#ff8866]Not enough forge points — upgrade the Forge[/color]"
+	var sty := GameState.active_style(id)
+	if not sty.is_empty():
+		t += "
+Style: [color=#%s]%s[/color]" % [DishDB.FLAVORS[sty.flavor].color.to_html(false), sty.name]
+	elif GameState.has_weapon(id):
+		t += "
+[color=#bbaa88]Click to pick a style[/color]"
+	_place_tip(t, _cells[id])
+
+
+func _place_tip(t: String, c: Control) -> void:
 	_tip_text.text = t
 	_tip.visible = true
 	# đặt bảng cạnh ô
-	var c: ForgeCell = _cells[id]
 	_tip.reset_size()
 	var p := c.global_position + Vector2(c.size.x + 14, -6)
 	var vp := get_viewport_rect().size

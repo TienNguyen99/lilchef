@@ -52,8 +52,62 @@ const WEAPON_TREE := {
 	"rolling_pin": {"requires": [["spear", "sushi"], ["blowtorch", "ladle"]], "sibling": "",
 		"branch": "Fusion", "cost": 2},
 }
+## Trường phái của từng dụng cụ (chọn ở Cây Lò Rèn, tốn 1 điểm rèn, đổi lại miễn phí).
+## Khi đang cầm dụng cụ: cộng chỉ số + tính như 1 món Khai Vị mang vị đó (góp vào cộng hưởng vị).
+const STYLES := {
+	"cleaver": [
+		{"name": "Butcher", "flavor": "boom", "desc": "Heavy chops: +20% blast chance, +30% blast damage",
+			"stats": {"boom_chance": 20, "boom_power": 30}},
+		{"name": "Julienne", "flavor": "shock", "desc": "Wide cuts: hits zap +1 enemy, +15% slash radius",
+			"stats": {"shock_chain": 1, "radius": 15}}],
+	"pan": [
+		{"name": "Iron Wall", "flavor": "umami", "desc": "+12% crit, +10% damage",
+			"stats": {"crit": 12, "power": 10}},
+		{"name": "Wok Hei", "flavor": "spicy", "desc": "Hits ignite for +8 dmg/s",
+			"stats": {"burn_dps": 8}}],
+	"shaker": [
+		{"name": "Salt Storm", "flavor": "sour", "desc": "Hits slow enemies by 25%",
+			"stats": {"slow_on_hit": 25}},
+		{"name": "Sugar Rush", "flavor": "sweet", "desc": "Heal 1 heart every 60 kills, +10% move speed",
+			"stats": {"heal_every": 60, "speed": 10}}],
+	"spear": [
+		{"name": "Kebab", "flavor": "umami", "desc": "+15% crit, +5% damage",
+			"stats": {"crit": 15, "power": 5}},
+		{"name": "Torch Skewer", "flavor": "spicy", "desc": "+6 burn dmg/s, dodging leaves fire (10 dmg)",
+			"stats": {"burn_dps": 6, "fire_trail": 10}}],
+	"sushi": [
+		{"name": "Omakase", "flavor": "umami", "desc": "+20% damage",
+			"stats": {"power": 20}},
+		{"name": "Flash Cut", "flavor": "shock", "desc": "Hits zap +1 enemy, +40% lightning damage",
+			"stats": {"shock_chain": 1, "shock_power": 40}}],
+	"blowtorch": [
+		{"name": "Crème Brûlée", "flavor": "sweet", "desc": "Hits slow 20%, heal 1 heart every 70 kills",
+			"stats": {"slow_on_hit": 20, "heal_every": 70}},
+		{"name": "Inferno", "flavor": "boom", "desc": "+15% blast chance, +5 burn dmg/s",
+			"stats": {"boom_chance": 15, "burn_dps": 5}}],
+	"ladle": [
+		{"name": "Bone Broth", "flavor": "sweet", "desc": "Heal 1 heart every 50 kills",
+			"stats": {"heal_every": 50}},
+		{"name": "Acid Stock", "flavor": "sour", "desc": "Hits slow 30%, +5% damage",
+			"stats": {"slow_on_hit": 30, "power": 5}}],
+	"pepper_mill": [
+		{"name": "Ghost Pepper", "flavor": "spicy", "desc": "Hits ignite for +10 dmg/s",
+			"stats": {"burn_dps": 10}},
+		{"name": "Lemon Pepper", "flavor": "sour", "desc": "Hits slow 20%, +10% radius",
+			"stats": {"slow_on_hit": 20, "radius": 10}}],
+	"whisk": [
+		{"name": "Meringue", "flavor": "sweet", "desc": "Heal 1 heart every 60 kills, +15% radius",
+			"stats": {"heal_every": 60, "radius": 15}}, 
+		{"name": "Charged Whip", "flavor": "shock", "desc": "Hits zap +2 enemies",
+			"stats": {"shock_chain": 2}}],
+	"rolling_pin": [
+		{"name": "Bowling", "flavor": "boom", "desc": "+20% blast chance, +40% blast damage",
+			"stats": {"boom_chance": 20, "boom_power": 40}},
+		{"name": "Dough Wall", "flavor": "umami", "desc": "+10% crit, +15% damage",
+			"stats": {"crit": 10, "power": 15}}],
+}
 var meta := {"coins": 150, "buildings": {}, "loadout": ["cleaver", "pan"], "runs": 0, "best_rooms": 0,
-		"forged": []}
+		"forged": [], "styles": {}}
 ## Đang trong một lượt thám hiểm (tầng nhiều phòng)
 var run_active := false
 var run_coins := 0
@@ -266,7 +320,36 @@ func forge_points() -> int:
 	var spent := 0
 	for w in meta.forged:
 		spent += int(meta.get("forge_paid", {}).get(w, 1))
+	spent += meta.get("styles", {}).size()     # mỗi dụng cụ đã chọn trường phái: 1 điểm
 	return building_level("forge") - spent
+
+
+## -1 = chưa chọn
+func style_of(w: String) -> int:
+	return int(meta.get("styles", {}).get(w, -1))
+
+
+## Chọn lần đầu tốn 1 điểm, đổi sang trường phái kia miễn phí
+func can_choose_style(w: String, i: int) -> bool:
+	if not has_weapon(w) or style_of(w) == i:
+		return false
+	return style_of(w) >= 0 or forge_points() >= 1
+
+
+func choose_style(w: String, i: int) -> bool:
+	if not can_choose_style(w, i):
+		return false
+	var st: Dictionary = meta.get("styles", {})
+	st[w] = i
+	meta.styles = st
+	save_meta()
+	return true
+
+
+## Trường phái của dụng cụ đang cầm ({} = chưa chọn)
+func active_style(w: String) -> Dictionary:
+	var i := style_of(w)
+	return STYLES[w][i] if i >= 0 and STYLES.has(w) else {}
 
 
 ## Giá mở: nhánh anh em đã mở rồi thì x2

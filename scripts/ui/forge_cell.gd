@@ -19,6 +19,22 @@ const COL := {
 	State.BLOCKED: Color(0.75, 0.45, 0.35),
 }
 
+## >= 0: ô trường phái (thứ tự trong GameState.STYLES[weapon_id]); accent = màu vị
+@export var style_idx := -1
+var accent := Color(0, 0, 0, 0):
+	set(v):
+		accent = v
+		queue_redraw()
+## chấm màu vị ở góc ô dụng cụ (trường phái đã chọn); a = 0 là không có
+var badge := Color(0, 0, 0, 0):
+	set(v):
+		badge = v
+		queue_redraw()
+var selected := false:
+	set(v):
+		selected = v
+		queue_redraw()
+
 var state := State.LOCKED:
 	set(v):
 		state = v
@@ -67,12 +83,16 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var c: Color = COL[state]
+	if accent.a > 0.0 and state in [State.OWNED, State.AVAILABLE]:
+		c = accent if state == State.OWNED else accent.lerp(Color(0.6, 0.6, 0.6), 0.35)
 	var r := Rect2(Vector2.ZERO, size)
 	var lift := sin(_bob) * 2.0 if state == State.AVAILABLE else 0.0
 	r.position.y += lift
 	# nền ô vuông
 	var bg := Color(0.09, 0.07, 0.1, 0.95).lerp(Color(0.2, 0.15, 0.12, 0.98), _hover)
 	draw_rect(r, bg)
+	if selected:
+		draw_rect(r.grow(7.0), Color(1, 0.82, 0.3, 0.9), false, 2.0)
 	# viền + phát sáng
 	var glow := maxf(_hover, _glow)
 	if glow > 0.0:
@@ -89,7 +109,13 @@ func _draw() -> void:
 		var isz := r.size * 0.62
 		var ir := Rect2(r.position + (r.size - isz) * 0.5, isz)
 		var mod := Color.WHITE if state == State.OWNED else (c if state == State.AVAILABLE else Color(0.4, 0.4, 0.45))
+		if accent.a > 0.0 and state == State.OWNED:
+			mod = accent
 		draw_texture_rect(_icon, ir, false, mod)
+	if badge.a > 0.0:
+		var br := Rect2(r.position + Vector2(6, 6), Vector2(14, 14))
+		draw_rect(br, badge)
+		draw_rect(br, Color(0.05, 0.03, 0.06), false, 2.0)
 	if state == State.LOCKED or state == State.BLOCKED:
 		_draw_lock(r.position + Vector2(r.size.x - k - 6, r.size.y - k - 6), c)
 

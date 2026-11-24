@@ -178,5 +178,7 @@ func _maybe_autotest() -> void:
 			await get_tree().create_timer(0.3).timeout
 	player.global_position = _rack.global_position + Vector3(0, 0, 1.1)
 	if "--forge-tree" in OS.get_cmdline_user_args():
+		GameState.meta.buildings["forge"] = 3
 		GameState.forge("spear")
+		GameState.choose_style("cleaver", 0)
 		open_forge_tree()

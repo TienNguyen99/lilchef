@@ -246,8 +246,8 @@ func _spawn_player(id: int) -> Node:
 
 func _on_player_added(node: Node) -> void:
 	if node.name == str(multiplayer.get_unique_id()):
-		node.connect(&"weapon_changed", func(): chain.changed.emit())
-		node.ready.connect(func(): chain.changed.emit(), CONNECT_ONE_SHOT)
+		node.connect(&"weapon_changed", func(): chain.changed.emit(); _apply_style(node))
+		node.ready.connect(func(): chain.changed.emit(); _apply_style(node), CONNECT_ONE_SHOT)
 		cam_rig.call(&"set_target", node)
 
 
@@ -983,6 +983,14 @@ func _on_dish_picked(dish: Dictionary, plate: int) -> void:
 	GameState.say("%s %s (%s)" % [dish.icon, dish.name, DishDB.LEVEL_NAMES[build.level_of(dish.id)]], pl.color)
 
 
+## Trường phái của dụng cụ đang cầm vào build (chỉ máy của người chơi đó)
+func _apply_style(p: Node) -> void:
+	var ws = p.get(&"weapons")
+	if ws == null or ws.is_empty():
+		return
+	build.set_style(GameState.active_style(ws[p.get(&"weapon_idx")]))
+
+
 func _on_build_changed() -> void:
 	GameState.max_hp = 8 + int(build.stat("max_hp"))
 	GameState.hp_changed.emit(GameState.hp, GameState.max_hp)
@@ -1449,6 +1457,12 @@ func _update_weapon_hud() -> void:
 			"pepper_mill": "Pepper cloud"}.get(main, "")
 	_weapon_label.text = "%s %s  ⇄ [lb]Q] %s\n%s[lb]1-0] change tool" % [Icons.bb(Icons.weapon(main), 34), info[main].name,
 			Icons.bb(Icons.weapon(sub), 24), ("[lb]Shift] " + alt + " · ") if alt != "" else ""]
+	var sty := GameState.active_style(main)
+	if not sty.is_empty():
+		var fc: Color = DishDB.FLAVORS[sty.flavor].color
+		_weapon_label.text += "
+[color=#%s]%s style · %s[/color]" % [fc.to_html(false), sty.name,
+				DishDB.FLAVORS[sty.flavor].name]
 	if main == "cleaver":
 		_heat_bar.visible = lp.chop_hold > 0.05 or lp.chop_count > 0
 		_heat_bar.value = (lp.anim_speed - 1.0) * 100.0

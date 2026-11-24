@@ -154,6 +154,21 @@ func _rebuild() -> void:
 		vv.alignment = BoxContainer.ALIGNMENT_CENTER
 		cell.add_child(vv)
 		vv.add_child(_label(t.icon, 26))
+		var perf_t := ""
+		var native_t := false
+		if performer_for.is_valid():
+			perf_t = performer_for.call(s.tech)
+			native_t = s.tech in natives.get(perf_t, [])
+		var si := i
+		var sd := s
+		var pf := perf_t
+		var nt := native_t
+		RichTip.attach(cell, func(): return Tips.chain_step_tip(si, sd, pf, nt, chain.steps.size()))
+		if i == 1 and "--tip-test=chain" in OS.get_cmdline_user_args():
+			get_tree().create_timer(4.0).timeout.connect(func():
+				if is_instance_valid(cell):
+					RichTip.get_inst().pin = cell.global_position + Vector2(0, -330)
+					RichTip.get_inst().show_tip(cell, Tips.chain_step_tip(si, sd, pf, nt, chain.steps.size())))
 		var fl: String = DishDB.FLAVORS[s.flavor].icon if s.flavor != "" else "·"
 		vv.add_child(_label("%s %s" % [t.name, fl], 11, _cat_color(t.cat)))
 		if performer_for.is_valid():

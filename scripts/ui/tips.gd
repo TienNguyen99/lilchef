@@ -147,3 +147,70 @@ static func dish_tip(build: RunBuild, id: String) -> Dictionary:
 		lines.append("[color=#8a8070]Next: %s[/color]" % colorize(d.desc % int(roundf(float(d.lv[e.level + 1]) *
 				(1.0 / sqrt(e.mult) if d.stat in ["fire_ring_cd", "storm_cd", "heal_every"] else e.mult)))))
 	return {"title": "%s %s" % [d.icon, d.name], "rarity": r, "body": "\n".join(lines)}
+
+
+## Hiệu ứng thêm khi một bước nấu mang vị (khớp _tech_hit trong horde_test)
+const FLAVOR_STEP := {
+	"boom": "+35% blast chance on kills",
+	"shock": "Zaps 2 extra enemies with lightning",
+	"spicy": "Ignites enemies, +10 burn dmg/s",
+	"sour": "Slows enemies by 40%",
+	"umami": "+30% damage",
+	"sweet": "Counts toward Sweet dish combos",
+}
+## Luật của từng nhóm kỹ thuật (khớp ChainCook.next_step)
+const CAT_RULE := {
+	"prep": "Prep first: the next Cook step deals x1.5",
+	"cook": "Cook after Prep for x1.5, without Prep only x0.7",
+	"season": "Season after Cook doubles all flavors so far, too early x0.7",
+	"plate": "Plate last to serve the dish, anywhere else x0.7",
+}
+const CAT_COLOR := {"prep": Color(0.6, 0.85, 1.0), "cook": Color(1.0, 0.55, 0.3),
+	"season": Color(0.9, 0.9, 0.5), "plate": Color(1.0, 0.82, 0.3)}
+
+
+static func _build() -> RunBuild:
+	var hg := (Engine.get_main_loop() as SceneTree).get_first_node_in_group(&"horde_game")
+	return hg.get(&"build") if hg else null
+
+
+## Tooltip một bước Chuỗi Nấu. perf = dụng cụ sẽ ra tay, native = đòn sở trường của nó.
+static func chain_step_tip(i: int, step: Dictionary, perf: String, native: bool, total: int) -> Dictionary:
+	var t: Dictionary = ChainCook.TECH[step.tech]
+	var b := _build()
+	var pw := b.stat("power") if b else 0.0
+	var dmg: float = BASE_HIT * t.dmg * (1.0 + pw / 100.0) * (1.25 if native else 1.0)
+	var cc: Color = CAT_COLOR[t.cat]
+	var lines: Array[String] = []
+	lines.append("[color=#%s]Step %d/%d · %s[/color]" % [hex(cc), i + 1, total, ChainCook.CAT_NAMES[t.cat]])
+	lines.append("[color=#c8bfb0][i]%s[/i][/color]" % t.desc)
+	lines.append("")
+	lines.append("Base hit  [b][color=#ffffff]%d[/color][/b] dmg%s" % [roundi(dmg),
+			"  [color=#ffd27a](native ★ +25%)[/color]" if native else ""])
+	if perf != "":
+		lines.append("Performed by [color=#ffffff]%s[/color]" % Player.WEAPON_INFO[perf].name)
+	lines.append(colorize(CAT_RULE[t.cat]))
+	if step.flavor != "":
+		var f: Dictionary = DishDB.FLAVORS[step.flavor]
+		lines.append("")
+		lines.append("[b][color=#%s]%s %s ingredient[/color][/b]" % [hex(f.color), f.icon, f.name])
+		lines.append(colorize(FLAVOR_STEP.get(step.flavor, "")))
+	lines.append("")
+	lines.append("[color=#8a8070]Tab: edit chain · each step must land within the gap timer[/color]")
+	return {"title": "%s %s" % [t.icon, t.name], "rarity": 1 if native else 0, "body": "\n".join(lines)}
+
+
+## Tooltip nguyên liệu trong túi: phẩm chất theo độ nguy hiểm khi sơ chế
+static func ingredient_tip(data: IngredientData, count: int) -> Dictionary:
+	var r := clampi(data.danger_level - 2, 0, 3)
+	var lines: Array[String] = []
+	lines.append("[color=#%s]%s ingredient · Danger %s[/color]" % [hex(rarity_color(r)), RARITY[r].name,
+			"[color=#ff6a4a]%s[/color][color=#444444]%s[/color]" % ["●".repeat(data.danger_level), "●".repeat(5 - data.danger_level)]])
+	lines.append("[color=#c8bfb0][i]%s[/i][/color]" % data.description)
+	lines.append("")
+	lines.append(colorize("Prep: %s, %d hit%s needed" % [data.prep_name, data.prep_hits, "s" if data.prep_hits > 1 else ""]))
+	if data.prep_hint != "":
+		lines.append("[color=#bbaa88]%s[/color]" % data.prep_hint)
+	lines.append(colorize("Failing the prep: %s" % String(data.fail_effect).replace("_", " ")))
+	lines.append("You carry [b][color=#ffffff]%d[/color][/b]" % count)
+	return {"title": data.display_name, "icon": data.icon, "rarity": r, "body": "\n".join(lines)}

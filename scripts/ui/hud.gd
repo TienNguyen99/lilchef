@@ -147,6 +147,14 @@ func _refresh_inventory() -> void:
 		t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		h.add_child(t)
 		h.add_child(_label("x%d" % GameState.count(id), 22))
+		RichTip.attach(h, func(): return Tips.ingredient_tip(data, GameState.count(data.id)))
+		if id == GameState.ingredients.keys()[0] and "--tip-test=inv" in OS.get_cmdline_user_args():
+			var hw := weakref(h)
+			get_tree().create_timer(4.5).timeout.connect(func():
+				var hn: Control = hw.get_ref()
+				if hn:
+					RichTip.get_inst().pin = hn.global_position + Vector2(0, -300)
+					RichTip.get_inst().show_tip(hn, Tips.ingredient_tip(data, GameState.count(data.id))))
 		_inv_box.add_child(h)
 
 

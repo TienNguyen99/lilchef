@@ -12,12 +12,12 @@ extends Node
 ## - scenes/run/layouts/*.tscn: cột đá giữa sân · scenes/run/props/: cổng gỗ, cây nguyên liệu, sạp cháy
 
 const ROOM_INFO := {
-	"start": {"name": "Trailhead", "icon": "🚩", "color": Color(0.85, 0.85, 0.8)},
-	"hunt": {"name": "Hunting Meadow", "icon": "⚔", "color": Color(1.0, 0.6, 0.4)},
-	"elite": {"name": "Elite Nest", "icon": "💀", "color": Color(0.85, 0.5, 1.0)},
-	"camp": {"name": "Campfire", "icon": "🔥", "color": Color(1.0, 0.8, 0.35)},
-	"pantry": {"name": "Hidden Grove", "icon": "🎁", "color": Color(0.5, 1.0, 0.6)},
-	"boss": {"name": "Boss Clearing", "icon": "👑", "color": Color(1.0, 0.3, 0.25)},
+	"start": {"name": "Trailhead", "color": Color(0.85, 0.85, 0.8)},
+	"hunt": {"name": "Hunting Meadow", "color": Color(1.0, 0.6, 0.4)},
+	"elite": {"name": "Elite Nest", "color": Color(0.85, 0.5, 1.0)},
+	"camp": {"name": "Campfire", "color": Color(1.0, 0.8, 0.35)},
+	"pantry": {"name": "Hidden Grove", "color": Color(0.5, 1.0, 0.6)},
+	"boss": {"name": "Boss Clearing", "color": Color(1.0, 0.3, 0.25)},
 }
 ## Bắc, Đông, Nam, Tây (trên bản đồ: y âm = Bắc = phía xa camera)
 const DIRS := [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
@@ -73,7 +73,7 @@ var _doors: Array = [null, null, null, null]
 var _ui: CanvasLayer
 var _minimap: Control
 var _banner: Label
-var _room_label: Label
+var _room_label: RichTextLabel
 var _coin_label: Label
 var _fade: ColorRect
 var _boss_bar: ProgressBar
@@ -225,14 +225,14 @@ func _enter_room(map: Array, idx: int, from_dir: int) -> void:
 		lp.global_position = at
 		lp.set(&"net_pos", at)
 		lp.set(&"velocity", Vector3.ZERO)
-	_room_label.text = "%s  %s" % [info.icon, info.name]
+	_room_label.text = "[right]%s  %s[/right]" % [Icons.bb(Icons.room(t), 24), info.name]
 	if "--perf-log" in OS.get_cmdline_user_args():
 		print("ROOM enter ", idx, " ", t, " cleared=", rooms[idx].cleared)
 	_minimap.queue_redraw()
 	if multiplayer.is_server():
 		_start_room(idx)
 	await _fade_to(0.0, 0.3)
-	_show_banner(info.icon + "  " + info.name, info.color)
+	_show_banner(info.name, info.color)
 
 
 ## Đặt bố cục giữa sân + màu nắng theo loại khu; dựng cổng.
@@ -617,7 +617,7 @@ func _make_door(dir: int, t: String) -> RoomGate:
 	door.position = Vector3(dp.x, 0, dp.y)
 	# trục -Z của cổng luôn hướng ra ngoài khu (cánh cổng bật ra phía đó)
 	door.rotation.y = [0.0, -PI * 0.5, PI, PI * 0.5][dir]
-	door.setup(info.icon, info.name, info.color)
+	door.setup(Icons.room(t), info.name, info.color)
 	return door
 
 
@@ -757,12 +757,19 @@ func _build_ui() -> void:
 	_minimap.offset_bottom = 250
 	_minimap.draw.connect(_draw_map)
 	_ui.add_child(_minimap)
-	_room_label = _mk_label(18, Color(1, 0.9, 0.7))
+	_room_label = RichTextLabel.new()
+	_room_label.bbcode_enabled = true
+	_room_label.fit_content = true
+	_room_label.scroll_active = false
+	_room_label.add_theme_font_size_override(&"normal_font_size", 18)
+	_room_label.add_theme_color_override(&"default_color", Color(1, 0.9, 0.7))
+	_room_label.add_theme_color_override(&"font_outline_color", Color(0.05, 0.03, 0.06))
+	_room_label.add_theme_constant_override(&"outline_size", 8)
+	_ui.add_child(_room_label)
 	_room_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_room_label.offset_left = -330
 	_room_label.offset_top = 252
 	_room_label.offset_right = -20
-	_room_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_coin_label = _mk_label(20, Color(1, 0.85, 0.3))
 	_coin_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_coin_label.offset_left = -330
@@ -872,7 +879,9 @@ func _draw_map() -> void:
 		_minimap.draw_rect(box, col)
 		if i == cur:
 			_minimap.draw_rect(box.grow(2.0), Color.WHITE, false, 2.0)
-		_minimap.draw_string(font, rel + Vector2(-7, 6), info.icon, HORIZONTAL_ALIGNMENT_LEFT, -1, 14)
+		var ic := Icons.room(r.type)
+		if ic:
+			_minimap.draw_texture_rect(ic, box.grow(-2.0), false, Color(1, 1, 1, 1.0 if r.visited else 0.55))
 
 
 # =================================================================== CÂY NGUYÊN LIỆU

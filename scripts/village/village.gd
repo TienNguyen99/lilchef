@@ -92,7 +92,7 @@ func _build(b: VillageBuilding) -> void:
 	GameState.meta.buildings[b.id] = lv + 1
 	GameState.save_meta()
 	b.play_build_fx()
-	var msg := "%s %s reached Lv%d!" % [b.icon, b.display_name, lv + 1]
+	var msg := "%s reached Lv%d!" % [b.display_name, lv + 1]
 	if b.id == "forge":
 		var w: String = GameState.FORGE_UNLOCKS[mini(lv, GameState.FORGE_UNLOCKS.size() - 1)]
 		msg += "  New tool: " + _tool_text(w)
@@ -124,7 +124,7 @@ func _cycle_tool(slot: int) -> void:
 
 func _tool_text(w: String) -> String:
 	var info: Dictionary = Player.WEAPON_INFO[w]
-	return "%s %s" % [info.icon, info.name]
+	return info.name
 
 
 # =================================================================== UI
@@ -134,7 +134,7 @@ func _refresh_ui() -> void:
 	_info.text = "Expeditions: %d  ·  Best: %d rooms\nTools: %s  +  %s\nMax hearts: %d" % [
 		int(GameState.meta.runs), int(GameState.meta.best_rooms), _tool_text(lo[0]), _tool_text(lo[1]),
 		8 + GameState.building_level("kitchen")]
-	_rack.call(&"show_loadout", _tool_text(lo[0]), _tool_text(lo[1]))
+	_rack.call(&"show_loadout", lo[0], lo[1])
 
 
 func _refresh_prompt() -> void:
@@ -148,11 +148,11 @@ func _refresh_prompt() -> void:
 		var b: VillageBuilding = _near
 		var lv := b.level()
 		if lv >= b.max_level():
-			_prompt.text = "%s %s  Lv%d (max)  ·  %s" % [b.icon, b.display_name, lv, b.desc]
+			_prompt.text = "%s  Lv%d (max)  ·  %s" % [b.display_name, lv, b.desc]
 		else:
 			var cost := b.next_cost()
 			var can := int(GameState.meta.coins) >= cost
-			_prompt.text = "[E] %s %s %s — %d%s\n%s" % ["Build" if lv == 0 else "Upgrade", b.icon, b.display_name,
+			_prompt.text = "[E] %s %s — %d%s\n%s" % ["Build" if lv == 0 else "Upgrade", b.display_name,
 					cost, "" if can else "  (not enough)", b.desc]
 
 

@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/village/tool_rack.gd" id="1_53jd6"]
 [ext_resource type="Material" path="res://assets/materials/village/wood.tres" id="2_cts6m"]
 [ext_resource type="Script" path="res://scripts/world/interact_zone.gd" id="3_sp20f"]
+[ext_resource type="Texture2D" path="res://assets/icons/weapons/cleaver.svg" id="ic_main"]
+[ext_resource type="Texture2D" path="res://assets/icons/weapons/pan.svg" id="ic_sub"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_u8sgl"]
 size = Vector3(1.6, 0.1, 0.7)
@@ -52,10 +54,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 shape = SubResource("BoxShape3D_f3sdo")
 
 [node name="Label" type="Label3D" parent="." unique_id=390833450]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
 pixel_size = 0.01
 billboard = 1
-text = "🗡 Tool Rack"
+text = "Tool Rack"
 font_size = 36
 outline_size = 10
 
@@ -68,3 +70,15 @@ script = ExtResource("3_sp20f")
 [node name="Shape" type="CollisionShape3D" parent="InteractZone" unique_id=519335125]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("BoxShape3D_c1p38")
+
+[node name="MainIcon" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 1.95, 0)
+pixel_size = 0.0018
+billboard = 1
+texture = ExtResource("ic_main")
+
+[node name="SubIcon" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.95, 0)
+pixel_size = 0.0014
+billboard = 1
+texture = ExtResource("ic_sub")

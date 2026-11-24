@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/chef.png" id="3_0owmy"]
 [ext_resource type="Shader" path="res://shaders/sprite_fx.gdshader" id="4_qek5x"]
 [ext_resource type="Texture2D" path="res://assets/sprites/blob_shadow.png" id="5_5gtgg"]
+[ext_resource type="Texture2D" path="res://assets/icons/weapons/cleaver.svg" id="ic_cleaver"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_h17s1"]
 radius = 0.3
@@ -342,3 +343,9 @@ callback_mode_process = 0
 tree_root = SubResource("AnimationNodeStateMachine_jrbya")
 advance_expression_base_node = NodePath("..")
 anim_player = NodePath("../AnimationPlayer")
+
+[node name="WeaponIcon" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.75, 0.05)
+pixel_size = 0.0015
+billboard = 1
+texture = ExtResource("ic_cleaver")

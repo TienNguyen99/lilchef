@@ -60,7 +60,7 @@ const PUDDLE_SHADER := preload("res://shaders/puddle.gdshader")
 var _puddles: Array[Dictionary] = []     # chủ phòng: {id, pos, r, t, burning, tick}
 var _puddle_nodes: Dictionary = {}       # mọi máy: id -> MeshInstance3D
 var _puddle_id := 0
-var _weapon_label: Label
+var _weapon_label: RichTextLabel
 var _heat_bar: ProgressBar
 ## Xiên Nướng: chủ phòng giữ danh sách quái đang bị xâu của từng người chơi (peer -> Array id)
 var _skewers: Dictionary = {}
@@ -1415,8 +1415,13 @@ func _build_weapon_hud() -> void:
 	v.offset_left = 24
 	v.offset_bottom = -92
 	layer.add_child(v)
-	_weapon_label = Label.new()
-	_weapon_label.add_theme_font_size_override(&"font_size", 22)
+	_weapon_label = RichTextLabel.new()
+	_weapon_label.bbcode_enabled = true
+	_weapon_label.fit_content = true
+	_weapon_label.scroll_active = false
+	_weapon_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_weapon_label.custom_minimum_size.x = 560
+	_weapon_label.add_theme_font_size_override(&"normal_font_size", 22)
 	_weapon_label.add_theme_color_override(&"font_outline_color", Color(0.05, 0.03, 0.06))
 	_weapon_label.add_theme_constant_override(&"outline_size", 8)
 	v.add_child(_weapon_label)
@@ -1443,8 +1448,8 @@ func _update_weapon_hud() -> void:
 	var alt: String = {"pan": "Guard", "spear": "Throw skewer", "ladle": "Stir", "sushi": "Dash slice",
 			"rolling_pin": "Pin bowl", "whisk": "Whipped vortex", "blowtorch": "Flame sweep",
 			"pepper_mill": "Pepper cloud"}.get(main, "")
-	_weapon_label.text = "%s %s  ⇄ [Q] %s\n%s[1-0] change tool" % [info[main].icon, info[main].name, info[sub].icon,
-			("[Shift] " + alt + " · ") if alt != "" else ""]
+	_weapon_label.text = "%s %s  ⇄ [lb]Q] %s\n%s[lb]1-0] change tool" % [Icons.bb(Icons.weapon(main), 34), info[main].name,
+			Icons.bb(Icons.weapon(sub), 24), ("[lb]Shift] " + alt + " · ") if alt != "" else ""]
 	if main == "cleaver":
 		_heat_bar.visible = lp.chop_hold > 0.05 or lp.chop_count > 0
 		_heat_bar.value = (lp.anim_speed - 1.0) * 100.0
@@ -2078,7 +2083,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	lp.weapons = ws
 	lp.call(&"_update_weapon_label")
 	lp.emit_signal(&"weapon_changed")
-	GameState.say("%s %s" % [lp.WEAPON_INFO[w].icon, lp.WEAPON_INFO[w].name], Color(1, 0.9, 0.6))
+	GameState.say(lp.WEAPON_INFO[w].name, Color(1, 0.9, 0.6))
 
 
 # =================================================================== THÁM HIỂM

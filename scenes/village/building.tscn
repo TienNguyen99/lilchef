@@ -9,6 +9,7 @@
 [ext_resource type="Material" path="res://assets/materials/village/stone.tres" id="7_nff0m"]
 [ext_resource type="Texture2D" path="res://assets/sprites/soft_dot.png" id="8_mpyiq"]
 [ext_resource type="Script" path="res://scripts/world/interact_zone.gd" id="9_jcy4o"]
+[ext_resource type="Texture2D" path="res://assets/icons/buildings/kitchen.svg" id="ic_bld"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_al5o7"]
 size = Vector3(0.14, 0.7, 0.14)
@@ -281,3 +282,10 @@ script = ExtResource("9_jcy4o")
 [node name="Shape" type="CollisionShape3D" parent="InteractZone" unique_id=621068805]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("BoxShape3D_dqehk")
+
+[node name="Icon" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.35, 0)
+pixel_size = 0.0025
+billboard = 1
+modulate = Color(1, 0.92, 0.75, 1)
+texture = ExtResource("ic_bld")

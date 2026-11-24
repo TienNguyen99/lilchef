@@ -16,6 +16,7 @@ extends Node3D
 @onready var _veil: MeshInstance3D = $Veil
 @onready var _light: OmniLight3D = $Light
 @onready var _label: Label3D = $Label
+@onready var _icon: Sprite3D = $Icon
 var _veil_mat: StandardMaterial3D
 var _open_color := Color.WHITE
 
@@ -26,9 +27,11 @@ func _ready() -> void:
 	_veil.material_override = _veil_mat
 
 
-## Ghi tên + màu của khu phía sau cổng.
-func setup(icon: String, room_name: String, color: Color) -> void:
-	_label.text = "%s\n%s" % [icon, room_name]
+## Ghi icon + tên + màu của khu phía sau cổng.
+func setup(icon: Texture2D, room_name: String, color: Color) -> void:
+	_icon.texture = icon
+	_icon.modulate = color
+	_label.text = room_name
 	_label.modulate = color
 	_open_color = color
 
@@ -42,9 +45,9 @@ func set_open(open: bool, animate := false) -> void:
 		tw.tween_property(_hinge_l, "rotation:y", ang, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.tween_property(_hinge_r, "rotation:y", -ang, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.08)
 		tw.tween_property(_veil_mat, "albedo_color:a", 0.0, 0.4)
-		var ly := _label.position.y
-		tw.tween_property(_label, "position:y", ly + 0.35, 0.25).set_trans(Tween.TRANS_QUAD)
-		tw.chain().tween_property(_label, "position:y", ly, 0.3).set_trans(Tween.TRANS_BOUNCE)
+		var iy := _icon.position.y
+		tw.tween_property(_icon, "position:y", iy + 0.35, 0.25).set_trans(Tween.TRANS_QUAD)
+		tw.chain().tween_property(_icon, "position:y", iy, 0.3).set_trans(Tween.TRANS_BOUNCE)
 		var root := get_parent()
 		FX.sparks(root, position + Vector3.UP * 0.2, Color(0.6, 0.5, 0.35), 18, 2.5, 0.7, true)
 		FX.sparks(root, position + Vector3.UP * 1.5, _open_color, 20, 3.0, 0.6)

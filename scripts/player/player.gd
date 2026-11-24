@@ -88,7 +88,10 @@ var shake_t := -1.0
 ## Chảo Gang: đang giơ chảo đỡ
 var guarding := false
 var _last_hit_time := -10.0
-var _weapon_label: Label3D
+@onready var _weapon_label: Sprite3D = $WeaponIcon
+## Vị trí + cỡ gốc của icon dụng cụ (lấy từ scene), code chỉ rung / phóng to quanh đó
+var _icon_pos := Vector3(0.4, 0.75, 0.05)
+var _icon_px := 0.0015
 ## Dao Phay "Nhịp Băm": giữ chuột thì băm nhanh dần; thả rồi bấm lại ngay = Băm Nát
 var chop_hold := 0.0
 var chop_count := 0
@@ -138,13 +141,9 @@ func _ready() -> void:
 	net_pos = global_position
 	slash_fx = SlashFX.new()
 	add_child(slash_fx)
-	_weapon_label = Label3D.new()
-	_weapon_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_weapon_label.font_size = 64
-	_weapon_label.pixel_size = 0.006
-	_weapon_label.outline_size = 10
-	_weapon_label.position = Vector3(0.4, 0.75, 0.05)
-	add_child(_weapon_label)
+	# icon dụng cụ trên đầu: node WeaponIcon trong player.tscn (kéo vị trí / Pixel Size trong editor)
+	_icon_pos = _weapon_label.position
+	_icon_px = _weapon_label.pixel_size
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--weapons="):
 			var parts := a.trim_prefix("--weapons=").split(",")
@@ -912,7 +911,7 @@ func _swap_weapon() -> void:
 
 func _update_weapon_label() -> void:
 	if _weapon_label:
-		_weapon_label.text = WEAPON_INFO[weapon()].icon
+		_weapon_label.texture = Icons.weapon(weapon())
 
 
 ## Hình ảnh: bình rung khi lắc, chảo đỏ dần theo nhiệt, giơ chảo khi đỡ.
@@ -920,7 +919,7 @@ func _update_weapon_visual(_delta: float) -> void:
 	if not _weapon_label:
 		return
 	var side := -1.0 if sprite.flip_h else 1.0
-	var base := Vector3(0.4 * side, 0.75, 0.05)
+	var base := Vector3(_icon_pos.x * side, _icon_pos.y, _icon_pos.z)
 	var w := weapon()
 	_tool_visuals(w)
 	_beat_ring.visible = w == "sushi" and is_local()
@@ -937,31 +936,31 @@ func _update_weapon_visual(_delta: float) -> void:
 		var t := Time.get_ticks_msec() / 1000.0
 		base += Vector3(sin(t * 55.0) * 0.06 * lv, cos(t * 47.0) * 0.05 * lv, 0)
 		_weapon_label.modulate = Color(1, 1, 1).lerp(Color(1.0, 0.6, 1.3), lv / 3.0)
-		_weapon_label.font_size = 64 + lv * 10
+		_weapon_label.pixel_size = _icon_px * (64 + lv * 10) / 64.0
 	elif w == "cleaver":
 		var sp := clampf(anim_speed - 1.0, 0.0, 1.0)
 		_weapon_label.modulate = Color(1, 1, 1).lerp(Color(1.8, 0.7, 0.6), sp)
-		_weapon_label.font_size = 64 + int(sp * 12.0)
+		_weapon_label.pixel_size = _icon_px * (64 + int(sp * 12.0)) / 64.0
 		var t2 := Time.get_ticks_msec() / 1000.0
 		base += Vector3(0, sin(t2 * 40.0) * 0.04 * sp, 0)
 	elif w == "blowtorch":
 		var hh := torch_heat / 100.0
 		_weapon_label.modulate = Color(0.6, 0.6, 0.6) if torch_over > 0.0 else Color(1, 1, 1).lerp(Color(2.0, 0.7, 0.3), hh)
-		_weapon_label.font_size = 64 + int(hh * 14.0)
+		_weapon_label.pixel_size = _icon_px * (64 + int(hh * 14.0)) / 64.0
 	elif w == "pepper_mill" and tool_hold >= 0.0:
 		var t3 := Time.get_ticks_msec() / 1000.0
 		base += Vector3(sin(t3 * 60.0) * 0.03 * mill_rpm, 0, 0)
 		_weapon_label.modulate = Color.WHITE
-		_weapon_label.font_size = 64
+		_weapon_label.pixel_size = _icon_px * (64) / 64.0
 	elif w == "pan":
 		var h := pan_heat / 100.0
 		_weapon_label.modulate = Color(1, 1, 1).lerp(Color(2.0, 0.6, 0.3), h)
-		_weapon_label.font_size = 80 if guarding else 64
+		_weapon_label.pixel_size = _icon_px * (80 if guarding else 64) / 64.0
 		if guarding:
-			base = Vector3(0.35 * side, 0.6, 0.3)
+			base = Vector3(_icon_pos.x * 0.88 * side, _icon_pos.y - 0.15, 0.3)
 	else:
 		_weapon_label.modulate = Color.WHITE
-		_weapon_label.font_size = 64
+		_weapon_label.pixel_size = _icon_px * (64) / 64.0
 	_weapon_label.position = base
 
 
@@ -1043,6 +1042,6 @@ func quick_throw(level: int, on_land: Callable) -> void:
 func _flash_auto_swap(performer: String) -> void:
 	if not _weapon_label:
 		return
-	_weapon_label.text = WEAPON_INFO[performer].icon
+	_weapon_label.texture = Icons.weapon(performer)
 	FX.sparks(_fx_root(), global_position + Vector3.UP * 0.9, Color(1, 1, 0.8), 6, 2.0, 0.25)
 	get_tree().create_timer(0.35).timeout.connect(_update_weapon_label)

@@ -7,8 +7,6 @@ var chain: ChainCook
 ## Hàm cho biết dụng cụ nào đánh một kỹ thuật (do scene cung cấp)
 var performer_for: Callable
 var natives: Dictionary = {}
-const WEAPON_ICONS := {"cleaver": "🔪", "pan": "🍳", "shaker": "🍸", "spear": "🍢", "ladle": "🥄", "sushi": "🍣",
-		"rolling_pin": "🥖", "whisk": "🥚", "blowtorch": "🔥", "pepper_mill": "🌶"}
 var _ribbon: HBoxContainer
 var _gap_bar: ProgressBar
 var _note: Label
@@ -161,8 +159,20 @@ func _rebuild() -> void:
 		if performer_for.is_valid():
 			var perf: String = performer_for.call(s.tech)
 			var is_native: bool = s.tech in natives.get(perf, [])
-			vv.add_child(_label(WEAPON_ICONS.get(perf, "") + ("★" if is_native else ""), 12,
-					Color(1, 0.85, 0.3) if is_native else Color(0.75, 0.75, 0.75)))
+			# icon dụng cụ sẽ ra tay (+ ★ nếu là đòn sở trường của nó)
+			var hb := HBoxContainer.new()
+			hb.alignment = BoxContainer.ALIGNMENT_CENTER
+			hb.add_theme_constant_override(&"separation", 2)
+			var ic := TextureRect.new()
+			ic.texture = Icons.weapon(perf)
+			ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			ic.custom_minimum_size = Vector2(18, 18)
+			ic.modulate = Color(1, 0.85, 0.3) if is_native else Color(0.8, 0.8, 0.8)
+			hb.add_child(ic)
+			if is_native:
+				hb.add_child(_label("★", 12, Color(1, 0.85, 0.3)))
+			vv.add_child(hb)
 			if is_native:
 				st.border_color = Color(1, 0.85, 0.3)
 				st.set_border_width_all(3)
@@ -187,7 +197,10 @@ func _rebuild_editor() -> void:
 		tb.text = "%s %s  (%s)" % [t.icon, t.name, ChainCook.CAT_NAMES[t.cat]]
 		if performer_for.is_valid():
 			var perf: String = performer_for.call(s.tech)
-			tb.text += "  %s%s" % [WEAPON_ICONS.get(perf, ""), "★" if s.tech in natives.get(perf, []) else ""]
+			tb.text += "  ★" if s.tech in natives.get(perf, []) else "  "
+			tb.icon = Icons.weapon(perf)
+			tb.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			tb.add_theme_constant_override(&"icon_max_width", 20)
 		tb.custom_minimum_size = Vector2(230, 38)
 		tb.tooltip_text = t.desc
 		var idx := i

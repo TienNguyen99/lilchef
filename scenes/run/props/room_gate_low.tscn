@@ -5,6 +5,7 @@
 [ext_resource type="Material" path="res://assets/materials/nature/leaf_vine.tres" id="3_uty4h"]
 [ext_resource type="Material" path="res://assets/materials/run/gate_plank.tres" id="4_hm3my"]
 [ext_resource type="Material" path="res://assets/materials/run/gate_veil.tres" id="5_g2ks1"]
+[ext_resource type="Texture2D" path="res://assets/icons/rooms/hunt.svg" id="ic_room"]
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_h3ud8"]
 top_radius = 0.18
@@ -124,6 +125,13 @@ pixel_size = 0.01
 billboard = 1
 no_depth_test = true
 modulate = Color(1, 0.6, 0.4, 1)
-text = "⚔
-Hunting Meadow"
+text = "Hunting Meadow"
 outline_size = 10
+
+[node name="Icon" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 1.65, 0)
+pixel_size = 0.0025
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.6, 0.4, 1)
+texture = ExtResource("ic_room")

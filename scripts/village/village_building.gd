@@ -9,7 +9,8 @@ extends Node3D
 ## Mã nhà, khớp với GameState.meta.buildings (kitchen / forge / pantry / market)
 @export var id := "kitchen"
 @export var display_name := "Chef's Kitchen"
-@export var icon := "🍲"
+## Icon nổi trên nhà (để trống = assets/icons/buildings/<id>.svg)
+@export var icon: Texture2D
 @export_multiline var desc := ""
 ## Giá nâng từng cấp (số phần tử = cấp tối đa)
 @export var costs: Array[int] = [40, 90, 160]
@@ -29,6 +30,7 @@ extends Node3D
 @onready var _plot: Node3D = $Plot
 @onready var _house: Node3D = $House
 @onready var _label: Label3D = $Label
+@onready var _icon: Sprite3D = $Icon
 @onready var _light: OmniLight3D = $Light
 @onready var _shape: CollisionShape3D = $House/Collider/Shape
 
@@ -64,9 +66,12 @@ func show_level(lv: int) -> void:
 	for n in _house.find_children("*", "Node3D", false):
 		var need := int(n.get_meta(&"min_level", 1))
 		n.visible = lv >= need
-	_label.text = "%s %s%s" % [icon, display_name, ("  Lv%d" % lv) if lv > 0 else "\n(empty plot)"]
+	_label.text = "%s%s" % [display_name, ("  Lv%d" % lv) if lv > 0 else "\n(empty plot)"]
 	_label.modulate = Color(1, 0.92, 0.75) if lv > 0 else Color(0.85, 0.85, 0.85)
 	_label.position.y = 4.6 if lv > 0 else 2.2
+	_icon.texture = icon if icon else Icons.building(id)
+	_icon.modulate = _label.modulate
+	_icon.position.y = _label.position.y + (0.75 if lv > 0 else 0.95)
 
 
 ## Hiệu ứng vừa xây / nâng cấp: nảy lên + bụi.

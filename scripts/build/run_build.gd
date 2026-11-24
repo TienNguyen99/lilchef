@@ -175,6 +175,9 @@ func recompute() -> void:
 		var tier := synergy_tier(f)
 		for t in tier:
 			for k in SYNERGY_STATS[f][t]:
+				# vị Ngọt chỉ rút ngắn hồi máu khi đã có nguồn hồi máu (trước đây ép về 15 kill)
+				if k == "heal_every" and not stats.has("heal_every"):
+					continue
 				stats[k] = stats.get(k, 0.0) + float(SYNERGY_STATS[f][t][k])
 	if stats.has("heal_every"):
 		stats["heal_every"] = maxf(stats["heal_every"], 15.0)

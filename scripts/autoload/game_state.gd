@@ -57,53 +57,73 @@ const WEAPON_TREE := {
 const STYLES := {
 	"cleaver": [
 		{"name": "Butcher", "flavor": "boom", "desc": "Heavy chops: +20% blast chance, +30% blast damage",
+			"sig": "crit_blast", "sig_desc": "Crits detonate a blast in front",
 			"stats": {"boom_chance": 20, "boom_power": 30}},
 		{"name": "Julienne", "flavor": "shock", "desc": "Wide cuts: hits zap +1 enemy, +15% slash radius",
+			"sig": "kill_zap", "sig_desc": "Kills arc lightning to a nearby enemy",
 			"stats": {"shock_chain": 1, "radius": 15}}],
 	"pan": [
 		{"name": "Iron Wall", "flavor": "umami", "desc": "+12% crit, +10% damage",
+			"sig": "umami_stack", "sig_desc": "Back-to-back steps stack +6% dmg (max +30%)",
 			"stats": {"crit": 12, "power": 10}},
 		{"name": "Wok Hei", "flavor": "spicy", "desc": "Hits ignite for +8 dmg/s",
+			"sig": "kill_burn", "sig_desc": "Kills spread fire to nearby enemies",
 			"stats": {"burn_dps": 8}}],
 	"shaker": [
 		{"name": "Salt Storm", "flavor": "sour", "desc": "Hits slow enemies by 25%",
+			"sig": "kill_brine", "sig_desc": "Kills splash brine that slows the crowd",
 			"stats": {"slow_on_hit": 25}},
 		{"name": "Sugar Rush", "flavor": "sweet", "desc": "Heal 1 heart every 60 kills, +10% move speed",
+			"sig": "sweet_wave", "sig_desc": "Each heal tick bursts a sugar shockwave",
 			"stats": {"heal_every": 60, "speed": 10}}],
 	"spear": [
 		{"name": "Kebab", "flavor": "umami", "desc": "+15% crit, +5% damage",
+			"sig": "umami_stack", "sig_desc": "Back-to-back steps stack +6% dmg (max +30%)",
 			"stats": {"crit": 15, "power": 5}},
 		{"name": "Torch Skewer", "flavor": "spicy", "desc": "+6 burn dmg/s, dodging leaves fire (10 dmg)",
+			"sig": "kill_burn", "sig_desc": "Kills spread fire to nearby enemies",
 			"stats": {"burn_dps": 6, "fire_trail": 10}}],
 	"sushi": [
 		{"name": "Omakase", "flavor": "umami", "desc": "+20% damage",
+			"sig": "umami_stack", "sig_desc": "Back-to-back steps stack +6% dmg (max +30%)",
 			"stats": {"power": 20}},
 		{"name": "Flash Cut", "flavor": "shock", "desc": "Hits zap +1 enemy, +40% lightning damage",
+			"sig": "kill_zap", "sig_desc": "Kills arc lightning to a nearby enemy",
 			"stats": {"shock_chain": 1, "shock_power": 40}}],
 	"blowtorch": [
 		{"name": "Crème Brûlée", "flavor": "sweet", "desc": "Hits slow 20%, heal 1 heart every 70 kills",
+			"sig": "sweet_wave", "sig_desc": "Each heal tick bursts a sugar shockwave",
 			"stats": {"slow_on_hit": 20, "heal_every": 70}},
 		{"name": "Inferno", "flavor": "boom", "desc": "+15% blast chance, +5 burn dmg/s",
+			"sig": "crit_blast", "sig_desc": "Crits detonate a blast in front",
 			"stats": {"boom_chance": 15, "burn_dps": 5}}],
 	"ladle": [
 		{"name": "Bone Broth", "flavor": "sweet", "desc": "Heal 1 heart every 50 kills",
+			"sig": "sweet_wave", "sig_desc": "Each heal tick bursts a sugar shockwave",
 			"stats": {"heal_every": 50}},
 		{"name": "Acid Stock", "flavor": "sour", "desc": "Hits slow 30%, +5% damage",
+			"sig": "kill_brine", "sig_desc": "Kills splash brine that slows the crowd",
 			"stats": {"slow_on_hit": 30, "power": 5}}],
 	"pepper_mill": [
 		{"name": "Ghost Pepper", "flavor": "spicy", "desc": "Hits ignite for +10 dmg/s",
+			"sig": "kill_burn", "sig_desc": "Kills spread fire to nearby enemies",
 			"stats": {"burn_dps": 10}},
 		{"name": "Lemon Pepper", "flavor": "sour", "desc": "Hits slow 20%, +10% radius",
+			"sig": "kill_brine", "sig_desc": "Kills splash brine that slows the crowd",
 			"stats": {"slow_on_hit": 20, "radius": 10}}],
 	"whisk": [
 		{"name": "Meringue", "flavor": "sweet", "desc": "Heal 1 heart every 60 kills, +15% radius",
+			"sig": "sweet_wave", "sig_desc": "Each heal tick bursts a sugar shockwave",
 			"stats": {"heal_every": 60, "radius": 15}}, 
 		{"name": "Charged Whip", "flavor": "shock", "desc": "Hits zap +2 enemies",
+			"sig": "kill_zap", "sig_desc": "Kills arc lightning to a nearby enemy",
 			"stats": {"shock_chain": 2}}],
 	"rolling_pin": [
 		{"name": "Bowling", "flavor": "boom", "desc": "+20% blast chance, +40% blast damage",
+			"sig": "crit_blast", "sig_desc": "Crits detonate a blast in front",
 			"stats": {"boom_chance": 20, "boom_power": 40}},
 		{"name": "Dough Wall", "flavor": "umami", "desc": "+10% crit, +15% damage",
+			"sig": "umami_stack", "sig_desc": "Back-to-back steps stack +6% dmg (max +30%)",
 			"stats": {"crit": 10, "power": 15}}],
 }
 var meta := {"coins": 150, "buildings": {}, "loadout": ["cleaver", "pan"], "runs": 0, "best_rooms": 0,
@@ -146,6 +166,10 @@ func _maybe_capture() -> void:
 			_demo_alt()
 		elif a == "--quit-after":
 			pass
+		elif a.begins_with("--style="):
+			# thử trường phái không cần mở ở Lò Rèn (không lưu): --style=cleaver:0
+			var sp := a.trim_prefix("--style=").split(":")
+			meta.styles[sp[0]] = int(sp[1])
 		elif a == "--give":
 			add_item(&"blast_cherry", 2)
 			add_item(&"lightning_corn", 2)

@@ -27,6 +27,13 @@ window.LILCHEF = (() => {
     whisk: "Meringue 🍯 (hồi tim mỗi 60 kill, +15% tầm) / Charged Whip ⚡ (+2 mục tiêu sét)",
     rolling_pin: "Bowling 💥 (+20% nổ, +40% sát thương nổ) / Dough Wall 🍄 (+10% chí mạng, +15% sát thương)",
   };
+  // Cơ chế riêng ★ của mỗi trường phái (cùng vị = cùng cơ chế)
+  const SIG_VI = {
+    "💥": "★ chí mạng → nổ thêm phía trước", "⚡": "★ giết quái → sét nhảy sang 1 con gần",
+    "🌶": "★ giết quái → lửa lan sang quái quanh", "🍋": "★ giết quái → bắn nước muối làm chậm cả đám",
+    "🍯": "★ mỗi lần hồi máu → sóng đường hất văng", "🍄": "★ bước nấu liên tiếp cộng dồn +6% sát thương (tối đa +30%)",
+  };
+  for (const k in STYLES_VI) STYLES_VI[k] = STYLES_VI[k].split(" / ").map(p => { const e = Object.keys(SIG_VI).find(x => p.includes(x)); return e ? `${p} ${SIG_VI[e]}` : p; }).join(" / ");
   for (const [id, name, vi, icon, status, desc, natives, leaves, triggers, stats, unlock] of weapons) {
     add({ id, cat: "weapon", name, vi, icon, status, desc, tags: ["vũ khí", ...natives], stats: Object.assign({ "Mở khoá": unlock, "Trường phái": STYLES_VI[id] }, stats),
       links: [...natives, leaves, ...triggers] });

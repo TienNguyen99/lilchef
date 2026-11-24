@@ -108,7 +108,8 @@ func _refresh_styles() -> void:
 		_style_texts[i].text = "[b][color=#%s]%s[/color][/b]  [color=#%s]%s[/color]%s
 [font_size=13]%s[/font_size]" % [
 			f.color.to_html(false), s.name, f.color.lerp(Color.WHITE, 0.4).to_html(false), f.name,
-			"  [color=#ffffff]✓ active[/color]" if cur == i else "", s.desc]
+			"  [color=#ffffff]✓ active[/color]" if cur == i else "",
+			s.desc + ("  [color=#ffd27a]★ %s[/color]" % s.sig_desc if s.has("sig_desc") else "")]
 
 
 func _on_style_hover(i: int) -> void:
@@ -144,6 +145,9 @@ func _show_style_tip(i: int) -> void:
 	var t := "[b][color=#%s]%s[/color][/b]   %s flavor" % [f.color.to_html(false), s.name, f.name]
 	t += "
 " + s.desc
+	if s.has("sig_desc"):
+		t += "
+[color=#ffd27a]★ Signature: %s[/color]" % s.sig_desc
 	t += "
 [color=#bbaa88]While held, counts as 1 %s appetizer toward flavor synergy.[/color]" % f.name
 	var cur := GameState.style_of(_selected)

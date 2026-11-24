@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/village/stone.tres" id="1_a3e0d"]
+[ext_resource type="Material" path="res://assets/materials/village/water.tres" id="2_ljalb"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_mqnmp"]
+size = Vector3(1.6, 0.8, 1.6)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_jfq7y"]
+size = Vector2(1.2, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xgyrl"]
+size = Vector3(1.6, 2, 1.6)
+
+[node name="Well" type="Node3D" unique_id=804526989]
+
+[node name="Stone" type="MeshInstance3D" parent="." unique_id=131664928]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+material_override = ExtResource("1_a3e0d")
+mesh = SubResource("BoxMesh_mqnmp")
+
+[node name="Water" type="MeshInstance3D" parent="." unique_id=1208490004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+material_override = ExtResource("2_ljalb")
+mesh = SubResource("PlaneMesh_jfq7y")
+
+[node name="Collider" type="StaticBody3D" parent="." unique_id=1617472236]
+
+[node name="Shape" type="CollisionShape3D" parent="Collider" unique_id=466999273]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BoxShape3D_xgyrl")

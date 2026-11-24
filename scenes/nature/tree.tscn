@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/nature/bark.tres" id="1_orht0"]
+[ext_resource type="Material" path="res://assets/materials/nature/leaf_tree_0.tres" id="2_4dcl8"]
+[ext_resource type="Material" path="res://assets/materials/nature/leaf_tree_1.tres" id="3_tov7x"]
+[ext_resource type="Material" path="res://assets/materials/nature/leaf_tree_2.tres" id="4_vu35r"]
+[ext_resource type="Material" path="res://assets/materials/nature/leaf_tree_3.tres" id="5_bbkbf"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_vav3s"]
+top_radius = 0.14
+bottom_radius = 0.26
+height = 1.7
+
+[sub_resource type="SphereMesh" id="SphereMesh_qwdwk"]
+radius = 1.05
+height = 1.785
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_poh5h"]
+radius = 0.93
+height = 1.581
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_q4he6"]
+radius = 0.81
+height = 1.377
+radial_segments = 10
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_cv7qf"]
+radius = 0.69
+height = 1.173
+radial_segments = 10
+rings = 6
+
+[node name="Tree" type="Node3D" unique_id=632678901]
+
+[node name="Trunk" type="MeshInstance3D" parent="." unique_id=192716939]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+material_override = ExtResource("1_orht0")
+mesh = SubResource("CylinderMesh_vav3s")
+
+[node name="Leaves1" type="MeshInstance3D" parent="." unique_id=850048381]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0798327, 1.9, -0.18437895)
+material_override = ExtResource("2_4dcl8")
+mesh = SubResource("SphereMesh_qwdwk")
+
+[node name="Leaves2" type="MeshInstance3D" parent="." unique_id=666375401]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08255301, 2.32, -0.020273486)
+material_override = ExtResource("3_tov7x")
+mesh = SubResource("SphereMesh_poh5h")
+
+[node name="Leaves3" type="MeshInstance3D" parent="." unique_id=606294576]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1378899, 2.74, 0.2540761)
+material_override = ExtResource("4_vu35r")
+mesh = SubResource("SphereMesh_q4he6")
+
+[node name="Leaves4" type="MeshInstance3D" parent="." unique_id=1452070452]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34309286, 3.16, -0.18063521)
+material_override = ExtResource("5_bbkbf")
+mesh = SubResource("SphereMesh_cv7qf")

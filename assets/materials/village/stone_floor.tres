@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/stone_floor.gdshader" id="1_wjg6c"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_wjg6c")
+shader_parameter/stone_a = null
+shader_parameter/stone_b = null
+shader_parameter/grout = null
+shader_parameter/moss = null
+shader_parameter/ember = null
+shader_parameter/tile_scale = null
+shader_parameter/pixel_density = null
+shader_parameter/ember_amount = null

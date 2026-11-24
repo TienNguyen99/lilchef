@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/nature/leaf_bush_0.tres" id="1_0jlfm"]
+[ext_resource type="Material" path="res://assets/materials/nature/leaf_bush_1.tres" id="2_hyanc"]
+[ext_resource type="Material" path="res://assets/materials/nature/leaf_bush_2.tres" id="3_jb01c"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_1jtik"]
+radius = 0.45
+height = 0.7
+radial_segments = 8
+rings = 5
+
+[sub_resource type="SphereMesh" id="SphereMesh_nh28i"]
+radius = 0.45
+height = 0.7
+radial_segments = 8
+rings = 5
+
+[sub_resource type="SphereMesh" id="SphereMesh_nfcuh"]
+radius = 0.45
+height = 0.7
+radial_segments = 8
+rings = 5
+
+[node name="Bush" type="Node3D" unique_id=2051377954]
+
+[node name="Leaves1" type="MeshInstance3D" parent="." unique_id=1918953114]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19017789, 0.3, 0.15776213)
+material_override = ExtResource("1_0jlfm")
+mesh = SubResource("SphereMesh_1jtik")
+
+[node name="Leaves2" type="MeshInstance3D" parent="." unique_id=1451783918]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1792909, 0.3, -0.21152678)
+material_override = ExtResource("2_hyanc")
+mesh = SubResource("SphereMesh_nh28i")
+
+[node name="Leaves3" type="MeshInstance3D" parent="." unique_id=268810642]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.37193084, 0.3, 0.25005874)
+material_override = ExtResource("3_jb01c")
+mesh = SubResource("SphereMesh_nfcuh")

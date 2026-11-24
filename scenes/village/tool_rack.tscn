@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/village/tool_rack.gd" id="1_53jd6"]
+[ext_resource type="Material" path="res://assets/materials/village/wood.tres" id="2_cts6m"]
+[ext_resource type="Script" path="res://scripts/world/interact_zone.gd" id="3_sp20f"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_u8sgl"]
+size = Vector3(1.6, 0.1, 0.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4oybq"]
+size = Vector3(0.1, 0.9, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qyyeg"]
+size = Vector3(0.1, 0.9, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4t034"]
+size = Vector3(1.6, 1.2, 0.08)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f3sdo"]
+size = Vector3(1.6, 1.5, 0.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_c1p38"]
+size = Vector3(2.4, 2, 1.6)
+
+[node name="ToolRack" type="Node3D" unique_id=94731005]
+script = ExtResource("1_53jd6")
+
+[node name="Shelf" type="MeshInstance3D" parent="." unique_id=1524254554]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+material_override = ExtResource("2_cts6m")
+mesh = SubResource("BoxMesh_u8sgl")
+
+[node name="LegL" type="MeshInstance3D" parent="." unique_id=1755532563]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.45, 0)
+material_override = ExtResource("2_cts6m")
+mesh = SubResource("BoxMesh_4oybq")
+
+[node name="LegR" type="MeshInstance3D" parent="." unique_id=2030522689]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.45, 0)
+material_override = ExtResource("2_cts6m")
+mesh = SubResource("BoxMesh_qyyeg")
+
+[node name="Back" type="MeshInstance3D" parent="." unique_id=1446630491]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -0.3)
+material_override = ExtResource("2_cts6m")
+mesh = SubResource("BoxMesh_4t034")
+
+[node name="Collider" type="StaticBody3D" parent="." unique_id=1855240070]
+
+[node name="Shape" type="CollisionShape3D" parent="Collider" unique_id=686876237]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_f3sdo")
+
+[node name="Label" type="Label3D" parent="." unique_id=390833450]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+pixel_size = 0.01
+billboard = 1
+text = "🗡 Tool Rack"
+font_size = 36
+outline_size = 10
+
+[node name="InteractZone" type="Area3D" parent="." unique_id=782499134]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.9)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("3_sp20f")
+
+[node name="Shape" type="CollisionShape3D" parent="InteractZone" unique_id=519335125]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BoxShape3D_c1p38")

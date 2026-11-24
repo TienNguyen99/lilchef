@@ -8,7 +8,7 @@ script = ExtResource("2_amehv")
 id = &"storm_stew"
 display_name = "Storm Hotpot"
 description = "The legendary hotpot of hunter chefs: a broth boiled by lightning, seasoned with exploding cherries."
-region = "Ancient Kitchen Vault"
+region = "Firework Grove"
 icon = ExtResource("1_2xo7q")
 ingredients = {
 &"blast_cherry": 2,

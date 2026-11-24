@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lilchef Showcase</title>
+<meta name="description" content="Lilchef: đầu bếp thợ săn chém bầy quái nguyên liệu, nấu chiến lợi phẩm thành build. Ý tưởng, gameplay và cơ sở dữ liệu vật phẩm.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d1712;
+  --bg2: #122019;
+  --panel: #182a20;
+  --panel2: #1f3529;
+  --line: #2c4636;
+  --text: #eef3e8;
+  --muted: #9fb3a3;
+  --ember: #ff8a3d;
+  --gold: #ffd166;
+  --cherry: #ff4d5e;
+  --volt: #6cc7ff;
+  --leaf: #7ee081;
+  --dream: #b49cff;
+  --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  --r: 14px;
+}
+:root[data-theme="light"] {
+  --bg: #f4f1e6; --bg2: #ebe6d6; --panel: #fffdf6; --panel2: #f3eedf; --line: #ddd4bd;
+  --text: #22301f; --muted: #66705f; --ember: #d9601a; --gold: #b5850b; --cherry: #d4283a;
+  --volt: #1f86c2; --leaf: #2f9a3c; --dream: #6b4fd6; --shadow: 0 8px 22px rgba(60, 50, 20, .12);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.6 "Be Vietnam Pro", system-ui, sans-serif;
+  overflow-x: hidden;
+}
+a { color: var(--gold); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+.pix { font-family: "Silkscreen", monospace; letter-spacing: .02em; }
+img.px, .sprite { image-rendering: pixelated; }
+
+/* ── nav ── */
+nav.top {
+  position: sticky; top: 0; z-index: 20; backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--bg) 82%, transparent); border-bottom: 1px solid var(--line);
+}
+nav.top .wrap { display: flex; align-items: center; gap: 18px; height: 56px; }
+nav.top .brand { font-family: "Silkscreen", monospace; font-size: 20px; color: var(--gold); text-decoration: none; margin-right: auto; }
+nav.top a.l { color: var(--muted); text-decoration: none; font-weight: 500; font-size: 14px; }
+nav.top a.l:hover { color: var(--text); }
+#themeBtn { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+@media (max-width: 720px) { nav.top a.l { display: none; } }
+
+/* ── hero ── */
+header.hero { position: relative; overflow: hidden; padding: 72px 0 56px;
+  background:
+    radial-gradient(800px 380px at 70% 10%, color-mix(in srgb, var(--ember) 22%, transparent), transparent 70%),
+    radial-gradient(600px 300px at 10% 90%, color-mix(in srgb, var(--leaf) 12%, transparent), transparent 70%),
+    linear-gradient(var(--bg2), var(--bg));
+}
+.hero .grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 32px; align-items: center; }
+@media (max-width: 860px) { .hero .grid { grid-template-columns: 1fr; } }
+.kicker { color: var(--ember); font-weight: 700; letter-spacing: .14em; font-size: 12px; text-transform: uppercase; }
+h1.logo { font-family: "Silkscreen", monospace; font-weight: 400; font-size: clamp(54px, 10vw, 104px); line-height: .95; margin: 10px 0 14px;
+  color: var(--gold); text-shadow: 0 4px 0 color-mix(in srgb, var(--ember) 70%, black), 0 0 40px color-mix(in srgb, var(--ember) 40%, transparent); }
+.hero p.lead { font-size: 19px; color: var(--text); max-width: 560px; margin: 0 0 22px; }
+.hero .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 5px 11px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); color: var(--muted); }
+.stage { position: relative; height: 300px; border-radius: 22px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow);
+  background:
+    radial-gradient(circle at 50% 120%, rgba(255, 170, 80, .35), transparent 55%),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 8px, transparent 8px 16px),
+    linear-gradient(#1d3a26, #2e5a33 60%, #335f35);
+}
+:root[data-theme="light"] .stage { background: radial-gradient(circle at 50% 120%, rgba(255, 190, 90, .5), transparent 55%), linear-gradient(#8fc46f, #6aa84f); }
+.stage .blade { position: absolute; bottom: 0; width: 4px; background: #5c9a3e; border-radius: 3px 3px 0 0; transform-origin: bottom; animation: sway 2.6s ease-in-out infinite; }
+@keyframes sway { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(7deg); } }
+.sprite.chef { position: absolute; left: 50%; bottom: 46px; width: 128px; height: 128px; margin-left: -64px;
+  background: url("../../assets/sprites/chef.png") 0 -128px / 768px 896px; animation: walk6 .7s steps(6) infinite, bob 1.4s ease-in-out infinite; }
+@keyframes walk6 { to { background-position-x: -768px; } }
+@keyframes bob { 50% { translate: 0 -3px; } }
+.sprite.cherry { position: absolute; bottom: 40px; width: 64px; height: 64px;
+  background: url("../../assets/sprites/blast_cherry.png") 0 -64px / 256px 256px; animation: walk4 .5s steps(4) infinite, run 6s linear infinite; }
+.sprite.corn { position: absolute; bottom: 42px; width: 64px; height: 64px;
+  background: url("../../assets/sprites/lightning_corn.png") 0 0 / 256px 256px; animation: walk4 .6s steps(4) infinite, run 8s linear infinite; }
+@keyframes walk4 { to { background-position-x: -256px; } }
+@keyframes run { from { left: -80px; } to { left: 105%; } }
+.spark { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--ember); animation: rise 3s linear infinite; opacity: 0; }
+@keyframes rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-260px) translateX(30px); opacity: 0; } }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 26px; max-width: 520px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.stat b { display: block; font-size: 26px; font-family: "Silkscreen", monospace; font-weight: 400; color: var(--gold); line-height: 1.1; }
+.stat span { font-size: 12.5px; color: var(--muted); }
+
+/* ── sections ── */
+section { padding: 64px 0; border-top: 1px solid var(--line); }
+section h2 { font-size: clamp(26px, 4vw, 36px); line-height: 1.2; margin: 0 0 8px; font-weight: 800; }
+section .sub { color: var(--muted); max-width: 720px; margin: 0 0 30px; }
+.cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media (max-width: 860px) { .cards3 { grid-template-columns: 1fr; } }
+.pillar { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; position: relative; overflow: hidden; }
+.pillar .big { font-size: 34px; }
+.pillar h3 { margin: 8px 0 6px; font-size: 19px; }
+.pillar p { margin: 0; color: var(--muted); font-size: 15px; }
+.pillar::after { content: ""; position: absolute; inset: auto -40px -40px auto; width: 120px; height: 120px; border-radius: 50%; background: var(--c); opacity: .12; }
+
+/* loop */
+.loop { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; }
+.step { flex: 1 1 150px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; position: relative; }
+.step .n { font-family: "Silkscreen", monospace; color: var(--ember); font-size: 13px; }
+.step h4 { margin: 4px 0; font-size: 16px; }
+.step p { margin: 0; font-size: 13.5px; color: var(--muted); }
+.arrow { align-self: center; color: var(--ember); font-size: 22px; }
+@media (max-width: 720px) { .arrow { display: none; } }
+
+/* chain demo */
+.chain { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+.chain .cs { background: var(--panel2); border: 2px solid var(--gold); border-radius: 12px; padding: 10px 14px; text-align: center; min-width: 92px; animation: pop 4s ease-in-out infinite; animation-delay: calc(var(--i) * .45s); }
+.chain .cs b { display: block; font-size: 26px; }
+.chain .cs span { font-size: 12.5px; color: var(--muted); }
+@keyframes pop { 0%, 18%, 100% { transform: none; box-shadow: none; } 8% { transform: translateY(-6px) scale(1.05); box-shadow: 0 0 22px color-mix(in srgb, var(--ember) 60%, transparent); } }
+
+/* matrix */
+.mx-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); }
+table.mx { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 13px; }
+table.mx th, table.mx td { border: 1px solid var(--line); padding: 8px; text-align: center; vertical-align: middle; }
+table.mx th { background: var(--panel2); font-weight: 700; }
+table.mx th small { display: block; color: var(--muted); font-weight: 500; }
+table.mx td.self { background: repeating-linear-gradient(45deg, transparent 0 6px, color-mix(in srgb, var(--line) 50%, transparent) 6px 12px); }
+table.mx td.fd { cursor: pointer; transition: background .15s; }
+table.mx td.fd:hover { background: color-mix(in srgb, var(--ember) 18%, transparent); }
+table.mx td.fd b { display: block; font-size: 20px; }
+
+/* encounter chart */
+.two { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: start; }
+@media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+.chart { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; }
+.bars { display: grid; grid-template-columns: repeat(9, 1fr); gap: 8px; grid-template-rows: 1fr; align-items: end; height: 200px; border-bottom: 1px solid var(--line); }
+.bar { position: relative; background: linear-gradient(var(--leaf), color-mix(in srgb, var(--leaf) 50%, var(--bg))); border-radius: 6px 6px 0 0; min-height: 2px; transition: height .8s cubic-bezier(.2, .9, .3, 1.2); }
+.bar .g { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(var(--gold), color-mix(in srgb, var(--gold) 50%, var(--bg))); border-radius: 0; }
+.bar em { position: absolute; top: -20px; left: 0; right: 0; text-align: center; font-style: normal; font-size: 11.5px; color: var(--muted); }
+.bx { display: grid; grid-template-columns: repeat(9, 1fr); gap: 8px; font-size: 11.5px; color: var(--muted); text-align: center; margin-top: 6px; }
+.legend { display: flex; gap: 14px; margin-top: 12px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+ul.facts { margin: 0; padding-left: 18px; color: var(--muted); }
+ul.facts li { margin-bottom: 8px; }
+ul.facts b { color: var(--text); }
+
+/* dish tree */
+.tiers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 860px) { .tiers { grid-template-columns: 1fr 1fr; } }
+.tier { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; }
+.tier h4 { margin: 0 0 10px; font-size: 14px; color: var(--gold); font-family: "Silkscreen", monospace; font-weight: 400; }
+.dchip { display: flex; gap: 8px; align-items: center; width: 100%; text-align: left; background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; cursor: pointer; font: inherit; font-size: 13.5px; }
+.dchip:hover { border-color: var(--ember); }
+
+/* ── database ── */
+.db-bar { position: sticky; top: 56px; z-index: 10; background: var(--bg); padding: 12px 0; border-bottom: 1px solid var(--line); }
+@media (max-width: 720px) { .db-bar { position: static; } }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.search { flex: 1 1 280px; position: relative; }
+.search input { width: 100%; background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 12px; padding: 11px 14px 11px 38px; font: inherit; }
+.search input:focus { outline: 2px solid var(--ember); outline-offset: 1px; }
+.search::before { content: "⌕"; position: absolute; left: 13px; top: 50%; translate: 0 -52%; color: var(--muted); font-size: 18px; }
+.seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 3px; }
+.seg button { background: none; border: 0; color: var(--muted); padding: 7px 12px; border-radius: 9px; cursor: pointer; font: inherit; font-size: 13.5px; }
+.seg button.on { background: var(--panel2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+select { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 14px; }
+.cats { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.cat { background: var(--panel); border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+.cat.on { background: color-mix(in srgb, var(--ember) 18%, var(--panel)); border-color: var(--ember); color: var(--text); }
+.cat small { opacity: .7; margin-left: 3px; }
+.meta { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 13.5px; margin: 16px 0 12px; gap: 10px; flex-wrap: wrap; }
+.linkbtn { background: none; border: 0; color: var(--ember); cursor: pointer; font: inherit; font-size: 13.5px; padding: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; cursor: pointer; text-align: left; color: var(--text); font: inherit; display: flex; flex-direction: column; gap: 6px; transition: transform .15s, border-color .15s; animation: fadein .3s both; }
+.card:hover { transform: translateY(-2px); border-color: var(--ember); }
+@keyframes fadein { from { opacity: 0; transform: translateY(6px); } }
+.card .top { display: flex; gap: 10px; align-items: center; }
+.ic { width: 42px; height: 42px; flex: none; display: grid; place-items: center; font-size: 24px; background: var(--panel2); border-radius: 10px; }
+.ic img { width: 32px; height: 32px; image-rendering: pixelated; }
+.card h3 { margin: 0; font-size: 15.5px; line-height: 1.25; }
+.card .vi { font-size: 12.5px; color: var(--muted); }
+.card p { margin: 0; font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: auto; padding-top: 4px; }
+code.id { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; background: var(--bg2); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; color: var(--gold); }
+.st { font-size: 11.5px; display: inline-flex; align-items: center; gap: 5px; color: var(--muted); white-space: nowrap; }
+.st::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dream); }
+.st.ingame::before { background: var(--leaf); box-shadow: 0 0 6px var(--leaf); }
+.empty { text-align: center; color: var(--muted); padding: 40px; border: 1px dashed var(--line); border-radius: var(--r); }
+mark { background: color-mix(in srgb, var(--gold) 35%, transparent); color: inherit; border-radius: 3px; }
+
+/* dialog */
+dialog { border: 1px solid var(--line); border-radius: 18px; background: var(--panel); color: var(--text); padding: 0; width: min(560px, calc(100vw - 32px)); box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(0, 0, 0, .55); backdrop-filter: blur(3px); }
+dialog .dh { display: flex; gap: 14px; align-items: center; padding: 20px 20px 10px; }
+dialog .dh .ic { width: 60px; height: 60px; font-size: 34px; }
+dialog .dh .ic img { width: 48px; height: 48px; }
+dialog h3 { margin: 0; font-size: 21px; }
+dialog .db { padding: 0 20px 20px; }
+dialog .db p { color: var(--muted); margin: 6px 0 14px; }
+dialog table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 14px; }
+dialog td { border-top: 1px solid var(--line); padding: 7px 4px; vertical-align: top; }
+dialog td:first-child { color: var(--muted); width: 38%; }
+.links { display: flex; flex-wrap: wrap; gap: 6px; }
+.links button { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12.5px; cursor: pointer; }
+.links button:hover { border-color: var(--ember); }
+.x { margin-left: auto; align-self: flex-start; background: none; border: 0; color: var(--muted); font-size: 22px; cursor: pointer; }
+.copy { background: none; border: 0; cursor: pointer; padding: 0; }
+.toast { position: fixed; bottom: 20px; left: 50%; translate: -50% 0; background: var(--gold); color: #222; padding: 8px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 700; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; }
+.toast.show { opacity: 1; }
+footer { border-top: 1px solid var(--line); padding: 30px 0 50px; color: var(--muted); font-size: 13.5px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+  <a class="brand" href="#">LILCHEF</a>
+  <a class="l" href="#idea">Ý tưởng</a>
+  <a class="l" href="#loop">Gameplay</a>
+  <a class="l" href="#combo">Combo</a>
+  <a class="l" href="#world">Vùng đất</a>
+  <a class="l" href="#db">Dữ liệu</a>
+  <button id="themeBtn" type="button">☀ Sáng</button>
+</div></nav>
+
+<header class="hero"><div class="wrap grid">
+  <div>
+    <div class="kicker">HD-2D · Horde Hack &amp; Slash · Co-op 1–4</div>
+    <h1 class="logo">LILCHEF</h1>
+    <p class="lead">Bạn là <b>đầu bếp thợ săn</b> đi khắp thế giới tìm những thực đơn thất lạc. Chém hàng trăm quái nguyên liệu,
+      rồi <b>nấu chính chiến lợi phẩm</b> thành món ăn để mạnh lên.</p>
+    <div class="chips">
+      <span class="tag">🔪 6 dụng cụ bếp</span><span class="tag">⚡ 12 Món Chớp Nhoáng</span>
+      <span class="tag">🌳 Cây nguyên liệu</span><span class="tag">🏠 Làng xây dựng</span>
+    </div>
+    <div class="stats" id="heroStats"></div>
+  </div>
+  <div class="stage" id="stage" aria-label="Đầu bếp chạy giữa bầy quái">
+    <div class="sprite cherry" style="animation-delay:0s,-1s"></div>
+    <div class="sprite corn" style="animation-delay:0s,-4s"></div>
+    <div class="sprite cherry" style="animation-delay:0s,-3.5s;bottom:70px"></div>
+    <div class="sprite chef"></div>
+  </div>
+</div></header>
+
+<section id="idea"><div class="wrap">
+  <h2>Ba trụ cột</h2>
+  <p class="sub">Tính năng nào cũng phải phục vụ ít nhất một trong ba điều này.</p>
+  <div class="cards3">
+    <div class="pillar" style="--c:var(--cherry)"><div class="big">⚔</div><h3>Chém đã tay giữa biển quái</h3>
+      <p>Tự điều khiển: combo, lộn né, không tự đánh. 150–300 quái trên màn, chết hàng loạt, nổ dây chuyền.</p></div>
+    <div class="pillar" style="--c:var(--ember)"><div class="big">🍳</div><h3>Nấu ăn là cách mạnh lên</h3>
+      <p>Mỗi nhát chém là một bước nấu. Chuỗi combo của bạn chính là công thức. Nấu xong món thì món nổ ra thành hiệu ứng.</p></div>
+    <div class="pillar" style="--c:var(--volt)"><div class="big">🤝</div><h3>Bếp chung của đội</h3>
+      <p>Co-op không chỉ đánh cùng mà còn nấu cùng: người này để lại trạng thái, người kia kích nổ thành món.</p></div>
+  </div>
+</div></section>
+
+<section id="loop"><div class="wrap">
+  <h2>Vòng chơi</h2>
+  <p class="sub">Không đánh mãi một màn vô tận: mỗi chuyến đi săn có đầu có cuối, thua vẫn mang xu về xây làng.</p>
+  <div class="loop">
+    <div class="step"><div class="n">01</div><h4>🏠 Làng Đầu Bếp</h4><p>Xây nhà, chọn 2 dụng cụ ở Giá Dụng Cụ.</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="n">02</div><h4>🗺 Đường Săn</h4><p>Ra vùng đất ngoài trời, ~10 khu nối bằng cổng gỗ.</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="n">03</div><h4>⚔ Dọn khu</h4><p>Cổng đóng, quái chui từ đất lên theo 3 đợt. Dọn sạch thì cổng bật mở.</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="n">04</div><h4>🌳 Thu hoạch</h4><p>Khu càng sâu càng dễ gặp cây nguyên liệu, có cả Cây Hoàng Kim.</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="n">05</div><h4>👑 Boss</h4><p>Hạ boss ở khu xa nhất, mang xu về làng.</p></div>
+  </div>
+  <h3 style="margin:36px 0 4px">Chuỗi Nấu: combo cũng là công thức</h3>
+  <p class="sub" style="margin-bottom:0">Chém hết chuỗi lên bầy quái là nấu xong một món. Bạn tự sắp xếp thứ tự các bước.</p>
+  <div class="chain">
+    <div class="cs" style="--i:0"><b>🔪</b>Chop<br><span>sơ chế</span></div>
+    <div class="cs" style="--i:1"><b>🔥</b>Flambé<br><span>nấu</span></div>
+    <div class="cs" style="--i:2"><b>🍳</b>Sear<br><span>nấu</span></div>
+    <div class="cs" style="--i:3"><b>🧂</b>Season<br><span>nêm</span></div>
+    <div class="cs" style="--i:4"><b>🍽</b>Plate<br><span>chốt món</span></div>
+  </div>
+</div></section>
+
+<section id="combo"><div class="wrap">
+  <h2>Món Chớp Nhoáng</h2>
+  <p class="sub">Mỗi dụng cụ để lại một trạng thái trên quái. Dụng cụ khác đánh vào đúng trạng thái đó thì nổ thành một món.
+    Hàng là dụng cụ <b>để lại</b>, cột là dụng cụ <b>kích nổ</b>. Bấm vào ô để xem chi tiết.</p>
+  <div class="mx-wrap"><table class="mx" id="matrix"></table></div>
+</div></section>
+
+<section id="world"><div class="wrap">
+  <h2>Vùng đất: Rừng Pháo Hoa</h2>
+  <p class="sub">Bản đồ nằm trên mặt đất: đồng cỏ lay theo gió, đá dựng, bóng mây trôi. Cây nguyên liệu không phải lúc nào cũng có, khu càng sâu càng dễ gặp.</p>
+  <div class="two">
+    <div class="chart">
+      <b>Tỉ lệ gặp cây nguyên liệu theo độ sâu khu</b>
+      <div class="bars" id="bars" style="margin-top:30px"></div>
+      <div class="bx" id="bx"></div>
+      <div class="legend"><span><i style="background:var(--leaf)"></i>Cây thường</span><span><i style="background:var(--gold)"></i>Phần Cây Hoàng Kim (20% số cây)</span></div>
+    </div>
+    <ul class="facts">
+      <li><b>Độ sâu</b> = số khu phải đi qua từ lối vào.</li>
+      <li>Từ khu <b>2</b>: 30%, mỗi khu sâu hơn cộng thêm 12%, tối đa <b>80%</b>.</li>
+      <li>Có cây thì <b>35%</b> là mọc 2 cây. Lùm Cây Bí Mật luôn có 1 cây.</li>
+      <li>Từ khu <b>4</b>: 20% số cây là <b>Cây Hoàng Kim</b>, phát sáng, rơi nhiều hơn.</li>
+      <li>Chém cây thì cây rung. Chém đủ thì cây <b>nổ</b> (pháo hoa / sét), gây sát thương quái xung quanh. Quả văng ra rồi tự bay về người.</li>
+    </ul>
+  </div>
+  <h3 style="margin:40px 0 12px">Cây Món vùng 1</h3>
+  <div class="tiers" id="tiers"></div>
+</div></section>
+
+<section id="db"><div class="wrap">
+  <h2>Cơ sở dữ liệu</h2>
+  <p class="sub">Mọi vật phẩm, kỹ năng, quái, khu và nhà. Mục đã có trong game dùng đúng <b>ID trong code</b>. Bấm vào ID để sao chép.</p>
+</div>
+<div class="db-bar"><div class="wrap">
+  <div class="row">
+    <label class="search"><input id="q" type="search" placeholder="Tìm theo tên, ID, mô tả… (vd: cherry, sushi, T3)" autocomplete="off"></label>
+    <div class="seg" id="status">
+      <button data-v="all" class="on">Tất cả</button><button data-v="ingame">Đã có trong game</button><button data-v="design">Thiết kế</button>
+    </div>
+    <select id="sort" aria-label="Sắp xếp">
+      <option value="cat">Theo danh mục</option><option value="name">Tên A → Z</option><option value="id">ID A → Z</option>
+    </select>
+  </div>
+  <div class="cats" id="cats"></div>
+</div></div>
+<div class="wrap">
+  <div class="meta"><span id="count"></span><button class="linkbtn" id="reset" type="button">Xoá bộ lọc</button></div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<footer><div class="wrap">
+  Lilchef · bản thử Godot 4.7 · Dữ liệu lấy từ <code>docs/showcase/data.js</code>, khớp với code game và <code>docs/GAME_DESIGN.md</code>.
+</div></footer>
+
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const { items, cats } = window.LILCHEF;
+  const byId = Object.fromEntries(items.map((it) => [it.id, it]));
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const icon = (it) => it.img ? `<img src="${it.img}" alt="">` : esc(it.icon || cats[it.cat].icon);
+  const statusText = (s) => s === "ingame" ? "Đã có trong game" : "Thiết kế";
+
+  // ── theme ──
+  const root = document.documentElement, tb = $("#themeBtn");
+  const setTheme = (t) => { root.dataset.theme = t; tb.textContent = t === "light" ? "🌙 Tối" : "☀ Sáng"; try { localStorage.setItem("lc-theme", t); } catch (e) {} };
+  let saved = null; try { saved = localStorage.getItem("lc-theme"); } catch (e) {}
+  setTheme(saved || "dark");
+  tb.onclick = () => setTheme(root.dataset.theme === "light" ? "dark" : "light");
+
+  // ── hero ──
+  const ing = items.filter((i) => i.status === "ingame").length;
+  $("#heroStats").innerHTML = [[items.length, "mục dữ liệu"], [ing, "đã chạy trong game"], [Object.keys(cats).length, "danh mục"]]
+    .map(([n, t]) => `<div class="stat"><b data-n="${n}">0</b><span>${t}</span></div>`).join("");
+  document.querySelectorAll(".stat b").forEach((b) => {
+    const n = +b.dataset.n; let k = 0; const t = setInterval(() => { k = Math.min(n, k + Math.ceil(n / 30)); b.textContent = k; if (k >= n) clearInterval(t); }, 30);
+  });
+  const stage = $("#stage");
+  for (let i = 0; i < 46; i++) {
+    const b = document.createElement("div"); b.className = "blade";
+    b.style.cssText = `left:${Math.random() * 100}%;height:${14 + Math.random() * 26}px;animation-delay:${-Math.random() * 3}s;opacity:${.5 + Math.random() * .5}`;
+    stage.prepend(b);
+  }
+  for (let i = 0; i < 14; i++) {
+    const s = document.createElement("div"); s.className = "spark";
+    s.style.cssText = `left:${10 + Math.random() * 80}%;bottom:${20 + Math.random() * 40}px;animation-delay:${-Math.random() * 3}s;animation-duration:${2.5 + Math.random() * 2}s`;
+    stage.append(s);
+  }
+
+  // ── combo matrix ──
+  const W = items.filter((i) => i.cat === "weapon");
+  const flash = items.filter((i) => i.cat === "flash");
+  const stateOf = Object.fromEntries(items.filter((i) => i.cat === "state").map((s) => [s.stats["Do ai để lại"], s]));
+  let mx = `<tr><th>Để lại ↓ · Kích nổ →</th>${W.map((w) => `<th>${w.icon}<small>${esc(w.name)}</small></th>`).join("")}</tr>`;
+  for (const a of W) {
+    const st = stateOf[a.id];
+    mx += `<tr><th>${a.icon} ${esc(a.name)}<small>${st.icon} ${esc(st.name)}</small></th>`;
+    for (const b of W) {
+      if (a.id === b.id) { mx += `<td class="self"></td>`; continue; }
+      const f = flash.find((x) => x.stats["Để lại bởi"] === a.id && x.stats["Kích nổ bằng"] === b.id);
+      mx += f ? `<td class="fd" data-id="${f.id}"><b>${f.icon}</b>${esc(f.name)}</td>` : `<td></td>`;
+    }
+    mx += "</tr>";
+  }
+  $("#matrix").innerHTML = mx;
+  $("#matrix").onclick = (e) => { const td = e.target.closest("td.fd"); if (td) openItem(td.dataset.id); };
+
+  // ── encounter chart ──
+  const rate = (d) => d < 2 ? 0 : Math.min(0.8, 0.3 + 0.12 * (d - 2));
+  const bars = $("#bars"), bx = $("#bx");
+  for (let d = 0; d <= 8; d++) {
+    const r = rate(d), g = d >= 4 ? r * 0.2 : 0;
+    bars.insertAdjacentHTML("beforeend", `<div class="bar" style="height:0" data-h="${r * 100}"><div class="g" style="height:${r ? g / r * 100 : 0}%"></div><em>${Math.round(r * 100)}%</em></div>`);
+    bx.insertAdjacentHTML("beforeend", `<span>khu ${d}</span>`);
+  }
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { bars.querySelectorAll(".bar").forEach((b) => b.style.height = b.dataset.h + "%"); io.disconnect(); } }));
+  io.observe(bars);
+
+  // ── dish tiers ──
+  const tiers = { T1: "T1 · Món Khai Mở", T2: "T2 · Món Kết Hợp", T3: "T3 · Huyền Thoại", T4: "T4 · Đại Tiệc" };
+  $("#tiers").innerHTML = Object.entries(tiers).map(([t, label]) => `<div class="tier"><h4>${label}</h4>${
+    items.filter((i) => i.cat === "dish" && i.tier === t).map((d) => `<button class="dchip" data-id="${d.id}"><span>${d.icon}</span>${esc(d.name)}</button>`).join("")}</div>`).join("");
+  $("#tiers").onclick = (e) => { const b = e.target.closest(".dchip"); if (b) openItem(b.dataset.id); };
+
+  // ── database ──
+  const state = { q: "", cat: "all", status: "all", sort: "cat" };
+  const catOrder = Object.keys(cats);
+  const counts = items.reduce((m, i) => (m[i.cat] = (m[i.cat] || 0) + 1, m), {});
+  $("#cats").innerHTML = `<button class="cat on" data-c="all">Tất cả<small>${items.length}</small></button>` +
+    catOrder.map((c) => `<button class="cat" data-c="${c}">${cats[c].icon} ${cats[c].label}<small>${counts[c] || 0}</small></button>`).join("");
+
+  const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
+  const hay = Object.fromEntries(items.map((i) => [i.id, norm([i.id, i.name, i.vi, i.desc, i.tier || "", i.tags.join(" "), Object.values(i.stats).join(" "), cats[i.cat].label].join(" "))]));
+  const hl = (text) => {
+    if (!state.q) return esc(text);
+    // bỏ dấu từng ký tự để vị trí trong chuỗi gốc và chuỗi đã bỏ dấu khớp nhau
+    const chars = Array.from(String(text)), n = chars.map((c) => norm(c).charAt(0) || c).join("");
+    const q = norm(state.q).trim().split(/\s+/)[0] || "";
+    const k = q ? n.indexOf(q) : -1; if (k < 0) return esc(text);
+    return esc(chars.slice(0, k).join("")) + "<mark>" + esc(chars.slice(k, k + q.length).join("")) + "</mark>" + esc(chars.slice(k + q.length).join(""));
+  };
+
+  function render() {
+    const words = norm(state.q).split(/\s+/).filter(Boolean);
+    let list = items.filter((i) => (state.cat === "all" || i.cat === state.cat) && (state.status === "all" || i.status === state.status) && words.every((w) => hay[i.id].includes(w)));
+    if (state.sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
+    else if (state.sort === "id") list.sort((a, b) => a.id.localeCompare(b.id));
+    else list.sort((a, b) => catOrder.indexOf(a.cat) - catOrder.indexOf(b.cat));
+    $("#count").textContent = `Hiện ${list.length} / ${items.length} mục`;
+    $("#grid").innerHTML = list.length ? list.map((i, n) => `
+      <div class="card" role="button" tabindex="0" data-id="${i.id}" style="animation-delay:${Math.min(n, 20) * 15}ms">
+        <div class="top"><div class="ic">${icon(i)}</div><div><h3>${hl(i.name)}</h3><div class="vi">${hl(i.vi)} · ${cats[i.cat].label}${i.tier ? " · " + i.tier : ""}</div></div></div>
+        <p>${hl(i.desc)}</p>
+        <div class="foot"><button class="copy" data-copy="${i.id}" title="Sao chép ID"><code class="id">${hl(i.id)}</code></button><span class="st ${i.status}">${statusText(i.status)}</span></div>
+      </div>`).join("") : `<div class="empty">Không có mục nào khớp. Thử từ khoá khác hoặc xoá bộ lọc.</div>`;
+    const params = new URLSearchParams();
+    if (state.q) params.set("q", state.q); if (state.cat !== "all") params.set("cat", state.cat); if (state.status !== "all") params.set("status", state.status);
+    history.replaceState(null, "", (params.toString() ? "?" + params : location.pathname) + location.hash);
+  }
+
+  function copy(id) {
+    (navigator.clipboard ? navigator.clipboard.writeText(id) : Promise.reject()).catch(() => {}).finally(() => {
+      const t = $("#toast"); t.textContent = "Đã sao chép ID: " + id; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1400);
+    });
+  }
+
+  const dlg = $("#dlg");
+  function openItem(id) {
+    const i = byId[id]; if (!i) return;
+    const links = i.links.filter((l) => byId[l]);
+    const back = items.filter((o) => o.links.includes(id) && o.id !== id);
+    dlg.innerHTML = `
+      <div class="dh"><div class="ic">${icon(i)}</div><div><h3>${esc(i.name)}</h3><div class="vi" style="color:var(--muted)">${esc(i.vi)} · ${cats[i.cat].icon} ${cats[i.cat].label}</div></div>
+        <button class="x" aria-label="Đóng" data-close>×</button></div>
+      <div class="db">
+        <div class="row" style="gap:8px"><button class="copy" data-copy="${i.id}"><code class="id">${esc(i.id)}</code></button><span class="st ${i.status}">${statusText(i.status)}</span></div>
+        <p>${esc(i.desc)}</p>
+        ${Object.keys(i.stats).length ? `<table>${Object.entries(i.stats).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${byId[v] ? `<button class="linkbtn" data-go="${esc(v)}">${esc(byId[v].name)}</button>` : esc(v)}</td></tr>`).join("")}</table>` : ""}
+        ${links.length ? `<div style="font-size:13px;color:var(--muted);margin-bottom:6px">Liên quan</div><div class="links">${links.map((l) => `<button data-go="${l}">${byId[l].img ? "" : (byId[l].icon || "")} ${esc(byId[l].name)}</button>`).join("")}</div>` : ""}
+        ${back.length ? `<div style="font-size:13px;color:var(--muted);margin:12px 0 6px">Được dùng trong</div><div class="links">${back.slice(0, 16).map((o) => `<button data-go="${o.id}">${o.img ? "" : (o.icon || "")} ${esc(o.name)}</button>`).join("")}</div>` : ""}
+      </div>`;
+    if (!dlg.open) dlg.showModal();
+    history.replaceState(null, "", location.search + "#item=" + id);
+  }
+  dlg.addEventListener("click", (e) => {
+    if (e.target === dlg || e.target.closest("[data-close]")) return dlg.close();
+    const g = e.target.closest("[data-go]"); if (g) return openItem(g.dataset.go);
+    const c = e.target.closest("[data-copy]"); if (c) copy(c.dataset.copy);
+  });
+  dlg.addEventListener("close", () => history.replaceState(null, "", location.search || location.pathname));
+
+  $("#grid").addEventListener("click", (e) => {
+    const c = e.target.closest("[data-copy]"); if (c) { e.stopPropagation(); return copy(c.dataset.copy); }
+    const card = e.target.closest(".card"); if (card) openItem(card.dataset.id);
+  });
+  $("#grid").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.classList.contains("card")) openItem(e.target.dataset.id); });
+  let deb; $("#q").addEventListener("input", (e) => { clearTimeout(deb); deb = setTimeout(() => { state.q = e.target.value; render(); }, 90); });
+  $("#cats").addEventListener("click", (e) => { const b = e.target.closest(".cat"); if (!b) return; state.cat = b.dataset.c; syncUI(); render(); });
+  $("#status").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; state.status = b.dataset.v; syncUI(); render(); });
+  $("#sort").addEventListener("change", (e) => { state.sort = e.target.value; render(); });
+  $("#reset").onclick = () => { Object.assign(state, { q: "", cat: "all", status: "all", sort: "cat" }); syncUI(); render(); };
+  function syncUI() {
+    $("#q").value = state.q; $("#sort").value = state.sort;
+    document.querySelectorAll(".cat").forEach((b) => b.classList.toggle("on", b.dataset.c === state.cat));
+    document.querySelectorAll("#status button").forEach((b) => b.classList.toggle("on", b.dataset.v === state.status));
+  }
+
+  // trạng thái ban đầu từ URL: ?q=&cat=&status=  #item=id
+  const p = new URLSearchParams(location.search);
+  state.q = p.get("q") || ""; state.cat = cats[p.get("cat")] ? p.get("cat") : "all"; state.status = ["ingame", "design"].includes(p.get("status")) ? p.get("status") : "all";
+  syncUI(); render();
+  const m = location.hash.match(/item=([\w-]+)/); if (m) openItem(m[1]);
+})();
+</script>
+</body>
+</html>

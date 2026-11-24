@@ -5,6 +5,10 @@ var _insp_bar: ProgressBar
 var _insp_label: Label
 var _tray_box: VBoxContainer
 var _syn_box: HBoxContainer
+var _wpn_box: HBoxContainer
+var _build: RunBuild
+var _weapons: Array = []
+var _held := 0
 
 
 func _ready() -> void:
@@ -50,6 +54,10 @@ func _ready() -> void:
 	add_child(panel)
 	var v := VBoxContainer.new()
 	panel.add_child(v)
+	v.add_child(_label("TOOLS", 14, Color(1, 0.85, 0.5)))
+	_wpn_box = HBoxContainer.new()
+	_wpn_box.add_theme_constant_override(&"separation", 8)
+	v.add_child(_wpn_box)
 	v.add_child(_label("MEAL TRAY", 14, Color(1, 0.85, 0.5)))
 	_tray_box = VBoxContainer.new()
 	v.add_child(_tray_box)
@@ -73,7 +81,54 @@ func set_inspiration(value: float, need: float, level: int) -> void:
 	_insp_label.text = "Inspiration · Chef Lv %d" % level
 
 
+## Hai dụng cụ đang mang: ô vuông viền màu phẩm chất, ô đang cầm sáng + to hơn; rê chuột = tooltip.
+func set_weapons(ws: Array, held: int) -> void:
+	_weapons = ws.duplicate()
+	_held = held
+	_refresh_weapons()
+
+
+func _refresh_weapons() -> void:
+	if _wpn_box == null:
+		return
+	for c in _wpn_box.get_children():
+		c.queue_free()
+	for i in _weapons.size():
+		var w: String = _weapons[i]
+		var held := i == _held
+		var cell := PanelContainer.new()
+		var sb := StyleBoxFlat.new()
+		var rc: Color = Tips.rarity_color(Tips.weapon_rarity(w))
+		sb.bg_color = Color(0.12, 0.09, 0.1, 0.95) if held else Color(0.08, 0.06, 0.07, 0.8)
+		sb.border_color = rc if held else rc.darkened(0.45)
+		sb.set_border_width_all(3 if held else 2)
+		sb.set_corner_radius_all(6)
+		sb.set_content_margin_all(4)
+		cell.add_theme_stylebox_override(&"panel", sb)
+		var t := TextureRect.new()
+		t.texture = Icons.weapon(w)
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		t.custom_minimum_size = Vector2(44, 44) if held else Vector2(34, 34)
+		t.modulate = Color.WHITE if held else Color(0.65, 0.65, 0.7)
+		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cell.add_child(t)
+		cell.size_flags_vertical = Control.SIZE_SHRINK_END
+		RichTip.attach(cell, func(): return Tips.weapon_tip(w, held, _build))
+		if held and "--tip-test" in OS.get_cmdline_user_args():
+			get_tree().create_timer(4.0).timeout.connect(func():
+				if is_instance_valid(cell):
+					RichTip.get_inst().pin = cell.global_position
+					RichTip.get_inst().show_tip(cell, Tips.weapon_tip(w, true, _build)))
+		_wpn_box.add_child(cell)
+	var hint := _label("Q swap", 12, Color(0.6, 0.58, 0.55))
+	hint.size_flags_vertical = Control.SIZE_SHRINK_END
+	_wpn_box.add_child(hint)
+
+
 func refresh(build: RunBuild) -> void:
+	_build = build
+	_refresh_weapons()
 	for c in _tray_box.get_children():
 		c.queue_free()
 	for c in _syn_box.get_children():
@@ -89,7 +144,11 @@ func refresh(build: RunBuild) -> void:
 			if d.course != course:
 				continue
 			var lv: int = build.tray[id].level
-			row.add_child(_label("%s%s" % [d.icon, "★".repeat(lv + 1)], 16, Color(1, 0.9, 0.6)))
+			var tip: Dictionary = Tips.dish_tip(build, id)
+			var dl := _label("%s%s" % [d.icon, "★".repeat(lv + 1)], 16, Tips.rarity_color(tip.rarity))
+			var did: String = id
+			RichTip.attach(dl, func(): return Tips.dish_tip(build, did))
+			row.add_child(dl)
 		_tray_box.add_child(row)
 	var fc := build.flavor_counts()
 	for f in fc:
@@ -97,6 +156,15 @@ func refresh(build: RunBuild) -> void:
 		var tier := build.synergy_tier(f)
 		var col: Color = info.color if tier > 0 else Color(0.55, 0.55, 0.55)
 		var l := _label("%s %d" % [info.icon, fc[f]], 16, col)
-		if tier > 0:
-			l.tooltip_text = RunBuild.SYNERGY_TEXT[f][tier - 1]
+		var ff: String = f
+		var n: int = fc[f]
+		RichTip.attach(l, func():
+			var lines: Array[String] = []
+			for t in 3:
+				var need: int = [2, 4, 6][t]
+				var on := t < tier
+				lines.append("%s [b]%d[/b]  %s" % ["[color=#ffffff]●[/color]" if on else "[color=#555555]○[/color]", need,
+						Tips.colorize(RunBuild.SYNERGY_TEXT[ff][t]) if on else "[color=#777777]%s[/color]" % RunBuild.SYNERGY_TEXT[ff][t]])
+			lines.append("[color=#8a8070]%d %s appetizers (held tool style counts)[/color]" % [n, info.name])
+			return {"title": "%s %s synergy" % [info.icon, info.name], "rarity": tier, "body": "\n".join(lines)})
 		_syn_box.add_child(l)

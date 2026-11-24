@@ -21,7 +21,7 @@ const PLATES := [
 
 const FLAVORS := {
 	"boom": {"name": "Boom", "color": Color(1.0, 0.45, 0.25), "icon": "💥"},
-	"shock": {"name": "Shock", "color": Color(0.45, 0.85, 1.0), "icon": "⚡"},
+	"shock": {"name": "Shock", "color": Color(1.0, 0.88, 0.25), "icon": "⚡"},
 	"spicy": {"name": "Spicy", "color": Color(1.0, 0.3, 0.15), "icon": "🌶"},
 	"sweet": {"name": "Sweet", "color": Color(1.0, 0.6, 0.85), "icon": "🍯"},
 	"sour": {"name": "Sour", "color": Color(0.7, 1.0, 0.35), "icon": "🍋"},

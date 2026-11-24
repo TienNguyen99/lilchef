@@ -111,7 +111,7 @@ func _refresh_styles() -> void:
 			f.color.to_html(false), _gear_name(i), f.color.lerp(Color.WHITE, 0.4).to_html(false),
 			"%s · %s" % [s.name, f.name],
 			"  [color=#ffffff]✓ active[/color]" if cur == i else "",
-			s.desc + ("  [color=#ffd27a]★ %s[/color]" % s.sig_desc if s.has("sig_desc") else "")]
+			Tips.colorize(s.desc) + ("  [color=#ffd27a]★ %s[/color]" % s.sig_desc if s.has("sig_desc") else "")]
 
 
 func _on_style_hover(i: int) -> void:
@@ -159,7 +159,7 @@ func _show_style_tip(i: int) -> void:
 	var f: Dictionary = DishDB.FLAVORS[s.flavor]
 	var t := "[b][color=#%s]%s[/color][/b]   %s style · %s flavor" % [f.color.to_html(false), _gear_name(i), s.name, f.name]
 	t += "
-" + s.desc
+" + Tips.colorize(s.desc)
 	if s.has("sig_desc"):
 		t += "
 [color=#ffd27a]★ Signature: %s[/color]" % s.sig_desc

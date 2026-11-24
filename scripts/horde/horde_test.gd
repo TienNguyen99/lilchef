@@ -1051,6 +1051,7 @@ func _apply_style(p: Node) -> void:
 	if ws == null or ws.is_empty():
 		return
 	build.set_style(GameState.active_style(ws[p.get(&"weapon_idx")]))
+	_build_hud.call(&"set_weapons", ws, p.get(&"weapon_idx"))
 
 
 func _on_build_changed() -> void:

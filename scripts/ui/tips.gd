@@ -1,0 +1,149 @@
+class_name Tips
+extends RefCounted
+## Nội dung tooltip dùng chung: phẩm chất (rarity), tô màu theo loại sát thương, mô tả vũ khí / món ăn.
+
+## Phẩm chất: tên + màu (viền tooltip, tên item)
+const RARITY := [
+	{"name": "Common", "color": Color(0.82, 0.8, 0.76)},
+	{"name": "Rare", "color": Color(0.35, 0.65, 1.0)},
+	{"name": "Epic", "color": Color(0.75, 0.45, 1.0)},
+	{"name": "Legendary", "color": Color(1.0, 0.78, 0.25)},
+]
+
+## Màu theo loại hiệu ứng. Mỗi vế câu lấy màu của từ khoá đầu tiên tìm thấy.
+const DMG_COLORS := [
+	[["lightning", "zap", "shock", "arc", "chain"], Color(1.0, 0.88, 0.25)],
+	[["blast", "explo", "bomb", "detonat", "boom"], Color(1.0, 0.42, 0.32)],
+	[["burn", "fire", "ignite", "flame", "ember", "flambé"], Color(1.0, 0.6, 0.2)],
+	[["slow", "brine", "sour", "freez"], Color(0.72, 1.0, 0.35)],
+	[["heal", "heart", "sweet", "sugar"], Color(1.0, 0.56, 0.82)],
+	[["crit"], Color(1.0, 0.82, 0.48)],
+	[["speed", "radius", "range", "wide"], Color(0.6, 0.92, 0.85)],
+	[["damage", "dmg", "combo"], Color(1.0, 0.92, 0.85)],
+]
+
+## Mô tả ngắn từng dụng cụ (chữ trong game)
+const WEAPON_DESC := {
+	"cleaver": "Fast 3-hit chops. Builds Slice stacks on enemies.",
+	"pan": "Heavy swings fill Heat; at full Heat the next step is a fiery slam.",
+	"shaker": "Shake and throw bottles that burst where they land.",
+	"spear": "Long thrusts that pierce a whole line of enemies.",
+	"sushi": "Strike on the 0.5s beat for PERFECT x2.2 damage.",
+	"ladle": "Scoop broth puddles: stand inside to run faster and heal.",
+	"rolling_pin": "Hold to grow a dough wheel, release to roll it through enemies.",
+	"whisk": "Hold to spin a whirlpool that pulls enemies in.",
+	"blowtorch": "Hold to roast a cone; release on the beat for a perfect burst.",
+	"pepper_mill": "Hold to grind: every 8 peppercorns fire a spicy volley.",
+}
+
+const BASE_HIT := 12.0
+
+
+static func rarity_color(r: int) -> Color:
+	return RARITY[clampi(r, 0, 3)].color
+
+
+static func hex(c: Color) -> String:
+	return c.to_html(false)
+
+
+## Tô màu một câu mô tả: tách vế theo dấu phẩy / hai chấm, vế nào có từ khoá thì cả vế mang màu đó,
+## con số in đậm.
+static func colorize(text: String) -> String:
+	var out := ""
+	var parts := text.split(",")
+	for pi in parts.size():
+		var part: String = parts[pi]
+		var low := part.to_lower()
+		var col := Color(0.88, 0.86, 0.82)
+		for e in DMG_COLORS:
+			if (e[0] as Array).any(func(k): return low.contains(k)):
+				col = e[1]
+				break
+		var re := RegEx.create_from_string("[+x×-]?\\d+(\\.\\d+)?%?")
+		var bolded := re.sub(part, "[b]$0[/b]", true)
+		out += "[color=#%s]%s[/color]" % [hex(col), bolded]
+		if pi < parts.size() - 1:
+			out += ","
+	return out
+
+
+## Phẩm chất vũ khí: gốc Common, nhánh Rare, hợp nhất Epic; +1 khi có trường phái (T2), +2 khi tinh thông (T3)
+static func weapon_rarity(w: String) -> int:
+	var r := 0
+	if GameState.WEAPON_TREE.has(w):
+		r = 2 if GameState.WEAPON_TREE[w].branch == "Fusion" else 1
+	var si := GameState.style_of(w)
+	if si >= 0:
+		r += 2 if GameState.is_mastered(w, si) else 1
+	return mini(r, 3)
+
+
+## {title, rarity, body} cho tooltip vũ khí. held = đang cầm; build để tính sát thương thật.
+static func weapon_tip(w: String, held: bool, build: RunBuild) -> Dictionary:
+	var info: Dictionary = Player.WEAPON_INFO[w]
+	var r := weapon_rarity(w)
+	var si := GameState.style_of(w)
+	var title: String = info.name
+	var st: Dictionary = {}
+	if si >= 0:
+		st = GameState.STYLES[w][si]
+		title = st.gear3 if GameState.is_mastered(w, si) else st.gear
+	var lines: Array[String] = []
+	var sub: String = "%s · %s" % [info.name, RARITY[r].name] if title != info.name else RARITY[r].name
+	lines.append("[color=#%s]%s[/color]%s" % [hex(rarity_color(r)), sub,
+			"   [color=#ffffff][HELD][/color]" if held else ""])
+	lines.append("[color=#c8bfb0][i]%s[/i][/color]" % WEAPON_DESC.get(w, ""))
+	# sát thương mỗi bước nấu theo kỹ thuật sở trường (đã cộng % sức mạnh của build)
+	var pw := build.stat("power") if build else 0.0
+	var mult := 1.0 + pw / 100.0
+	var natives: Array = []
+	var hg := (Engine.get_main_loop() as SceneTree).get_first_node_in_group(&"horde_game")
+	if hg and "NATIVES" in hg:
+		natives = hg.NATIVES.get(w, [])
+	lines.append("")
+	for t in natives:
+		var tech: Dictionary = ChainCook.TECH[t]
+		var dmg: float = BASE_HIT * tech.dmg * mult * 1.25
+		lines.append("%s %s  [b][color=#ffffff]%d[/color][/b] dmg  [color=#9a9080](native ★ +25%%)[/color]" % [
+				tech.icon, tech.name, roundi(dmg)])
+	var crit := 5.0 + (build.stat("crit") if build else 0.0)
+	lines.append(colorize("Crit chance %d%%, crits deal x2 damage" % roundi(crit)))
+	if not st.is_empty():
+		var f: Dictionary = DishDB.FLAVORS[st.flavor]
+		lines.append("")
+		lines.append("[b][color=#%s]%s style[/color][/b]  %s %s" % [hex(f.color), st.name, f.icon, f.name])
+		lines.append(colorize(st.desc))
+		lines.append("[color=#ffd27a]★ %s[/color]" % st.sig_desc)
+		if GameState.is_mastered(w, si):
+			lines.append("[color=#ffd27a]★★ %s[/color]" % GameState.SIG3_DESC[st.sig])
+		else:
+			lines.append("[color=#8a8070]★★ Master at the Forge: %s[/color]" % GameState.SIG3_DESC[st.sig])
+		lines.append("[color=#bbaa88]Counts as 1 %s appetizer while held[/color]" % f.name)
+	else:
+		lines.append("[color=#8a8070]No style yet: pick one in the Forge Tool Tree[/color]")
+	return {"title": title, "icon": Icons.weapon(w), "rarity": r, "body": "\n".join(lines)}
+
+
+## Tooltip món ăn trên khay: phẩm chất = hạng đĩa tốt nhất từng ăn
+static func dish_tip(build: RunBuild, id: String) -> Dictionary:
+	var d := DishDB.get_dish(id)
+	var e: Dictionary = build.tray[id]
+	var r := 0
+	for i in DishDB.PLATES.size():
+		if e.mult >= DishDB.PLATES[i].mult:
+			r = i
+	var lines: Array[String] = []
+	lines.append("[color=#%s]%s · %s · %s[/color]" % [hex(rarity_color(r)), RARITY[r].name,
+			DishDB.PLATES[r].name, DishDB.LEVEL_NAMES[e.level]])
+	var head: String = d.course.capitalize()
+	if d.get("flavor", "") != "":
+		var f: Dictionary = DishDB.FLAVORS[d.flavor]
+		head += "  [color=#%s]%s %s[/color]" % [hex(f.color), f.icon, f.name]
+	lines.append(head)
+	var v := build.value(d)
+	lines.append(colorize(d.desc % int(roundf(v))))
+	if e.level < 2:
+		lines.append("[color=#8a8070]Next: %s[/color]" % colorize(d.desc % int(roundf(float(d.lv[e.level + 1]) *
+				(1.0 / sqrt(e.mult) if d.stat in ["fire_ring_cd", "storm_cd", "heal_every"] else e.mult)))))
+	return {"title": "%s %s" % [d.icon, d.name], "rarity": r, "body": "\n".join(lines)}

@@ -14,6 +14,8 @@ extends Node3D
 @onready var _info: Label = %Info
 @onready var _prompt: Label = %Prompt
 @onready var _forge_tree: ForgeTree = %ForgeTree
+## Vườn & Hộp Cơm (phím G ở Bếp)
+var _garden: CanvasLayer
 
 ## Thứ người chơi đang đứng gần (null = không có gì)
 var _near: Node = null
@@ -35,6 +37,10 @@ func _ready() -> void:
 		zone.player_exited.connect(_on_leave)
 	_forge_tree.closed.connect(func(): get_tree().paused = false; _refresh_prompt())
 	_forge_tree.forged.connect(func(_id): _refresh_ui())
+	_garden = CanvasLayer.new()
+	_garden.set_script(load("res://scripts/ui/garden_ui.gd"))
+	add_child(_garden)
+	_garden.closed.connect(_refresh_prompt)
 	_refresh_ui()
 	_refresh_prompt()
 	GameState.hp = GameState.max_hp
@@ -70,6 +76,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_cycle_tool(1)
 	elif event is InputEventKey and event.pressed and not event.echo 			and event.physical_keycode == KEY_F and _near is VillageBuilding and _near.id == "forge" 			and _near.level() > 0:
 		open_forge_tree()
+	elif event is InputEventKey and event.pressed and not event.echo 			and event.physical_keycode == KEY_G and _near is VillageBuilding and _near.id == "kitchen" 			and not _garden.visible:
+		_garden.call(&"open")
+		get_viewport().set_input_as_handled()
 
 
 func open_forge_tree() -> void:
@@ -160,15 +169,33 @@ func _refresh_prompt() -> void:
 			_prompt.text = "%s  Lv%d (max)  ·  %s" % [b.display_name, lv, b.desc]
 			if b.id == "forge":
 				_prompt.text = "[F] Tool Tree (%d points)  ·  %s Lv%d (max)" % [GameState.forge_points(), b.display_name, lv]
+			if b.id == "kitchen":
+				_prompt.text = "[G] Garden & Bento  ·  " + _prompt.text
 		else:
 			var cost := b.next_cost()
 			var can := int(GameState.meta.coins) >= cost
 			_prompt.text = "[E] %s %s — %d%s\n%s" % ["Build" if lv == 0 else "Upgrade", b.display_name,
 					cost, "" if can else "  (not enough)", b.desc]
+			if b.id == "kitchen":
+				_prompt.text = "[G] Garden & Bento  ·  " + _prompt.text
 
 
 ## Kiểm thử: --village-test xây Lò Rèn và Bếp.
 func _maybe_autotest() -> void:
+	if "--garden-test" in OS.get_cmdline_user_args():
+		# kiểm thử Vườn: vài hạt, trồng 3 ô, cho lớn 2 chuyến, có nông sản sẵn rồi mở bảng (không lưu)
+		GameState.meta.seeds = {"boom": 3, "spicy": 2, "sweet": 1}
+		GameState.meta.garden = []
+		GameState.meta.produce = {"boom": 6, "spicy": 4, "star": 1}
+		GameState.meta.bento = []
+		GameState.plant(0, "boom")
+		GameState.plant(1, "spicy")
+		GameState.plant(4, "sweet")
+		GameState.grow_garden()
+		GameState.grow_garden()
+		await get_tree().create_timer(0.8).timeout
+		_garden.call(&"open")
+		return
 	if not "--village-test" in OS.get_cmdline_user_args():
 		return
 	await get_tree().create_timer(1.0).timeout

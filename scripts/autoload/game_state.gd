@@ -127,7 +127,7 @@ const STYLES := {
 			"stats": {"crit": 10, "power": 15}}],
 }
 var meta := {"coins": 150, "buildings": {}, "loadout": ["cleaver", "pan"], "runs": 0, "best_rooms": 0,
-		"forged": [], "styles": {}}
+		"forged": [], "styles": {}, "seeds": {}, "produce": {}, "garden": [], "bento": []}
 ## Đang trong một lượt thám hiểm (tầng nhiều phòng)
 var run_active := false
 var run_coins := 0
@@ -454,12 +454,184 @@ func begin_run() -> void:
 	buffs.clear()
 
 
+# ------------------------------------------------------------------ Vườn Hạt Giống + Hộp Cơm
+## Boss / quái tinh anh rơi hạt giống theo vị -> trồng ở Vườn (Bếp, phím G) -> mỗi chuyến thám hiểm
+## lớn một nấc, 2 nấc là chín -> thu nông sản -> nấu món vào Hộp Cơm mang theo chuyến sau.
+## Hai cây kề nhau có vị ghép được (Bánh Xe Vị) dễ lai ra cây hiếm: thu nhiều hơn + Sao (cho Đĩa Vàng).
+const GARDEN_PLOTS := 6   # lưới 3 x 2
+const GARDEN_COLS := 3
+const RIPE := 2
+const HYBRID_CHANCE := 0.4
+signal garden_changed
+
+func _gdn() -> Array:
+	var g: Array = meta.get("garden", [])
+	while g.size() < GARDEN_PLOTS:
+		g.append({})
+	meta.garden = g
+	return g
+
+
+func add_seed(flavor: String, n := 1) -> void:
+	var s: Dictionary = meta.get("seeds", {})
+	s[flavor] = int(s.get(flavor, 0)) + n
+	meta.seeds = s
+	save_meta()
+	garden_changed.emit()
+
+
+func plant(plot: int, flavor: String) -> bool:
+	var g := _gdn()
+	var s: Dictionary = meta.seeds
+	if not g[plot].is_empty() or int(s.get(flavor, 0)) <= 0:
+		return false
+	s[flavor] = int(s[flavor]) - 1
+	g[plot] = {"f": flavor, "g": 0, "h": ""}
+	save_meta()
+	garden_changed.emit()
+	return true
+
+
+func garden_neighbors(plot: int) -> Array[int]:
+	var out: Array[int] = []
+	var c := plot % GARDEN_COLS
+	if c > 0: out.append(plot - 1)
+	if c < GARDEN_COLS - 1: out.append(plot + 1)
+	if plot - GARDEN_COLS >= 0: out.append(plot - GARDEN_COLS)
+	if plot + GARDEN_COLS < GARDEN_PLOTS: out.append(plot + GARDEN_COLS)
+	return out
+
+
+## Fusion của hai vị (Bánh Xe Vị), "" nếu không ghép được
+static func fusion_of(a: String, b: String) -> String:
+	for fu in DishDB.FUSIONS:
+		if (fu.a == a and fu.b == b) or (fu.a == b and fu.b == a):
+			return fu.id
+	return ""
+
+
+## Mỗi chuyến thám hiểm kết thúc: cây lớn thêm; lúc vừa chín thì thử lai với cây kề
+func grow_garden() -> void:
+	var g := _gdn()
+	for i in g.size():
+		var p: Dictionary = g[i]
+		if p.is_empty() or int(p.g) >= RIPE:
+			continue
+		p.g = int(p.g) + 1
+		if int(p.g) >= RIPE and p.h == "":
+			for j in garden_neighbors(i):
+				var q: Dictionary = g[j]
+				if q.is_empty():
+					continue
+				var fu := fusion_of(p.f, q.f)
+				if fu != "" and randf() < HYBRID_CHANCE:
+					p.h = fu
+					break
+	garden_changed.emit()
+
+
+## Thu hoạch: thường 3 nông sản cùng vị; cây lai 3 + 3 của cả hai vị + 1 Sao
+func harvest(plot: int) -> Dictionary:
+	var g := _gdn()
+	var p: Dictionary = g[plot]
+	if p.is_empty() or int(p.g) < RIPE:
+		return {}
+	var got := {}
+	got[p.f] = 3
+	if p.h != "":
+		var fu := DishDB.fusion(p.h)
+		var other: String = fu.b if fu.a == p.f else fu.a
+		got[p.f] = 5
+		got[other] = int(got.get(other, 0)) + 3
+		got["star"] = 1
+	var pr: Dictionary = meta.get("produce", {})
+	for k in got:
+		pr[k] = int(pr.get(k, 0)) + int(got[k])
+	meta.produce = pr
+	g[plot] = {}
+	save_meta()
+	garden_changed.emit()
+	return got
+
+
+const BENTO_BASE := 3
+const PLATE_EXTRA := [0, 2, 4, 4]   # nông sản thêm cho Sứ / Bạc / Vàng (Vàng cần thêm 1 Sao)
+
+func bento_slots() -> int:
+	return BENTO_BASE + (1 if building_level("kitchen") >= 2 else 0)
+
+
+## Giá nấu một món: {vị: số} (món không vị lấy nông sản nhiều nhất), null nếu không đủ
+func bento_cost(dish: Dictionary, plate: int) -> Dictionary:
+	var pr: Dictionary = meta.get("produce", {})
+	var need := 2 + int(PLATE_EXTRA[plate])
+	var f: String = dish.flavor
+	if f == "":
+		var best := ""
+		for k in pr:
+			if k != "star" and (best == "" or int(pr[k]) > int(pr[best])):
+				best = k
+		f = best
+	if f == "" or int(pr.get(f, 0)) < need:
+		return {}
+	var cost := {f: need}
+	if plate == 3:
+		if int(pr.get("star", 0)) < 1:
+			return {}
+		cost["star"] = 1
+	return cost
+
+
+func cook_bento(dish: Dictionary, plate: int) -> bool:
+	var b: Array = meta.get("bento", [])
+	if b.size() >= bento_slots():
+		return false
+	for e in b:
+		if e.id == dish.id:
+			return false
+	var cost := bento_cost(dish, plate)
+	if cost.is_empty():
+		return false
+	var pr: Dictionary = meta.produce
+	for k in cost:
+		pr[k] = int(pr[k]) - int(cost[k])
+	b.append({"id": dish.id, "plate": plate, "cost": cost})
+	meta.bento = b
+	save_meta()
+	garden_changed.emit()
+	return true
+
+
+## Bỏ món khỏi Hộp Cơm: trả lại nông sản
+func uncook_bento(i: int) -> void:
+	var b: Array = meta.get("bento", [])
+	if i < 0 or i >= b.size():
+		return
+	var pr: Dictionary = meta.get("produce", {})
+	var cost: Dictionary = b[i].get("cost", {})
+	for k in cost:
+		pr[k] = int(pr.get(k, 0)) + int(cost[k])
+	meta.produce = pr
+	b.remove_at(i)
+	save_meta()
+	garden_changed.emit()
+
+
+## Vào trận: lấy Hộp Cơm ra (ăn hết), xoá hộp
+func take_bento() -> Array:
+	var b: Array = meta.get("bento", [])
+	meta.bento = []
+	save_meta()
+	return b
+
+
 ## Kết thúc lượt: cộng xu (Chợ Gia Vị thưởng thêm), lưu lại.
 func end_run(rooms_cleared: int) -> int:
 	var gain := int(run_coins * (1.0 + 0.2 * building_level("market")))
 	meta.coins = int(meta.coins) + gain
 	meta.runs = int(meta.runs) + 1
 	meta.best_rooms = maxi(int(meta.best_rooms), rooms_cleared)
+	grow_garden()
 	run_active = false
 	max_hp = 8
 	hp = max_hp

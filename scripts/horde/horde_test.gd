@@ -164,6 +164,7 @@ func _ready() -> void:
 		floor_run.horde = horde
 		add_child(floor_run)
 		auto = "--solo"
+		call_deferred(&"_eat_bento")
 		# Kho Lương: Cảm Hứng đầy nhanh hơn
 		_insp_need *= 1.0 - 0.12 * GameState.building_level("pantry")
 		GameState.hp_changed.emit(GameState.hp, GameState.max_hp)
@@ -1607,8 +1608,7 @@ func _update_build(delta: float) -> void:
 		_insp -= _insp_need
 		_chef_level += 1
 		_insp_need = maxf(_insp_need, 12.0 + _chef_level * 6.0) if _insp_need > 99999.0 else 12.0 + _chef_level * 6.0
-		lp.set(&"_invuln", 99.0)  # khiên hơi nóng của bếp trong lúc chọn món
-		_cloche.open(build)
+		_chef_upgrade()
 	_build_hud.set_inspiration(_insp, _insp_need, _chef_level)
 
 
@@ -1686,6 +1686,66 @@ func absorb_hit() -> bool:
 	_shield -= 1
 	GameState.say("Honey shield blocked!", Color(1, 0.75, 0.3))
 	return true
+
+
+## Mở Hộp Cơm nấu ở làng: các món vào build ngay đầu chuyến
+func _eat_bento() -> void:
+	var names: PackedStringArray = []
+	for e in GameState.take_bento():
+		var d := DishDB.get_dish(String(e.id))
+		if d.is_empty():
+			continue
+		build.eat(d, int(e.plate))
+		names.append(String(d.name))
+	if names.size() > 0:
+		GameState.heal(99)
+		GameState.say("Bento opened: " + ", ".join(names), Color(1, 0.85, 0.45))
+
+
+## Đủ Cảm Hứng (lên cấp Bếp): không mở bảng chọn nữa, bếp TỰ nấu thêm cho bạn -> không che màn hình,
+## không dừng tay (chơi coop ổn). Ưu tiên nâng một món đang có (Simple -> Tasty -> Exquisite),
+## hết món nâng được thì tặng một món mới hợp vị build.
+func _chef_upgrade() -> void:
+	var up: Array = []
+	for id in build.order:
+		if build.level_of(id) < 2:
+			up.append(id)
+	var lp := local_player()
+	var where: Vector3 = lp.global_position + Vector3.UP * 1.6 if lp else Vector3.ZERO
+	if not up.is_empty() and randf() < 0.7:
+		var d := DishDB.get_dish(String(up[randi() % up.size()]))
+		build.eat(d, 0)
+		var lvn: String = DishDB.LEVEL_NAMES[build.level_of(d.id)]
+		GameState.say("Chef Lv%d! %s is now %s" % [_chef_level, d.name, lvn], Color(1, 0.85, 0.4))
+		FX.damage_number(self, where, "%s UP!" % String(d.name).to_upper(), Color(1, 0.85, 0.4), false)
+	else:
+		var offer := build.roll_offer()
+		if offer.is_empty():
+			return
+		var o: Dictionary = offer[0]
+		_on_dish_picked(o.dish, int(o.plate))
+		FX.damage_number(self, where, "CHEF'S SPECIAL!", DishDB.PLATES[int(o.plate)].color, false)
+	Sfx.play(&"chain_done", -8.0, 1.25, 0.0, 1.0)
+
+
+## Hạt giống: quái tinh anh có cơ hội rơi 1 hạt, boss rơi 3 hạt. Mỗi máy tự nhận phần của mình (coop ai cũng có).
+const KIND_FLAVOR := ["boom", "shock"]
+
+
+func _seed_drop(p: Vector2, kind: int, big: float) -> void:
+	var n := 0
+	if big >= 2.4:
+		n = 3
+	elif big >= 1.4 and randf() < 0.3:
+		n = 1
+	if n == 0:
+		return
+	for k in n:
+		var f: String = KIND_FLAVOR[kind % KIND_FLAVOR.size()] if randf() < 0.55 else DishDB.WHEEL[randi() % DishDB.WHEEL.size()]
+		GameState.add_seed(f)
+		var col: Color = DishDB.FLAVORS[f].color
+		FX.damage_number(self, Vector3(p.x, 1.4 + k * 0.4, p.y), "+%s SEED" % String(DishDB.FLAVORS[f].name).to_upper(), col, k == 0)
+	GameState.say("Seeds found! Plant them in the Kitchen garden [G]", Color(0.7, 1.0, 0.5))
 
 
 func _on_dish_picked(dish: Dictionary, plate: int) -> void:
@@ -2561,6 +2621,8 @@ func _hit_sounds(ev: Array) -> void:
 
 
 func _death_fx(p: Vector2, kind: int, big: float) -> void:
+	if run_mode:
+		_seed_drop(p, kind, big)
 	var mat: String = HordeManager.TYPES[kind % HordeManager.TYPES.size()].get("mat", "fruit")
 	Sfx.play(StringName("death_" + mat), -4.0 + minf(big, 2.0) * 2.0, 1.0 / maxf(big, 1.0), 0.1, 0.6)
 	var col: Color = DEATH_COL[kind % DEATH_COL.size()]

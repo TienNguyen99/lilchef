@@ -100,7 +100,7 @@ func host_tick(delta: float) -> void:
 
 ## Nhả hạt ra quanh boss.
 func _spit() -> void:
-	var enraged: bool = run._boss_phase >= 2
+	var enraged: bool = run.boss_phase() >= 2
 	var n := pit_count_enraged if enraged else pit_count
 	_fuse_len = fuse_time_enraged if enraged else fuse_time
 	var bp: Vector2 = run.horde.pos[boss]

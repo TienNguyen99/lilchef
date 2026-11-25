@@ -7,6 +7,19 @@ extends Node3D
 @export_multiline var banner := "MOLTEN BLAST CHERRY\nswallowed the page: Firework Festival"
 @export var banner_color := Color(1.0, 0.45, 0.3)
 @export var banner_delay := 1.8
+@export var boss_name := "Molten Blast Cherry"
+## Các phase của boss theo % máu (BossPhase, máu giảm dần). Thanh máu vẽ vạch ở mốc mỗi phase.
+@export var phases: Array[BossPhase] = []
+@export_group("Poise")
+## Thế cần để boss gục lần đầu; mỗi lần gục sau cần thêm `poise_grow` lần
+@export var poise_max := 100.0
+@export var poise_grow := 0.45
+## Thế tự tụt (điểm / giây) sau `poise_decay_delay` giây không trúng đòn
+@export var poise_decay := 14.0
+@export var poise_decay_delay := 1.5
+@export var stagger_time := 4.0
+## Boss gục nhận thêm sát thương (1.5 = +50%)
+@export var stagger_dmg_mult := 1.5
 ## Mặt sàn sân boss (đá phiến cháy sém). Để trống = giữ sàn cỏ của vùng.
 @export var ground_material: Material
 ## Ẩn bớt node của vùng khi vào sân boss (tên node con trong scene vùng, vd. cỏ, bụi, phấn hoa)

@@ -598,6 +598,8 @@ func _req_tech(origin: Vector2, facing: Vector2, dmg: float, info: Dictionary, m
 ## Chủ phòng: đánh một bước nấu. Hình dạng đòn tuỳ kỹ thuật, vị nguyên liệu thêm hiệu ứng.
 func _tech_hit(peer: int, origin: Vector2, facing: Vector2, dmg: float, info: Dictionary, mods: Dictionary) -> void:
 	horde.dmg_owner = peer
+	# Thế boss: bước Plate (cuối chuỗi) / Đập Chảo / chí mạng dồn nhiều hơn
+	horde.boss_poise_k = (2.5 if info.tech == "plate" else 1.8 if info.get("slam", false) else 1.2) * (1.6 if mods.get("crit", false) else 1.0)
 	if info.first:
 		_portions[peer] = 0
 	if info.get("native", false):
@@ -778,6 +780,7 @@ func _chain_fb(portions: int) -> void:
 
 ## Món Hoàn Thành: nổ theo tổ hợp vị, càng nhiều khẩu phần càng to.
 func _serve_dish(origin: Vector2, info: Dictionary, portions: int) -> void:
+	horde.boss_poise_k = 3.0   # Món Hoàn Thành: dồn Thế rất mạnh
 	var strength := 30.0 + minf(portions, 120.0) * 2.0
 	var radius := 3.0 + minf(portions, 60.0) * 0.05
 	if info.has("recipe"):
@@ -864,6 +867,7 @@ func _req_hit(origin: Vector2, facing: Vector2, radius: float, damage: float, kn
 
 ## Chủ phòng: tính nhát chém + mọi hiệu ứng món ăn kèm theo.
 func _apply_hit(origin: Vector2, facing: Vector2, radius: float, damage: float, knock: float, mods: Dictionary) -> void:
+	horde.boss_poise_k = (1.6 if mods.get("crit", false) else 1.0) * (1.4 if mods.get("third", false) else 1.0)
 	horde.apply_hit(origin, facing, radius, damage, knock, mods.get("burn", 0.0), mods.get("slow", 0.0))
 	var hit_ids := horde.last_hits.duplicate()
 	var kills := horde.last_kills.duplicate()

@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/run/mechanics/fuse_pits.tscn" id="m_fusepits"]
 [ext_resource type="PackedScene" path="res://scenes/run/props/rock_cliff.tscn" id="p_cliff"]
 [ext_resource type="Material" path="res://assets/materials/run/arena_floor.tres" id="m_floor"]
+[ext_resource type="Script" path="res://scripts/run/boss_phase.gd" id="s_phase"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_cl6y0"]
 size = Vector2(9, 9)
@@ -45,6 +46,41 @@ particles_anim_loop = false
 material = SubResource("StandardMaterial3D_5llg4")
 size = Vector2(0.07, 0.07)
 
+[sub_resource type="Resource" id="Phase_1"]
+script = ExtResource("s_phase")
+skills = Array[String](["slam", "barrage", "dash", "fan"])
+minion_every = 9.0
+minion_count = 12
+barrage_extra = 2
+invuln = 0.0
+
+[sub_resource type="Resource" id="Phase_2"]
+script = ExtResource("s_phase")
+at = 0.66
+banner = "PHASE 2: FUSE LIT"
+line = "You're only stoking the fire!"
+color = Color(1, 0.55, 0.2, 1)
+skills = Array[String](["slam", "barrage", "dash", "fan", "ring", "ring"])
+cd_mult = 0.85
+minion_every = 8.0
+minion_count = 14
+barrage_extra = 3
+enrage = true
+
+[sub_resource type="Resource" id="Phase_3"]
+script = ExtResource("s_phase")
+at = 0.33
+banner = "PHASE 3: GRAND FINALE"
+line = "The whole sky goes BOOM!"
+color = Color(1, 0.3, 0.45, 1)
+skills = Array[String](["slam", "barrage", "dash", "fan", "ring", "spiral", "spiral"])
+cd_mult = 0.7
+minion_every = 7.0
+minion_count = 16
+barrage_extra = 3
+invuln = 2.0
+enrage = true
+
 [node name="BossArena" type="Node3D" unique_id=1100292707]
 script = ExtResource("1_6nipq")
 ground_material = ExtResource("m_floor")
@@ -53,6 +89,7 @@ sky_horizon = Color(0.45, 0.25, 0.2, 1)
 fog_density = 0.005
 fog_albedo = Color(0.6, 0.52, 0.5, 1)
 sun_energy = 0.55
+phases = Array[ExtResource("s_phase")]([SubResource("Phase_1"), SubResource("Phase_2"), SubResource("Phase_3")])
 
 [node name="LavaCrack" type="MeshInstance3D" parent="." unique_id=2039245809]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)

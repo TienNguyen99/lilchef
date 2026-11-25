@@ -12,6 +12,7 @@ const BUFF_NAMES := {
 }
 
 var _hearts: HBoxContainer
+var _last_hp := -1
 var _wave_label: Label
 var _left_label: Label
 var _inv_box: HBoxContainer
@@ -120,16 +121,47 @@ func _build() -> void:
 
 
 func _on_hp(hp: int, max_hp: int) -> void:
+	var prev := _last_hp
+	_last_hp = hp
 	for c in _hearts.get_children():
 		c.queue_free()
 	for i in max_hp:
 		var t := TextureRect.new()
 		t.texture = HEART if i < hp else HEART_EMPTY
 		t.custom_minimum_size = Vector2(36, 36)
+		t.pivot_offset = Vector2(18, 18)
 		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		_hearts.add_child(t)
+		if prev > hp and i >= hp and i < prev:
+			_break_heart(t, float(i - hp) * 0.06)
+
+
+## Tim vừa mất: nháy trắng, phồng lên rồi vỡ thành mảnh pixel bay ra, còn lại vỏ tim rỗng.
+func _break_heart(t: TextureRect, delay: float) -> void:
+	t.texture = HEART
+	t.modulate = Color(3.0, 3.0, 3.0)
+	var tw := t.create_tween()
+	tw.tween_interval(delay)
+	tw.tween_property(t, "scale", Vector2(1.35, 1.35), 0.08)
+	tw.tween_property(t, "modulate", Color(1.6, 0.6, 0.6), 0.12)
+	tw.tween_callback(func():
+		t.texture = HEART_EMPTY
+		t.modulate = Color.WHITE
+		for k in 6:
+			var sh := ColorRect.new()
+			sh.color = Color(0.95, 0.2, 0.25) if k % 2 == 0 else Color(1.0, 0.75, 0.75)
+			sh.size = Vector2(6, 6)
+			sh.position = Vector2(15, 15)
+			sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			t.add_child(sh)
+			var dir := Vector2.from_angle(k * TAU / 6.0 + 0.4)
+			var st := sh.create_tween().set_parallel()
+			st.tween_property(sh, "position", sh.position + dir * 26.0 + Vector2(0, 10), 0.45).set_ease(Tween.EASE_OUT)
+			st.tween_property(sh, "modulate:a", 0.0, 0.45)
+			st.chain().tween_callback(sh.queue_free))
+	tw.tween_property(t, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_BACK)
 
 
 func _refresh_inventory() -> void:

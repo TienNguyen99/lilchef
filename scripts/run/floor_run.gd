@@ -60,7 +60,21 @@ var _boss_max := 1.0
 var _boss_t := 0.0
 var _minion_t := 0.0
 var _boss_sync := 0.0
-var _boss_phase := 1
+var _phases: Array[BossPhase] = []
+var _phase_i := 0
+var _invuln_t := 0.0
+# Thế (poise): đầy thì boss gục, nhận thêm sát thương
+var _poise := 0.0
+var _poise_max := 100.0
+var _poise_idle := 0.0
+var _stagger_t := 0.0
+var _stagger_n := 0
+var _stagger_fx_t := 0.0
+var _demo_t := 0.0
+# quái tinh anh: id -> máu tối đa (chủ phòng), id -> thanh máu (mọi máy)
+var _elites := {}
+var _elite_bars := {}
+var _elite_sync := 0.0
 var _boss_cd := 2.0
 var _boss_last := ""
 var _dash_t := -1.0            # đang lao: thời gian còn lại
@@ -79,7 +93,10 @@ var _banner: Label
 var _room_label: RichTextLabel
 var _coin_label: Label
 var _fade: ColorRect
-var _boss_bar: ProgressBar
+var _boss_bar: TrailBar
+var _boss_poise: TrailBar
+var _poise_label: Label
+var _elite_layer: Control
 var _boss_name: Label
 
 
@@ -283,6 +300,8 @@ func _start_room(idx: int) -> void:
 	hg.call(&"clear_room_fx")
 	_boss = -1
 	_waves.clear()
+	_elites.clear()
+	_elite_ui.rpc(PackedInt32Array(), PackedFloat32Array())
 	var r: Dictionary = rooms[idx]
 	var depth: int = r.depth
 	if not r.cleared or r.type == "pantry":
@@ -298,7 +317,11 @@ func _start_room(idx: int) -> void:
 			_waves = [[30 + depth * 5, 0.3, 1.0, 1.0], [4, 0.5, 1.7, 9.0], [36 + depth * 5, 0.4, 1.0, 1.2]]
 		"boss":
 			_waves = [[1, 0.0, 3.2, 55.0]]
-			_boss_phase = 1
+			_phase_i = 0
+			_invuln_t = 0.0
+			_poise = 0.0
+			_stagger_t = 0.0
+			_stagger_n = 0
 			_boss_cd = 2.5
 			_boss_last = ""
 			_dash_t = -1.0
@@ -337,16 +360,26 @@ func _host_fight(delta: float) -> void:
 	if not _waves.is_empty() and (_wave_t <= 0.0 or (horde.alive_count < 8 and _grace <= 0.0)):
 		var w: Array = _waves.pop_front()
 		var ids := horde.spawn_group(w[0], w[1], w[2], w[3])
+		if rooms[cur].type == "elite" and w[2] > 1.5:
+			for i in ids:
+				_elites[i] = horde.hp[i]
 		if rooms[cur].type == "boss" and _boss < 0 and ids.size() > 0:
 			_boss = ids[0]
 			_boss_max = horde.hp[_boss]
-			_boss_ui.rpc(true, 1.0)
+			horde.boss_idx = _boss
+			_phases = _arena.phases.duplicate() if _arena and not _arena.phases.is_empty() else [BossPhase.new()]
+			_poise_max = _arena.poise_max if _arena else 100.0
+			var marks := PackedFloat32Array()
+			for k in range(1, _phases.size()):
+				marks.append(_phases[k].at)
+			_boss_begin.rpc(_arena.boss_name if _arena else "Boss", marks)
 			for m in _mechanics():
 				m.begin(self, _boss, _boss_max)
-			_say.rpc("THE MOLTEN BLAST CHERRY AWAKENS!", Color(1, 0.4, 0.3))
 		_wave_t = 14.0
 		_grace = 1.0
 		_fx_spawn.rpc(_spawn_points(ids))
+	if not _elites.is_empty():
+		_elite_tick(delta)
 	if rooms[cur].type == "boss" and _boss >= 0:
 		_boss_ai(delta)
 		return
@@ -361,23 +394,39 @@ func _boss_ai(delta: float) -> void:
 		for i in horde.high:
 			if horde.state[i] == 1:
 				horde.hit_one(i, 99999.0)
-		_boss_ui.rpc(false, 0.0)
+		_boss_ui.rpc(false, 0.0, 0.0, 0.0, false)
 		for m in _mechanics():
 			m.end()
 		_boss = -1
+		_stagger_t = 0.0
+		horde.boss_idx = -1
+		horde.boss_stagger_mult = 1.0
 		_room_cleared_host(cur)
 		return
+	var ph: BossPhase = _phases[_phase_i]
+	_minion_t += delta
+	_poise_tick(delta)
+	if "--boss-demo" in OS.get_cmdline_user_args():
+		_demo_t -= delta
+		if _demo_t <= 0.0:
+			_demo_t = 1.1
+			horde.boss_poise_k = 1.0
+			horde.hit_one(_boss, 110.0)
+	# bất tử khi chuyển phase
+	if _invuln_t > 0.0:
+		_invuln_t -= delta
+		if _invuln_t <= 0.0:
+			horde.boss_stagger_mult = _arena.stagger_dmg_mult if _stagger_t > 0.0 and _arena else 1.0
+	elif _phase_i + 1 < _phases.size() and horde.hp[_boss] <= _boss_max * _phases[_phase_i + 1].at:
+		_next_phase()
+		ph = _phases[_phase_i]
 	_boss_sync -= delta
 	if _boss_sync <= 0.0:
-		_boss_sync = 0.2
-		_boss_ui.rpc(true, horde.hp[_boss] / _boss_max)
-	_minion_t += delta
-	# giai đoạn 2: dưới 50% máu thì nổi giận
-	if _boss_phase == 1 and horde.hp[_boss] < _boss_max * 0.5:
-		_boss_phase = 2
-		_boss_enrage.rpc()
+		_boss_sync = 0.1
+		var st := _stagger_t / (_arena.stagger_time if _arena else 4.0)
+		_boss_ui.rpc(true, horde.hp[_boss] / _boss_max, _poise / _poise_max, st, _invuln_t > 0.0)
 	# cơ chế riêng của boss (node con của sân boss)
-	var blocked := false
+	var blocked := _stagger_t > 0.0 or _invuln_t > 0.0
 	for m in _mechanics():
 		m.host_tick(delta)
 		blocked = blocked or m.blocks_skills()
@@ -392,27 +441,113 @@ func _boss_ai(delta: float) -> void:
 		_boss_cd -= delta
 		if _boss_cd <= 0.0:
 			_boss_cast()
-	if _minion_t >= (9.0 if _boss_phase == 1 else 7.0):
+	if _minion_t >= ph.minion_every:
 		_minion_t = 0.0
-		_fx_spawn.rpc(_spawn_points(horde.spawn_group(12 if _boss_phase == 1 else 16, 0.3, 1.0, 1.0)))
+		_fx_spawn.rpc(_spawn_points(horde.spawn_group(ph.minion_count, 0.3, 1.0, 1.0)))
+
+
+## Phase hiện tại của boss (1 = phase đầu). Cơ chế boss (vd. FusePits) đọc để mạnh lên.
+func boss_phase() -> int:
+	return _phase_i + 1
+
+
+## Thế của boss (chủ phòng): đòn trúng dồn lên, ngừng đánh thì tụt; đầy thì boss gục.
+func _poise_tick(delta: float) -> void:
+	var gain := horde.boss_poise_in
+	horde.boss_poise_in = 0.0
+	horde.boss_poise_k = 1.0
+	var a := _arena
+	if _stagger_t > 0.0:
+		_stagger_t -= delta
+		horde.frozen_t[_boss] = maxf(horde.frozen_t[_boss], 0.15)
+		_stagger_fx_t -= delta
+		if _stagger_fx_t <= 0.0:
+			_stagger_fx_t = 0.5
+			_stagger_fx.rpc(horde.pos[_boss], false)
+		if _stagger_t <= 0.0:
+			_end_stagger()
+		return
+	if _invuln_t > 0.0:
+		return
+	if gain > 0.0:
+		_poise += gain
+		_poise_idle = 0.0
+	else:
+		_poise_idle += delta
+		if _poise_idle > (a.poise_decay_delay if a else 1.5):
+			_poise = maxf(0.0, _poise - (a.poise_decay if a else 14.0) * delta)
+	if _poise >= _poise_max:
+		_poise = _poise_max
+		_stagger_t = a.stagger_time if a else 4.0
+		_stagger_n += 1
+		_stagger_fx_t = 0.5
+		_dash_t = -1.0
+		horde.boss_stagger_mult = a.stagger_dmg_mult if a else 1.5
+		_stagger_fx.rpc(horde.pos[_boss], true)
+		if "--boss-demo" in OS.get_cmdline_user_args():
+			print("BOSS staggered #%d hp=%.0f%%" % [_stagger_n, horde.hp[_boss] / _boss_max * 100.0])
+
+
+func _end_stagger() -> void:
+	_stagger_t = 0.0
+	_poise = 0.0
+	_poise_idle = 0.0
+	var a := _arena
+	_poise_max = (a.poise_max if a else 100.0) * (1.0 + (a.poise_grow if a else 0.45) * _stagger_n)
+	horde.boss_stagger_mult = 1.0
+	_boss_cd = minf(_boss_cd, 1.2)
+
+
+## Sang phase tiếp: bất tử ngắn, thoại, rung màn hình, bộ chiêu mới.
+func _next_phase() -> void:
+	if _stagger_t > 0.0:
+		_end_stagger()
+	_phase_i += 1
+	var ph: BossPhase = _phases[_phase_i]
+	_invuln_t = ph.invuln
+	if _invuln_t > 0.0:
+		horde.boss_stagger_mult = 0.0
+	_dash_t = -1.0
+	_boss_cd = ph.invuln + 0.7
+	_minion_t = 0.0
+	_boss_phase_fx.rpc(ph.banner, ph.line, ph.color, ph.enrage, horde.pos[_boss])
+	if "--boss-demo" in OS.get_cmdline_user_args():
+		print("BOSS phase %d at hp=%.0f%%" % [_phase_i + 1, horde.hp[_boss] / _boss_max * 100.0])
+
+
+## Quái tinh anh (chủ phòng): gửi tỉ lệ máu cho mọi máy vẽ thanh máu trên đầu.
+func _elite_tick(delta: float) -> void:
+	_elite_sync -= delta
+	if _elite_sync > 0.0:
+		return
+	_elite_sync = 0.1
+	var ids := PackedInt32Array()
+	var fr := PackedFloat32Array()
+	for i in _elites.keys():
+		var alive: bool = horde.state[i] == 1
+		ids.append(i)
+		fr.append(horde.hp[i] / float(_elites[i]) if alive else 0.0)
+		if not alive:
+			_elites.erase(i)
+	_elite_ui.rpc(ids, fr)
 
 
 ## Chọn và tung một chiêu (chủ phòng). Mỗi chiêu: cảnh báo trên đất -> trúng đòn -> phá mặt đất.
 func _boss_cast() -> void:
 	var bp: Vector2 = horde.pos[_boss]
 	var target := _boss_target(bp)
-	var skills := ["slam", "barrage", "dash", "fan"]
-	if _boss_phase == 2:
-		skills.append("ring")
-		skills.append("ring")
-	skills.erase(_boss_last)
+	var ph: BossPhase = _phases[_phase_i]
+	var skills: Array[String] = ph.skills.duplicate()
+	if skills.size() > 1:
+		while skills.has(_boss_last):
+			skills.erase(_boss_last)
 	var sk: String = skills.pick_random()
 	if "--boss-skill" in OS.get_cmdline_user_args():
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--skill="):
 				sk = a.substr(8)
 	_boss_last = sk
-	var fast := 0.8 if _boss_phase == 2 else 1.0
+	var fast := ph.cd_mult
 	match sk:
 		"slam":
 			_tele.rpc(FX.Tele.CIRCLE, bp, Vector2(7.0, 7.0), Vector2.RIGHT, 1.1 * fast, 0.0, 0.0)
@@ -426,7 +561,7 @@ func _boss_cast() -> void:
 			for pl in hg.call(&"_players"):
 				var pp := Vector2(pl.global_position.x, pl.global_position.z)
 				pts.append(pp)
-				for k in (2 if _boss_phase == 1 else 3):
+				for k in ph.barrage_extra:
 					pts.append(pp + Vector2.from_angle(randf() * TAU) * randf_range(1.2, 2.6))
 			for k in pts.size():
 				var c := pts[k]
@@ -468,12 +603,26 @@ func _boss_cast() -> void:
 				_boss_hit_circle(p4, 7.5, 2.25)
 				for k in 8:
 					_impact.rpc(p4 + Vector2.from_angle(k * TAU / 8.0 + 0.3) * 4.6, 1.8, 0))
-			_boss_cd = 3.0
+			_boss_cd = 3.0 * fast
+		"spiral":
+			# Pháo Hoa Xoắn Ốc (phase cuối): bom anh đào rơi theo vòng xoắn từ boss lan ra
+			var a0 := randf() * TAU
+			for k in 14:
+				var c2 := bp + Vector2.from_angle(a0 + k * 0.62) * (2.0 + k * 0.48)
+				c2.x = clampf(c2.x, -9.5, 9.5)
+				c2.y = clampf(c2.y, -6.6, 6.6)
+				var dl2 := 0.9 + k * 0.13
+				_tele.rpc(FX.Tele.CIRCLE, c2, Vector2(2.4, 2.4), Vector2.RIGHT, dl2, 0.0, 0.0)
+				_lob.rpc(bp, c2, dl2)
+				_after(dl2, func():
+					_boss_hit_circle(c2, 1.2, 0.0)
+					_impact.rpc(c2, 1.2, 2))
+			_boss_cd = 3.6 * fast
 
 
 func _after(t: float, f: Callable) -> void:
 	get_tree().create_timer(t).timeout.connect(func():
-		if _boss >= 0 and horde.state[_boss] == 1:
+		if _boss >= 0 and horde.state[_boss] == 1 and _stagger_t <= 0.0:
 			f.call())
 
 
@@ -564,14 +713,47 @@ func _impact_line(a: Vector2, b: Vector2) -> void:
 	GameState.shake(0.45)
 
 
+## Boss xuất hiện (mọi máy): tên + vạch mốc phase trên thanh máu.
 @rpc("authority", "call_local", "reliable")
-func _boss_enrage() -> void:
-	_show_banner("MOLTEN BLAST CHERRY IS ENRAGED!", Color(1.0, 0.4, 0.25))
-	GameState.shake(0.8)
-	if _arena:
+func _boss_begin(bname: String, marks: PackedFloat32Array) -> void:
+	_boss_name.text = bname.to_upper()
+	_boss_bar.marks = marks
+	_boss_bar.set_value(1.0, true)
+	_boss_poise.set_value(0.0, true)
+	_show_banner("THE %s AWAKENS!" % bname.to_upper(), Color(1, 0.4, 0.3))
+
+
+## Boss sang phase mới (mọi máy): chữ báo phase + câu thoại, rung màn hình, nổ quanh boss.
+@rpc("authority", "call_local", "reliable")
+func _boss_phase_fx(banner: String, line: String, col: Color, enrage: bool, at: Vector2) -> void:
+	var txt := banner
+	if line != "":
+		txt += "\n\"" + line + "\""
+	_show_banner(txt, col)
+	GameState.shake(1.0)
+	GameState.hitstop(0.12, 0.05)
+	var p := Vector3(at.x, 0, at.y)
+	FX.explosion(hg, p, 4.5, Color(1.0, 0.95, 0.7), col)
+	FX.ground_impact(hg, p, 4.0, col, 0.6)
+	_boss_bar.pulse = 1.0
+	get_tree().create_timer(1.2).timeout.connect(func(): _boss_bar.pulse = 0.0)
+	if enrage and _arena:
 		_arena.enrage()
 		if _env:
 			_env.volumetric_fog_albedo = _arena.enraged_fog_albedo
+
+
+## Boss gục (mọi máy). start = vừa gục: chữ lớn + rung; còn lại: sao choáng xoay trên đầu.
+@rpc("authority", "call_local", "unreliable")
+func _stagger_fx(at: Vector2, start: bool) -> void:
+	var p := Vector3(at.x, 2.6, at.y)
+	FX.sparks(hg, p, Color(1.0, 0.9, 0.35), 10, 2.2, 0.5)
+	if start:
+		_show_banner("STAGGERED!", Color(1.0, 0.85, 0.3))
+		GameState.shake(0.7)
+		GameState.hitstop(0.15, 0.05)
+		FX.explosion(hg, Vector3(at.x, 0.5, at.y), 2.6, Color(1, 1, 0.85), Color(1.0, 0.8, 0.25))
+		FX.damage_number(hg, p, "STAGGERED!", Color(1.0, 0.85, 0.3), true)
 
 
 ## Sân boss: thêm scene sân boss của vùng (Bãi Pháo Tàn), đổi trời / sương / cỏ theo nhóm "Mood" của nó.
@@ -763,10 +945,62 @@ func _say(text: String, col: Color) -> void:
 
 
 @rpc("authority", "call_local", "unreliable")
-func _boss_ui(show: bool, frac: float) -> void:
+func _boss_ui(show: bool, frac: float, poise: float, stagger: float, invuln: bool) -> void:
 	_boss_bar.visible = show
 	_boss_name.visible = show
-	_boss_bar.value = frac * 100.0
+	_boss_poise.visible = show
+	_poise_label.visible = show
+	_boss_bar.set_value(frac)
+	_boss_bar.set_color(Color(0.75, 0.7, 0.62) if invuln else Color(0.95, 0.25, 0.15))
+	if stagger > 0.0:
+		# đang gục: thanh Thế cạn dần theo thời gian gục, nhấp nháy vàng
+		_boss_poise.set_value(stagger, true)
+		_boss_poise.pulse = 1.0
+		_boss_poise.set_color(Color(1.0, 0.85, 0.3))
+		_poise_label.text = "STAGGERED  +50% DMG"
+	else:
+		_boss_poise.set_value(poise, true)
+		_boss_poise.pulse = 0.6 if poise > 0.8 else 0.0
+		_boss_poise.set_color(Color(0.95, 0.7, 0.25).lerp(Color(1.0, 0.95, 0.6), clampf((poise - 0.6) * 2.5, 0.0, 1.0)))
+		_poise_label.text = "INVULNERABLE" if invuln else "POISE"
+
+
+## Thanh máu trên đầu quái tinh anh (mọi máy). Danh sách rỗng = xoá hết.
+@rpc("authority", "call_local", "unreliable")
+func _elite_ui(ids: PackedInt32Array, fracs: PackedFloat32Array) -> void:
+	var keep := {}
+	for k in ids.size():
+		var i := ids[k]
+		keep[i] = true
+		var bar: TrailBar = _elite_bars.get(i)
+		if bar == null:
+			bar = TrailBar.new()
+			bar.color = Color(0.85, 0.4, 1.0)
+			bar.size = Vector2(84, 18)
+			_elite_layer.add_child(bar)
+			_elite_bars[i] = bar
+		bar.set_value(fracs[k])
+		if fracs[k] <= 0.0 and not bar.has_meta(&"dying"):
+			bar.set_meta(&"dying", true)
+			bar.create_tween().tween_property(bar, "modulate:a", 0.0, 0.6).set_delay(0.5)
+	for i in _elite_bars.keys():
+		var b: TrailBar = _elite_bars[i]
+		if not keep.has(i) and (ids.is_empty() or b.has_meta(&"dying")):
+			b.queue_free()
+			_elite_bars.erase(i)
+
+
+func _process(_delta: float) -> void:
+	if _elite_bars.is_empty():
+		return
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	for i in _elite_bars.keys():
+		var b: TrailBar = _elite_bars[i]
+		var hp3 := Vector3(horde.pos[i].x, 2.2, horde.pos[i].y)
+		b.visible = not cam.is_position_behind(hp3)
+		b.position = (cam.unproject_position(hp3) - Vector2(42, 9)).round()
 
 
 @rpc("authority", "call_local", "unreliable")
@@ -832,30 +1066,49 @@ func _build_ui() -> void:
 	_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_banner.offset_left = -500
 	_banner.offset_right = 500
-	_banner.offset_top = 110
+	_banner.offset_top = 175
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_banner.modulate.a = 0.0
 	_boss_name = _mk_label(20, Color(1, 0.5, 0.4))
-	_boss_name.text = "Molten Blast Cherry"
+	_boss_name.text = "BOSS"
 	_boss_name.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_boss_name.offset_left = -300
 	_boss_name.offset_right = 300
 	_boss_name.offset_top = 62
 	_boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_boss_name.visible = false
-	_boss_bar = ProgressBar.new()
-	_boss_bar.show_percentage = false
+	_elite_layer = Control.new()
+	_elite_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_elite_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.add_child(_elite_layer)
+	_ui.move_child(_elite_layer, 0)
+	# thanh máu boss (vệt trễ + vạch mốc phase) và thanh Thế bên dưới
+	_boss_bar = TrailBar.new()
 	_boss_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_boss_bar.offset_left = -300
-	_boss_bar.offset_right = 300
-	_boss_bar.offset_top = 90
-	_boss_bar.offset_bottom = 104
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color(0.95, 0.25, 0.15)
-	fill.set_corner_radius_all(4)
-	_boss_bar.add_theme_stylebox_override(&"fill", fill)
+	_boss_bar.offset_left = -360
+	_boss_bar.offset_right = 360
+	_boss_bar.offset_top = 92
+	_boss_bar.offset_bottom = 119
 	_boss_bar.visible = false
 	_ui.add_child(_boss_bar)
+	_boss_poise = TrailBar.new()
+	_boss_poise.show_trail = false
+	_boss_poise.color = Color(0.95, 0.7, 0.25)
+	_boss_poise.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_boss_poise.offset_left = -240
+	_boss_poise.offset_right = 240
+	_boss_poise.offset_top = 125
+	_boss_poise.offset_bottom = 143
+	_boss_poise.visible = false
+	_ui.add_child(_boss_poise)
+	_poise_label = _mk_label(10, Color(1.0, 0.85, 0.5))
+	_poise_label.text = "POISE"
+	_poise_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_poise_label.offset_left = -240
+	_poise_label.offset_right = 240
+	_poise_label.offset_top = 145
+	_poise_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_poise_label.visible = false
 	_fade = ColorRect.new()
 	_fade.color = Color(0, 0, 0, 0)
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)

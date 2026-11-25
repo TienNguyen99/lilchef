@@ -90,6 +90,12 @@ var boss_idx := -1
 ## thử nghiệm (--hp-mult=): nhân máu quái thường
 var test_hp_mult := 1.0
 var boss_dmg_mult := 1.0
+## Boss gục (thanh Thế đầy): nhân sát thương thêm; 0 = bất tử (chuyển phase)
+var boss_stagger_mult := 1.0
+## Thế (poise) dồn lên boss từ các đòn trúng; FloorRun đọc rồi xoá mỗi khung hình.
+## Người đánh đặt boss_poise_k trước nhát đánh (đòn mạnh / Plate / Món Hoàn Thành / chí mạng = cao hơn).
+var boss_poise_in := 0.0
+var boss_poise_k := 1.0
 ## Hiệu ứng dây chuyền chờ xử lý (chủ phòng): [loại, vị trí, sức mạnh]. 0 vỡ vỏ đường, 1 va chạm, 2 hắt xì
 var _pending: Array = []
 ## Sự kiện để horde_test vẽ hiệu ứng: [loại, vị trí]
@@ -474,6 +480,9 @@ func clear_all() -> void:
 	death_events.clear()
 	boss_idx = -1
 	boss_dmg_mult = 1.0
+	boss_stagger_mult = 1.0
+	boss_poise_in = 0.0
+	boss_poise_k = 1.0
 	high = 0
 	alive_count = 0
 
@@ -611,7 +620,8 @@ func _damage(i: int, damage: float, knock_v: Vector2, burn := 0.0, slow := 0.0) 
 	if mark_t[i] > 0.0:
 		damage *= 1.3
 	if i == boss_idx:
-		damage *= boss_dmg_mult
+		damage *= boss_dmg_mult * boss_stagger_mult
+		boss_poise_in += boss_poise_k * (3.0 + minf(damage, 120.0) * 0.22)
 	if asleep[i] != 0:
 		asleep[i] = 0
 		frozen_t[i] = 0.0

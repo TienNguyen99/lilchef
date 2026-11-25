@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dojoq073weolt"
-path="res://.godot/imported/dish_shroom_broth.png-46ec735cdfed0011d4bd8212f2f7c608.ctex"
+uid="uid://bvdao47d6akeo"
+path="res://.godot/imported/dish_blast_cherry.png-4899e2a0b1930d970e60cde0cd3da71d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/px/dish_shroom_broth.png"
-dest_files=["res://.godot/imported/dish_shroom_broth.png-46ec735cdfed0011d4bd8212f2f7c608.ctex"]
+source_file="res://assets/icons/px/dish_blast_cherry.png"
+dest_files=["res://.godot/imported/dish_blast_cherry.png-4899e2a0b1930d970e60cde0cd3da71d.ctex"]
 
 [params]
 

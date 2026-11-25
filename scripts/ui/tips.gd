@@ -12,11 +12,11 @@ const RARITY := [
 
 ## Màu theo loại hiệu ứng. Mỗi vế câu lấy màu của từ khoá đầu tiên tìm thấy.
 const DMG_COLORS := [
-	[["lightning", "zap", "shock", "arc", "chain"], Color(1.0, 0.88, 0.25)],
+	[["lightning", "zap", "shock", "arc", "chain", "bolt", "static", "charge"], Color(1.0, 0.88, 0.25)],
 	[["blast", "explo", "bomb", "detonat", "boom"], Color(1.0, 0.42, 0.32)],
-	[["burn", "fire", "ignite", "flame", "ember", "flambé"], Color(1.0, 0.6, 0.2)],
-	[["slow", "brine", "sour", "freez"], Color(0.72, 1.0, 0.35)],
-	[["heal", "heart", "sweet", "sugar"], Color(1.0, 0.56, 0.82)],
+	[["burn", "fire", "ignite", "flame", "ember", "flambé", "flare"], Color(1.0, 0.6, 0.2)],
+	[["slow", "brine", "sour", "freez", "frozen", "ice", "sleep"], Color(0.72, 1.0, 0.35)],
+	[["heal", "heart", "sweet", "sugar", "honey", "shield"], Color(1.0, 0.56, 0.82)],
 	[["crit"], Color(1.0, 0.82, 0.48)],
 	[["speed", "radius", "range", "wide"], Color(0.6, 0.92, 0.85)],
 	[["damage", "dmg", "combo"], Color(1.0, 0.92, 0.85)],
@@ -142,10 +142,14 @@ static func dish_tip(build: RunBuild, id: String) -> Dictionary:
 		head += "  [color=#%s]%s %s[/color]" % [hex(f.color), f.icon, f.name]
 	lines.append(head)
 	var v := build.value(d)
-	lines.append(colorize(d.desc % int(roundf(v))))
+	lines.append(colorize(DishDB.text(d, e.level, v)))
 	if e.level < 2:
-		lines.append("[color=#8a8070]Next: %s[/color]" % colorize(d.desc % int(roundf(float(d.lv[e.level + 1]) *
-				(1.0 / sqrt(e.mult) if d.stat in ["fire_ring_cd", "storm_cd", "heal_every"] else e.mult)))))
+		var nv := RunBuild.scaled(d, float(d.lv[e.level + 1]), e.mult)
+		lines.append("[color=#8a8070]Next (%s): %s[/color]" % [DishDB.LEVEL_NAMES[e.level + 1],
+				colorize(DishDB.text(d, e.level + 1, nv))])
+	if d.course == "appetizer":
+		lines.append("[color=#bbaa88]Garnish a Cooking step: x2 on that step only[/color]"
+				if not d.stat in RunBuild.ALWAYS_ON else "[color=#bbaa88]Always on, even when garnished[/color]")
 	return {"title": d.name, "icon": Icons.dish(id), "rarity": r, "body": "\n".join(lines)}
 
 

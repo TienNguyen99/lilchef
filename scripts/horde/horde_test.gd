@@ -54,6 +54,25 @@ var _ring_t := 0.0
 var _ss_pot := {}
 var _rush := {}
 var _selfburn_t := 0.0
+# ---- món cơ chế (DishDB): trạng thái trên máy người chơi
+var _savory := 0          # Savory Broth: số tầng
+var _static := 0.0        # Static Popcorn: số tầng điện tích
+var _static_acc := 0.0
+var _step_n := 0          # đếm bước nấu (mỗi bước thứ 3)
+var _espresso_n := 0      # Magma Espresso: số bước còn được tăng sức
+var _esp_t := 0.0
+var _sleep_t := 0.0
+var _mb_t := 0.0          # Magma Beef Meatball
+var _mb_charge := 1.0
+var _last_hp := -1
+var _hurt_ms := -100000
+var _dodge_ms := -100000
+var _shield := 0          # Stinger Honey: khiên mật ong
+# chủ phòng: peer -> trạng thái
+var _cap := {}            # Capacitor Spring Rolls: điện tích
+var _fuse_of := {}        # Sticky Fuse Salad: con đang gắn ngòi
+var _lull_boss := {}      # Lullaby Shroom: ms lần chí mạng boss gần nhất
+var _dish_log := false
 var _storm_t := 0.0
 
 # ---- Chuỗi Nấu
@@ -174,6 +193,20 @@ func _ready() -> void:
 			chain.changed.emit()
 		elif a == "--chain-editor":
 			get_tree().create_timer(2.0).timeout.connect(func(): _chain_ui.toggle_editor())
+		elif a.begins_with("--hp-mult="):
+			horde.test_hp_mult = a.trim_prefix("--hp-mult=").to_float()
+		elif a.begins_with("--tip-test=dish:"):
+			# thử nghiệm: ghim tooltip một món trên khay
+			var tid := a.trim_prefix("--tip-test=dish:")
+			get_tree().create_timer(4.0).timeout.connect(func():
+				if build.tray.has(tid):
+					var anchor := Control.new()
+					anchor.position = Vector2(760, 260)
+					_build_hud.add_child(anchor)
+					RichTip.get_inst().pin = anchor.position
+					RichTip.get_inst().show_tip(anchor, Tips.dish_tip(build, tid)))
+		elif a == "--dish-log":
+			_dish_log = true
 		elif a == "--no-cloche":
 			_insp_need = 999999.0
 		elif a == "--cloche":
@@ -293,6 +326,7 @@ func _physics_process(delta: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	if multiplayer.is_server():
 		horde.simulate(delta)
+		_tick_fuses()
 		_tick_skewers()
 		_tick_puddles(delta)
 		_tick_vortices(delta)
@@ -511,23 +545,37 @@ func request_custom(perf: String, pos: Vector3, facing: Vector3, power: float, r
 ## Máy người chơi: món Khai Vị gắn vào bước vừa đánh -> cộng hiệu ứng vào nhát này. Trả về hệ số sát thương.
 func _garnish(info: Dictionary, mods: Dictionary) -> float:
 	var m := 1.0
+	var dm: Dictionary = mods.dm
 	var g := build.garnish_at(int(info.index))
 	if not g.is_empty():
 		var v: float = g.v
+		var st := String(g.dish.stat)
 		info.garnish = String(g.dish.id)
-		match String(g.dish.stat):
-			"boom_chance": mods.boom_chance = float(mods.boom_chance) + v
-			"boom_power": mods.boom_power = float(mods.boom_power) + v
-			"shock_chain": mods.shock_chain = int(mods.shock_chain) + roundi(v)
-			"shock_power": mods.shock_power = float(mods.shock_power) + v
-			"burn_dps": mods.burn = float(mods.burn) + v
-			"slow_on_hit": mods.slow = minf(float(mods.slow) + v / 100.0, 0.85)
-			"fire_trail": mods.g_trail = v
-			"heal_every": _heal_acc += v
-			"crit":
-				if not mods.get("crit", false) and randf() * 100.0 < v:
-					mods.crit = true
-					m *= 2.0
+		if st == "heal_every":
+			_heal_acc += v
+		elif st == "ember_skewers":
+			mods.g_trail = v
+		elif st == "magma_meatball":
+			_mb_t = 99.0  # bước này ném viên thịt ngay
+		elif not st in RunBuild.ALWAYS_ON:
+			dm[st] = [v, int(g.lv)]
+	# --- hệ số cục bộ của món (máy người chơi biết máu / chí mạng / di chuyển)
+	_step_n += 1
+	mods.third = _step_n % 3 == 0
+	mods.rad = 1.0 + build.stat("radius") / 100.0
+	if dm.has("rock_candy") and GameState.hp >= GameState.max_hp and Time.get_ticks_msec() - _hurt_ms > 6000:
+		m *= 1.0 + float(dm.rock_candy[0]) / 100.0
+	if dm.has("chili_jelly") and GameState.hp <= 3:
+		m *= 1.0 + float(dm.chili_jelly[0]) / 100.0
+	if dm.has("savory_broth"):
+		_savory = mini(_savory + 1, 5) if mods.get("crit", false) else maxi(_savory - 1, 0)
+		m *= 1.0 + float(dm.savory_broth[0]) * _savory / 100.0
+	if _espresso_n > 0:
+		_espresso_n -= 1
+		m *= 1.6
+	if build.mech.has("static_popcorn") and _static >= 1.0:
+		mods.static_n = int(_static)
+		_static = 0.0
 	# Át vị Umami: đòn không chí mạng yếu đi
 	var pen := build.stat("noncrit_pen")
 	if pen > 0.0 and not mods.get("crit", false):
@@ -559,6 +607,14 @@ func _tech_hit(peer: int, origin: Vector2, facing: Vector2, dmg: float, info: Di
 		"spicy": burn += 10.0
 		"sour": slow = maxf(slow, 0.4)
 		"umami": dmg *= 1.3
+	var dm0: Dictionary = mods.get("dm", {})
+	if dm0.has("weeping_onion"):
+		slow = maxf(slow, 0.3)
+	if dm0.has("brine_pickles"):
+		slow = maxf(slow, 0.15)
+	var rm: float = mods.get("rad", 1.0)
+	horde.fresh_hits.clear()
+	horde.hot_hits.clear()
 	# --- Ghép Vị (fusion trên Bánh Xe Vị)
 	var fus: Dictionary = mods.get("fus", {})
 	if OS.is_debug_build() and "--sig-log" in OS.get_cmdline_user_args():
@@ -575,25 +631,25 @@ func _tech_hit(peer: int, origin: Vector2, facing: Vector2, dmg: float, info: Di
 		kills_acc.append_array(Array(horde.last_kills))
 	match info.tech:
 		"chop":
-			horde.apply_hit(origin + facing * 0.4, facing, 1.5, dmg, 2.0, burn, slow); col.call()
+			horde.apply_hit(origin + facing * 0.4, facing, 1.5 * rm, dmg, 2.0, burn, slow); col.call()
 		"slice":
-			horde.apply_hit(origin, facing, 2.4, dmg, 4.0, burn, slow); col.call()
+			horde.apply_hit(origin, facing, 2.4 * rm, dmg, 4.0, burn, slow); col.call()
 		"skewer":
-			horde.apply_line(origin, facing, 5.5, 0.45, dmg, burn); col.call()
+			horde.apply_line(origin, facing, 5.5 * rm, 0.45, dmg, burn); col.call()
 		"sear":
-			horde.apply_hit(origin + facing * 1.3, Vector2.ZERO, 1.9, dmg, 3.0, burn + 10.0, slow); col.call()
+			horde.apply_hit(origin + facing * 1.3, Vector2.ZERO, 1.9 * rm, dmg, 3.0, burn + 10.0, slow); col.call()
 		"simmer":
-			horde.apply_hit(origin, Vector2.ZERO, 2.6, dmg, 1.0, burn, maxf(slow, 0.5)); col.call()
+			horde.apply_hit(origin, Vector2.ZERO, 2.6 * rm, dmg, 1.0, burn, maxf(slow, 0.5)); col.call()
 		"flambe":
 			for k in 5:
 				var dir := facing.rotated(deg_to_rad(-24.0 + k * 12.0))
-				horde.apply_line(origin, dir, 4.2, 0.4, dmg * 0.5, burn + 12.0); col.call()
+				horde.apply_line(origin, dir, 4.2 * rm, 0.4, dmg * 0.5, burn + 12.0); col.call()
 		"toss":
-			horde.apply_hit(origin, Vector2.ZERO, 2.8, dmg, -7.0, burn, slow); col.call()
+			horde.apply_hit(origin, Vector2.ZERO, 2.8 * rm, dmg, -7.0, burn, slow); col.call()
 		"season":
-			horde.apply_hit(origin, Vector2.ZERO, 2.4, dmg, 0.0, burn, slow); col.call()
+			horde.apply_hit(origin, Vector2.ZERO, 2.4 * rm, dmg, 0.0, burn, slow); col.call()
 		"plate":
-			horde.apply_hit(origin, Vector2.ZERO, 2.4, dmg, 6.0, burn, slow); col.call()
+			horde.apply_hit(origin, Vector2.ZERO, 2.4 * rm, dmg, 6.0, burn, slow); col.call()
 	_fx.rpc(StringName(info.tech), origin, facing)
 	var hit_ids := PackedInt32Array(hits_acc)
 	var kills := PackedVector2Array(kills_acc)
@@ -684,6 +740,7 @@ func _tech_hit(peer: int, origin: Vector2, facing: Vector2, dmg: float, info: Di
 					horde.apply_hit(tp2, Vector2.ZERO, 0.4, zap_dmg, 0.0)
 					kills.append_array(horde.last_kills)
 					_fx.rpc(&"zap", tp, tp2)
+	kills = _dish_fx(peer, mods, origin, facing, dmg, hit_ids, kills)
 	# vị Nổ: xác quái phát nổ
 	kills = _signature(mods, origin, facing, kills)
 	kills = _fusion_kills(peer, mods, fus, origin, hit_ids, kills, slow)
@@ -785,10 +842,10 @@ func _mods(step: int) -> Dictionary:
 		"burn": build.stat("burn_dps"), "slow": build.stat("slow_on_hit") / 100.0,
 		"boom_chance": build.stat("boom_chance"), "boom_power": build.stat("boom_power"),
 		"shock_chain": int(build.stat("shock_chain")), "shock_power": build.stat("shock_power"),
-		"blades": int(build.stat("blades")) if step == 3 else 0,
 		"sig": String(build.style.get("sig", "")),
 		"m3": bool(build.style.get("mastered", false)),
 		"fus": build.fusions(), "dom": build.dominant(), "critc": BASE_CRIT + build.stat("crit"),
+		"dm": build.mech.duplicate(true),
 	}
 
 
@@ -820,6 +877,7 @@ func _apply_hit(origin: Vector2, facing: Vector2, radius: float, damage: float, 
 		horde.apply_line(origin, dir, 5.5, 0.35, damage * 0.6)
 		kills.append_array(horde.last_kills)
 		_fx.rpc(&"blade", origin, origin + dir * 5.5)
+	kills = _dish_fx(1, mods, origin, facing, damage, hit_ids, kills)
 	kills = _signature(mods, origin, facing, kills)
 	# xác quái phát nổ (nổ dây chuyền tối đa 3 lớp)
 	_booms(kills, mods.get("boom_chance", 0.0), mods.get("boom_power", 0.0), 0)
@@ -877,6 +935,251 @@ func _booms(kills: PackedVector2Array, chance: float, power: float, depth: int, 
 					_fx.rpc(&"zap", kp, tp)
 	if next.size() > 0:
 		_booms(next, chance, power, depth + 1, opts)
+
+
+func _dlog(msg: String) -> void:
+	if _dish_log:
+		print("DISH ", msg)
+
+
+## Đánh thêm một con (chỉ khi còn sống). Trả về kill (nếu có) qua kills.
+func _bonus(i: int, d: float, kills: PackedVector2Array) -> void:
+	if horde.state[i] == 1 and d > 0.0:
+		horde.hit_one(i, d)
+		kills.append_array(horde.last_kills)
+
+
+## Chủ phòng: cơ chế của từng món (DishDB) sau một bước nấu. mods.dm: stat -> [giá trị, cấp].
+func _dish_fx(peer: int, mods: Dictionary, origin: Vector2, facing: Vector2, dmg: float,
+		hit_ids: PackedInt32Array, kills: PackedVector2Array) -> PackedVector2Array:
+	var dm: Dictionary = mods.get("dm", {})
+	if dm.is_empty():
+		return kills
+	var sp := 1.0 + float(mods.get("shock_power", 0.0)) / 100.0
+	var bp := 1.0 + float(mods.get("boom_power", 0.0)) / 100.0
+	var alive := PackedInt32Array()
+	for i in hit_ids:
+		if horde.state[i] == 1 and not alive.has(i):
+			alive.append(i)
+	# --- Shaking Beef: chỉ trúng 1-2 con
+	if dm.has("shaking_beef") and hit_ids.size() >= 1 and hit_ids.size() <= 2:
+		for i in alive:
+			_bonus(i, dmg * float(dm.shaking_beef[0]) / 100.0, kills)
+	# --- Wok-Fired Chili: con đang cháy sẵn
+	if dm.has("wok_chili"):
+		var n := 0
+		for i in horde.hot_hits:
+			if alive.has(i):
+				_bonus(i, dmg * float(dm.wok_chili[0]) / 100.0, kills)
+				n += 1
+		if n > 0:
+			_dlog("wok hot=%d" % n)
+	# --- Weeping Onion: bị chậm liên tục >= 3s
+	if dm.has("weeping_onion"):
+		var n2 := 0
+		for i in alive:
+			if horde.slow_age[i] >= 3.0:
+				_bonus(i, dmg * float(dm.weeping_onion[0]) / 100.0, kills)
+				n2 += 1
+		if n2 > 0:
+			_dlog("onion soaked=%d" % n2)
+	# --- Lullaby Shroom: đòn đầu lên con chưa bị đánh luôn chí mạng; boss: mỗi N giây
+	if dm.has("lullaby_shroom"):
+		var lv: int = dm.lullaby_shroom[1]
+		var cm := (1.0 if mods.get("crit", false) else 2.0) + float(dm.lullaby_shroom[0]) / 100.0 - 1.0
+		for i in horde.fresh_hits:
+			if alive.has(i) and i != horde.boss_idx:
+				_bonus(i, dmg * cm, kills)
+		var now := Time.get_ticks_msec()
+		var gap: float = DishDB.get_dish("lullaby_shroom").g[lv] * 1000.0
+		if horde.boss_idx >= 0 and alive.has(horde.boss_idx) and now - int(_lull_boss.get(peer, -999999)) >= gap:
+			_lull_boss[peer] = now
+			_bonus(horde.boss_idx, dmg * cm, kills)
+			_dlog("lullaby boss crit")
+	# --- Dragon Chili: tầng lửa, đủ 5 thì bùng
+	if dm.has("dragon_chili"):
+		var fv: float = dm.dragon_chili[0]
+		for i in alive:
+			if horde.state[i] != 1:
+				continue
+			horde.fire_n[i] = mini(horde.fire_n[i] + 1, 5)
+			horde.burn_t[i] = 3.0
+			horde.burn_dps[i] = maxf(horde.burn_dps[i], fv * horde.fire_n[i])
+			if horde.fire_n[i] >= 5:
+				horde.fire_n[i] = 0
+				var fp: Vector2 = horde.pos[i]
+				horde.apply_hit(fp, Vector2.ZERO, 2.6, fv * 4.0, 3.0, fv * 2.0)
+				kills.append_array(horde.last_kills)
+				for j in horde.last_hits:
+					if horde.state[j] == 1:
+						horde.fire_n[j] = maxi(horde.fire_n[j], 2)
+				_fx.rpc(&"ember", fp, Vector2.ZERO)
+				_fx.rpc(&"boom", fp, Vector2.ZERO)
+				_dlog("chili FLARE at %s hit=%d" % [fp, horde.last_hits.size()])
+	# --- Frost Cream: 3 đòn thì đóng băng, đánh con đang đóng băng thì vỡ băng
+	if dm.has("frost_cream"):
+		var shards := int(dm.frost_cream[0])
+		for i in alive:
+			if horde.state[i] != 1:
+				continue
+			if horde.frozen_t[i] > 0.0 and horde.asleep[i] == 0:
+				horde.frozen_t[i] = 0.0
+				horde.frost_n[i] = 0
+				var ip: Vector2 = horde.pos[i]
+				_bonus(i, dmg * 0.5, kills)
+				for j in horde.nearest_alive(ip, shards, 4.0, PackedInt32Array([i])):
+					var tp: Vector2 = horde.pos[j]
+					horde.apply_hit(tp, Vector2.ZERO, 0.5, dmg * 0.4, 2.0, 0.0, 0.4)
+					kills.append_array(horde.last_kills)
+					_fx.rpc(&"blade", ip, tp)
+				_dlog("frost SHATTER shards=%d" % shards)
+			else:
+				horde.frost_n[i] += 1
+				if horde.frost_n[i] >= 3:
+					horde.frost_n[i] = 0
+					horde.frozen_t[i] = 1.5
+	# --- Swordfish Flakes: kết liễu con dưới ngưỡng máu
+	if dm.has("swordfish_flakes"):
+		for i in alive:
+			if horde.state[i] != 1:
+				continue
+			var thr: float = float(dm.swordfish_flakes[0]) / 100.0 * (1.0 / 3.0 if i == horde.boss_idx else 1.0)
+			if horde.hp[i] < horde.max_hp_of(i) * thr:
+				_bonus(i, horde.hp[i] + 1.0, kills)
+				_fx.rpc(&"blade", horde.pos[i] + Vector2(-0.6, -0.6), horde.pos[i] + Vector2(0.6, 0.6))
+	# --- Sticky Fuse Salad: gắn ngòi lên một con (mỗi người một ngòi)
+	if dm.has("fuse_salad") and alive.size() > 0:
+		var cur: int = _fuse_of.get(peer, -1)
+		if cur < 0 or horde.state[cur] != 1 or horde.fuse_t[cur] <= 0.0:
+			var t := alive[0]
+			if horde.state[t] == 1:
+				horde.fuse_t[t] = 2.0
+				horde.fuse_dmg[t] = float(dm.fuse_salad[0]) * bp
+				horde.fuse_hits[t] = 0
+				_fuse_of[peer] = t
+				_fx.rpc(&"ember", horde.pos[t], Vector2.ZERO)
+	# --- Lightning Corn: sét nhảy; không còn ai để nhảy thì tiếp đất dồn vào mục tiêu
+	if dm.has("lightning_corn") and hit_ids.size() > 0:
+		var jumps := int(dm.lightning_corn[0])
+		var clv: int = dm.lightning_corn[1]
+		var src := hit_ids[0]
+		for i in hit_ids:
+			if horde.state[i] == 1:
+				src = i
+				break
+		var bolt := maxf(10.0, dmg * 0.5) * sp
+		var visited := PackedInt32Array(hit_ids)
+		var cur_p: Vector2 = horde.pos[src]
+		var d := bolt
+		var done := 0
+		for k in jumps:
+			var nx := horde.nearest_alive(cur_p, 1, 4.5, visited)
+			if nx.is_empty():
+				break
+			var j := nx[0]
+			var tp: Vector2 = horde.pos[j]
+			horde.hit_one(j, d)
+			kills.append_array(horde.last_kills)
+			_fx.rpc(&"zap", cur_p, tp)
+			visited.append(j)
+			cur_p = tp
+			d *= 0.7
+			done += 1
+		if done == 0 and horde.state[src] == 1:
+			var gm: float = DishDB.get_dish("lightning_corn").g[clv]
+			horde.hit_one(src, bolt * gm)
+			kills.append_array(horde.last_kills)
+			if clv >= 2 and horde.state[src] == 1:
+				horde.frozen_t[src] = maxf(horde.frozen_t[src], 0.3)
+			_fx.rpc(&"storm", horde.pos[src], Vector2.ZERO)
+			_dlog("corn GROUND x%.1f dmg=%.1f lv=%d" % [gm, bolt * gm, clv])
+		elif done > 0:
+			_dlog("corn CHAIN jumps=%d/%d first=%.1f" % [done, jumps, bolt])
+	# --- Capacitor Spring Rolls: đòn không giết tích điện, kill thì xả
+	if dm.has("capacitor_rolls"):
+		var c: int = int(_cap.get(peer, 0)) + alive.size()
+		c = mini(c, int(dm.capacitor_rolls[0]))
+		if kills.size() > 0 and c > 0:
+			var tg := horde.nearest_alive(origin, 4, 6.0, PackedInt32Array())
+			if tg.size() > 0:
+				var each := c * 5.0 * sp / tg.size()
+				for j in tg:
+					var tp2: Vector2 = horde.pos[j]
+					horde.hit_one(j, each)
+					kills.append_array(horde.last_kills)
+					_fx.rpc(&"zap", origin, tp2)
+				_dlog("capacitor dump charge=%d" % c)
+				c = 0
+		_cap[peer] = c
+	# --- Static Popcorn: điện tích tích khi di chuyển
+	var stn: int = mods.get("static_n", 0)
+	if stn > 0:
+		for j in horde.nearest_alive(origin, stn, 6.0, PackedInt32Array()):
+			var tp3: Vector2 = horde.pos[j]
+			horde.hit_one(j, 12.0 * sp)
+			kills.append_array(horde.last_kills)
+			_fx.rpc(&"zap", origin, tp3)
+	# --- Abyss Tentacle Salad: mỗi bước thứ 3 kéo quái về mục tiêu + làm chậm
+	if dm.has("tentacle_salad") and mods.get("third", false) and hit_ids.size() > 0:
+		var tc: Vector2 = horde.pos[hit_ids[0]]
+		horde.pull_toward(tc, 4.0, 9.0)
+		horde.apply_hit(tc, Vector2.ZERO, 4.0, 1.0, 0.0, 0.0, float(dm.tentacle_salad[0]) / 100.0)
+		kills.append_array(horde.last_kills)
+		_fx.rpc(&"splash", tc, Vector2(4.0, 0))
+	# --- Seared Swordfish: mỗi bước thứ 3 phóng dao bay xuyên
+	if dm.has("blades") and mods.get("third", false):
+		var nb := int(dm.blades[0])
+		for b in nb:
+			var ang := facing.angle() + (b - (nb - 1) / 2.0) * (TAU / maxf(nb, 1) * 0.6)
+			var dir := Vector2.from_angle(ang)
+			horde.apply_line(origin, dir, 5.5, 0.35, dmg * 0.6)
+			kills.append_array(horde.last_kills)
+			_fx.rpc(&"blade", origin, origin + dir * 5.5)
+	# --- Tentacle Kebab: quất con xa nhất trong tầm và kéo về
+	if dm.has("tentacle_kebab"):
+		var far := horde.nearest_alive(origin, 40, minf(float(dm.tentacle_kebab[0]), 10.0), hit_ids)
+		if far.size() > 0:
+			var fj := far[far.size() - 1]
+			var fp2: Vector2 = horde.pos[fj]
+			if fp2.distance_to(origin) > 2.5:
+				_bonus(fj, dmg * 0.6, kills)
+				if horde.state[fj] == 1:
+					horde.vel[fj] = (origin - fp2).normalized() * 14.0
+				_fx.rpc(&"zap", origin, fp2)
+	# --- Brine Pickles: con bị chậm mà chết thì vỡ nước muối
+	if dm.has("brine_pickles"):
+		var nbp := 0
+		for i in hit_ids:
+			if horde.state[i] == 2 and horde.slow_t[i] > 0.0 and nbp < 4:
+				nbp += 1
+				var bp2: Vector2 = horde.pos[i]
+				horde.apply_hit(bp2, Vector2.ZERO, 2.5, 1.0, 1.0, 0.0, float(dm.brine_pickles[0]) / 100.0)
+				kills.append_array(horde.last_kills)
+				_fx.rpc(&"splash", bp2, Vector2(2.5, 0))
+	# --- Blast Cherry Bombs: xác nổ to theo số quái xung quanh; đứng một mình thì xịt
+	if dm.has("blast_cherry") and kills.size() > 0:
+		var per: float = float(dm.blast_cherry[0]) / 100.0
+		var src_k := kills.duplicate()
+		for k in mini(src_k.size(), 8):
+			var kp: Vector2 = src_k[k]
+			var nn := horde.nearest_alive(kp, 8, 2.5, PackedInt32Array()).size()
+			var mult := 0.3 if nn == 0 else 1.0 + per * nn
+			var r := 1.3 + 0.18 * nn
+			horde.apply_hit(kp, Vector2.ZERO, r, 14.0 * bp * mult, 5.0)
+			kills.append_array(horde.last_kills)
+			_fx.rpc(&"boom", kp, Vector2.ZERO)
+			_dlog("cherry near=%d mult=%.2f r=%.1f" % [nn, mult, r])
+	return kills
+
+
+## Chủ phòng: ngòi nổ hết giờ (hoặc con mang ngòi chết) -> nổ
+func _tick_fuses() -> void:
+	for f in horde.fuse_pops:
+		var fp: Vector2 = f[0]
+		horde.apply_hit(fp, Vector2.ZERO, 2.2, float(f[1]), 6.0)
+		_fx.rpc(&"boom", fp, Vector2.ZERO)
+		_dlog("fuse POP dmg=%.1f" % float(f[1]))
+	horde.fuse_pops.clear()
 
 
 ## Chủ phòng: fusion dựa trên kill/chí mạng (Sweet & Sour, Maillard Crust, Sugar Rush). Trả về kills đã cộng thêm.
@@ -1094,22 +1397,57 @@ func _do_skill(kind: StringName, origin: Vector2, value: float, pw: float, sp: f
 			horde.apply_hit(origin, Vector2.ZERO, sr, (35.0 if value > 0.0 else 20.0) * (1.0 + pw / 100.0), 10.0, 0.0, 0.3)
 			_fx.rpc(&"sugar", origin, Vector2(sr, 0))
 		&"ring":
-			horde.apply_hit(origin, Vector2.ZERO, 3.2, 25.0 * (1.0 + pw / 100.0), 7.0, 8.0)
+			# Blazing Ginger Tea: bị vây bởi 6+ con thì vòng lửa to và nóng gấp đôi
+			var big := horde.nearest_alive(origin, 6, 3.2, PackedInt32Array()).size() >= 6
+			var rr := 6.4 if big else 3.2
+			horde.apply_hit(origin, Vector2.ZERO, rr, 25.0 * (2.0 if big else 1.0) * (1.0 + pw / 100.0), 7.0, 16.0 if big else 8.0)
+			_fx.rpc(&"ring", origin, Vector2(rr, 0))
+			_dlog("ginger ring big=%s" % big)
+		&"meatball":
+			horde.apply_hit(origin, Vector2.ZERO, 2.6, value * (1.0 + pw / 100.0), 8.0, 6.0)
+			_fx_boom_big(origin)
+			_fx.rpc(&"boom", origin, Vector2.ZERO)
+			_dlog("meatball dmg=%.1f" % value)
+		&"glaze":
+			horde.apply_hit(origin, Vector2.ZERO, 3.2, value * (1.0 + pw / 100.0), 5.0, 0.0, 0.5)
+			_fx.rpc(&"sugar", origin, Vector2(3.2, 0))
+		&"sleep":
+			for j in horde.nearest_alive(origin, 40, 4.0, PackedInt32Array()):
+				if j != horde.boss_idx:
+					horde.frozen_t[j] = 2.0
+					horde.asleep[j] = 1
+			_fx.rpc(&"sugar", origin, Vector2(4.0, 0))
+		&"flame2":
+			horde.apply_hit(origin, Vector2.ZERO, 3.2, value, 4.0, value)
 			_fx.rpc(&"ring", origin, Vector2(3.2, 0))
 		&"flame":
 			horde.apply_hit(origin, Vector2.ZERO, 1.6, value, 3.0, value * 0.5)
 			_fx.rpc(&"ring", origin, Vector2(1.6, 0))
 		&"storm":
-			for j in horde.nearest_alive(origin, 6, 8.0, PackedInt32Array()):
-				var tp: Vector2 = horde.pos[j]
+			var near := horde.nearest_alive(origin, 10, 8.0, PackedInt32Array())
+			if near.size() > 0 and near.size() < 3:
+				# Thunder Smoothie: ít quái thì cả 6 tia dồn vào con trâu nhất
+				var tj := near[0]
+				for j in near:
+					if horde.hp[j] > horde.hp[tj]:
+						tj = j
+				for k in 6:
+					if horde.state[tj] == 1:
+						horde.hit_one(tj, 30.0 * (1.0 + sp / 100.0))
+				_fx.rpc(&"storm", horde.pos[tj], Vector2.ZERO)
+				return
+			for k in mini(near.size(), 6):
+				var tp: Vector2 = horde.pos[near[k]]
 				horde.apply_hit(tp, Vector2.ZERO, 0.8, 30.0 * (1.0 + sp / 100.0), 2.0)
 				_fx.rpc(&"storm", tp, Vector2.ZERO)
 
 
 func on_dodge(pos: Vector3) -> void:
-	var dmg := build.stat("fire_trail")
+	_dodge_ms = Time.get_ticks_msec()
+	var dmg := build.stat("ember_skewers")
 	if dmg > 0.0:
-		request_skill(&"flame", Vector2(pos.x, pos.z), dmg)
+		var low := GameState.hp * 2 <= GameState.max_hp
+		request_skill(&"flame2" if low else &"flame", Vector2(pos.x, pos.z), dmg * (2.0 if low else 1.0))
 
 
 # ------------------------------------------------------------------ Cảm Hứng & món ăn
@@ -1126,9 +1464,16 @@ func _update_build(delta: float) -> void:
 			_heal_acc = 0.0
 			if GameState.hp < GameState.max_hp:
 				GameState.heal(1)
+			elif build.mech.has("heal_every"):
+				# Stinger Honey: đầy máu thì thành khiên mật ong
+				var cap := int(DishDB.get_dish("stinger_honey").g[int(build.mech.heal_every[1])])
+				if _shield < cap:
+					_shield += 1
+					GameState.say("Honey shield x%d" % _shield, Color(1, 0.75, 0.3))
 			if build.style.get("sig", "") == "sweet_wave" and lp and not lp.get(&"dead"):
 				request_skill(&"sugar", Vector2(lp.global_position.x, lp.global_position.z),
 						1.0 if build.style.get("mastered", false) else 0.0)
+	_update_dishes(delta, lp)
 	# Át vị Cay: thỉnh thoảng tự bỏng (không chết)
 	var sb := build.stat("self_burn")
 	if sb > 0.0 and lp and not lp.get(&"dead"):
@@ -1161,6 +1506,82 @@ func _update_build(delta: float) -> void:
 		lp.set(&"_invuln", 99.0)  # khiên hơi nóng của bếp trong lúc chọn món
 		_cloche.open(build)
 	_build_hud.set_inspiration(_insp, _insp_need, _chef_level)
+
+
+## Món cơ chế chạy theo thời gian trên máy người chơi
+func _update_dishes(delta: float, lp: Node) -> void:
+	var now := Time.get_ticks_msec()
+	if _last_hp < 0:
+		_last_hp = GameState.hp
+	if GameState.hp < _last_hp:
+		_hurt_ms = now
+	elif GameState.hp > _last_hp and build.mech.has("honey_glaze") and lp and not lp.get(&"dead"):
+		request_skill(&"glaze", Vector2(lp.global_position.x, lp.global_position.z), float(build.mech.honey_glaze[0]))
+	_last_hp = GameState.hp
+	if lp == null or lp.get(&"dead"):
+		return
+	var p2 := Vector2(lp.global_position.x, lp.global_position.z)
+	# Static Popcorn: di chuyển thì tích điện, đứng yên thì rò
+	if build.mech.has("static_popcorn"):
+		var vel3: Vector3 = lp.get(&"velocity") if lp.get(&"velocity") != null else Vector3.ZERO
+		if Vector2(vel3.x, vel3.z).length() > 1.0:
+			_static_acc += delta
+			if _static_acc >= 0.5:
+				_static_acc = 0.0
+				_static = minf(_static + 1.0, float(build.mech.static_popcorn[0]))
+		else:
+			_static = maxf(_static - delta * 2.0, 0.0)
+	# Magma Beef Meatball: mỗi 6s nhắm đám đông nhất; ít quái thì giữ lại và nạp tới x3
+	if build.mech.has("magma_meatball"):
+		_mb_t += delta
+		if _mb_t >= 6.0:
+			var near := horde.nearest_alive(p2, 16, 9.0, PackedInt32Array())
+			var best := -1
+			var best_n := 0
+			for i in near:
+				var c := 0
+				for j in near:
+					if horde.pos[i].distance_squared_to(horde.pos[j]) < 6.25:
+						c += 1
+				if c > best_n:
+					best_n = c
+					best = i
+			if best >= 0 and (best_n >= 3 or _mb_charge >= 3.0):
+				request_skill(&"meatball", horde.pos[best], float(build.mech.magma_meatball[0]) * _mb_charge)
+				_mb_t = 0.0
+				_mb_charge = 1.0
+			else:
+				_mb_charge = minf(_mb_charge + delta * 0.4, 3.0)
+	# Lullaby Shroom Tea
+	var slp := build.stat("sleep_cd", 0.0)
+	if slp > 0.0:
+		_sleep_t += delta
+		if _sleep_t >= slp:
+			_sleep_t = 0.0
+			request_skill(&"sleep", p2, 0.0)
+	# Magma Espresso
+	var esp := build.stat("espresso_cd", 0.0)
+	if esp > 0.0 and _espresso_n == 0:
+		_esp_t += delta
+		if _esp_t >= esp:
+			_esp_t = 0.0
+			_espresso_n = 3
+	# tốc độ: Breeze Gelato x2 sau khi lộn, Magma Espresso chậm 25%
+	var spd := build.stat("speed")
+	if build.mech.has("speed") and now - _dodge_ms < 2000:
+		spd += float(build.mech.speed[0])
+	var ms := BASE_SPEED * (1.0 + spd / 100.0) * (0.75 if _espresso_n > 0 else 1.0)
+	if lp.get(&"move_speed") != null and absf(float(lp.get(&"move_speed")) - ms) > 0.01:
+		lp.set(&"move_speed", ms)
+
+
+## Stinger Honey: khiên mật ong đỡ một đòn (player.take_damage gọi)
+func absorb_hit() -> bool:
+	if _shield <= 0:
+		return false
+	_shield -= 1
+	GameState.say("Honey shield blocked!", Color(1, 0.75, 0.3))
+	return true
 
 
 func _on_dish_picked(dish: Dictionary, plate: int) -> void:

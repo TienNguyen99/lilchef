@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://clmf0x5mfgt1n"
-path="res://.godot/imported/dish_sour_pickles.png-e4a2f1b4c6c5786db5011a283d318f25.ctex"
+uid="uid://bimihnht2mc43"
+path="res://.godot/imported/dish_dragon_chili.png-a74548efd80d1261ad6a2802f82a8596.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/px/dish_sour_pickles.png"
-dest_files=["res://.godot/imported/dish_sour_pickles.png-e4a2f1b4c6c5786db5011a283d318f25.ctex"]
+source_file="res://assets/icons/px/dish_dragon_chili.png"
+dest_files=["res://.godot/imported/dish_dragon_chili.png-a74548efd80d1261ad6a2802f82a8596.ctex"]
 
 [params]
 

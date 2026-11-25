@@ -818,6 +818,11 @@ func take_damage(amount: int, from_pos: Vector3) -> void:
 		if hg:
 			hg.weapon_action(&"pan_guard", global_position, facing, 0)
 		return
+	var hg2 := _horde_game()
+	if hg2 and hg2.has_method(&"absorb_hit") and hg2.absorb_hit():
+		_invuln = 0.5
+		FX.damage_number(_fx_root(), global_position, "HONEY!", Color(1.0, 0.75, 0.3), true)
+		return
 	GameState.damage_player(amount)
 	_invuln = invuln_time
 	_flash = 1.0

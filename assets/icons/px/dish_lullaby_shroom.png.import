@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://6r5dhm2prouk"
-path="res://.godot/imported/dish_cherry_bomb_bites.png-7db837413bb851b7c666164ca99bb4d7.ctex"
+uid="uid://dvlpjkmr2byuk"
+path="res://.godot/imported/dish_lullaby_shroom.png-f225fed2de8a4fda560c31541074e531.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icons/px/dish_cherry_bomb_bites.png"
-dest_files=["res://.godot/imported/dish_cherry_bomb_bites.png-7db837413bb851b7c666164ca99bb4d7.ctex"]
+source_file="res://assets/icons/px/dish_lullaby_shroom.png"
+dest_files=["res://.godot/imported/dish_lullaby_shroom.png-f225fed2de8a4fda560c31541074e531.ctex"]
 
 [params]
 

@@ -8,7 +8,7 @@ signal changed
 const GARNISH_MULT := 2.0
 const AFFINITY_MULT := 1.5
 ## Món "theo nhịp" không gắn được vào bước nấu (giữ hiệu ứng luôn bật)
-const ALWAYS_ON := ["heal_every"]
+const ALWAYS_ON := ["heal_every", "magma_meatball", "honey_glaze", "ember_skewers", "static_popcorn"]
 
 ## id -> {"level": 0..2, "mult": hệ số đĩa cao nhất từng ăn}
 var tray: Dictionary = {}
@@ -16,6 +16,8 @@ var order: Array[String] = []
 var rerolls := 3
 var _pity := 0
 var stats: Dictionary = {}
+## Món cơ chế đang bật (không tính món đã gắn vào bước): stat -> [giá trị, cấp]
+var mech: Dictionary = {}
 ## Trường phái của dụng cụ đang cầm (GameState.STYLES): cộng chỉ số + 1 vị
 var style: Dictionary = {}
 ## Chuỗi Nấu của người chơi (để biết món nào đang gắn vào bước nào)
@@ -95,7 +97,7 @@ func garnish_at(i: int) -> Dictionary:
 	var v := value(d) * GARNISH_MULT * (AFFINITY_MULT if aff else 1.0)
 	if d.stat == "heal_every":
 		v = 3.0 * (AFFINITY_MULT if aff else 1.0)  # mỗi lần trúng = +3 kill vào bộ đếm hồi máu
-	return {"dish": d, "v": v, "aff": aff, "seasoned": seasoned(i)}
+	return {"dish": d, "v": v, "aff": aff, "seasoned": seasoned(i), "lv": tray[g].level}
 
 
 ## Các fusion đang bật: id -> độ mạnh n (>=1)
@@ -174,7 +176,8 @@ func roll_offer(luck_bonus := 0.0) -> Array:
 		if pool.is_empty():
 			break
 		var i := _weighted(weights)
-		picks.append({"dish": pool[i], "plate": _roll_plate(luck_bonus + float(stats.get("luck", 0)))})
+		var lk := float(stats.get("luck", 0)) * (2.0 if rerolls <= 0 else 1.0)  # Lucky Mochi: hết lượt đổi thì x2
+		picks.append({"dish": pool[i], "plate": _roll_plate(luck_bonus + lk)})
 		pool.remove_at(i)
 		weights.remove_at(i)
 	return picks
@@ -224,17 +227,20 @@ func eat(dish: Dictionary, plate: int) -> void:
 
 func value(dish: Dictionary) -> float:
 	var e: Dictionary = tray[dish.id]
-	var base: float = dish.lv[e.level]
-	# món "hồi chiêu" và "mỗi N kill": đĩa quý làm số nhỏ đi; còn lại làm số to lên
-	if dish.stat in ["fire_ring_cd", "storm_cd", "heal_every"]:
-		return base / sqrt(e.mult)
-	if dish.stat in ["shock_chain", "blades", "max_hp"]:
-		return roundf(base * (1.0 + (e.mult - 1.0) * 0.5))
-	return roundf(base * e.mult)
+	return scaled(dish, float(dish.lv[e.level]), e.mult)
+
+
+## Áp hệ số đĩa: "cd" (hồi chiêu / mỗi N kill) nhỏ đi, "n" (số đếm) tăng một nửa, còn lại nhân thẳng
+static func scaled(dish: Dictionary, base: float, mult: float) -> float:
+	match String(dish.get("sc", "")):
+		"cd": return base / sqrt(mult)
+		"n": return roundf(base * (1.0 + (mult - 1.0) * 0.5))
+	return roundf(base * mult)
 
 
 func recompute() -> void:
 	stats = {}
+	mech = {}
 	var att := attached()
 	for id in tray:
 		var d := DishDB.get_dish(id)
@@ -242,10 +248,16 @@ func recompute() -> void:
 		if att.has(id) and not d.stat in ALWAYS_ON:
 			continue
 		var v := value(d)
-		if d.stat in ["fire_ring_cd", "storm_cd", "heal_every"]:
+		if d.get("sc", "") == "cd":
 			stats[d.stat] = minf(stats.get(d.stat, 999.0), v)
 		else:
 			stats[d.stat] = stats.get(d.stat, 0.0) + v
+		mech[d.stat] = [v, int(tray[id].level)]
+		# đánh đổi của món chính / tráng miệng chỉ số
+		if d.stat == "radius":
+			stats["power"] = stats.get("power", 0.0) - 15.0
+		elif d.stat == "max_hp":
+			stats["speed"] = stats.get("speed", 0.0) - 4.0 * v
 	for k in style.get("stats", {}):
 		var v := float(style.stats[k])
 		if k in ["fire_ring_cd", "storm_cd", "heal_every"]:
@@ -271,13 +283,4 @@ func stat(key: String, default := 0.0) -> float:
 
 ## Mô tả món ở cấp sắp tới (dùng cho đĩa đang dọn)
 static func preview_text(dish: Dictionary, next_level: int, plate: int) -> String:
-	var base: float = dish.lv[next_level]
-	var mult: float = DishDB.PLATES[plate].mult
-	var v := base
-	if dish.stat in ["fire_ring_cd", "storm_cd", "heal_every"]:
-		v = base / sqrt(mult)
-	elif dish.stat in ["shock_chain", "blades", "max_hp"]:
-		v = roundf(base * (1.0 + (mult - 1.0) * 0.5))
-	else:
-		v = roundf(base * mult)
-	return dish.desc % int(roundf(v))
+	return DishDB.text(dish, next_level, scaled(dish, float(dish.lv[next_level]), DishDB.PLATES[plate].mult))

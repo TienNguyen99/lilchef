@@ -69,8 +69,26 @@ var whip_t := PackedFloat32Array()    # Đánh Bông (Phới Lồng): lơ lửng
 var car_t := PackedFloat32Array()     # Cháy Cạnh (Đèn Khò): đòn nặng làm vỏ đường vỡ tung
 var pep_n := PackedByteArray()        # Rắc Tiêu (Cối Xay Tiêu): số tầng 0..4, đủ 5 thì hắt xì
 var sneeze_t := PackedFloat32Array()  # đang hắt xì: khựng lại
+# ---- trạng thái của món ăn (DishDB)
+var fire_n := PackedByteArray()       # Dragon Chili: số tầng lửa
+var slow_age := PackedFloat32Array()  # Weeping Onion: bị chậm liên tục bao lâu
+var frost_n := PackedByteArray()      # Frost Cream: số đòn tới khi đóng băng
+var frozen_t := PackedFloat32Array()  # đóng băng / ngủ: đứng im, không cắn
+var asleep := PackedByteArray()       # Lullaby Tea: đang ngủ (đòn đầu x1.5 rồi tỉnh)
+var touched := PackedByteArray()      # Lullaby Shroom: đã từng bị đánh chưa
+var fuse_t := PackedFloat32Array()    # Sticky Fuse Salad: ngòi còn bao lâu
+var fuse_dmg := PackedFloat32Array()
+var fuse_hits := PackedByteArray()
+## Con chưa từng bị đánh vừa trúng đòn (horde_test tự xoá trước mỗi bước nấu)
+var fresh_hits := PackedInt32Array()
+## Con đang cháy sẵn khi trúng đòn (Wok-Fired Chili)
+var hot_hits := PackedInt32Array()
+## Ngòi nổ cần kích: [vị trí, sát thương] (chủ phòng đọc trong horde_test)
+var fuse_pops: Array = []
 ## Boss: con nào là boss + hệ số sát thương nó nhận (cơ chế boss đổi: có giáp / bị lộ yếu điểm)
 var boss_idx := -1
+## thử nghiệm (--hp-mult=): nhân máu quái thường
+var test_hp_mult := 1.0
 var boss_dmg_mult := 1.0
 ## Hiệu ứng dây chuyền chờ xử lý (chủ phòng): [loại, vị trí, sức mạnh]. 0 vỡ vỏ đường, 1 va chạm, 2 hắt xì
 var _pending: Array = []
@@ -104,9 +122,9 @@ func _ready() -> void:
 	for arr in [pos, vel, target]:
 		arr.resize(MAX)
 	for arr in [hp, flash, timer, anim_t, burn_t, burn_dps, slow_t, slow_amt, marin_t, tender_t,
-			slice_t, soak_t, mark_t, skew_t, big, rise, flat_t, whip_t, car_t, sneeze_t]:
+			slice_t, soak_t, mark_t, skew_t, big, rise, flat_t, whip_t, car_t, sneeze_t, slow_age, frozen_t, fuse_t, fuse_dmg]:
 		arr.resize(MAX)
-	for arr in [kind, state, frame, flip, slice_n, pep_n]:
+	for arr in [kind, state, frame, flip, slice_n, pep_n, fire_n, frost_n, asleep, touched, fuse_hits]:
 		arr.resize(MAX)
 	skew_owner.resize(MAX)
 	for t in TYPES:
@@ -182,7 +200,7 @@ func _spawn(i: int, anywhere := false) -> void:
 	target[i] = p
 	vel[i] = Vector2.ZERO
 	kind[i] = k
-	hp[i] = TYPES[k].hp
+	hp[i] = TYPES[k].hp * test_hp_mult
 	state[i] = 1
 	flash[i] = 0.0
 	timer[i] = randf()
@@ -202,6 +220,13 @@ func _spawn(i: int, anywhere := false) -> void:
 	car_t[i] = 0.0
 	pep_n[i] = 0
 	sneeze_t[i] = 0.0
+	fire_n[i] = 0
+	slow_age[i] = 0.0
+	frost_n[i] = 0
+	frozen_t[i] = 0.0
+	asleep[i] = 0
+	touched[i] = 0
+	fuse_t[i] = 0.0
 
 
 # ---- lưới ô phẳng: head[ô] = con đầu tiên, nxt[con] = con tiếp theo cùng ô (-1 = hết)
@@ -281,6 +306,12 @@ func simulate(delta: float) -> void:
 			if hp[i] <= 0.0:
 				_kill(i)
 				continue
+		elif fire_n[i] > 0:
+			fire_n[i] = 0
+		if fuse_t[i] > 0.0:
+			fuse_t[i] -= delta
+			if fuse_t[i] <= 0.0:
+				fuse_pops.append([pos[i], fuse_dmg[i] * (1.0 + 0.25 * fuse_hits[i])])
 		alive_count += 1
 		var k := kind[i]
 		if rise[i] > 0.0:
@@ -293,7 +324,10 @@ func simulate(delta: float) -> void:
 		var spd_mult := 1.0 / sqrt(big[i])
 		if slow_t[i] > 0.0:
 			slow_t[i] -= delta
+			slow_age[i] += delta
 			spd_mult *= 1.0 - slow_amt[i]
+		else:
+			slow_age[i] = 0.0
 		if marin_t[i] > 0.0:
 			marin_t[i] -= delta
 		if tender_t[i] > 0.0:
@@ -311,9 +345,12 @@ func simulate(delta: float) -> void:
 			flat_t[i] -= delta
 		if car_t[i] > 0.0:
 			car_t[i] -= delta
-		if whip_t[i] > 0.0 or sneeze_t[i] > 0.0:
-			# lơ lửng trong bọt kem / đang hắt xì: không đi, không cắn
+		if whip_t[i] > 0.0 or sneeze_t[i] > 0.0 or frozen_t[i] > 0.0:
+			# lơ lửng trong bọt kem / đang hắt xì / đóng băng / ngủ: không đi, không cắn
 			whip_t[i] = maxf(whip_t[i] - delta, 0.0)
+			frozen_t[i] = maxf(frozen_t[i] - delta, 0.0)
+			if frozen_t[i] <= 0.0:
+				asleep[i] = 0
 			sneeze_t[i] = maxf(sneeze_t[i] - delta, 0.0)
 			pos[i] += vel[i] * delta
 			vel[i] = vel[i].move_toward(Vector2.ZERO, 12.0 * delta)
@@ -397,6 +434,9 @@ func _kill(i: int) -> void:
 	frame[i] = _t_hurt[kind[i]]
 	kills += 1
 	last_kills.append(pos[i])
+	if fuse_t[i] > 0.0:
+		fuse_t[i] = 0.0
+		fuse_pops.append([pos[i], fuse_dmg[i] * 0.5])
 
 
 ## Chế độ phòng: gọi một đợt quái ở mép sân (xa người chơi). Trả về các ô đã dùng.
@@ -563,6 +603,17 @@ func _damage(i: int, damage: float, knock_v: Vector2, burn := 0.0, slow := 0.0) 
 		damage *= 1.3
 	if i == boss_idx:
 		damage *= boss_dmg_mult
+	if asleep[i] != 0:
+		asleep[i] = 0
+		frozen_t[i] = 0.0
+		damage *= 1.5
+	if touched[i] == 0:
+		touched[i] = 1
+		fresh_hits.append(i)
+	if burn_t[i] > 0.0:
+		hot_hits.append(i)
+	if fuse_t[i] > 0.0:
+		fuse_hits[i] = mini(fuse_hits[i] + 1, 40)
 	if skew_owner[i] != 0:
 		knock_v = Vector2.ZERO  # đang nằm trên que: không bị hất văng
 	hp[i] -= damage

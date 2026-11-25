@@ -363,7 +363,7 @@ window.LILCHEF = (() => {
     desc: "6 vị xếp vòng: Nổ → Cay → Ngọt → Chua → Umami → Điện → Nổ. Hai vị kề nhau (mỗi vị ≥1 nguồn) ghép thành món fusion; hai vị đối diện (mỗi vị ≥2 nguồn) là fusion Tương Phản, khó gom hơn nhưng mạnh hơn. Độ mạnh = min(nguồn 2 vị). Nguồn vị: món Khai Vị trên khay, trường phái dụng cụ đang cầm, món gắn vào Chuỗi (x2 nếu đứng trước bước Season đã qua Cook).",
     tags: ["ghép vị", "build"], stats: { "Cặp kề": "6", "Cặp Tương Phản": "3 (Nổ/Chua, Cay/Umami, Ngọt/Điện)", "Ở đâu": "HUD góc phải dưới" } });
   add({ id: "garnish_chain", cat: "flavor", name: "Attach Dish to Chain", vi: "Gắn món vào Chuỗi Nấu", icon: "🔗", status: "ingame",
-    desc: "Trong bảng sửa chuỗi (Tab), mỗi bước gắn được tối đa 1 món Khai Vị. Món gắn không còn luôn bật mà kích hoạt khi bước đó đánh trúng, mạnh x2. Gắn đúng nhóm kỹ thuật (ái lực) thêm x1.5. Món đứng trước một bước Season (đã qua Cook) đếm 2 nguồn vị. Honey Glaze vẫn hồi máu như cũ, gắn vào thì mỗi lần trúng +3 kill vào bộ đếm.",
+    desc: "Trong bảng sửa chuỗi (Tab), mỗi bước gắn được tối đa 1 món Khai Vị. Món gắn không còn luôn bật mà kích hoạt khi bước đó đánh trúng, mạnh x2. Gắn đúng nhóm kỹ thuật (ái lực) thêm x1.5. Món đứng trước một bước Season (đã qua Cook) đếm 2 nguồn vị. Món chạy theo thời gian (Stinger Honey, Magma Meatball, Honey Glaze, Ember Skewers, Static Popcorn) luôn bật; Stinger Honey gắn vào thì mỗi lần trúng +3 kill vào bộ đếm.",
     tags: ["chuỗi nấu", "build"], stats: { "Ái lực": "Cay/Điện → Cook · Chua/Nổ → Prep · Ngọt → Season · Umami → Plate", "Ô bước": "hiện icon món, ✦ = đúng ái lực" } });
   const fusions = [
     ["firecracker", "Firecracker", "Pháo Tép", "🧨", "Nổ + Cay", "Vụ nổ bắn mảnh cháy: quái dính nổ bị đốt thêm 6+4n/giây."],
@@ -392,6 +392,46 @@ window.LILCHEF = (() => {
     add({ id: "dominant_" + id, cat: "flavor", name, vi: "Át vị " + fl, icon, status: "ingame",
       desc: "Khi vị " + fl + " có ≥3 nguồn và nhiều hơn gấp đôi mọi vị khác. Thưởng: " + good + ". Nhược điểm: " + bad + ".",
       tags: ["ghép vị", "át vị"], stats: { "Thưởng": good, "Nhược điểm": bad }, links: ["flavor_wheel"] });
+  }
+
+  // Món trong ván (Cloche Reveal): mỗi món 1 cơ chế + 1 điều kiện/đánh đổi, 3 cấp Simple/Tasty/Exquisite
+  const runDishes = [
+    ["blast_cherry", "Blast Cherry Bombs", "Bom Anh Đào", "Khai Vị", "Nổ", "Xác quái nổ; mỗi con đứng gần xác +25/40/60% sát thương và tầm nổ. Xác nằm một mình thì nổ xịt (30%)."],
+    ["fuse_salad", "Sticky Fuse Salad", "Gỏi Ngòi Nổ", "Khai Vị", "Nổ", "Gắn ngòi lên 1 con, sau 2 giây nổ 30/50/80, mỗi đòn nó nhận trong lúc chờ +25%. Chết trước thì ngòi rơi, nổ nửa sức."],
+    ["magma_meatball", "Magma Beef Meatball", "Thịt Viên Dung Nham", "Khai Vị", "Nổ", "Mỗi 6 giây ném viên thịt vào đám đông nhất (40/65/100). Dưới 3 con đứng gần nhau thì giữ lại, nạp dần tới x3."],
+    ["lightning_corn", "Lightning Corn", "Ngô Điện Nướng", "Khai Vị", "Điện", "Mỗi bước nấu phóng tia sét nhảy 1/2/5 lần, mỗi lần −30%. Không còn ai để nhảy (boss một mình) thì sét tiếp đất vào mục tiêu x2.5/x3/x4, cấp Exquisite choáng 0.3 giây."],
+    ["capacitor_rolls", "Capacitor Spring Rolls", "Chả Giò Tụ Điện", "Khai Vị", "Điện", "Đòn không giết tích 1 điện (tối đa 10/16/24). Kill kế tiếp xả hết: 5 sát thương mỗi điện, chia cho tối đa 4 con. Hợp đánh quái trâu."],
+    ["static_popcorn", "Static Popcorn", "Bắp Rang Tĩnh Điện", "Khai Vị", "Điện", "Di chuyển tích điện (0.5 giây/tầng, tối đa 4/6/9), bước nấu sau phóng 1 tia 12 sát thương mỗi tầng. Đứng yên thì rò mất."],
+    ["dragon_chili", "Dragon Chili", "Ớt Rồng", "Khai Vị", "Cay", "Mỗi đòn +1 tầng lửa (3/5/8 đốt/giây mỗi tầng). Đủ 5 tầng thì bùng cháy, lan 2 tầng cho mọi con xung quanh."],
+    ["wok_chili", "Wok-Fired Chili", "Ớt Xào Lửa Lớn", "Khai Vị", "Cay", "Đánh con đang cháy sẵn +35/60/100% sát thương; con chưa cháy không được gì."],
+    ["ember_skewers", "Ember Skewers", "Xiên Than Hồng", "Khai Vị", "Cay", "Lộn né để lại vụ nổ lửa 10/16/26 + đốt. Còn nửa tim trở xuống thì to và nóng gấp đôi."],
+    ["stinger_honey", "Stinger Honey", "Mật Ong Ong Độc", "Khai Vị", "Ngọt", "Hồi 1 tim mỗi 40/30/22 kill. Đầy máu thì thành khiên mật ong đỡ 1 đòn (tối đa 1/1/2 khiên)."],
+    ["honey_glaze", "Honey Glaze Wings", "Cánh Gà Phết Mật", "Khai Vị", "Ngọt", "Mỗi lần được hồi máu, sóng mật nổ quanh người: 25/40/65 sát thương + chậm 50%. Không hồi máu thì không có sóng."],
+    ["rock_candy", "Rock Candy Crust", "Vỏ Kẹo Đá", "Khai Vị", "Ngọt", "Đầy tim thì đòn +25/40/60% sát thương. Bị đánh trúng thì vỏ nứt 6 giây."],
+    ["weeping_onion", "Weeping Onion", "Hành Khóc", "Khai Vị", "Chua", "Đòn làm chậm 30%. Quái bị chậm liên tục từ 3 giây trở lên nhận thêm +30/50/80% sát thương."],
+    ["brine_pickles", "Brine Pickles", "Dưa Muối Nước Mặn", "Khai Vị", "Chua", "Đòn làm chậm 15%. Giết con đang bị chậm thì vỡ nước muối, làm chậm 35/50/65% mọi con trong 2.5m. Con không bị chậm chết thì không văng gì."],
+    ["tentacle_salad", "Abyss Tentacle Salad", "Gỏi Xúc Tu Vực Thẳm", "Khai Vị", "Chua", "Mỗi bước nấu thứ 3 quất xúc tu: kéo mọi con trong 4m về mục tiêu và làm chậm 30/45/60%."],
+    ["lullaby_shroom", "Lullaby Shroom", "Nấm Ru Ngủ", "Khai Vị", "Umami", "Đòn đầu lên con chưa bị ai đánh luôn chí mạng (+20/40/70% sát thương chí mạng). Boss: cứ 10/8/6 giây một lần chí mạng chắc."],
+    ["savory_broth", "Savory Broth", "Nước Dùng Đậm Đà", "Khai Vị", "Umami", "Chí mạng +1 tầng Đậm Đà (+6/9/14% sát thương mỗi tầng, tối đa 5). Bước không chí mạng mất 1 tầng."],
+    ["swordfish_flakes", "Swordfish Flakes", "Cá Kiếm Bào", "Khai Vị", "Umami", "Con bị đánh còn dưới 10/15/22% máu thì bị kết liễu (boss: một phần ba ngưỡng)."],
+    ["whirlwind_noodles", "Whirlwind Noodles", "Mì Lốc Xoáy", "Món chính", "", "Bước nấu rộng thêm 25/45/70%, đổi lại −15% sát thương."],
+    ["seared_swordfish", "Seared Swordfish", "Cá Kiếm Áp Chảo", "Món chính", "", "Mỗi bước nấu thứ 3 phóng 3/5/8 dao bay xuyên (60% sát thương). Bước 1 và 2 không có."],
+    ["shaking_beef", "Shaking Beef", "Bò Lúc Lắc", "Món chính", "", "Bước chỉ trúng 1–2 con thì +40/70/110% sát thương. Trúng cả đám không được gì."],
+    ["tentacle_kebab", "Tentacle Kebab", "Xiên Xúc Tu", "Món chính", "", "Mỗi bước nấu quất con xa nhất trong 5/6/8m (60% sát thương) và kéo nó về. Không có con nào ở xa thì không quất."],
+    ["blazing_ginger_tea", "Blazing Ginger Tea", "Trà Gừng Rực Lửa", "Đồ uống", "", "Mỗi 8/6/4 giây một vòng lửa quanh người. Bị 6 con trở lên vây thì vòng to và nóng gấp đôi."],
+    ["thunder_smoothie", "Thunder Smoothie", "Sinh Tố Sấm", "Đồ uống", "", "Mỗi 7/5/3 giây sét đánh 6 con. Quanh đó dưới 3 con thì cả 6 tia dồn vào con trâu nhất."],
+    ["lullaby_tea", "Lullaby Shroom Tea", "Trà Nấm Ru Ngủ", "Đồ uống", "", "Mỗi 12/10/7 giây ru ngủ mọi con trong 4m trong 2 giây (trừ boss). Đòn đầu lên con đang ngủ +50% rồi nó tỉnh."],
+    ["magma_espresso", "Magma Espresso", "Cà Phê Dung Nham", "Đồ uống", "", "Mỗi 10/8/6 giây: 3 bước nấu kế tiếp +60% sát thương, nhưng chạy chậm 25% tới khi dùng hết."],
+    ["flan", "Caramel Flan", "Bánh Flan", "Tráng miệng", "", "+1/1/2 tim tối đa, hồi đầy. Mỗi tim thêm −4% tốc chạy."],
+    ["chili_jelly", "Chili Jelly", "Thạch Ớt", "Tráng miệng", "", "+25/40/60% sát thương khi còn 3 tim trở xuống."],
+    ["breeze_gelato", "Breeze Gelato", "Kem Gió", "Tráng miệng", "", "+8/12/18% tốc chạy, gấp đôi trong 2 giây sau khi lộn né."],
+    ["magnet_mochi", "Lucky Mochi", "Mochi May Mắn", "Tráng miệng", "", "+10/15/25% cơ hội ra đĩa quý, gấp đôi khi đã hết lượt đổi."],
+    ["frost_cream", "Frost Cream", "Kem Băng", "Tráng miệng", "", "Đòn thứ 3 lên cùng một con thì đóng băng nó 1.5 giây. Đánh con đang đóng băng thì vỡ băng: +50% và văng 2/3/5 mảnh băng vào quái gần đó."],
+  ];
+  for (const [id, name, vi, course, fl, desc] of runDishes) {
+    add({ id: "run_" + id, cat: "dish", name, vi, img: "../../assets/icons/px/dish_" + id + ".png", status: "ingame", desc,
+      tags: ["món", "trong ván", course].concat(fl ? ["vị " + fl] : []), stats: { "Nhóm": course, "Vị": fl || "không vị", "Cấp": "Simple / Tasty / Exquisite" },
+      links: fl ? ["flavor_wheel"] : [] });
   }
 
   const cats = {

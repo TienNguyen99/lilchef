@@ -18,16 +18,16 @@ func _ready() -> void:
 	var top := VBoxContainer.new()
 	top.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	top.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	top.offset_top = 16
-	top.custom_minimum_size = Vector2(420, 0)
+	top.offset_top = 10
+	top.custom_minimum_size = Vector2(360, 0)
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(top)
-	_insp_label = _label("Inspiration", 16, Color(1, 0.88, 0.55))
+	_insp_label = _label("Inspiration", 13, Color(1, 0.88, 0.55))
 	_insp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	top.add_child(_insp_label)
 	_insp_bar = ProgressBar.new()
 	_insp_bar.show_percentage = false
-	_insp_bar.custom_minimum_size = Vector2(420, 14)
+	_insp_bar.custom_minimum_size = Vector2(360, 10)
 	var fill := StyleBoxFlat.new()
 	fill.bg_color = Color(1.0, 0.75, 0.3)
 	fill.set_corner_radius_all(6)
@@ -51,19 +51,18 @@ func _ready() -> void:
 	sb.border_color = Color(0.6, 0.45, 0.25)
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(8)
-	sb.set_content_margin_all(10)
+	sb.set_content_margin_all(6)
 	panel.add_theme_stylebox_override(&"panel", sb)
 	add_child(panel)
 	var v := VBoxContainer.new()
 	panel.add_child(v)
-	v.add_child(_label("TOOLS", 14, Color(1, 0.85, 0.5)))
 	_wpn_box = HBoxContainer.new()
 	_wpn_box.add_theme_constant_override(&"separation", 8)
 	v.add_child(_wpn_box)
-	v.add_child(_label("MEAL TRAY", 14, Color(1, 0.85, 0.5)))
+	v.add_child(_label("MEAL TRAY", 11, Color(1, 0.85, 0.5)))
 	_tray_box = VBoxContainer.new()
 	v.add_child(_tray_box)
-	v.add_child(_label("FLAVOR WHEEL", 14, Color(1, 0.85, 0.5)))
+	v.add_child(_label("FLAVOR WHEEL", 11, Color(1, 0.85, 0.5)))
 	_wheel = Control.new()
 	_wheel.custom_minimum_size = Vector2(WHEEL_SIZE, WHEEL_SIZE)
 	_wheel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -127,9 +126,6 @@ func _refresh_weapons() -> void:
 					RichTip.get_inst().pin = cell.global_position
 					RichTip.get_inst().show_tip(cell, Tips.weapon_tip(w, true, _build)))
 		_wpn_box.add_child(cell)
-	var hint := _label("Q swap", 12, Color(0.6, 0.58, 0.55))
-	hint.size_flags_vertical = Control.SIZE_SHRINK_END
-	_wpn_box.add_child(hint)
 
 
 func refresh(build: RunBuild) -> void:
@@ -143,8 +139,11 @@ func refresh(build: RunBuild) -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override(&"separation", 6)
 		var cap: int = DishDB.COURSE_SLOTS[course]
-		var head := "%s %d/%s" % [course.capitalize(), build.course_count(course), "∞" if cap > 50 else str(cap)]
-		row.add_child(_label(head, 13, Color(0.7, 0.7, 0.75)))
+		var head := "%s %d/%s" % [{"appetizer": "App", "main": "Main", "drink": "Drk", "dessert": "Dsrt"}[course],
+				build.course_count(course), "∞" if cap > 50 else str(cap)]
+		var hl := _label(head, 11, Color(0.7, 0.7, 0.75))
+		hl.custom_minimum_size.x = 52
+		row.add_child(hl)
 		for id in build.order:
 			var d := DishDB.get_dish(id)
 			if d.course != course:
@@ -153,8 +152,8 @@ func refresh(build: RunBuild) -> void:
 			var tip: Dictionary = Tips.dish_tip(build, id)
 			var dl := HBoxContainer.new()
 			dl.add_theme_constant_override(&"separation", 0)
-			dl.add_child(Icons.rect(Icons.dish(id), 24))
-			dl.add_child(_label("★".repeat(lv + 1), 12, Tips.rarity_color(tip.rarity)))
+			dl.add_child(Icons.rect(Icons.dish(id), 20))
+			dl.add_child(_label("★".repeat(lv + 1), 10, Tips.rarity_color(tip.rarity)))
 			var did: String = id
 			RichTip.attach(dl, func(): return Tips.dish_tip(build, did))
 			row.add_child(dl)

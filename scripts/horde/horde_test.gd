@@ -1216,14 +1216,15 @@ func _build_ui() -> void:
 	layer.layer = 20
 	add_child(layer)
 	_overlay = Label.new()
-	_overlay.position = Vector2(20, 690)
-	_overlay.add_theme_font_size_override(&"font_size", 15)
+	_overlay.add_theme_font_size_override(&"font_size", 12)
+	_overlay.visible = "--debug-hud" in OS.get_cmdline_user_args()
 	_overlay.add_theme_color_override(&"font_color", Color(0.7, 1, 0.7))
 	_overlay.add_theme_color_override(&"font_outline_color", Color.BLACK)
 	_overlay.add_theme_constant_override(&"outline_size", 6)
 	_overlay.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_overlay.offset_top = -60
-	_overlay.offset_left = 20
+	_overlay.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_overlay.offset_bottom = -6
+	_overlay.offset_left = 12
 	layer.add_child(_overlay)
 
 	_lobby = CenterContainer.new()
@@ -1613,21 +1614,21 @@ func _build_weapon_hud() -> void:
 	var v := VBoxContainer.new()
 	v.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	v.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	v.offset_left = 24
-	v.offset_bottom = -92
+	v.offset_left = 16
+	v.offset_bottom = -64  # trên hàng túi nguyên liệu của hud.gd
 	layer.add_child(v)
 	_weapon_label = RichTextLabel.new()
 	_weapon_label.bbcode_enabled = true
 	_weapon_label.fit_content = true
 	_weapon_label.scroll_active = false
 	_weapon_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_weapon_label.custom_minimum_size.x = 560
-	_weapon_label.add_theme_font_size_override(&"normal_font_size", 22)
+	_weapon_label.custom_minimum_size.x = 420
+	_weapon_label.add_theme_font_size_override(&"normal_font_size", 15)
 	_weapon_label.add_theme_color_override(&"font_outline_color", Color(0.05, 0.03, 0.06))
-	_weapon_label.add_theme_constant_override(&"outline_size", 8)
+	_weapon_label.add_theme_constant_override(&"outline_size", 6)
 	v.add_child(_weapon_label)
 	_heat_bar = ProgressBar.new()
-	_heat_bar.custom_minimum_size = Vector2(240, 12)
+	_heat_bar.custom_minimum_size = Vector2(180, 8)
 	_heat_bar.show_percentage = false
 	var fill := StyleBoxFlat.new()
 	fill.bg_color = Color(1.0, 0.45, 0.15)
@@ -1649,8 +1650,8 @@ func _update_weapon_hud() -> void:
 	var alt: String = {"pan": "Guard", "spear": "Throw skewer", "ladle": "Stir", "sushi": "Dash slice",
 			"rolling_pin": "Pin bowl", "whisk": "Whipped vortex", "blowtorch": "Flame sweep",
 			"pepper_mill": "Pepper cloud"}.get(main, "")
-	_weapon_label.text = "%s %s  ⇄ [lb]Q] %s\n%s[lb]1-0] change tool" % [Icons.bb(Icons.weapon(main), 34), info[main].name,
-			Icons.bb(Icons.weapon(sub), 24), ("[lb]Shift] " + alt + " · ") if alt != "" else ""]
+	_weapon_label.text = "%s %s  ⇄ [lb]Q] %s%s" % [Icons.bb(Icons.weapon(main), 26), info[main].name,
+			Icons.bb(Icons.weapon(sub), 18), ("  [color=#aaaaaa][lb]Shift] " + alt + "[/color]") if alt != "" else ""]
 	var sty := GameState.active_style(main)
 	if not sty.is_empty():
 		var fc: Color = DishDB.FLAVORS[sty.flavor].color
@@ -2276,6 +2277,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	var pk := (event as InputEventKey).physical_keycode
+	if pk == KEY_F3 and _overlay:
+		_overlay.visible = not _overlay.visible
+		return
 	var k: int = 9 if pk == KEY_0 else pk - KEY_1
 	if k < 0 or k >= WEAPON_ORDER.size():
 		return

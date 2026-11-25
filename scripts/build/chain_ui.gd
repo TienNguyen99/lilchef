@@ -77,12 +77,12 @@ func _build() -> void:
 	bottom.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	bottom.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	bottom.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	bottom.offset_bottom = -58
+	bottom.offset_bottom = -24
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bottom)
-	_note = _label("", 22, Color(1, 0.9, 0.5))
+	_note = _label("", 18, Color(1, 0.9, 0.5))
 	bottom.add_child(_note)
-	_portion = _label("", 18, Color(1, 0.8, 0.6))
+	_portion = _label("", 15, Color(1, 0.8, 0.6))
 	bottom.add_child(_portion)
 	_ribbon = HBoxContainer.new()
 	_ribbon.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -90,10 +90,9 @@ func _build() -> void:
 	bottom.add_child(_ribbon)
 	_gap_bar = ProgressBar.new()
 	_gap_bar.show_percentage = false
-	_gap_bar.custom_minimum_size = Vector2(380, 6)
+	_gap_bar.custom_minimum_size = Vector2(300, 4)
 	_gap_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	bottom.add_child(_gap_bar)
-	bottom.add_child(_label("[Tab] edit Cooking Chain", 13, Color(0.7, 0.7, 0.7)))
 
 	# --- bảng sửa chuỗi
 	var center := CenterContainer.new()
@@ -114,9 +113,8 @@ func _build() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override(&"separation", 8)
 	_editor.add_child(v)
-	v.add_child(_label("🔪 COOKING CHAIN", 26, Color(1, 0.85, 0.5)))
-	v.add_child(_label("Each slash is a cooking step. Prep → Cook → Season → Plate. Finish the chain to serve a dish!", 14, Color(0.8, 0.78, 0.74)))
-	var hint := _label("Attach appetizers to steps: they fire x2 when that step lands. Right category ✦ x1.5 (Spicy/Shock→Cook, Sour/Boom→Prep, Sweet→Season, Umami→Plate). Dishes before a Season (after Cook) count as 2 flavor sources.", 13, Color(1, 0.8, 0.5))
+	v.add_child(_label("COOKING CHAIN [Tab]", 20, Color(1, 0.85, 0.5)))
+	var hint := _label("Slash = step: Prep → Cook → Season → Plate. Attached dish fires x2 on its step; right category ✦ x1.5.", 12, Color(1, 0.8, 0.5))
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.custom_minimum_size = Vector2(720, 0)
 	v.add_child(hint)
@@ -131,7 +129,7 @@ func _build() -> void:
 		var d: int = pair[1]
 		b.pressed.connect(func(): chain.resize(chain.steps.size() + d))
 		len_row.add_child(b)
-	v.add_child(_label("— Lost recipes (riddles from the old cookbook) —", 15, Color(1, 0.8, 0.5)))
+	v.add_child(_label("— Lost recipes —", 13, Color(1, 0.8, 0.5)))
 	_recipes_box = VBoxContainer.new()
 	v.add_child(_recipes_box)
 	var close := Button.new()
@@ -148,7 +146,7 @@ func _rebuild() -> void:
 		var s: Dictionary = chain.steps[i]
 		var t: Dictionary = ChainCook.TECH[s.tech]
 		var cell := PanelContainer.new()
-		cell.custom_minimum_size = Vector2(64, 64)
+		cell.custom_minimum_size = Vector2(52, 52)
 		cell.pivot_offset = Vector2(32, 32)
 		var st := StyleBoxFlat.new()
 		st.bg_color = Color(0.1, 0.08, 0.09, 0.9)

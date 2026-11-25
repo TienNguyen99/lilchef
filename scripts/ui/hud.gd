@@ -64,7 +64,7 @@ func _build() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side in ["left", "right", "top", "bottom"]:
-		root.add_theme_constant_override("margin_" + side, 24)
+		root.add_theme_constant_override("margin_" + side, 16)
 	add_child(root)
 
 	# góc trên trái: tim + buff
@@ -107,8 +107,7 @@ func _build() -> void:
 	_inv_box = HBoxContainer.new()
 	_inv_box.add_theme_constant_override(&"separation", 14)
 	bl.add_child(_inv_box)
-	bl.add_child(_label("WASD move · J/Left Click slash · Space dodge · E cook · Tab cookbook", 14,
-			Color(0.75, 0.72, 0.7)))
+	# phím: xem/đổi trong Settings (Esc)
 
 	# thông báo giữa màn hình
 	_toast_box = VBoxContainer.new()

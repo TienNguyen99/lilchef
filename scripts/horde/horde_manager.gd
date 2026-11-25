@@ -12,10 +12,19 @@ const CELL := 1.2
 const SHADER := preload("res://shaders/horde_sprite.gdshader")
 const TYPES := [
 	{"tex": "res://assets/sprites/blast_cherry.png", "hp": 30.0, "speed": 2.5, "radius": 0.36,
-		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "fruit"},
+		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "fruit", "wind": [8, 9, 10, 11]},
 	{"tex": "res://assets/sprites/lightning_corn.png", "hp": 40.0, "speed": 1.8, "radius": 0.34,
-		"walk": [0, 1, 2, 3], "hurt": 12, "mat": "veg"},
+		"walk": [0, 1, 2, 3], "hurt": 12, "mat": "veg", "wind": [4, 5, 6, 7]},
+	# Ớt Phun Lửa: áp sát rồi phun lửa hình nón trước mặt (tinh anh: vòng lửa quanh mình)
+	{"tex": "res://assets/sprites/fire_chili.png", "hp": 36.0, "speed": 2.2, "radius": 0.32,
+		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "veg", "wind": [8, 9, 10, 11]},
+	# Nấm Bào Tử: chậm, đứng xa ném đám bào tử độc vào chỗ người chơi, độc đọng lại vài giây
+	{"tex": "res://assets/sprites/spore_shroom.png", "hp": 55.0, "speed": 1.3, "radius": 0.4,
+		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "veg", "wind": [8, 9, 10, 11]},
 ]
+## tỉ lệ ớt / nấm khi sinh quái (phần còn lại chia anh đào / bắp)
+const CHILI_RATIO := 0.14
+const SHROOM_RATIO := 0.11
 
 @export var target_count := 300
 @export var arena_half := Vector2(10.6, 7.6)
@@ -69,8 +78,8 @@ var whip_t := PackedFloat32Array()    # Đánh Bông (Phới Lồng): lơ lửng
 ## ---- Đòn đánh của quái (chủ phòng). Bắp: bắn sét theo đường thẳng từ xa (tinh anh: quạt 3 tia).
 ## Anh Đào: lại gần rồi phình lên tự nổ (tinh anh: dậm đất vòng tròn, không chết).
 ## Mọi đòn đều gồng trước (cảnh báo đỏ trên đất) -> người chơi né được; giết quái lúc gồng là huỷ đòn.
-enum Atk { BOLT, FAN, BOMB, SLAM }
-const ATK_WIND := [0.9, 1.0, 1.0, 1.1]
+enum Atk { BOLT, FAN, BOMB, SLAM, CONE, RING, SPORE, SPORE3 }
+const ATK_WIND := [0.9, 1.0, 1.0, 1.1, 0.75, 1.1, 1.2, 1.3]
 const MAX_WINDING := 5
 ## khoảng nghỉ chung giữa hai lần bắt đầu gồng (để cảnh báo không đè kín màn hình)
 const ATK_GAP := 0.22
@@ -217,7 +226,7 @@ func start() -> void:
 
 
 func _spawn(i: int, anywhere := false) -> void:
-	var k := 0 if randf() < 0.7 else 1
+	var k := pick_kind(0.3)
 	var p := Vector2.ZERO
 	if anywhere:
 		p = Vector2(randf_range(-arena_half.x, arena_half.x), randf_range(-arena_half.y, arena_half.y))
@@ -277,6 +286,7 @@ var _t_speed := PackedFloat32Array()
 var _t_radius := PackedFloat32Array()
 var _t_hurt := PackedInt32Array()
 var _t_walk: Array[PackedInt32Array] = []
+var _t_wind: Array[PackedInt32Array] = []
 
 
 func _init_tables() -> void:
@@ -290,6 +300,7 @@ func _init_tables() -> void:
 		_t_radius.append(t.radius)
 		_t_hurt.append(t.hurt)
 		_t_walk.append(PackedInt32Array(t.walk))
+		_t_wind.append(PackedInt32Array(t.get("wind", t.walk)))
 
 
 func _cell_xy(p: Vector2) -> Vector2i:
@@ -426,10 +437,11 @@ func simulate(delta: float) -> void:
 			elif dl > 0.01:
 				desired = -to_pl * 1.5
 			# Bắp giữ khoảng cách: quá gần thì lùi, vừa tầm thì đi vòng quanh
-			if k == 1 and atk_wind[i] <= 0.0:
-				if dl < 4.5:
+			var kite_lo := 4.5 if k == 1 else 5.5
+			if (k == 1 or k == 3) and atk_wind[i] <= 0.0:
+				if dl < kite_lo:
 					desired = -to_pl * _t_speed[k] * spd_mult
-				elif dl < 6.5:
+				elif dl < kite_lo + 2.0:
 					var side := 1.0 if (i % 2) == 0 else -1.0
 					desired = Vector2(-to_pl.y, to_pl.x) * side * _t_speed[k] * 0.6 * spd_mult
 			# ---- gồng / ra đòn
@@ -437,7 +449,7 @@ func simulate(delta: float) -> void:
 				_winding += 1
 				atk_wind[i] -= delta
 				desired = Vector2.ZERO
-				flash[i] = 0.45 + 0.45 * sin(anim_t[i] * 30.0)
+				flash[i] = 0.2 + 0.2 * sin(anim_t[i] * 30.0)
 				if atk_kind[i] == Atk.BOMB:
 					big[i] = minf(big[i] + delta * 0.5, 1.6)  # phình lên trước khi nổ
 				if atk_wind[i] <= 0.0:
@@ -453,13 +465,20 @@ func simulate(delta: float) -> void:
 						a = Atk.SLAM
 					elif k == 0 and dl < 1.8 and i % 3 == 0 and i != boss_idx:
 						a = Atk.BOMB  # 1/3 số anh đào là loại tự nổ
+					elif k == 2 and big[i] >= 1.4 and dl < 3.5:
+						a = Atk.RING
+					elif k == 2 and dl < 3.0:
+						a = Atk.CONE
+					elif k == 3 and dl < 9.5:
+						a = Atk.SPORE3 if big[i] >= 1.4 else Atk.SPORE
 					if a >= 0 and i != boss_idx:
 						atk_kind[i] = a
 						atk_wind[i] = ATK_WIND[a]
-						atk_dir[i] = to_pl
+						# bào tử: lưu cả khoảng cách (điểm rơi = vị trí quái + atk_dir)
+						atk_dir[i] = to_pl * dl if (a == Atk.SPORE or a == Atk.SPORE3) else to_pl
 						_winding += 1
 						_atk_gap = ATK_GAP
-						attack_events.append([a, i, p, to_pl, 0])
+						attack_events.append([a, i, p, atk_dir[i], 0])
 					else:
 						atk_cd[i] = 0.5
 			# cắn người chơi
@@ -502,7 +521,12 @@ func simulate(delta: float) -> void:
 		if absf(v.x) > 0.1:
 			flip[i] = 1 if v.x < 0.0 else 0
 		var walk := _t_walk[k]
-		frame[i] = _t_hurt[k] if f > 0.3 else walk[int(at * 8.0) % walk.size()]
+		if atk_wind[i] > 0.0:  # đang gồng: hình tích lực theo tiến độ
+			var wf := _t_wind[k]
+			var prog := 1.0 - atk_wind[i] / float(ATK_WIND[atk_kind[i]])
+			frame[i] = wf[clampi(int(prog * wf.size()), 0, wf.size() - 1)]
+		else:
+			frame[i] = _t_hurt[k] if f > 0.3 else walk[int(at * 8.0) % walk.size()]
 
 
 func _kill(i: int) -> void:
@@ -518,6 +542,16 @@ func _kill(i: int) -> void:
 		fuse_pops.append([pos[i], fuse_dmg[i] * 0.5])
 
 
+## Loại quái ngẫu nhiên: 0 anh đào, 1 bắp, 2 ớt, 3 nấm.
+static func pick_kind(corn_ratio: float) -> int:
+	var r := randf()
+	if r < CHILI_RATIO:
+		return 2
+	if r < CHILI_RATIO + SHROOM_RATIO:
+		return 3
+	return 1 if randf() < corn_ratio else 0
+
+
 ## Chế độ phòng: gọi một đợt quái ở mép sân (xa người chơi). Trả về các ô đã dùng.
 func spawn_group(count: int, corn_ratio := 0.3, scale := 1.0, hp_mult := 1.0) -> PackedInt32Array:
 	var out := PackedInt32Array()
@@ -525,7 +559,7 @@ func spawn_group(count: int, corn_ratio := 0.3, scale := 1.0, hp_mult := 1.0) ->
 	while out.size() < count and i < MAX:
 		if state[i] == 0:
 			_spawn(i)
-			kind[i] = 1 if randf() < corn_ratio else 0
+			kind[i] = pick_kind(corn_ratio)
 			big[i] = scale
 			hp[i] = TYPES[kind[i]].hp * hp_mult
 			flash[i] = 1.0

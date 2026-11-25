@@ -379,10 +379,121 @@ def build_misc():
     outline(p).save(os.path.join(OUT, "cooking_pot.png"))
 
 
+# ------------------------------------------------------------- FIRE CHILI
+CHI = (226, 48, 36, 255)
+CHI_D = (150, 24, 28, 255)
+CHI_L = (255, 130, 90, 255)
+FLAME = (255, 196, 60, 255)
+FLAME_L = (255, 248, 190, 255)
+
+
+def _mix(a, b, t):
+    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3)) + (255,)
+
+
+def chili(bob=0, lean=0, puff=0.0, hurt=False):
+    """Quả ớt cong đứng, cuống xanh; puff = phồng má tích lửa (0..1)."""
+    f = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    y = -bob
+    body = CHI if puff < 0.6 else _mix(CHI, FLAME, (puff - 0.6) * 1.2)
+    for t in range(12):
+        k = t / 11
+        cx = 16 + lean + math.sin(k * 2.4) * 4 - k * 2
+        cy = 9 + y + k * 17
+        r = 5.6 - k * 4.2 + puff * (1 - k) * 1.2
+        disc(f, cx, cy + 0.6, r, CHI_D)
+        disc(f, cx - 0.4, cy, r - 0.6, body)
+    disc(f, 13 + lean, 7 + y, 1.6, CHI_L)
+    rect(f, 14 + lean, 2 + y, 18 + lean, 4 + y, LEAF)
+    line(f, 16 + lean, 3 + y, 18 + lean, 0 + y, (70, 130, 50, 255))
+    if hurt:
+        for ex in (12, 18):
+            line(f, ex + lean, 9 + y, ex + 2 + lean, 11 + y, OUTLINE)
+            line(f, ex + 2 + lean, 9 + y, ex + lean, 11 + y, OUTLINE)
+    else:
+        for ex in (12, 18):
+            rect(f, ex + lean, 9 + y, ex + 2 + lean, 11 + y, WHITE)
+            rect(f, ex + 1 + lean, 10 + y, ex + 2 + lean, 11 + y, OUTLINE)
+        line(f, 11 + lean, 7 + y, 14 + lean, 8 + y, OUTLINE)
+        line(f, 21 + lean, 7 + y, 18 + lean, 8 + y, OUTLINE)
+        if puff > 0.3:
+            ellipse(f, 16 + lean, 14 + y, 1.5 + puff, 1.2 + puff * 0.6, OUTLINE)
+            if puff > 0.7:
+                disc(f, 16 + lean, 14 + y, 1, FLAME)
+        else:
+            line(f, 14 + lean, 14 + y, 18 + lean, 13 + y, OUTLINE)
+    if puff > 0.5:
+        for (fx, fy) in ((9, 4), (23, 5), (21, 1)):
+            disc(f, fx + lean, fy + y, 1 + puff * 0.6, FLAME)
+            px(f, fx + lean, fy + y, FLAME_L)
+    return outline(f)
+
+
+def build_chili():
+    idle = [chili(bob=b) for b in (0, 1, 1, 0)]
+    walk = [chili(bob=b, lean=l) for b, l in ((0, -1), (2, 0), (1, 1), (2, 0))]
+    wind = [chili(puff=p) for p in (0.3, 0.55, 0.8, 1.0)]
+    hurt = [chili(hurt=True), chili(hurt=True, bob=1)]
+    sheet([idle, walk, wind, hurt], 32, 32).save(os.path.join(OUT, "fire_chili.png"))
+
+
+# ------------------------------------------------------------- SPORE SHROOM
+CAP = (150, 70, 180, 255)
+CAP_D = (96, 40, 124, 255)
+CAP_L = (200, 130, 230, 255)
+SPOT = (226, 255, 150, 255)
+STALK = (236, 224, 200, 255)
+STALK_D = (190, 170, 146, 255)
+SPORE = (170, 255, 110, 255)
+
+
+def shroom(bob=0, squash=0.0, glow=0.0, hurt=False):
+    """Nấm mũ tím chấm xanh độc; squash = nén xuống trước khi phun, glow = chấm sáng."""
+    f = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    y = -bob + int(squash * 2)
+    ellipse(f, 16, 24 + y * 0.5, 5, 6 - squash * 1.5, STALK_D)
+    ellipse(f, 15.5, 23.5 + y * 0.5, 4.2, 5.4 - squash * 1.5, STALK)
+    rx = 11 + squash * 1.5
+    ellipse(f, 16, 13 + y, rx, 7 - squash, CAP_D)
+    ellipse(f, 16, 12 + y, rx - 0.8, 6.2 - squash, CAP)
+    ellipse(f, 12, 9 + y, 3, 1.6, CAP_L)
+    sp = _mix(SPOT, (255, 255, 255), glow)
+    for (sx, sy, r) in ((9, 13, 1.6), (16, 8, 1.8), (22, 12, 1.6), (19, 15, 1.1), (12, 16, 1.0)):
+        disc(f, sx, sy + y, r + glow * 0.6, sp)
+    yy = int(22 + y * 0.5)
+    if hurt:
+        for ex in (12, 17):
+            line(f, ex, yy - 1, ex + 2, yy + 1, OUTLINE)
+            line(f, ex + 2, yy - 1, ex, yy + 1, OUTLINE)
+    else:
+        rect(f, 13, yy, 14, yy + 1, OUTLINE)
+        rect(f, 17, yy, 18, yy + 1, OUTLINE)
+        line(f, 15, yy + 3, 16, yy + 3, OUTLINE)
+    if glow > 0.5:
+        for (gx, gy) in ((5, 4), (26, 3), (15, 1), (28, 9)):
+            disc(f, gx, gy + y, 0.8 + glow * 0.5, SPORE)
+    return outline(f)
+
+
+def build_shroom():
+    idle = [shroom(bob=b) for b in (0, 1, 1, 0)]
+    walk = [shroom(bob=b, squash=s) for b, s in ((0, 0.3), (1, 0.0), (2, 0.0), (1, 0.0))]
+    wind = [shroom(squash=s, glow=g) for s, g in ((0.4, 0.2), (0.8, 0.5), (1.0, 0.8), (0.2, 1.0))]
+    hurt = [shroom(hurt=True), shroom(hurt=True, bob=1)]
+    sheet([idle, walk, wind, hurt], 32, 32).save(os.path.join(OUT, "spore_shroom.png"))
+
+
 if __name__ == "__main__":
+    import sys
+    if len(sys.argv) > 1:   # chỉ sinh vài sprite: python tools/gen_sprites.py chili shroom
+        for n in sys.argv[1:]:
+            globals()["build_" + n]()
+        raise SystemExit
     build_chef()
     build_cherry()
     build_corn()
+    build_chili()
+    build_shroom()
     build_icons()
     build_misc()
     print("OK ->", os.path.abspath(OUT))

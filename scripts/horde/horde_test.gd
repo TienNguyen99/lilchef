@@ -344,6 +344,7 @@ func _physics_process(delta: float) -> void:
 		_tick_vortices(delta)
 		_horde_fx_events()
 		_enemy_attacks()
+		_tick_spores(delta)
 		_shabu_cd -= delta
 		_snap_acc += delta
 		var peers := multiplayer.get_peers().size()
@@ -1826,6 +1827,24 @@ func _on_build_changed() -> void:
 # ------------------------------------------------------------------ đòn đánh của quái
 const BOLT_LEN := 8.0
 const FAN_SPREAD := 0.38
+const CONE_LEN := 3.3
+const CONE_HALF := 0.55
+const RING_IN := 1.3
+const RING_OUT := 3.6
+const SPORE_R := 1.6
+const SPORE_LIFE := 3.2
+## đám bào tử độc còn đọng trên đất (chủ phòng): [vị trí, giây còn lại, đếm nhịp]
+var _spores: Array = []
+
+
+static func _spore_spots(a: int, p: Vector2, d: Vector2) -> Array[Vector2]:
+	var t := p + d
+	var out: Array[Vector2] = [t]
+	if a == HordeManager.Atk.SPORE3:
+		var side := Vector2(-d.y, d.x).normalized() * 2.4
+		out.append(t + side)
+		out.append(t - side)
+	return out
 
 
 static func _fan_dirs(a: int, d: Vector2) -> Array[Vector2]:
@@ -1855,6 +1874,13 @@ func _enemy_attacks() -> void:
 					_etele.rpc(FX.Tele.CIRCLE, p, Vector2(3.4, 3.4), d, dur)
 				HordeManager.Atk.SLAM:
 					_etele.rpc(FX.Tele.CIRCLE, p, Vector2(6.0, 6.0), d, dur)
+				HordeManager.Atk.CONE:
+					_etele.rpc(FX.Tele.CONE, p, Vector2(CONE_LEN * 2.0, CONE_LEN * 2.0), d, dur, CONE_HALF)
+				HordeManager.Atk.RING:
+					_etele.rpc(FX.Tele.DONUT, p, Vector2(RING_OUT * 2.0, RING_OUT * 2.0), d, dur, RING_IN / RING_OUT)
+				HordeManager.Atk.SPORE, HordeManager.Atk.SPORE3:
+					for s in _spore_spots(a, p, d):
+						_etele.rpc(FX.Tele.CIRCLE, s, Vector2(SPORE_R * 2.0, SPORE_R * 2.0), d, dur)
 			continue
 		var from := Vector3(p.x, 0, p.y)
 		match a:
@@ -1881,7 +1907,37 @@ func _enemy_attacks() -> void:
 			HordeManager.Atk.SLAM:
 				_enemy_hurt(from, func(pp: Vector2) -> bool: return pp.distance_to(p) < 3.1)
 				_efx.rpc(&"slam", p, Vector2.ZERO)
+			HordeManager.Atk.CONE:
+				_enemy_hurt(from, func(pp: Vector2) -> bool:
+					var rel := pp - p
+					return rel.length() < CONE_LEN + 0.3 and (rel.length() < 0.6 or absf(rel.angle_to(d)) < CONE_HALF + 0.08))
+				_efx.rpc(&"flame", p, d)
+			HordeManager.Atk.RING:
+				_enemy_hurt(from, func(pp: Vector2) -> bool:
+					var dd := pp.distance_to(p)
+					return dd > RING_IN - 0.2 and dd < RING_OUT + 0.3)
+				_efx.rpc(&"fire_ring", p, Vector2.ZERO)
+			HordeManager.Atk.SPORE, HordeManager.Atk.SPORE3:
+				for s in _spore_spots(a, p, d):
+					_spores.append([s, SPORE_LIFE, 0.0])
+					_efx.rpc(&"spore", s, Vector2(SPORE_R, SPORE_LIFE))
 	horde.attack_events.clear()
+
+
+## Chủ phòng: đứng trong đám bào tử thì cứ 0.9 giây mất 1 tim.
+func _tick_spores(delta: float) -> void:
+	var i := _spores.size() - 1
+	while i >= 0:
+		var sp: Array = _spores[i]
+		sp[1] -= delta
+		sp[2] -= delta
+		if sp[2] <= 0.0:
+			sp[2] = 0.9
+			var c: Vector2 = sp[0]
+			_enemy_hurt(Vector3(c.x, 0, c.y), func(pp: Vector2) -> bool: return pp.distance_to(c) < SPORE_R)
+		if sp[1] <= 0.0:
+			_spores.remove_at(i)
+		i -= 1
 
 
 func _enemy_hurt(from: Vector3, test: Callable) -> void:
@@ -1893,8 +1949,14 @@ func _enemy_hurt(from: Vector3, test: Callable) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _etele(shape: int, at: Vector2, size: Vector2, dir: Vector2, dur: float) -> void:
-	FX.telegraph(self, shape, Vector3(at.x, 0, at.y), size, dir, dur, 0.0 if shape == FX.Tele.LINE else 0.45)
+func _etele(shape: int, at: Vector2, size: Vector2, dir: Vector2, dur: float, extra := -1.0) -> void:
+	var inner := 0.0 if shape == FX.Tele.LINE else 0.45
+	var half := 0.6
+	if shape == FX.Tele.DONUT and extra >= 0.0:
+		inner = extra
+	elif shape == FX.Tele.CONE and extra >= 0.0:
+		half = extra
+	FX.telegraph(self, shape, Vector3(at.x, 0, at.y), size, dir, dur, inner, half)
 	if shape == FX.Tele.CIRCLE:
 		Sfx.play(&"tech_sizzle", -12.0, 1.4, 0.05, 0.4)
 
@@ -1912,6 +1974,51 @@ func _efx(kind: StringName, a: Vector2, b: Vector2) -> void:
 		&"slam":
 			FX.ground_impact(self, pa, 3.0, Color(1.0, 0.3, 0.35))
 			Sfx.play(&"boom", -6.0, 1.2, 0.05, 0.6)
+		&"flame":
+			# lửa phun theo hình nón: các chùm tia lửa dọc hai mép và giữa
+			for k in 5:
+				var ang := (float(k) / 4.0 - 0.5) * CONE_HALF * 1.8
+				var dd := b.rotated(ang)
+				for s: float in [0.35, 0.65, 0.95]:
+					var q: Vector2 = a + dd * CONE_LEN * s
+					FX.sparks(self, Vector3(q.x, 0.4, q.y), Color(1.0, 0.55 + s * 0.3, 0.15), 6, 2.5, 0.35)
+			FX._flash_light(self, pa + Vector3(b.x, 0.6, b.y) * 1.5, Color(1.0, 0.5, 0.15), 6.0, 5.0, 0.3)
+			Sfx.play(&"tech_fire", -6.0, 0.9, 0.08, 0.5)
+		&"fire_ring":
+			for k in 16:
+				var dd := Vector2.RIGHT.rotated(TAU * k / 16.0)
+				var q := a + dd * (RING_IN + RING_OUT) * 0.5
+				FX.sparks(self, Vector3(q.x, 0.4, q.y), Color(1.0, 0.5, 0.12), 5, 2.0, 0.4)
+			FX._flash_light(self, pa + Vector3.UP, Color(1.0, 0.45, 0.1), 8.0, 7.0, 0.35)
+			Sfx.play(&"tech_fire", -4.0, 0.7, 0.05, 0.6)
+			GameState.shake(0.2)
+		&"spore":
+			_spore_fx(a, b.x, b.y)
+
+
+## Đám bào tử độc: vũng xanh sủi bọt, tự mờ dần rồi biến mất sau `life` giây.
+func _spore_fx(o: Vector2, r: float, life: float) -> void:
+	var mi := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(r * 2.2, r * 2.2)
+	mi.mesh = pm
+	var mat := ShaderMaterial.new()
+	mat.shader = PUDDLE_SHADER
+	mat.set_shader_parameter("seed", randf() * 50.0)
+	mat.set_shader_parameter("liquid_color", Color(0.45, 0.85, 0.25))
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	mi.global_position = Vector3(o.x, 0.03, o.y)
+	var pos3 := Vector3(o.x, 0.3, o.y)
+	FX.sparks(self, pos3, Color(0.7, 1.0, 0.4), 18, 2.5, 0.6)
+	Sfx.play(&"pop", -8.0, 0.6, 0.08, 0.4)
+	var tw := mi.create_tween()
+	# bào tử bay lơ lửng định kỳ cho thấy vùng còn độc
+	for k in int(life / 0.6):
+		tw.tween_callback(func(): FX.sparks(self, pos3, Color(0.6, 1.0, 0.35), 4, 1.2, 0.7)).set_delay(0.6)
+	tw.tween_method(func(v: float): mat.set_shader_parameter("fade", v), 1.0, 0.0, 0.4)
+	tw.tween_callback(mi.queue_free)
 
 
 ## Quái cắn trúng một người chơi: báo cho máy sở hữu nhân vật đó.

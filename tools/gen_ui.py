@@ -104,3 +104,114 @@ for x in range(1, 7):
     im.putpixel((x, 4), (140, 140, 140, 255))
 save(im, "bar_fill")
 print("ok")
+
+# ---------------------------------------------------------------- Khung thanh máu boss
+GOLD = (236, 184, 72, 255)
+GOLD_D = (150, 98, 34, 255)
+RED_D = (96, 22, 30, 255)
+RED = (140, 34, 40, 255)
+STEEL = (196, 204, 214, 255)
+STEEL_D = (120, 128, 142, 255)
+
+# Khung gỗ viền vàng (20x20, margin 6)
+im = canvas(20, 20)
+rect(im, 1, 1, 18, 18, WOOD)
+frame(im, 0, K, K, cut=1)
+frame(im, 1, WOOD_L, WOOD_D)
+frame(im, 2, WOOD, WOOD_D)
+frame(im, 3, GOLD, GOLD_D)
+frame(im, 4, K, K)
+rect(im, 5, 5, 14, 14, FILL)
+for x, y in [(2, 2), (17, 2), (2, 17), (17, 17)]:
+    im.putpixel((x, y), NAIL)
+save(im, "boss_frame")
+
+# Bảng tên đỏ viền vàng (12x12, margin 4)
+im = canvas(12, 12)
+rect(im, 1, 1, 10, 10, RED_D)
+frame(im, 0, K, K, cut=1)
+frame(im, 1, GOLD, GOLD_D)
+frame(im, 2, RED, (70, 14, 22, 255))
+save(im, "boss_plaque")
+
+# Rãnh thanh máu lõm (8x8, margin 3): bóng tối trên, ánh sáng dưới
+im = canvas(8, 8)
+rect(im, 1, 1, 6, 6, (30, 20, 28, 255))
+frame(im, 0, K, K, cut=1)
+for x in range(1, 7):
+    im.putpixel((x, 1), (14, 9, 14, 255))
+    im.putpixel((x, 6), (62, 44, 54, 255))
+save(im, "boss_trough")
+
+# Phần đầy có khối (8x8, margin 3): xám để tô màu, viền 1px trong suốt để nằm gọn trong rãnh
+im = canvas(8, 8)
+for y, c in [(1, 255), (2, 236), (3, 210), (4, 205), (5, 172), (6, 128)]:
+    for x in range(1, 7):
+        im.putpixel((x, y), (c, c, c, 255))
+save(im, "boss_fill")
+
+# Vạch mốc phase: đinh vàng hình thoi + thân tối (5x14)
+im = canvas(5, 14)
+for y, row in enumerate([".KKK.", "KGGGK", "KGNGK", "KGDGK", ".KKK."] + [".KDK."] * 9):
+    for x, ch in enumerate(row):
+        c = {"K": K, "G": GOLD, "N": NAIL, "D": GOLD_D}.get(ch)
+        if c:
+            im.putpixel((x, y), c)
+save(im, "phase_mark")
+
+
+def sprite(rows, pal, name):
+    im = canvas(len(rows[0]), len(rows))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch in pal:
+                im.putpixel((x, y), pal[ch])
+    save(im, name)
+
+
+# Hai đầu khung: dao phay (trái) và muôi gỗ (phải)
+sprite([
+    "..KKKKKKK.",
+    ".KWSSSSSSK",
+    ".KWSSSSSDK",
+    ".KSSKKSSDK",
+    ".KSSKKSSDK",
+    ".KSSSSSSDK",
+    ".KSSSSSSDK",
+    ".KSSSSSSDK",
+    ".KSSSSSSDK",
+    ".KDDDDDDDK",
+    "..KKKKKKK.",
+    "...KGGGK..",
+    "....KHK...",
+    "....KHK...",
+    "....KNK...",
+    "....KHK...",
+    "....KHK...",
+    "....KNK...",
+    "....KHK...",
+    "....KKK...",
+], {"K": K, "W": (250, 250, 255, 255), "S": STEEL, "D": STEEL_D, "G": GOLD, "H": WOOD_D, "N": NAIL}, "boss_cap_l")
+sprite([
+    "..KKKKKK..",
+    ".KWLLLLLK.",
+    "KLWLLLLLDK",
+    "KLLLLLLLDK",
+    "KLLLLLLLDK",
+    "KLLLLLLDDK",
+    ".KLLLLDDK.",
+    "..KKLDKK..",
+    "....KLDK..",
+    "....KLDK..",
+    "...KRRRRK.",
+    "...KRRRRK.",
+    "....KLDK..",
+    "....KLDK..",
+    "....KLDK..",
+    "....KLDK..",
+    "....KLDK..",
+    "....KLDK..",
+    "....KLDK..",
+    "....KKKK..",
+], {"K": K, "W": NAIL, "L": WOOD_L, "D": WOOD_D, "R": RED}, "boss_cap_r")
+print("boss ok")

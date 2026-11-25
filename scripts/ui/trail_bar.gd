@@ -9,6 +9,8 @@ extends Control
 @export var hold := 0.4
 @export var drain_speed := 0.9   # phần thanh / giây khi vệt rút
 @export var show_trail := true
+## "bar" = thanh thường, "boss" = rãnh lõm + phần đầy có khối + đinh vàng ở mốc phase
+@export var skin := "bar"
 var marks := PackedFloat32Array()
 var value := 1.0
 var trail := 1.0
@@ -18,13 +20,20 @@ var _flash := 0.0
 var _bg: StyleBoxTexture
 var _fill: StyleBoxTexture
 var _trail_sb: StyleBoxTexture
+var _mark_tex: Texture2D
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_bg = UISkin.bar_bg()
-	_fill = UISkin.bar_fill(color)
-	_trail_sb = UISkin.bar_fill(trail_color)
+	if skin == "boss":
+		_bg = UISkin.box("boss_trough", 3, Color.WHITE, 0)
+		_fill = UISkin.box("boss_fill", 3, color, 0)
+		_trail_sb = UISkin.box("boss_fill", 3, trail_color, 0)
+		_mark_tex = load("res://assets/ui/px/phase_mark.png")
+	else:
+		_bg = UISkin.bar_bg()
+		_fill = UISkin.bar_fill(color)
+		_trail_sb = UISkin.bar_fill(trail_color)
 
 
 func set_color(c: Color) -> void:
@@ -97,5 +106,8 @@ func _draw() -> void:
 	for m in marks:
 		var x := roundf(size.x * m / 3.0) * 3.0
 		var lit := value > m
+		if _mark_tex:
+			draw_texture(_mark_tex, Vector2(x - 7.0, -12.0), Color.WHITE if lit else Color(0.55, 0.5, 0.5))
+			continue
 		draw_rect(Rect2(x - 3.0, 0.0, 6.0, size.y), Color(0.08, 0.04, 0.06, 0.95) if lit else Color(0.85, 0.6, 0.4, 0.75))
 		draw_rect(Rect2(x - 3.0, -6.0, 6.0, 6.0), Color(1.0, 0.85, 0.55) if lit else Color(0.6, 0.45, 0.38))

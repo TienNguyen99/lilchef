@@ -96,6 +96,8 @@ var _fade: ColorRect
 var _boss_bar: TrailBar
 var _boss_poise: TrailBar
 var _poise_label: Label
+var _boss_box: Control
+var _boss_plaque: PanelContainer
 var _elite_layer: Control
 var _boss_name: Label
 
@@ -717,6 +719,7 @@ func _impact_line(a: Vector2, b: Vector2) -> void:
 @rpc("authority", "call_local", "reliable")
 func _boss_begin(bname: String, marks: PackedFloat32Array) -> void:
 	_boss_name.text = bname.to_upper()
+	_center_plaque.call_deferred()
 	_boss_bar.marks = marks
 	_boss_bar.set_value(1.0, true)
 	_boss_poise.set_value(0.0, true)
@@ -946,10 +949,7 @@ func _say(text: String, col: Color) -> void:
 
 @rpc("authority", "call_local", "unreliable")
 func _boss_ui(show: bool, frac: float, poise: float, stagger: float, invuln: bool) -> void:
-	_boss_bar.visible = show
-	_boss_name.visible = show
-	_boss_poise.visible = show
-	_poise_label.visible = show
+	_boss_box.visible = show
 	_boss_bar.set_value(frac)
 	_boss_bar.set_color(Color(0.75, 0.7, 0.62) if invuln else Color(0.95, 0.25, 0.15))
 	if stagger > 0.0:
@@ -1066,54 +1066,90 @@ func _build_ui() -> void:
 	_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_banner.offset_left = -500
 	_banner.offset_right = 500
-	_banner.offset_top = 175
+	_banner.offset_top = 205
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_banner.modulate.a = 0.0
-	_boss_name = _mk_label(20, Color(1, 0.5, 0.4))
-	_boss_name.text = "BOSS"
-	_boss_name.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_boss_name.offset_left = -300
-	_boss_name.offset_right = 300
-	_boss_name.offset_top = 62
-	_boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_boss_name.visible = false
 	_elite_layer = Control.new()
 	_elite_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_elite_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ui.add_child(_elite_layer)
 	_ui.move_child(_elite_layer, 0)
-	# thanh máu boss (vệt trễ + vạch mốc phase) và thanh Thế bên dưới
+	# khung boss: gỗ viền vàng, bảng tên đỏ, dao phay + muôi gỗ hai đầu, thanh máu + thanh Thế bên trong
+	_boss_box = Control.new()
+	_boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boss_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_boss_box.offset_left = -390
+	_boss_box.offset_right = 390
+	_boss_box.offset_top = 84
+	_boss_box.offset_bottom = 192
+	_boss_box.visible = false
+	_ui.add_child(_boss_box)
+	var fr := Panel.new()
+	fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fr.add_theme_stylebox_override(&"panel", UISkin.box("boss_frame", 6, Color.WHITE, 0))
+	fr.position = Vector2.ZERO
+	fr.size = Vector2(780, 108)
+	_boss_box.add_child(fr)
 	_boss_bar = TrailBar.new()
-	_boss_bar.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_boss_bar.offset_left = -360
-	_boss_bar.offset_right = 360
-	_boss_bar.offset_top = 92
-	_boss_bar.offset_bottom = 119
-	_boss_bar.visible = false
-	_ui.add_child(_boss_bar)
+	_boss_bar.skin = "boss"
+	_boss_bar.trail_color = Color(1.0, 0.72, 0.78)
+	_boss_bar.position = Vector2(24, 27)
+	_boss_bar.size = Vector2(732, 30)
+	_boss_box.add_child(_boss_bar)
+	_poise_label = _mk_label(10, Color(1.0, 0.85, 0.5))
+	_ui.remove_child(_poise_label)
+	_poise_label.text = "POISE"
+	_poise_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_poise_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_poise_label.position = Vector2(24, 66)
+	_poise_label.size = Vector2(228, 18)
+	_boss_box.add_child(_poise_label)
 	_boss_poise = TrailBar.new()
+	_boss_poise.skin = "boss"
 	_boss_poise.show_trail = false
 	_boss_poise.color = Color(0.95, 0.7, 0.25)
-	_boss_poise.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_boss_poise.offset_left = -240
-	_boss_poise.offset_right = 240
-	_boss_poise.offset_top = 125
-	_boss_poise.offset_bottom = 143
-	_boss_poise.visible = false
-	_ui.add_child(_boss_poise)
-	_poise_label = _mk_label(10, Color(1.0, 0.85, 0.5))
-	_poise_label.text = "POISE"
-	_poise_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_poise_label.offset_left = -240
-	_poise_label.offset_right = 240
-	_poise_label.offset_top = 145
-	_poise_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_poise_label.visible = false
+	_boss_poise.position = Vector2(264, 66)
+	_boss_poise.size = Vector2(492, 18)
+	_boss_box.add_child(_boss_poise)
+	for side in 2:
+		var cap := TextureRect.new()
+		cap.texture = load("res://assets/ui/px/boss_cap_%s.png" % ("l" if side == 0 else "r"))
+		cap.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cap.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		cap.size = Vector2(40, 80)   # 10x20 pixel, phóng x4
+		cap.position = Vector2(-28.0 if side == 0 else 768.0, 14.0)
+		_boss_box.add_child(cap)
+	var plaque := PanelContainer.new()
+	plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plaque.add_theme_stylebox_override(&"panel", UISkin.box("boss_plaque", 4, Color.WHITE, 0))
+	_boss_box.add_child(plaque)
+	_boss_name = _mk_label(20, Color(1.0, 0.9, 0.7))
+	_ui.remove_child(_boss_name)
+	_boss_name.text = "BOSS"
+	_boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var pm := MarginContainer.new()
+	pm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pm.add_theme_constant_override(&"margin_left", 24)
+	pm.add_theme_constant_override(&"margin_right", 24)
+	pm.add_theme_constant_override(&"margin_top", 3)
+	pm.add_theme_constant_override(&"margin_bottom", 0)
+	pm.add_child(_boss_name)
+	plaque.add_child(pm)
+	_boss_plaque = plaque
+	_boss_name.resized.connect(func(): _center_plaque())
 	_fade = ColorRect.new()
 	_fade.color = Color(0, 0, 0, 0)
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ui.add_child(_fade)
+
+
+## Bảng tên boss nằm giữa, đè lên mép trên khung.
+func _center_plaque() -> void:
+	_boss_plaque.reset_size()
+	var w := _boss_plaque.get_combined_minimum_size().x
+	_boss_plaque.position = Vector2(roundf((780.0 - w) / 6.0) * 3.0, -24.0)
 
 
 func _mk_label(size: int, col: Color) -> Label:

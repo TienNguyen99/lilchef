@@ -96,6 +96,8 @@ var _pending: Array = []
 var fx_events: Array = []
 ## Cho hiệu ứng trên màn hình (horde_test xả mỗi frame): [vị trí, sát thương] và [vị trí, loại, cỡ]
 var dmg_events: Array = []
+## Ai đang gây sát thương (peer id; horde_test đặt trước mỗi đòn), 0 = không rõ
+var dmg_owner := 0
 var death_events: Array = []
 const STATUS_MARINATE := 1
 const STATUS_TENDER := 2
@@ -625,7 +627,7 @@ func _damage(i: int, damage: float, knock_v: Vector2, burn := 0.0, slow := 0.0) 
 		knock_v = Vector2.ZERO  # đang nằm trên que: không bị hất văng
 	hp[i] -= damage
 	if dmg_events.size() < 300:
-		dmg_events.append([pos[i], damage])
+		dmg_events.append([pos[i], damage, dmg_owner])
 	flash[i] = 1.0
 	if car_t[i] > 0.0 and damage >= 20.0:
 		car_t[i] = 0.0

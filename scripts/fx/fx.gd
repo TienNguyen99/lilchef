@@ -212,17 +212,22 @@ static func telegraph_ring(parent: Node, radius: float) -> MeshInstance3D:
 ## Số sát thương bay lên.
 static func damage_number(parent: Node, pos: Vector3, text: String, color := Color.WHITE, big := false) -> void:
 	var l := Label3D.new()
-	l.text = text
+	l.text = Icons.strip(text)
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true
 	l.fixed_size = false
-	l.pixel_size = 0.012 if big else 0.009
-	l.font_size = 48
-	l.outline_size = 14
+	# cùng font pixel với UI (Label3D không ăn theme nên phải gán tay); cỡ 40 = 4x lưới pixel cho nét
+	var th := ThemeDB.get_project_theme()
+	if th and th.default_font:
+		l.font = th.default_font
+	l.pixel_size = 0.0145 if big else 0.011
+	l.font_size = 40
+	l.outline_size = 12
+	l.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	l.modulate = color
 	l.outline_modulate = Color(0.08, 0.04, 0.08)
 	parent.add_child(l)
-	l.global_position = pos + Vector3(randf_range(-0.3, 0.3), 1.4, 0)
+	l.global_position = pos + Vector3(randf_range(-0.15, 0.15), 1.4, 0)
 	var tw := l.create_tween().set_parallel(true)
 	tw.tween_property(l, "global_position:y", l.global_position.y + 0.9, 0.6) \
 			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)

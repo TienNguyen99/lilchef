@@ -597,6 +597,7 @@ func _req_tech(origin: Vector2, facing: Vector2, dmg: float, info: Dictionary, m
 
 ## Chủ phòng: đánh một bước nấu. Hình dạng đòn tuỳ kỹ thuật, vị nguyên liệu thêm hiệu ứng.
 func _tech_hit(peer: int, origin: Vector2, facing: Vector2, dmg: float, info: Dictionary, mods: Dictionary) -> void:
+	horde.dmg_owner = peer
 	if info.first:
 		_portions[peer] = 0
 	if info.get("native", false):
@@ -1703,6 +1704,7 @@ func _req_weapon(kind: StringName, o: Vector2, f: Vector2, level: int, pw: float
 
 
 func _weapon_hit(kind: StringName, o: Vector2, f: Vector2, level: int, pw: float, peer := 1) -> void:
+	horde.dmg_owner = peer
 	var m := 1.0 + pw / 100.0
 	if floor_run:
 		floor_run.hit_trees(o, 2.2)
@@ -2376,27 +2378,75 @@ func _horde_fx_events() -> void:
 	horde.fx_events.clear()
 
 
-## Số sát thương bay + hiệu ứng quái chết (nổ hạt màu theo loại quái, con to nổ to hơn)
+## Số sát thương bay + hiệu ứng quái chết (nổ hạt màu theo loại quái, con to nổ to hơn).
+## Chủ phòng có dữ liệu đòn trúng: tự hiện, rồi gửi gói gọn (tối đa 40 đòn + 6 con chết / khung hình)
+## cho người vào phòng qua _hit_batch để ai cũng thấy.
 func _drain_hit_events() -> void:
 	if horde == null:
 		return
+	var mp := multiplayer.multiplayer_peer
+	var online := mp != null and not (mp is OfflineMultiplayerPeer) \
+			and mp.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED \
+			and multiplayer.is_server() and not multiplayer.get_peers().is_empty()
+	var me := multiplayer.get_unique_id() if mp != null and mp.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED else 1
+	var hp_pos := PackedVector2Array()
+	var hp_dmg := PackedFloat32Array()
+	var hp_own := PackedInt32Array()
 	if not horde.dmg_events.is_empty():
-		_dmg_ui.feed(horde.dmg_events)
+		var ev: Array = horde.dmg_events
+		_dmg_ui.feed(ev, me)
+		if online:
+			var k := mini(ev.size(), 40)
+			var step := float(ev.size()) / k
+			var tot := 0.0
+			var picked := 0.0
+			for e in ev:
+				tot += float(e[1])
+			for j in k:
+				var e: Array = ev[int(j * step)]
+				hp_pos.append(e[0])
+				hp_dmg.append(float(e[1]))
+				hp_own.append(int(e[2]))
+				picked += float(e[1])
+			if picked > 0.0 and tot > picked:
+				var sc := tot / picked  # lấy mẫu nhưng giữ nguyên tổng sát thương
+				for j in hp_dmg.size():
+					hp_dmg[j] *= sc
 		horde.dmg_events.clear()
-	var n := 0
+	var d_pos := PackedVector2Array()
+	var d_meta := PackedFloat32Array()
 	for e in horde.death_events:
-		if n >= 6:
+		if d_pos.size() >= 6:
 			break
-		n += 1
-		var p: Vector2 = e[0]
-		var big: float = e[2]
-		var col: Color = DEATH_COL[int(e[1]) % DEATH_COL.size()]
-		var p3 := Vector3(p.x, 0.6, p.y)
-		FX.sparks(self, p3, col, 10 + int(big * 6.0), 4.5, 0.4)
-		FX.sparks(self, p3, Color(1, 1, 1), 5, 2.5, 0.25)
-		if big > 1.2:
-			FX.debris(self, p3, 6, 2.0, col.darkened(0.3))
+		d_pos.append(e[0])
+		d_meta.append(float(int(e[1])) * 16.0 + clampf(float(e[2]), 0.0, 15.0))
 	horde.death_events.clear()
+	for j in d_pos.size():
+		_death_fx(d_pos[j], int(d_meta[j] / 16.0), fmod(d_meta[j], 16.0))
+	if online and (hp_pos.size() > 0 or d_pos.size() > 0):
+		_hit_batch.rpc(hp_pos, hp_dmg, hp_own, d_pos, d_meta)
+
+
+## Người vào phòng: nhận gói đòn trúng / quái chết từ chủ phòng
+@rpc("authority", "call_remote", "unreliable")
+func _hit_batch(hp_pos: PackedVector2Array, hp_dmg: PackedFloat32Array, hp_own: PackedInt32Array, d_pos: PackedVector2Array, d_meta: PackedFloat32Array) -> void:
+	if _dmg_ui == null:
+		return
+	var ev: Array = []
+	for j in mini(hp_pos.size(), mini(hp_dmg.size(), hp_own.size())):
+		ev.append([hp_pos[j], hp_dmg[j], hp_own[j]])
+	_dmg_ui.feed(ev, multiplayer.get_unique_id())
+	for j in mini(d_pos.size(), d_meta.size()):
+		_death_fx(d_pos[j], int(d_meta[j] / 16.0), fmod(d_meta[j], 16.0))
+
+
+func _death_fx(p: Vector2, kind: int, big: float) -> void:
+	var col: Color = DEATH_COL[kind % DEATH_COL.size()]
+	var p3 := Vector3(p.x, 0.6, p.y)
+	FX.sparks(self, p3, col, 10 + int(big * 6.0), 4.5, 0.4)
+	FX.sparks(self, p3, Color(1, 1, 1), 5, 2.5, 0.25)
+	if big > 1.2:
+		FX.debris(self, p3, 6, 2.0, col.darkened(0.3))
 
 
 ## Đập Thớ: Chảo Gang đập vào chỗ Đánh Dấu Thớ -> chí mạng x3 cả vùng.

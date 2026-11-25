@@ -58,8 +58,26 @@ func _mk(text: String, size: int, col: Color) -> Label:
 	return l
 
 
-## Nhận các đòn trúng của frame này: mỗi phần tử [Vector2 vị trí trên sân, float sát thương]
-func feed(events: Array) -> void:
+## Màu số của đồng đội (theo peer id), số của mình giữ trắng/vàng/cam
+const ALLY_COL := [Color(0.45, 0.9, 1.0), Color(0.6, 1.0, 0.45), Color(1.0, 0.55, 0.85), Color(0.75, 0.6, 1.0)]
+
+
+## Nhận các đòn trúng của frame này: mỗi phần tử [Vector2 vị trí, float sát thương, int peer gây ra].
+## me = peer của máy này. Chỉ sát thương của mình mới bay về / cộng vào bộ đếm TỔNG;
+## của đồng đội hiện số nhỏ trên đầu quái theo màu người đó.
+func feed(all_events: Array, me: int) -> void:
+	var events: Array = []
+	var allies := 0
+	var cam0 := get_viewport().get_camera_3d()
+	for e in all_events:
+		var owner_id: int = int(e[2]) if e.size() > 2 else me
+		if owner_id == me or owner_id == 0:
+			events.append(e)
+		elif allies < 4 and cam0 and _floating < MAX_FLOAT:
+			allies += 1
+			var w0 := Vector3(e[0].x, 1.6, e[0].y)
+			if not cam0.is_position_behind(w0):
+				_float_over(cam0.unproject_position(w0), float(e[1]), ALLY_COL[owner_id % ALLY_COL.size()], 10)
 	if events.is_empty():
 		return
 	_idle = 0.0
@@ -95,9 +113,13 @@ func feed(events: Array) -> void:
 
 
 ## Số bay lên trên đầu quái: nảy to rồi nhỏ, càng đau càng to và càng vàng/cam
-func _float_over(at: Vector2, dmg: float) -> void:
+func _float_over(at: Vector2, dmg: float, tint := Color(0, 0, 0, 0), force_size := 0) -> void:
 	var size := 15 if dmg < 30.0 else (20 if dmg < 100.0 else 30)
 	var col := Color(1, 1, 1) if dmg < 30.0 else (Color(1, 0.88, 0.35) if dmg < 100.0 else Color(1, 0.55, 0.2))
+	if tint.a > 0.0:
+		col = tint
+	if force_size > 0:
+		size = force_size
 	var l := _mk(str(roundi(dmg)), size, col)
 	add_child(l)
 	l.reset_size()

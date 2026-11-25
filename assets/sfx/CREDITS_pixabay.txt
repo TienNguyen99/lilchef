@@ -1,0 +1,21 @@
+Sound effects from Pixabay (https://pixabay.com/sound-effects/)
+License: Pixabay Content License (https://pixabay.com/service/license-summary/)
+Free for commercial and non-commercial use, no attribution required. Not to be redistributed as standalone sound files.
+
+boom.mp3 <- freesound_community-small-explosion-103779.mp3
+boom_2.mp3 <- freesound_community-small-explosion-106769.mp3
+boom_3.mp3 <- freesound_community-small-explosion-94980.mp3
+pop.mp3 <- freesound_community-small-explosion-103480.mp3
+pop_2.mp3 <- freesound_community-small-explosion-103931.mp3
+hit.mp3 <- universfield-punch-03-352040.mp3
+hit_2.mp3 <- universfield-punch-06-635893.mp3
+hit_3.mp3 <- universfield-punch-impact-hit-567196.mp3
+hurt.mp3 <- dragon-studio-hard-punch-sfx-515251.mp3
+tech_fire.mp3 <- biww-fire-ignite-whoosh-sound-effect-561960.mp3
+tech_fire_2.mp3 <- djartmusic-short-fire-whoosh_1-317280.mp3
+tech_sizzle.mp3 <- freesound_community-sizzle-104894.mp3
+tech_sizzle_2.mp3 <- freesound_community-skillet-sizzle-104885.mp3
+tech_pan.mp3 <- freesound_community-frying-pan-over-the-head-89303.mp3
+tech_pan_2.mp3 <- freesound_community-hit-with-frying-pan-39340.mp3
+swing_3.mp3 <- daviddumaisaudio-sword-slash-and-swing-185432.mp3
+swing_4.mp3 <- freesound_community-clean-fast-swooshaiff-14784.mp3

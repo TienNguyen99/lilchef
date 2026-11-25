@@ -527,14 +527,14 @@ func _step_feel(info: Dictionary, lp: Node) -> void:
 			lp.set(&"velocity", f * 9.0)  # lao người theo que xiên
 			GameState.hitstop(0.05)
 		"sear", "toss", "simmer":
-			Sfx.play(&"tech_pan", 0.0, 0.85 if info.tech == "sear" else 1.0)
-			Sfx.play(&"boom", -6.0)
+			Sfx.play(&"tech_pan", -2.0)
+			if info.tech != "toss":
+				Sfx.play(&"tech_sizzle", -4.0 if info.tech == "sear" else -8.0, 1.0, 0.05, 0.9)
 			GameState.hitstop(0.07)
 			GameState.shake(0.3)
 		"flambe":
-			Sfx.play(&"tech_pan", -2.0, 0.8)
-			for k in 3:
-				get_tree().create_timer(0.06 * k).timeout.connect(func(): Sfx.play(&"pop", -3.0, 0.8 + 0.1 * k, 0.0))
+			Sfx.play(&"tech_fire", 0.0, 1.0, 0.05, 1.2)
+			Sfx.play(&"pop", -6.0)
 			GameState.hitstop(0.06)
 			GameState.shake(0.3)
 		"season":

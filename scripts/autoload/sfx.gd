@@ -39,7 +39,8 @@ func _variants(name: StringName) -> Array:
 
 
 ## volume_db: âm lượng tương đối; pitch: cao độ gốc (thêm dao động ngẫu nhiên nhỏ)
-func play(name: StringName, volume_db := 0.0, pitch := 1.0, jitter := 0.06) -> void:
+## max_len > 0: chỉ phát chừng đó giây rồi tắt dần (file dài như tiếng chảo xèo)
+func play(name: StringName, volume_db := 0.0, pitch := 1.0, jitter := 0.06, max_len := 0.0) -> void:
 	var v := _variants(name)
 	if v.is_empty():
 		return
@@ -49,7 +50,18 @@ func play(name: StringName, volume_db := 0.0, pitch := 1.0, jitter := 0.06) -> v
 	_last[name] = now
 	var p := _players[_next]
 	_next = (_next + 1) % POOL
+	if p.has_meta(&"fade"):
+		var old_tw: Tween = p.get_meta(&"fade")
+		if old_tw and old_tw.is_valid():
+			old_tw.kill()
+		p.remove_meta(&"fade")
 	p.stream = v[randi() % v.size()]
 	p.volume_db = volume_db
 	p.pitch_scale = pitch * randf_range(1.0 - jitter, 1.0 + jitter)
 	p.play()
+	if max_len > 0.0:
+		var tw := p.create_tween()
+		tw.tween_interval(max_len)
+		tw.tween_property(p, "volume_db", -40.0, 0.25)
+		tw.tween_callback(p.stop)
+		p.set_meta(&"fade", tw)

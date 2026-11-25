@@ -173,6 +173,7 @@ func _physics_process(delta: float) -> void:
 	if not is_local():
 		anim_tree.advance(delta)
 		_remote_update(delta)
+		_dash_fx(delta)
 		return
 	anim_tree.advance(delta * anim_speed)
 	_alt_cd -= delta
@@ -231,6 +232,7 @@ func _physics_process(delta: float) -> void:
 		sprite.visible = fmod(_invuln, 0.12) > 0.05
 	else:
 		sprite.visible = true
+	_dash_fx(delta)
 	# hào quang buff
 	var glow := 0.0
 	var glow_col := Color.BLACK
@@ -741,6 +743,40 @@ func _melee_input(state: StringName, dir: Vector3) -> void:
 	# Chảo Gang chỉ có 2 nhát nặng: không nối sang nhát 3
 	if weapon() == "pan" and state == &"attack_2":
 		_attack_buffered = false
+
+
+var _was_roll := false
+var _dust_t := 0.0
+var _sprite_scale0 := Vector3.ZERO
+
+
+## Lướt: nhân vật tan thành bụi (biến mất), để lại vệt bụi dọc đường lướt, rồi hiện ra ở chỗ dừng
+## với một làn bụi tung + dáng vươn dài bật về. Chạy cả với nhân vật của người khác (theo hoạt ảnh roll).
+func _dash_fx(delta: float) -> void:
+	if _sprite_scale0 == Vector3.ZERO:
+		_sprite_scale0 = sprite.scale
+	var rolling: bool = playback.get_current_node() == &"roll"
+	var p := global_position
+	if rolling and not _was_roll:
+		FX.sparks(_fx_root(), p + Vector3(0, 0.45, 0), Color(0.86, 0.78, 0.64), 18, 3.5, 0.45, true)
+		FX.sparks(_fx_root(), p + Vector3(0, 0.6, 0), Color(1, 1, 1), 8, 5.0, 0.2)
+		_dust_t = 0.0
+	if rolling:
+		sprite.visible = false
+		_weapon_label.visible = false
+		_dust_t -= delta
+		if _dust_t <= 0.0:
+			_dust_t = 0.035
+			FX.sparks(_fx_root(), p + Vector3(randf_range(-0.15, 0.15), 0.25, randf_range(-0.15, 0.15)),
+					Color(0.78, 0.7, 0.58), 6, 1.2, 0.5, true)
+	elif _was_roll:
+		sprite.visible = true
+		_weapon_label.visible = true
+		FX.sparks(_fx_root(), p + Vector3(0, 0.5, 0), Color(1, 0.95, 0.85), 14, 4.0, 0.3)
+		FX.sparks(_fx_root(), p + Vector3(0, 0.3, 0), Color(0.86, 0.78, 0.64), 12, 2.5, 0.4, true)
+		sprite.scale = _sprite_scale0 * Vector3(0.6, 1.5, 1.0)
+		create_tween().tween_property(sprite, "scale", _sprite_scale0, 0.22) 				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_was_roll = rolling
 
 
 func _dodge_input(state: StringName, dir: Vector3) -> void:

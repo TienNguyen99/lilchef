@@ -119,11 +119,11 @@ window.LILCHEF = (() => {
 
   // ── Quái ─────────────────────────────────────────────────────
   add({ id: "enemy_blast_cherry", cat: "enemy", name: "Blast Cherry", vi: "Anh Đào Bùng Nổ", icon: "🍒", img: S + "icon_blast_cherry.png", status: "ingame",
-    desc: "Lính chạy nhanh, đi thành bầy hàng trăm con. Chui từ đất lên.", tags: ["quái", "bầy"], stats: { "Máu": 30, "Tốc độ": 2.5 }, links: ["blast_cherry"] });
+    desc: "Lính chạy nhanh, đi thành bầy hàng trăm con. Chui từ đất lên. 1/3 số anh đào là loại tự nổ: áp sát, phình to 1 giây (vòng đỏ trên đất) rồi nổ, mất 1 tim nếu đứng trong vòng, quái đứng cạnh cũng ăn 30 sát thương. Giết nó lúc đang phình là huỷ nổ.", tags: ["quái", "bầy", "aoe"], stats: { "Máu": 30, "Tốc độ": 2.5, "Tự nổ": "r 1.9, gồng 1s" }, links: ["blast_cherry"] });
   add({ id: "enemy_lightning_corn", cat: "enemy", name: "Lightning Corn", vi: "Bắp Sấm Sét", icon: "🌽", img: S + "icon_lightning_corn.png", status: "ingame",
-    desc: "Lính chậm hơn nhưng trâu hơn, đi xen kẽ trong bầy anh đào.", tags: ["quái", "bầy"], stats: { "Máu": 40, "Tốc độ": 1.8 }, links: ["lightning_corn"] });
+    desc: "Lính bắn xa: giữ khoảng cách 4.5–6.5 m, lùi khi bị áp sát, đi vòng quanh người chơi. Cứ 3.5–5.5 giây gồng 0.9 giây (vạch đỏ dài 8 m) rồi phóng sét thẳng. Đứng ra khỏi vạch là né được.", tags: ["quái", "bầy", "đánh xa"], stats: { "Máu": 40, "Tốc độ": 1.8, "Sét": "8 m, gồng 0.9s" }, links: ["lightning_corn"] });
   add({ id: "elite", cat: "enemy", name: "Elite", vi: "Quái Tinh Anh", icon: "💀", status: "ingame",
-    desc: "Quái to x1.7, viền vàng, máu trâu. Xuất hiện ở Tổ Tinh Anh.", tags: ["quái", "tinh anh"], stats: { "Kích thước": "x1.7" }, links: ["elite_nest"] });
+    desc: "Quái to x1.7, viền vàng, máu trâu. Xuất hiện ở Tổ Tinh Anh. Có kỹ năng AoE riêng: Bắp tinh anh bắn quạt 3 tia sét, Anh Đào tinh anh dậm đất vòng tròn bán kính 3 m (gồng 1.1 giây). Tối đa 5 quái gồng cùng lúc, cách nhau ≥0.22 giây để cảnh báo không đè kín màn hình.", tags: ["quái", "tinh anh"], stats: { "Kích thước": "x1.7" }, links: ["elite_nest"] });
   add({ id: "boss_molten_cherry", cat: "enemy", name: "Molten Blast Cherry", vi: "Anh Đào Dung Nham", icon: "👑", status: "ingame",
     desc: "Boss vùng 1, 3 phase theo máu. Phase 1 (100%): Dậm Đất, Mưa Bom, Lao Ngòi, Quạt Pháo Hoa. Phase 2 (66%, Fuse Lit): thêm Vòng Lửa Hội, ra chiêu nhanh hơn 15%, sân nổi giận. Phase 3 (33%, Grand Finale): thêm Pháo Hoa Xoắn Ốc, nhanh hơn 30%. Mỗi lần đổi phase boss bất tử ~2 giây, nói một câu, rung màn hình. Thanh Thế đầy thì boss gục 4 giây: đứng choáng, không ra chiêu, nhận +50% sát thương; lần sau Thế cần nhiều hơn 45%.", tags: ["quái", "boss", "phase", "gục"],
     stats: { "Kích thước": "x3.2", "Máu": "x55", "Phase": "100% / 66% / 33%", "Thế": "100, +45% mỗi lần gục", "Gục": "4 s, +50% sát thương", "Gọi lính": "9 / 8 / 7 s" }, links: ["boss", "boss_poise"] });

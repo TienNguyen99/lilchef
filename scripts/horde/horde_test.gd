@@ -343,6 +343,7 @@ func _physics_process(delta: float) -> void:
 		_tick_puddles(delta)
 		_tick_vortices(delta)
 		_horde_fx_events()
+		_enemy_attacks()
 		_shabu_cd -= delta
 		_snap_acc += delta
 		var peers := multiplayer.get_peers().size()
@@ -1820,6 +1821,97 @@ func _on_build_changed() -> void:
 	if lp:
 		lp.set(&"move_speed", BASE_SPEED * (1.0 + build.stat("speed") / 100.0))
 	_build_hud.refresh(build)
+
+
+# ------------------------------------------------------------------ đòn đánh của quái
+const BOLT_LEN := 8.0
+const FAN_SPREAD := 0.38
+
+
+static func _fan_dirs(a: int, d: Vector2) -> Array[Vector2]:
+	var out: Array[Vector2] = [d]
+	if a == HordeManager.Atk.FAN:
+		out.append(d.rotated(FAN_SPREAD))
+		out.append(d.rotated(-FAN_SPREAD))
+	return out
+
+
+## Chủ phòng: quái bắt đầu gồng -> vẽ cảnh báo đỏ trên đất ở mọi máy; hết gồng -> ra đòn thật.
+func _enemy_attacks() -> void:
+	if horde.attack_events.is_empty():
+		return
+	for ev in horde.attack_events:
+		var a: int = ev[0]
+		var i: int = ev[1]
+		var p: Vector2 = ev[2]
+		var d: Vector2 = ev[3]
+		var dur: float = HordeManager.ATK_WIND[a]
+		if ev[4] == 0:
+			match a:
+				HordeManager.Atk.BOLT, HordeManager.Atk.FAN:
+					for dd in _fan_dirs(a, d):
+						_etele.rpc(FX.Tele.LINE, p, Vector2(BOLT_LEN, 0.7), dd, dur)
+				HordeManager.Atk.BOMB:
+					_etele.rpc(FX.Tele.CIRCLE, p, Vector2(3.4, 3.4), d, dur)
+				HordeManager.Atk.SLAM:
+					_etele.rpc(FX.Tele.CIRCLE, p, Vector2(6.0, 6.0), d, dur)
+			continue
+		var from := Vector3(p.x, 0, p.y)
+		match a:
+			HordeManager.Atk.BOLT, HordeManager.Atk.FAN:
+				var dirs := _fan_dirs(a, d)
+				_enemy_hurt(from, func(pp: Vector2) -> bool:
+					for dd in dirs:
+						var t := clampf((pp - p).dot(dd), 0.0, BOLT_LEN)
+						if pp.distance_to(p + dd * t) < 0.75:
+							return true
+					return false)
+				for dd in dirs:
+					_efx.rpc(&"bolt", p, p + dd * BOLT_LEN)
+			HordeManager.Atk.BOMB:
+				_enemy_hurt(from, func(pp: Vector2) -> bool: return pp.distance_to(p) < 1.9)
+				# nổ lan sang quái đứng cạnh: dụ anh đào vào giữa đám là một chiến thuật
+				for j in horde.high:
+					if j != i and horde.state[j] == 1 and horde.pos[j].distance_to(p) < 1.9:
+						horde.hit_one(j, 30.0)
+				var nd := horde.dmg_events.size()
+				horde.hit_one(i, 99999.0)
+				horde.dmg_events.resize(nd)  # tự nổ: không hiện số sát thương
+				_efx.rpc(&"bomb", p, Vector2.ZERO)
+			HordeManager.Atk.SLAM:
+				_enemy_hurt(from, func(pp: Vector2) -> bool: return pp.distance_to(p) < 3.1)
+				_efx.rpc(&"slam", p, Vector2.ZERO)
+	horde.attack_events.clear()
+
+
+func _enemy_hurt(from: Vector3, test: Callable) -> void:
+	for pl in _players():
+		if pl.get(&"dead"):
+			continue
+		if test.call(Vector2(pl.global_position.x, pl.global_position.z)):
+			_on_contact(pl, from)
+
+
+@rpc("authority", "call_local", "reliable")
+func _etele(shape: int, at: Vector2, size: Vector2, dir: Vector2, dur: float) -> void:
+	FX.telegraph(self, shape, Vector3(at.x, 0, at.y), size, dir, dur, 0.0 if shape == FX.Tele.LINE else 0.45)
+	if shape == FX.Tele.CIRCLE:
+		Sfx.play(&"tech_sizzle", -12.0, 1.4, 0.05, 0.4)
+
+
+@rpc("authority", "call_local", "unreliable")
+func _efx(kind: StringName, a: Vector2, b: Vector2) -> void:
+	var pa := Vector3(a.x, 0, a.y)
+	match kind:
+		&"bolt":
+			FX.lightning(self, pa + Vector3.UP * 0.6, Vector3(b.x, 0.3, b.y), 0.3, 1.0)
+			Sfx.play(&"tech_fire", -8.0, 1.5, 0.08, 0.35)
+		&"bomb":
+			FX.explosion(self, pa, 1.9)
+			GameState.shake(0.2)
+		&"slam":
+			FX.ground_impact(self, pa, 3.0, Color(1.0, 0.3, 0.35))
+			Sfx.play(&"boom", -6.0, 1.2, 0.05, 0.6)
 
 
 ## Quái cắn trúng một người chơi: báo cho máy sở hữu nhân vật đó.

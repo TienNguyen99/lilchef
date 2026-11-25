@@ -66,6 +66,23 @@ var skew_owner := PackedInt32Array()  # Xâu Que (Xiên Nướng): peer đang x�
 var skew_t := PackedFloat32Array()
 var flat_t := PackedFloat32Array()    # Cán Dẹt (Cán Bột): bị đánh thì trượt xa, va quái khác
 var whip_t := PackedFloat32Array()    # Đánh Bông (Phới Lồng): lơ lửng trên không, không đi, không cắn
+## ---- Đòn đánh của quái (chủ phòng). Bắp: bắn sét theo đường thẳng từ xa (tinh anh: quạt 3 tia).
+## Anh Đào: lại gần rồi phình lên tự nổ (tinh anh: dậm đất vòng tròn, không chết).
+## Mọi đòn đều gồng trước (cảnh báo đỏ trên đất) -> người chơi né được; giết quái lúc gồng là huỷ đòn.
+enum Atk { BOLT, FAN, BOMB, SLAM }
+const ATK_WIND := [0.9, 1.0, 1.0, 1.1]
+const MAX_WINDING := 5
+## khoảng nghỉ chung giữa hai lần bắt đầu gồng (để cảnh báo không đè kín màn hình)
+const ATK_GAP := 0.22
+var _atk_gap := 0.0
+var atk_cd := PackedFloat32Array()
+var atk_wind := PackedFloat32Array()
+var atk_kind := PackedByteArray()
+var atk_dir := PackedVector2Array()
+## [Atk, chỉ số quái, vị trí, hướng, giai đoạn 0 = bắt đầu gồng / 1 = ra đòn]
+var attack_events: Array = []
+var _winding := 0
+
 ## Thời điểm bị hất văng gần nhất: bị đánh liên tục thì chỉ hất nhẹ (spam chém không giữ quái mãi ngoài tầm)
 var knock_at := PackedFloat32Array()
 const KNOCK_RESIST_T := 0.9
@@ -133,6 +150,10 @@ func _ready() -> void:
 		if a.begins_with("--shadows="):
 			shadow_mode = a.trim_prefix("--shadows=")
 	real_shadows = shadow_mode == "real"
+	atk_cd.resize(MAX)
+	atk_wind.resize(MAX)
+	atk_kind.resize(MAX)
+	atk_dir.resize(MAX)
 	for arr in [pos, vel, target]:
 		arr.resize(MAX)
 	for arr in [hp, flash, timer, anim_t, burn_t, burn_dps, slow_t, slow_amt, marin_t, tender_t,
@@ -213,6 +234,8 @@ func _spawn(i: int, anywhere := false) -> void:
 	pos[i] = p
 	target[i] = p
 	vel[i] = Vector2.ZERO
+	atk_cd[i] = randf_range(2.0, 4.5)
+	atk_wind[i] = 0.0
 	kind[i] = k
 	hp[i] = TYPES[k].hp * test_hp_mult
 	state[i] = 1
@@ -299,6 +322,8 @@ func simulate(delta: float) -> void:
 			pl_nodes.append(p)
 	var npl := pl_pos.size()
 	var steer := minf(1.0, 6.0 * delta)
+	_winding = 0
+	_atk_gap -= delta
 	alive_count = 0
 	for i in high:
 		var st := state[i]
@@ -394,11 +419,49 @@ func simulate(delta: float) -> void:
 		var desired := Vector2.ZERO
 		if best >= 0:
 			var dl := sqrt(best_d)
+			var to_pl := (pl_pos[best] - p) / maxf(dl, 0.01)
 			# dừng ở rìa người chơi (vây quanh) thay vì chồng lên đúng tâm
 			if dl > r + 0.55:
-				desired = (pl_pos[best] - p) * (_t_speed[k] * spd_mult / dl)
+				desired = to_pl * (_t_speed[k] * spd_mult)
 			elif dl > 0.01:
-				desired = (p - pl_pos[best]) * (1.5 / dl)
+				desired = -to_pl * 1.5
+			# Bắp giữ khoảng cách: quá gần thì lùi, vừa tầm thì đi vòng quanh
+			if k == 1 and atk_wind[i] <= 0.0:
+				if dl < 4.5:
+					desired = -to_pl * _t_speed[k] * spd_mult
+				elif dl < 6.5:
+					var side := 1.0 if (i % 2) == 0 else -1.0
+					desired = Vector2(-to_pl.y, to_pl.x) * side * _t_speed[k] * 0.6 * spd_mult
+			# ---- gồng / ra đòn
+			if atk_wind[i] > 0.0:
+				_winding += 1
+				atk_wind[i] -= delta
+				desired = Vector2.ZERO
+				flash[i] = 0.45 + 0.45 * sin(anim_t[i] * 30.0)
+				if atk_kind[i] == Atk.BOMB:
+					big[i] = minf(big[i] + delta * 0.5, 1.6)  # phình lên trước khi nổ
+				if atk_wind[i] <= 0.0:
+					atk_cd[i] = randf_range(3.5, 5.5)
+					attack_events.append([atk_kind[i], i, p, atk_dir[i], 1])
+			else:
+				atk_cd[i] -= delta
+				if atk_cd[i] <= 0.0 and _winding < MAX_WINDING and _atk_gap <= 0.0 and tender_t[i] <= 0.0:
+					var a := -1
+					if k == 1 and dl < 8.0:
+						a = Atk.FAN if big[i] >= 1.4 else Atk.BOLT
+					elif k == 0 and big[i] >= 1.4 and dl < 3.2:
+						a = Atk.SLAM
+					elif k == 0 and dl < 1.8 and i % 3 == 0 and i != boss_idx:
+						a = Atk.BOMB  # 1/3 số anh đào là loại tự nổ
+					if a >= 0 and i != boss_idx:
+						atk_kind[i] = a
+						atk_wind[i] = ATK_WIND[a]
+						atk_dir[i] = to_pl
+						_winding += 1
+						_atk_gap = ATK_GAP
+						attack_events.append([a, i, p, to_pl, 0])
+					else:
+						atk_cd[i] = 0.5
 			# cắn người chơi
 			timer[i] -= delta
 			if dl < r + 0.45 and timer[i] <= 0.0:

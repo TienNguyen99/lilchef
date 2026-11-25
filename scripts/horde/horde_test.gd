@@ -2484,9 +2484,11 @@ func _drain_hit_events() -> void:
 	var hp_pos := PackedVector2Array()
 	var hp_dmg := PackedFloat32Array()
 	var hp_own := PackedInt32Array()
+	var hp_kind := PackedByteArray()
 	if not horde.dmg_events.is_empty():
 		var ev: Array = horde.dmg_events
 		_dmg_ui.feed(ev, me)
+		_hit_sounds(ev)
 		if online:
 			var k := mini(ev.size(), 40)
 			var step := float(ev.size()) / k
@@ -2499,6 +2501,7 @@ func _drain_hit_events() -> void:
 				hp_pos.append(e[0])
 				hp_dmg.append(float(e[1]))
 				hp_own.append(int(e[2]))
+				hp_kind.append(int(e[3]) if e.size() > 3 else 0)
 				picked += float(e[1])
 			if picked > 0.0 and tot > picked:
 				var sc := tot / picked  # lấy mẫu nhưng giữ nguyên tổng sát thương
@@ -2516,23 +2519,38 @@ func _drain_hit_events() -> void:
 	for j in d_pos.size():
 		_death_fx(d_pos[j], int(d_meta[j] / 16.0), fmod(d_meta[j], 16.0))
 	if online and (hp_pos.size() > 0 or d_pos.size() > 0):
-		_hit_batch.rpc(hp_pos, hp_dmg, hp_own, d_pos, d_meta)
+		_hit_batch.rpc(hp_pos, hp_dmg, hp_own, d_pos, d_meta, hp_kind)
 
 
 ## Người vào phòng: nhận gói đòn trúng / quái chết từ chủ phòng
 @rpc("authority", "call_remote", "unreliable")
-func _hit_batch(hp_pos: PackedVector2Array, hp_dmg: PackedFloat32Array, hp_own: PackedInt32Array, d_pos: PackedVector2Array, d_meta: PackedFloat32Array) -> void:
+func _hit_batch(hp_pos: PackedVector2Array, hp_dmg: PackedFloat32Array, hp_own: PackedInt32Array, d_pos: PackedVector2Array, d_meta: PackedFloat32Array, hp_kind := PackedByteArray()) -> void:
 	if _dmg_ui == null:
 		return
 	var ev: Array = []
 	for j in mini(hp_pos.size(), mini(hp_dmg.size(), hp_own.size())):
-		ev.append([hp_pos[j], hp_dmg[j], hp_own[j]])
+		ev.append([hp_pos[j], hp_dmg[j], hp_own[j], hp_kind[j] if j < hp_kind.size() else 0])
 	_dmg_ui.feed(ev, multiplayer.get_unique_id())
+	_hit_sounds(ev)
 	for j in mini(d_pos.size(), d_meta.size()):
 		_death_fx(d_pos[j], int(d_meta[j] / 16.0), fmod(d_meta[j], 16.0))
 
 
+## Tiếng chém theo chất liệu quái (hoa quả nhũn nước, rau củ giòn, thịt, gỗ...): mỗi chất liệu
+## trong frame này phát một tiếng, càng nhiều con trúng càng to (Sfx tự chặn spam).
+func _hit_sounds(ev: Array) -> void:
+	var count := {}
+	for e in ev:
+		var k: int = int(e[3]) if e.size() > 3 else 0
+		var mat: String = HordeManager.TYPES[k % HordeManager.TYPES.size()].get("mat", "fruit")
+		count[mat] = int(count.get(mat, 0)) + 1
+	for mat in count:
+		Sfx.play(StringName("hit_" + mat), -6.0 + minf(count[mat], 6.0), 1.0, 0.1, 0.45)
+
+
 func _death_fx(p: Vector2, kind: int, big: float) -> void:
+	var mat: String = HordeManager.TYPES[kind % HordeManager.TYPES.size()].get("mat", "fruit")
+	Sfx.play(StringName("death_" + mat), -4.0 + minf(big, 2.0) * 2.0, 1.0 / maxf(big, 1.0), 0.1, 0.6)
 	var col: Color = DEATH_COL[kind % DEATH_COL.size()]
 	var p3 := Vector3(p.x, 0.6, p.y)
 	FX.sparks(self, p3, col, 10 + int(big * 6.0), 4.5, 0.4)

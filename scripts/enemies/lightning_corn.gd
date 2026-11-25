@@ -18,6 +18,10 @@ var _line: MeshInstance3D
 var _strafe := 1.0
 
 
+func _init() -> void:
+	material = "veg"
+
+
 func _ready() -> void:
 	super()
 	anim.play(&"idle")

@@ -12,9 +12,9 @@ const CELL := 1.2
 const SHADER := preload("res://shaders/horde_sprite.gdshader")
 const TYPES := [
 	{"tex": "res://assets/sprites/blast_cherry.png", "hp": 30.0, "speed": 2.5, "radius": 0.36,
-		"walk": [4, 5, 6, 7], "hurt": 12},
+		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "fruit"},
 	{"tex": "res://assets/sprites/lightning_corn.png", "hp": 40.0, "speed": 1.8, "radius": 0.34,
-		"walk": [0, 1, 2, 3], "hurt": 12},
+		"walk": [0, 1, 2, 3], "hurt": 12, "mat": "veg"},
 ]
 
 @export var target_count := 300
@@ -637,7 +637,7 @@ func _damage(i: int, damage: float, knock_v: Vector2, burn := 0.0, slow := 0.0) 
 		knock_v = Vector2.ZERO  # đang nằm trên que: không bị hất văng
 	hp[i] -= damage
 	if dmg_events.size() < 300:
-		dmg_events.append([pos[i], damage, dmg_owner])
+		dmg_events.append([pos[i], damage, dmg_owner, int(kind[i])])
 	flash[i] = 1.0
 	if car_t[i] > 0.0 and damage >= 20.0:
 		car_t[i] = 0.0

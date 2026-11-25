@@ -7,6 +7,8 @@ signal died(enemy: EnemyBase)
 const PICKUP_PATH := "res://scenes/world/pickup.tscn"
 
 @export var display_name := "Monster"
+## Chất liệu khi bị chém: fruit · veg · meat · wood -> tiếng hit_<mat> / death_<mat> (assets/sfx)
+@export_enum("fruit", "veg", "meat", "wood") var material := "fruit"
 @export var max_hp := 3
 @export var move_speed := 2.5
 @export var contact_damage := 1
@@ -82,6 +84,7 @@ func take_hit(damage: int, knockback: Vector3, _source: Node) -> void:
 		return
 	hp -= damage
 	_flash = 1.0
+	Sfx.play(StringName("hit_" + material), -3.0)
 	_knock = knockback
 	_stun = 0.18
 	FX.damage_number(get_parent(), global_position, str(damage), Color(1, 0.95, 0.7))
@@ -99,6 +102,7 @@ func die(drop: bool) -> void:
 	if dead:
 		return
 	dead = true
+	Sfx.play(StringName("death_" + material), -2.0)
 	remove_from_group(&"enemies")
 	collision_layer = 0
 	collision_mask = 0

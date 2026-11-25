@@ -180,8 +180,6 @@ static func sparks(parent: Node, pos: Vector3, color: Color, amount := 16, speed
 ## Hiệu ứng trúng đòn tại một con quái: tia lửa kim loại trắng nóng + hạt lửa cam (theo lượng lửa
 ## của kỹ thuật) + chớp sáng nhỏ. Chỉ gọi khi lưỡi dao thật sự trúng.
 static func hit_burst(parent: Node, pos: Vector3, fire := 0.4, light := false) -> void:
-	if light:
-		Sfx.play(&"hit", -3.0)
 	sparks(parent, pos, Color(1.0, 0.95, 0.75), 10, 7.0, 0.22)
 	if fire > 0.05:
 		sparks(parent, pos, Color(1.0, 0.5, 0.12), int(6.0 + 16.0 * fire), 4.0, 0.6)

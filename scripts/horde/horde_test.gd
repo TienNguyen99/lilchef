@@ -468,6 +468,7 @@ func request_hit(origin: Vector2, facing: Vector2, radius: float, damage: float,
 	info.native = info.tech in NATIVES.get(performer, [])
 	if lp == null:
 		return
+	_step_feel(info, lp)
 	if performer == "sushi" and lp.get(&"sushi_perfect") and lp.call(&"weapon") == "sushi":
 		# đúng nhịp: chí mạng chắc chắn (x2.2) và lộ thớ thịt
 		tech_dmg *= 2.2
@@ -491,6 +492,57 @@ func request_hit(origin: Vector2, facing: Vector2, radius: float, damage: float,
 	lp.call(&"play_weapon_swing", performer, step, info.get("slam", false), info.native)
 	Sfx.play(&"swing", -2.0, 0.9 if step == 3 else 1.0)
 	_send_tech(origin, facing, tech_dmg, info, mods, radius)
+
+
+## Màu theo nhóm kỹ thuật: Sơ chế xanh thép · Nấu cam lửa · Nêm vàng · Bày đĩa hồng trắng
+const CAT_COLOR := {"prep": Color(0.7, 0.95, 1.0), "cook": Color(1.0, 0.6, 0.25),
+	"season": Color(1.0, 0.9, 0.4), "plate": Color(1.0, 0.75, 0.9)}
+
+
+## Máy người chơi: cảm giác "ra chiêu" cho mỗi bước Chuỗi Nấu, khác hẳn nhát băm thường:
+## tên chiêu bật lên trên đầu, tiếng riêng, khựng hình + rung theo độ nặng, vài chiêu có lướt người.
+func _step_feel(info: Dictionary, lp: Node) -> void:
+	if lp == null:
+		return
+	var t: Dictionary = ChainCook.TECH[info.tech]
+	var col: Color = CAT_COLOR.get(t.cat, Color.WHITE)
+	var p: Vector3 = lp.global_position + Vector3.UP * 1.1
+	var label := "%d  %s" % [int(info.index) + 1, String(t.name).to_upper()]
+	if info.get("native", false):
+		label += "!"
+	FX.damage_number(self, p, label, col if info.mult >= 1.0 else Color(0.75, 0.7, 0.7), info.tech == "plate")
+	var f: Vector3 = lp.get(&"facing")
+	match info.tech:
+		"chop":
+			# 3 nhát băm nhanh: 3 tiếng chặt nối nhau
+			for k in 3:
+				get_tree().create_timer(0.07 * k).timeout.connect(func(): Sfx.play(&"tech_chop", -2.0, 1.0 + 0.08 * k, 0.03))
+			GameState.hitstop(0.04)
+		"slice":
+			Sfx.play(&"tech_slice", 0.0, 0.9)
+			GameState.hitstop(0.05)
+			GameState.shake(0.15)
+		"skewer":
+			Sfx.play(&"tech_skewer", 0.0)
+			lp.set(&"velocity", f * 9.0)  # lao người theo que xiên
+			GameState.hitstop(0.05)
+		"sear", "toss", "simmer":
+			Sfx.play(&"tech_pan", 0.0, 0.85 if info.tech == "sear" else 1.0)
+			Sfx.play(&"boom", -6.0)
+			GameState.hitstop(0.07)
+			GameState.shake(0.3)
+		"flambe":
+			Sfx.play(&"tech_pan", -2.0, 0.8)
+			for k in 3:
+				get_tree().create_timer(0.06 * k).timeout.connect(func(): Sfx.play(&"pop", -3.0, 0.8 + 0.1 * k, 0.0))
+			GameState.hitstop(0.06)
+			GameState.shake(0.3)
+		"season":
+			Sfx.play(&"tech_season", 0.0)
+		"plate":
+			Sfx.play(&"tech_plate", 2.0)
+			GameState.hitstop(0.12)
+			GameState.shake(0.55)
 
 
 func _send_tech(origin: Vector2, facing: Vector2, dmg: float, info: Dictionary, mods: Dictionary, radius: float) -> void:
@@ -537,6 +589,7 @@ func request_throw(pos: Vector3, facing: Vector3, level: int) -> void:
 	info.performer = "shaker"
 	info.native = info.tech in NATIVES["shaker"]
 	info.level = level
+	_step_feel(info, local_player())
 	var dmg: float = 12.0 * ChainCook.TECH[info.tech].dmg * info.mult * (0.8 + 0.25 * level)
 	dmg *= 1.0 + build.stat("power") / 100.0
 	var mods := _mods(1)
@@ -554,6 +607,7 @@ func request_custom(perf: String, pos: Vector3, facing: Vector3, power: float, r
 	var info := chain.next_step()
 	info.performer = perf
 	info.native = info.tech in NATIVES[perf]
+	_step_feel(info, local_player())
 	var dmg: float = 12.0 * ChainCook.TECH[info.tech].dmg * info.mult * power
 	dmg *= 1.0 + build.stat("power") / 100.0
 	var mods := _mods(1)
@@ -1260,13 +1314,23 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 			FX.lightning(self, pa + Vector3(0, 7, 0), pa, 0.3, 1.2)
 		# --- kỹ thuật Chuỗi Nấu (b = hướng chém)
 		&"chop":
+			# 3 nhát băm nối nhau theo thời gian (không chồng một lúc) -> đọc ra "băm băm băm"
 			var f3 := Vector3(b.x, 0, b.y)
 			for k in 3:
-				FX.slash(self, pa + f3 * (0.2 + k * 0.2), f3, 1.2 + k * 0.15, k == 1, Color(0.85, 0.95, 1.0))
+				get_tree().create_timer(0.07 * k).timeout.connect(func():
+					FX.slash(self, pa + f3 * (0.3 + k * 0.25), f3, 1.3 + k * 0.15, k % 2 == 1, Color(0.8, 0.95, 1.0))
+					FX.sparks(self, pa + f3 * (0.9 + k * 0.25) + Vector3.UP * 0.5, Color(0.85, 0.95, 1.0), 8, 5.0, 0.2))
 		&"slice":
-			FX.slash(self, pa, Vector3(b.x, 0, b.y), 2.4, false, Color(1, 1, 1))
+			# đường cắt ngang rộng: 2 vòng cung trắng lệch nhau + tia sáng
+			var f3 := Vector3(b.x, 0, b.y)
+			FX.slash(self, pa, f3, 2.6, false, Color(1, 1, 1))
+			FX.slash(self, pa + f3 * 0.3, f3, 2.2, true, Color(0.7, 0.95, 1.0))
+			FX.sparks(self, pa + f3 * 1.6 + Vector3.UP * 0.5, Color(0.9, 1.0, 1.0), 20, 8.0, 0.25)
 		&"skewer":
-			FX.lightning(self, pa + Vector3.UP * 0.5, pa + Vector3(b.x, 0, b.y) * 5.5 + Vector3.UP * 0.5, 0.18, 0.45)
+			var f3 := Vector3(b.x, 0, b.y)
+			FX.lightning(self, pa + Vector3.UP * 0.5, pa + f3 * 5.5 + Vector3.UP * 0.5, 0.25, 0.9)
+			for d in [1.5, 3.0, 4.5]:
+				FX.sparks(self, pa + f3 * d + Vector3.UP * 0.5, Color(1.0, 0.9, 0.7), 8, 4.0, 0.25)
 		&"sear":
 			FX.explosion(self, pa + Vector3(b.x, 0, b.y) * 1.3, 1.9, Color(1, 0.8, 0.4), Color(1, 0.35, 0.05))
 			_scar(pa + Vector3(b.x, 0, b.y) * 1.3, 1.4, Color(1.0, 0.5, 0.1), 4, 0.12)
@@ -1282,9 +1346,17 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 			FX.explosion(self, pa, 2.8, Color(1, 0.9, 0.6), Color(0.8, 0.5, 0.2))
 			_scar(pa, 1.8, Color(0.9, 0.6, 0.3), 8, 0.2)
 		&"season":
-			FX.sparks(self, pa + Vector3.UP * 0.8, Color(1, 1, 0.8), 40, 4.0, 0.7)
+			# rắc gia vị: vòng vàng loé + hạt vàng rơi từ trên xuống quanh người
+			FX.explosion(self, pa, 2.3, Color(1, 1, 0.8), Color(1.0, 0.85, 0.3))
+			for k in 6:
+				var ang := TAU * k / 6.0
+				FX.sparks(self, pa + Vector3(cos(ang) * 1.6, 1.6, sin(ang) * 1.6), Color(1, 0.95, 0.6), 6, 1.5, 0.6)
 		&"plate":
-			FX.explosion(self, pa, 2.4 if b.y == 0.0 and b.x < 1.5 else maxf(b.x, 2.4), Color(1, 0.95, 0.6), Color(1, 0.75, 0.2))
+			# chốt món: đĩa đập xuống, mặt đất nứt, vòng sáng lớn
+			var r := 2.4 if b.y == 0.0 and b.x < 1.5 else maxf(b.x, 2.4)
+			FX.explosion(self, pa, r, Color(1, 0.95, 0.85), Color(1, 0.6, 0.8))
+			FX.ground_impact(self, pa, r * 0.8, Color(1.0, 0.7, 0.85), 0.0)
+			FX.sparks(self, pa + Vector3.UP * 0.6, Color(1, 0.9, 0.95), 30, 9.0, 0.4)
 		&"pool":
 			FX.explosion(self, pa, b.x, Color(0.9, 1.0, 0.5), Color(1.0, 0.4, 0.1))
 		# --- vũ khí

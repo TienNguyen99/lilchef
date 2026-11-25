@@ -27,22 +27,19 @@ var _plus: Label
 func _ready() -> void:
 	layer = 8
 	_box = VBoxContainer.new()
-	_box.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_box.offset_right = -24
-	_box.offset_top = 262
-	_box.alignment = BoxContainer.ALIGNMENT_END
+	# góc trái, ngay dưới hàng tim: chỗ trống, không đè quái / bản đồ / sổ công thức bên phải
+	_box.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_box.offset_left = 24
+	_box.offset_top = 58
+	_box.alignment = BoxContainer.ALIGNMENT_BEGIN
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_box.add_theme_constant_override(&"separation", -4)
 	add_child(_box)
-	_cap = _mk("TOTAL DMG", 15, Color(1, 0.8, 0.5))
-	_cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_cap = _mk("TOTAL DMG", 22, Color(1, 0.8, 0.5))
 	_box.add_child(_cap)
-	_num = _mk("0", 30, Color(1, 0.95, 0.8))
-	_num.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_num = _mk("0", 64, Color(1, 0.95, 0.8))
 	_box.add_child(_num)
-	_plus = _mk("", 20, Color(1, 0.85, 0.3))
-	_plus.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_plus = _mk("", 28, Color(1, 0.85, 0.3))
 	_box.add_child(_plus)
 	_box.modulate.a = 0.0
 
@@ -114,7 +111,7 @@ func feed(all_events: Array, me: int) -> void:
 
 ## Số bay lên trên đầu quái: nảy to rồi nhỏ, càng đau càng to và càng vàng/cam
 func _float_over(at: Vector2, dmg: float, tint := Color(0, 0, 0, 0), force_size := 0) -> void:
-	var size := 15 if dmg < 30.0 else (20 if dmg < 100.0 else 30)
+	var size := 26 if dmg < 30.0 else (34 if dmg < 100.0 else 46)
 	var col := Color(1, 1, 1) if dmg < 30.0 else (Color(1, 0.88, 0.35) if dmg < 100.0 else Color(1, 0.55, 0.2))
 	if tint.a > 0.0:
 		col = tint
@@ -124,13 +121,14 @@ func _float_over(at: Vector2, dmg: float, tint := Color(0, 0, 0, 0), force_size 
 	add_child(l)
 	l.reset_size()
 	l.pivot_offset = l.size / 2.0
-	l.position = at - l.size / 2.0 + Vector2(randf_range(-14, 14), randf_range(-6, 6))
-	l.scale = Vector2.ONE * 1.7
+	l.position = at - l.size / 2.0 + Vector2(randf_range(-22, 22), randf_range(-8, 8))
+	l.scale = Vector2.ONE * 1.8
 	_floating += 1
 	var tw := l.create_tween().set_parallel(true)
-	tw.tween_property(l, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(l, "position:y", l.position.y - 46.0, 0.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	tw.tween_property(l, "modulate:a", 0.0, 0.25).set_delay(0.4)
+	# nảy to -> đứng yên đọc được ~0.6s -> trôi lên và mờ dần
+	tw.tween_property(l, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "position:y", l.position.y - 60.0, 1.1).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_property(l, "modulate:a", 0.0, 0.35).set_delay(0.75)
 	tw.chain().tween_callback(func():
 		_floating -= 1
 		l.queue_free())
@@ -138,7 +136,7 @@ func _float_over(at: Vector2, dmg: float, tint := Color(0, 0, 0, 0), force_size 
 
 ## Hạt số bay theo đường cong về bộ đếm tổng, tới nơi thì cộng + bộ đếm nảy
 func _fly_to_total(from: Vector2, amount: float) -> void:
-	var l := _mk(str(roundi(amount)), 15, Color(1, 0.85, 0.35))
+	var l := _mk(str(roundi(amount)), 26, Color(1, 0.85, 0.35))
 	add_child(l)
 	l.reset_size()
 	var target := _num.get_global_rect().get_center() - l.size / 2.0
@@ -151,7 +149,7 @@ func _fly_to_total(from: Vector2, amount: float) -> void:
 		var a := start.lerp(ctrl, t)
 		var b := ctrl.lerp(target, t)
 		l.position = a.lerp(b, t)
-		l.scale = Vector2.ONE * lerpf(1.3, 0.7, t), 0.0, 1.0, randf_range(0.45, 0.6)).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		l.scale = Vector2.ONE * lerpf(1.3, 0.7, t), 0.0, 1.0, randf_range(0.65, 0.85)).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	tw.tween_callback(func():
 		_total += amount
 		_pop = 1.0
@@ -167,7 +165,7 @@ func _process(delta: float) -> void:
 	# số chạy dần lên tổng thật
 	_shown = move_toward(_shown, _total, maxf(absf(_total - _shown) * delta * 8.0, 1.0))
 	_num.text = _fmt(roundi(_shown))
-	_num.pivot_offset = Vector2(_num.size.x, _num.size.y / 2.0)
+	_num.pivot_offset = Vector2(0.0, _num.size.y / 2.0)
 	_num.scale = Vector2.ONE * (1.0 + _pop * 0.35)
 	_num.add_theme_color_override(&"font_color", Color(1, 0.95, 0.8).lerp(Color(1, 0.7, 0.2), _pop))
 	_plus.modulate.a = maxf(_plus.modulate.a - delta * 1.5, 0.0)

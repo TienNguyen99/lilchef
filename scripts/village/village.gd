@@ -183,7 +183,7 @@ func _refresh_prompt() -> void:
 ## Kiểm thử: --village-test xây Lò Rèn và Bếp.
 func _maybe_autotest() -> void:
 	if "--garden-test" in OS.get_cmdline_user_args():
-		# kiểm thử Vườn: vài hạt, trồng 3 ô, cho lớn 2 chuyến, có nông sản sẵn rồi mở bảng (không lưu)
+		# kiểm thử Vườn: vài hạt, trồng 3 ô, cho lớn 2 chuyến, có nông sản sẵn rồi mở bảng (CHÚ Ý: ghi đè save)
 		GameState.meta.seeds = {"boom": 3, "spicy": 2, "sweet": 1}
 		GameState.meta.garden = []
 		GameState.meta.produce = {"boom": 6, "spicy": 4, "star": 1}

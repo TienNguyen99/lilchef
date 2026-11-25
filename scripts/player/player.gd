@@ -48,6 +48,69 @@ var _combo_step := 0
 ## Chỉ cú bấm mới mới tiến một bước Chuỗi Nấu; giữ chuột = băm thường, không nhảy bước.
 var swing_fresh := false
 var _press_queued := false
+## Hồi chiêu ngắn sau nhát kết combo: không spam chém liền mạch mãi
+const COMBO_RECOVER := 0.32
+var _recover_until := 0.0
+var _prev_state: StringName = &""
+## Chuột di chuyển gần đây -> nhắm theo trỏ chuột; dùng phím/tay cầm -> theo hướng đi
+var _mouse_used_t := -99.0
+
+## Combo riêng của từng vũ khí. speed = tốc độ hoạt ảnh. steps = từng nhát:
+## [sát thương, tầm, lực hất, lao người]. Nhát CUỐI của combo mới ra chiêu Chuỗi Nấu;
+## các nhát trước là đòn thường của vũ khí -> muốn lên bước 1-2-3-4-5 phải đánh trọn combo.
+const WEAPON_FEEL := {
+	# Dao Phay: 3 nhát băm nhanh, gọn, hất nhẹ
+	"cleaver": {"speed": 1.15, "steps": [[0.8, 1.0, 0.4, 2.5], [0.8, 1.0, 0.4, 2.5], [1.3, 1.15, 1.0, 4.0]]},
+	# Chảo Gang: 2 cú nặng, chậm, rộng, hất xa
+	"pan": {"speed": 0.72, "steps": [[1.5, 1.25, 1.3, 1.5], [2.3, 1.45, 2.2, 3.0]]},
+	# Xiên: 3 cú đâm dài, mỗi cú lao người tới
+	"spear": {"speed": 0.9, "steps": [[0.9, 1.5, 0.5, 5.5], [0.9, 1.5, 0.5, 5.5], [1.5, 1.85, 1.2, 8.5]]},
+	# Muôi: 2 cú quét rộng
+	"ladle": {"speed": 0.85, "steps": [[1.1, 1.25, 0.8, 2.0], [1.7, 1.45, 1.5, 2.5]]},
+	# Dao Sushi: 3 nhát cực nhanh, nhẹ, gần như không hất (đúng nhịp mới đau)
+	"sushi": {"speed": 1.45, "steps": [[0.6, 0.85, 0.15, 3.0], [0.6, 0.85, 0.15, 3.0], [1.0, 0.95, 0.4, 6.0]]},
+}
+
+
+static func weapon_feel(w: String) -> Dictionary:
+	return WEAPON_FEEL.get(w, WEAPON_FEEL.cleaver)
+
+
+## Hệ số của nhát thứ `step` (1..n) với vũ khí w: {dmg, reach, knock, lunge, finisher}
+static func step_feel(w: String, step: int) -> Dictionary:
+	var st: Array = weapon_feel(w).steps
+	var k := clampi(step, 1, st.size()) - 1
+	var s: Array = st[k]
+	return {"dmg": s[0], "reach": s[1], "knock": s[2], "lunge": s[3], "finisher": k == st.size() - 1}
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion or event is InputEventMouseButton:
+		_mouse_used_t = Time.get_ticks_msec() * 0.001
+
+
+## Điểm trỏ chuột trên mặt đất (y = 0). Không có camera thì trả về trước mặt.
+func mouse_ground() -> Vector3:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return global_position + facing * 3.0
+	var mp := get_viewport().get_mouse_position()
+	var o := cam.project_ray_origin(mp)
+	var d := cam.project_ray_normal(mp)
+	if absf(d.y) < 0.001:
+		return global_position + facing * 3.0
+	var hit := o + d * (-o.y / d.y)
+	return Vector3(hit.x, 0.0, hit.z)
+
+
+## Hướng ra đòn: theo trỏ chuột nếu đang dùng chuột, không thì theo hướng di chuyển
+func aim_dir(dir: Vector3) -> Vector3:
+	if is_local() and Time.get_ticks_msec() * 0.001 - _mouse_used_t < 4.0:
+		var v := mouse_ground() - global_position
+		v.y = 0.0
+		if v.length() > 0.2:
+			return v.normalized()
+	return dir.normalized() if dir.length() > 0.1 else facing
 
 ## --- chơi qua mạng
 ## Id người chơi sở hữu nhân vật này (1 = chủ phòng)
@@ -318,7 +381,7 @@ func _handle_combat(state: StringName, dir: Vector3, delta := 0.016) -> void:
 func _cleaver_rhythm(w: String, delta: float) -> void:
 	if w != "cleaver":
 		chop_hold = 0.0
-		anim_speed = 1.25 if w == "sushi" else 1.0
+		anim_speed = float(weapon_feel(w).speed)
 		return
 	var now := Time.get_ticks_msec() / 1000.0
 	if Input.is_action_just_pressed(&"attack") and now - _chop_release < 0.35 and chop_count >= 3:
@@ -330,7 +393,8 @@ func _cleaver_rhythm(w: String, delta: float) -> void:
 		_chop_release = now
 	if not Input.is_action_pressed(&"attack") and now - _chop_release > 0.35:
 		chop_count = 0
-	anim_speed = 1.0 + minf(chop_hold / 2.0, 1.0)
+	# giữ lâu băm nhanh dần, nhưng chỉ tới +30% (trước đây x2 -> spam không ai lại gần được)
+	anim_speed = float(weapon_feel("cleaver").speed) + minf(chop_hold / 2.0, 1.0) * 0.3
 
 
 ## Băm Nát: một nhát nặng, sức mạnh theo số nhát vừa băm.
@@ -456,10 +520,23 @@ func _shaker_input(state: StringName, dir: Vector3, delta: float) -> void:
 			shake_t = 0.0
 		shake_t += delta
 	elif shake_t >= 0.0:
-		if dir.length() > 0.1:
-			facing = dir.normalized()
+		facing = aim_dir(dir)
 		_throw_bottle(shake_level())
 		shake_t = -1.0
+
+
+## Chỗ chai rơi: đúng trỏ chuột (lắc càng lâu ném càng xa, tối đa max_dist), không dùng chuột thì ném thẳng trước mặt
+func _throw_target(max_dist: float) -> Vector3:
+	var to := global_position + facing * max_dist
+	if is_local() and Time.get_ticks_msec() * 0.001 - _mouse_used_t < 4.0:
+		var m := mouse_ground()
+		var v := m - global_position
+		v.y = 0.0
+		to = global_position + v.limit_length(max_dist)
+		if v.length() < 1.2:
+			to = global_position + facing * 1.2
+	to.y = 0.0
+	return to
 
 
 func shake_level() -> int:
@@ -471,8 +548,7 @@ func shake_level() -> int:
 func _throw_bottle(level: int) -> void:
 	var dist: float = [3.5, 5.0, 6.5][level - 1]
 	var from := global_position + Vector3(facing.x * 0.3, 1.0, facing.z * 0.3)
-	var to := global_position + facing * dist
-	to.y = 0.0
+	var to := _throw_target(dist)
 	playback.travel(&"attack_3")
 	_last_hit_time = Time.get_ticks_msec() / 1000.0
 	var b := Bottle.throw(_fx_root(), from, to, level)
@@ -725,15 +801,18 @@ func _melee_input(state: StringName, dir: Vector3) -> void:
 		if sushi_perfect:
 			FX.damage_number(_fx_root(), global_position + Vector3.UP * 0.4, "PERFECT!", Color(0.7, 1.0, 1.0), false)
 			(_beat_ring.material_override as StandardMaterial3D).albedo_color = Color(1, 1, 1, 1)
-	if pressed:
+	var now := Time.get_ticks_msec() * 0.001
+	if _prev_state in ATTACK_STATES and not state in ATTACK_STATES:
+		_recover_until = now + COMBO_RECOVER  # vừa hết combo: thở một nhịp
+	_prev_state = state
+	if pressed and now >= _recover_until:
 		if state == &"idle" or state == &"run":
-			if dir.length() > 0.1:
-				facing = dir.normalized()
+			facing = aim_dir(dir)
 			_combo_step = 1
 			swing_fresh = _press_queued
 			_press_queued = false
 			playback.travel(&"attack_1")
-			velocity = facing * 3.0
+			velocity = facing * float(step_feel(weapon(), 1).lunge)
 		elif state in ATTACK_STATES:
 			_attack_buffered = true
 
@@ -750,8 +829,8 @@ func _melee_input(state: StringName, dir: Vector3) -> void:
 		_attack_buffered = false
 	if not pressed and state != &"idle" and state != &"run" and not state in ATTACK_STATES:
 		_press_queued = false
-	# Chảo Gang chỉ có 2 nhát nặng: không nối sang nhát 3
-	if weapon() == "pan" and state == &"attack_2":
+	# vũ khí combo 2 nhát (Chảo, Muôi): không nối sang nhát 3
+	if state == &"attack_2" and (weapon_feel(weapon()).steps as Array).size() <= 2:
 		_attack_buffered = false
 
 
@@ -807,12 +886,11 @@ func _dodge_input(state: StringName, dir: Vector3) -> void:
 
 
 func _next_attack(anim: StringName, dir: Vector3) -> void:
-	if dir.length() > 0.1:
-		facing = dir.normalized()
+	facing = aim_dir(dir)
 	swing_fresh = _press_queued
 	_press_queued = false
 	playback.travel(anim)
-	velocity = facing * (4.0 if anim == &"attack_3" else 3.0)
+	velocity = facing * float(step_feel(weapon(), 3 if anim == &"attack_3" else 2).lunge)
 
 
 ## Gọi từ method track trong AnimationPlayer đúng khung hình lưỡi dao chém xuống.
@@ -1128,9 +1206,9 @@ func play_weapon_swing(performer: String, step: int, slam: bool, native: bool) -
 ## Chuỗi Nấu tự rút dụng cụ phụ ném một chai nhanh (không cần lắc).
 func quick_throw(level: int, on_land: Callable) -> void:
 	var dist: float = [3.5, 4.5, 5.5][clampi(level, 1, 3) - 1]
+	facing = aim_dir(Vector3.ZERO)
 	var from := global_position + Vector3(facing.x * 0.3, 1.0, facing.z * 0.3)
-	var to := global_position + facing * dist
-	to.y = 0.0
+	var to := _throw_target(dist)
 	var b := Bottle.throw(_fx_root(), from, to, level)
 	b.landed.connect(on_land)
 	if weapon() != "shaker":

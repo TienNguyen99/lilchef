@@ -8,7 +8,7 @@ signal chain_broken
 signal changed
 
 ## Thời gian tối đa giữa hai nhát để chuỗi không bị ngắt
-const GAP := 1.2
+const GAP := 3.0  # đủ cho một combo vũ khí trọn vẹn (chiêu nấu ra ở nhát kết combo)
 const MIN_LEN := 3
 const MAX_LEN := 6
 

@@ -12,16 +12,26 @@ extends Node3D
 ## Vết nứt còn đỏ nóng trong bao lâu (giây)
 @export var hot_time := 0.9
 
+## Tối đa đám khói bom cùng lúc: nổ dây chuyền cả chục quả thì các quả sau chỉ để vết nám, không khói
+const MAX_SMOKE := 2
+static var _smoke_alive := 0
+
 @onready var _smoke: GPUParticles3D = $Smoke
 @onready var _char: MeshInstance3D = $Char
 
 
 func _ready() -> void:
 	var k := radius / 1.6
-	_smoke.scale = Vector3.ONE * clampf(k, 0.6, 2.5)
-	_smoke.amount_ratio = clampf(0.5 + k * 0.5, 0.4, 1.0)
-	_smoke.restart()
-	_smoke.emitting = true
+	if _smoke_alive >= MAX_SMOKE:
+		_smoke.emitting = false
+		_smoke.visible = false
+	else:
+		_smoke_alive += 1
+		get_tree().create_timer(_smoke.lifetime).timeout.connect(func(): _smoke_alive -= 1)
+		_smoke.scale = Vector3.ONE * clampf(k, 0.6, 1.6)
+		_smoke.amount_ratio = clampf(0.3 + k * 0.3, 0.3, 0.6)
+		_smoke.restart()
+		_smoke.emitting = true
 	_char.scale = Vector3(radius, 1.0, radius)
 	_char.rotation.y = randf() * TAU
 	var mat := (_char.material_override as ShaderMaterial).duplicate() as ShaderMaterial

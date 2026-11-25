@@ -66,6 +66,9 @@ var skew_owner := PackedInt32Array()  # Xâu Que (Xiên Nướng): peer đang x�
 var skew_t := PackedFloat32Array()
 var flat_t := PackedFloat32Array()    # Cán Dẹt (Cán Bột): bị đánh thì trượt xa, va quái khác
 var whip_t := PackedFloat32Array()    # Đánh Bông (Phới Lồng): lơ lửng trên không, không đi, không cắn
+## Thời điểm bị hất văng gần nhất: bị đánh liên tục thì chỉ hất nhẹ (spam chém không giữ quái mãi ngoài tầm)
+var knock_at := PackedFloat32Array()
+const KNOCK_RESIST_T := 0.9
 var car_t := PackedFloat32Array()     # Cháy Cạnh (Đèn Khò): đòn nặng làm vỏ đường vỡ tung
 var pep_n := PackedByteArray()        # Rắc Tiêu (Cối Xay Tiêu): số tầng 0..4, đủ 5 thì hắt xì
 var sneeze_t := PackedFloat32Array()  # đang hắt xì: khựng lại
@@ -133,7 +136,7 @@ func _ready() -> void:
 	for arr in [pos, vel, target]:
 		arr.resize(MAX)
 	for arr in [hp, flash, timer, anim_t, burn_t, burn_dps, slow_t, slow_amt, marin_t, tender_t,
-			slice_t, soak_t, mark_t, skew_t, big, rise, flat_t, whip_t, car_t, sneeze_t, slow_age, frozen_t, fuse_t, fuse_dmg]:
+			slice_t, soak_t, mark_t, skew_t, big, rise, flat_t, whip_t, car_t, sneeze_t, slow_age, frozen_t, fuse_t, fuse_dmg, knock_at]:
 		arr.resize(MAX)
 	for arr in [kind, state, frame, flip, slice_n, pep_n, fire_n, frost_n, asleep, touched, fuse_hits]:
 		arr.resize(MAX)
@@ -646,6 +649,13 @@ func _damage(i: int, damage: float, knock_v: Vector2, burn := 0.0, slow := 0.0) 
 		knock_v *= 2.4   # quái dẹt trượt đi như đĩa khúc côn cầu
 		_pending.append([1, pos[i] + knock_v.normalized() * 0.8, damage])
 	if knock_v != Vector2.ZERO:
+		# quái to chịu hất kém hơn; vừa bị hất xong thì lần sau chỉ còn 20% -> vẫn lấn vào được
+		var now := Time.get_ticks_msec() * 0.001
+		knock_v /= maxf(big[i], 1.0)
+		if now - knock_at[i] < KNOCK_RESIST_T:
+			knock_v *= 0.2
+		else:
+			knock_at[i] = now
 		vel[i] = knock_v
 	last_hits.append(i)
 	if burn > 0.0:

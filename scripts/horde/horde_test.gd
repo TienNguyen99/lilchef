@@ -427,24 +427,30 @@ func request_hit(origin: Vector2, facing: Vector2, radius: float, damage: float,
 		damage *= 2.0
 	var mods := _mods(step)
 	mods.crit = crit
+	# tính chất vũ khí đang cầm: Chảo chậm nặng hất xa, Dao Sushi nhanh nhẹ, Xiên tầm dài...
+	var wf := {"reach": 1.0, "dmg": 1.0, "knock": 1.0, "finisher": true}
+	var lpw := local_player()
+	if lpw:
+		wf = lpw.call(&"step_feel", String(lpw.call(&"weapon")), step)
+	radius *= float(wf.reach)
+	damage *= float(wf.dmg)
+	knock *= float(wf.knock)
 	# --- Chuỗi Nấu: nhát chém này là bước nấu nào
 	if _chain_ui.is_editing():
 		return
-	# Giữ chuột lặp lại = băm thường (không nhảy bước, không hiệu ứng kỹ thuật).
-	# Chỉ cú BẤM mới mới đánh bước tiếp theo của chuỗi -> người chơi tự chọn nhịp 1-2-3-4-5.
-	var lp0 := local_player()
-	if lp0 and lp0.get(&"swing_fresh") == false:
+	# Nhát thường của combo vũ khí: đòn của riêng vũ khí, không nhảy bước Chuỗi Nấu.
+	# Chỉ nhát KẾT combo mới ra chiêu nấu tiếp theo -> 1 chiêu mỗi combo, không spam được.
+	var lp0 := lpw
+	if lp0 and not wf.get("finisher", true):
 		var cur: String = lp0.call(&"weapon")
 		lp0.call(&"play_weapon_swing", cur, step, false, false)
 		Sfx.play(&"swing", -6.0)
 		if multiplayer.is_server():
-			_apply_hit(origin, facing, radius, damage * 0.7, knock, mods)
+			_apply_hit(origin, facing, radius, damage, knock, mods)
 		else:
 			horde.predict_hit(origin, facing, radius)
-			_send_later(func(): _req_hit.rpc_id(1, origin, facing, radius, damage * 0.7, knock, mods))
+			_send_later(func(): _req_hit.rpc_id(1, origin, facing, radius, damage, knock, mods))
 		return
-	if lp0:
-		lp0.set(&"swing_fresh", false)
 	var info := chain.next_step()
 	# hiệu ứng ngay trên máy mình: hạt lửa theo kỹ thuật + tia lửa tại quái bị trúng
 	var lp := local_player()
@@ -454,14 +460,10 @@ func request_hit(origin: Vector2, facing: Vector2, radius: float, damage: float,
 	if lp and lp.get(&"slash_fx"):
 		lp.slash_fx.set_fire(fire)
 	# chỉ quái bị lưỡi dao trúng mới tóe tia lửa + hạt lửa (chém hụt thì không)
-	if performer_for(info.tech) != "shaker":
-		var hit_pts := horde.enemies_in_arc(origin, facing, radius + 0.2, 6)
-		for k in hit_pts.size():
-			var hp2: Vector2 = hit_pts[k]
-			FX.hit_burst(self, Vector3(hp2.x, 0.7, hp2.y), fire, k == 0)
 	var tech_dmg: float = 12.0 * ChainCook.TECH[info.tech].dmg * info.mult
 	tech_dmg *= damage / 10.0 * (1.0 if step < 3 else 0.8)  # giữ ảnh hưởng chỉ số + chí mạng
 	tech_dmg *= _garnish(info, mods)
+	mods.rad = float(mods.get("rad", 1.0)) * float(wf.reach)
 	# --- dụng cụ nào đánh bước này? (Kỹ Thuật Gốc của dụng cụ phụ thì tự đổi tay)
 	var performer := performer_for(info.tech)
 	info.performer = performer
@@ -2540,7 +2542,14 @@ func _hit_batch(hp_pos: PackedVector2Array, hp_dmg: PackedFloat32Array, hp_own: 
 ## trong frame này phát một tiếng, càng nhiều con trúng càng to (Sfx tự chặn spam).
 func _hit_sounds(ev: Array) -> void:
 	var count := {}
+	var n_fx := 0
 	for e in ev:
+		if n_fx < 6:
+			# mỗi con trúng đòn (tối đa 6 con/frame): tia lửa + nước/mảnh theo chất liệu
+			var kk: int = int(e[3]) if e.size() > 3 else 0
+			var pm: Vector2 = e[0]
+			FX.material_hit(self, Vector3(pm.x, 0.7, pm.y), HordeManager.TYPES[kk % HordeManager.TYPES.size()].get("mat", "fruit"), float(e[1]) >= 40.0)
+			n_fx += 1
 		var k: int = int(e[3]) if e.size() > 3 else 0
 		var mat: String = HordeManager.TYPES[k % HordeManager.TYPES.size()].get("mat", "fruit")
 		count[mat] = int(count.get(mat, 0)) + 1

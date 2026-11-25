@@ -99,7 +99,7 @@ static var _lights_alive := 0
 
 
 static func sparks(parent: Node, pos: Vector3, color: Color, amount := 16, speed := 5.0,
-		lifetime := 0.5, smoke := false) -> void:
+		lifetime := 0.5, smoke := false, size := 0.0) -> void:
 	if smoke:
 		if _smoke_alive >= MAX_SMOKE:
 			return
@@ -107,7 +107,7 @@ static func sparks(parent: Node, pos: Vector3, color: Color, amount := 16, speed
 		amount = mini(amount, 14)
 		lifetime = minf(lifetime, 0.8)
 		parent.get_tree().create_timer(lifetime).timeout.connect(func(): _smoke_alive -= 1)
-	var key := "%s|%s|%s|%s" % [color.to_html(), speed, smoke, lifetime]
+	var key := "%s|%s|%s|%s|%s" % [color.to_html(), speed, smoke, lifetime, size]
 	var p := GPUParticles3D.new()
 	if _spark_cache.has(key):
 		var c: Array = _spark_cache[key]
@@ -148,7 +148,7 @@ static func sparks(parent: Node, pos: Vector3, color: Color, amount := 16, speed
 	pm.color = color
 	p.process_material = pm
 	var quad := QuadMesh.new()
-	quad.size = Vector2.ONE * (0.35 if smoke else 0.08)
+	quad.size = Vector2.ONE * (size if size > 0.0 else (0.35 if smoke else 0.08))
 	var m := StandardMaterial3D.new()
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	m.vertex_color_use_as_albedo = true
@@ -179,6 +179,16 @@ static func sparks(parent: Node, pos: Vector3, color: Color, amount := 16, speed
 
 ## Hiệu ứng trúng đòn tại một con quái: tia lửa kim loại trắng nóng + hạt lửa cam (theo lượng lửa
 ## của kỹ thuật) + chớp sáng nhỏ. Chỉ gọi khi lưỡi dao thật sự trúng.
+## Chém trúng một con: tia lửa kim loại trắng nóng + mảnh/nước theo chất liệu (quả đỏ, bắp vàng...)
+const MAT_COL := {"fruit": Color(0.95, 0.12, 0.18), "veg": Color(1.0, 0.85, 0.3),
+	"meat": Color(0.8, 0.12, 0.1), "wood": Color(0.62, 0.44, 0.26)}
+
+
+static func material_hit(parent: Node, pos: Vector3, mat: String, heavy := false) -> void:
+	sparks(parent, pos, Color(1.0, 0.95, 0.7), 12 if heavy else 7, 8.0, 0.18, false, 0.13)
+	sparks(parent, pos, MAT_COL.get(mat, Color.WHITE), 14 if heavy else 8, 4.5, 0.45, false, 0.16)
+
+
 static func hit_burst(parent: Node, pos: Vector3, fire := 0.4, light := false) -> void:
 	sparks(parent, pos, Color(1.0, 0.95, 0.75), 10, 7.0, 0.22)
 	if fire > 0.05:

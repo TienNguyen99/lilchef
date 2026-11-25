@@ -43,7 +43,7 @@ shader = ExtResource("2_smoke")
 
 [sub_resource type="QuadMesh" id="QuadMesh_puff"]
 material = SubResource("ShaderMaterial_puff")
-size = Vector2(1.4, 1.4)
+size = Vector2(0.8, 0.8)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_char"]
 render_priority = 0

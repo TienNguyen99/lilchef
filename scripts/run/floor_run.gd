@@ -820,6 +820,8 @@ func _on_cleared(idx: int, coins: int) -> void:
 	if t in ["hunt", "elite", "boss"]:
 		rooms_cleared += 1
 	GameState.run_coins += coins
+	if coins > 0:
+		hg.call(&"room_clear_burst", coins)
 	if "--perf-log" in OS.get_cmdline_user_args():
 		print("ROOM cleared ", idx, " ", t, " coins=", GameState.run_coins)
 	_update_coins()

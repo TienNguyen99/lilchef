@@ -28,7 +28,7 @@ func _ready() -> void:
 	else:
 		_smoke_alive += 1
 		get_tree().create_timer(_smoke.lifetime).timeout.connect(func(): _smoke_alive -= 1)
-		_smoke.scale = Vector3.ONE * clampf(k, 0.6, 1.6)
+		_smoke.scale = Vector3.ONE * clampf(k, 0.6, 1.15)
 		_smoke.amount_ratio = clampf(0.3 + k * 0.3, 0.3, 0.6)
 		_smoke.restart()
 		_smoke.emitting = true

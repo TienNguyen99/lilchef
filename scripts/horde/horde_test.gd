@@ -41,6 +41,10 @@ const BASE_SPEED := 5.2
 const BASE_CRIT := 5.0
 var build := RunBuild.new()
 var _cloche: CanvasLayer
+## Hạt thưởng bay vào người (pha lê Cảm Hứng, xu, hạt giống)
+var _orbs: OrbField
+var _orb_frame := -1
+var _orb_n := 0
 var _build_hud: CanvasLayer
 var _insp := 0.0
 var _insp_need := 12.0
@@ -117,6 +121,8 @@ func _ready() -> void:
 	multiplayer.connection_failed.connect(func(): _overlay.text = "Connection failed")
 	multiplayer.server_disconnected.connect(func(): _overlay.text = "Host left the game")
 	_build_ui()
+	_orbs = OrbField.new()
+	add_child(_orbs)
 	_cloche = CanvasLayer.new()
 	_cloche.set_script(load("res://scripts/build/cloche_ui.gd"))
 	add_child(_cloche)
@@ -1728,6 +1734,23 @@ func _chef_upgrade() -> void:
 	Sfx.play(&"chain_done", -8.0, 1.25, 0.0, 1.0)
 
 
+## Dọn xong phòng: loé sáng + vòng nổ vàng quanh mình, xu vàng văng ra khắp nơi rồi bay về người
+func room_clear_burst(coins: int) -> void:
+	var lp := local_player()
+	if lp == null or _orbs == null:
+		return
+	var at: Vector3 = lp.global_position
+	FX.explosion(self, at, 2.3, Color(1, 1, 0.85), Color(1.0, 0.8, 0.3))
+	FX._flash_light(self, at, Color(1, 0.9, 0.6), 14.0, 9.0, 0.6)
+	GameState.shake(0.35)
+	GameState.hitstop(0.06)
+	Sfx.play(&"chain_done", -2.0, 1.0, 0.0, 1.5)
+	var n := clampi(coins / 2, 8, 50)
+	for k in 5:
+		var a := TAU * k / 5.0
+		_orbs.burst(at + Vector3(cos(a), 0, sin(a)) * 1.2, n / 5, Color(1.0, 0.82, 0.3), 0.3, 4.5, 0.65)
+
+
 ## Số người trong đội (chủ phòng + khách)
 func party_size() -> int:
 	var mp := multiplayer.multiplayer_peer
@@ -1761,6 +1784,8 @@ func _give_seeds(p: Vector2, fl: PackedStringArray) -> void:
 	for k in fl.size():
 		var f: String = fl[k]
 		GameState.add_seed(f)
+		if _orbs:
+			_orbs.burst(Vector3(p.x, 0.0, p.y), 1, DishDB.FLAVORS[f].color, 0.55, 2.2, 0.8)
 		var col: Color = DishDB.FLAVORS[f].color
 		FX.damage_number(self, Vector3(p.x, 1.4 + k * 0.4, p.y), "+%s SEED" % String(DishDB.FLAVORS[f].name).to_upper(), col, k == 0)
 	GameState.say("Seeds found! Plant them in the Kitchen garden [G]", Color(0.7, 1.0, 0.5))
@@ -2639,6 +2664,14 @@ func _hit_sounds(ev: Array) -> void:
 
 
 func _death_fx(p: Vector2, kind: int, big: float) -> void:
+	# pha lê Cảm Hứng bật ra rồi bay vào người (tối đa 10 con/frame cho nhẹ)
+	var fr := Engine.get_process_frames()
+	if fr != _orb_frame:
+		_orb_frame = fr
+		_orb_n = 0
+	if _orb_n < 10 and _orbs:
+		_orb_n += 1
+		_orbs.burst(Vector3(p.x, 0.0, p.y), 1 if big < 1.2 else 4, Color(0.35, 0.95, 1.0), 0.26 if big < 1.2 else 0.38, 1.6, 0.3)
 	if run_mode and multiplayer.is_server():
 		_seed_drop(p, kind, big)
 	var mat: String = HordeManager.TYPES[kind % HordeManager.TYPES.size()].get("mat", "fruit")

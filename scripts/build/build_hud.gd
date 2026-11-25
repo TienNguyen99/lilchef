@@ -35,6 +35,14 @@ func _ready() -> void:
 	_insp_bar.add_theme_stylebox_override(&"background", UISkin.bar_bg())
 	top.add_child(_insp_bar)
 
+	# lượt dash + giáp (giữa đáy màn hình)
+	var pips := DashPips.new()
+	pips.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	pips.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	pips.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	pips.offset_bottom = -100  # nằm trên thanh Chuỗi Nấu
+	add_child(pips)
+
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN

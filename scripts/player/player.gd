@@ -30,6 +30,16 @@ var dead := false
 
 var _roll_dir := Vector3.RIGHT
 var _roll_cd := 0.0
+## Dash theo lượt: mặc định 3, hồi dần (món Corn Churros +lượt). dash_charges là số thực (phần lẻ = đang hồi).
+const DASH_BASE := 3
+const DASH_RECHARGE := 1.6
+var dash_max := DASH_BASE
+var dash_charges := float(DASH_BASE)
+## Giáp (món Frost Brûlée): mỗi tấm đỡ 1 đòn trước khi mất tim; 8 giây không bị đánh thì mọc lại 1 tấm.
+const ARMOR_REGEN := 8.0
+var armor_max := 0
+var armor := 0
+var _armor_t := 0.0
 var _attack_buffered := false
 var _invuln := 0.0
 var _flash := 0.0
@@ -174,6 +184,7 @@ func _physics_process(delta: float) -> void:
 
 	_roll_cd -= delta
 	_invuln -= delta
+	_tick_dash_armor(delta)
 
 	if _dash_t > 0.0:
 		_dash_t -= delta
@@ -247,6 +258,30 @@ func _remote_update(delta: float) -> void:
 
 func weapon() -> String:
 	return weapons[weapon_idx]
+
+
+## Lượt dash + giáp: tối đa lấy từ build của ván (DishDB: stat "dash", "armor"), hồi theo thời gian.
+func _tick_dash_armor(delta: float) -> void:
+	var hg := _horde_game()
+	var b: RunBuild = hg.get(&"build") if hg else null
+	var rate := 1.0
+	if b:
+		dash_max = DASH_BASE + int(b.stat("dash"))
+		rate = 1.0 + b.stat("dash_slow") / 100.0
+		var am := int(b.stat("armor"))
+		if am > armor_max:
+			armor += am - armor_max  # vừa ăn món giáp: có ngay tấm mới
+		armor_max = am
+		armor = mini(armor, armor_max)
+	if dash_charges < dash_max:
+		dash_charges = minf(dash_charges + delta / (DASH_RECHARGE * rate), float(dash_max))
+	else:
+		dash_charges = float(dash_max)
+	if armor < armor_max:
+		_armor_t += delta
+		if _armor_t >= ARMOR_REGEN:
+			_armor_t = 0.0
+			armor += 1
 
 
 func _horde_game() -> Node:
@@ -709,11 +744,12 @@ func _melee_input(state: StringName, dir: Vector3) -> void:
 
 
 func _dodge_input(state: StringName, dir: Vector3) -> void:
-	if Input.is_action_just_pressed(&"dodge") and _roll_cd <= 0.0 \
+	if Input.is_action_just_pressed(&"dodge") and _roll_cd <= 0.0 and dash_charges >= 1.0 \
 			and state != &"roll" and state != &"hurt":
+		dash_charges -= 1.0
 		_roll_dir = dir.normalized() if dir.length() > 0.1 else facing
 		facing = _roll_dir
-		_roll_cd = roll_cooldown + 0.3
+		_roll_cd = roll_cooldown
 		_invuln = max(_invuln, 0.3)
 		playback.start(&"roll")
 		var hg := get_tree().get_first_node_in_group(&"horde_game")
@@ -822,6 +858,14 @@ func take_damage(amount: int, from_pos: Vector3) -> void:
 	if hg2 and hg2.has_method(&"absorb_hit") and hg2.absorb_hit():
 		_invuln = 0.5
 		FX.damage_number(_fx_root(), global_position, "HONEY!", Color(1.0, 0.75, 0.3), true)
+		return
+	_armor_t = 0.0
+	if armor > 0:
+		armor -= 1
+		_invuln = 0.6
+		FX.damage_number(_fx_root(), global_position, "ARMOR", Color(0.7, 0.85, 1.0), true)
+		FX.sparks(_fx_root(), global_position + Vector3.UP * 0.8, Color(0.75, 0.9, 1.0), 14, 5.0, 0.25)
+		GameState.shake(0.15)
 		return
 	GameState.damage_player(amount)
 	_invuln = invuln_time

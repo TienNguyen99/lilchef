@@ -426,6 +426,9 @@ window.LILCHEF = (() => {
     ["chili_jelly", "Chili Jelly", "Thạch Ớt", "Tráng miệng", "", "+25/40/60% sát thương khi còn 3 tim trở xuống."],
     ["breeze_gelato", "Breeze Gelato", "Kem Gió", "Tráng miệng", "", "+8/12/18% tốc chạy, gấp đôi trong 2 giây sau khi lộn né."],
     ["magnet_mochi", "Lucky Mochi", "Mochi May Mắn", "Tráng miệng", "", "+10/15/25% cơ hội ra đĩa quý, gấp đôi khi đã hết lượt đổi."],
+    ["magma_pie", "Magma Beef Pie", "Bánh Bò Dung Nham", "Tráng miệng", "", "+1/2/3 tim tối đa và hồi luôn số tim đó. Nhân nặng: −5% sát thương mỗi tim."],
+    ["frost_brulee", "Frost Brûlée", "Crème Brûlée Băng", "Tráng miệng", "", "+1/2/3 tấm giáp, mỗi tấm đỡ 1 đòn trước khi mất tim. Tấm vỡ mọc lại sau 8 giây không bị đánh."],
+    ["corn_churros", "Lightning Corn Churros", "Churros Ngô Điện", "Tráng miệng", "", "+1/1/2 lượt dash. Đổi lại mỗi lượt hồi chậm hơn 10% mỗi cấp món."],
     ["frost_cream", "Frost Cream", "Kem Băng", "Tráng miệng", "", "Đòn thứ 3 lên cùng một con thì đóng băng nó 1.5 giây. Đánh con đang đóng băng thì vỡ băng: +50% và văng 2/3/5 mảnh băng vào quái gần đó."],
   ];
   for (const [id, name, vi, course, fl, desc] of runDishes) {
@@ -433,6 +436,13 @@ window.LILCHEF = (() => {
       tags: ["món", "trong ván", course].concat(fl ? ["vị " + fl] : []), stats: { "Nhóm": course, "Vị": fl || "không vị", "Cấp": "Simple / Tasty / Exquisite" },
       links: fl ? ["flavor_wheel"] : [] });
   }
+
+  add({ id: "dash_charges", cat: "coop", name: "Dash Charges", vi: "Lượt Dash", icon: "💨", status: "ingame",
+    desc: "Nhân vật có 3 lượt lộn né (dash), mỗi lượt hồi trong 1.6 giây. HUD hiện các ô xanh trên thanh Chuỗi Nấu, ô đang hồi đầy dần từ dưới lên. Món Churros Ngô Điện cộng thêm lượt.",
+    tags: ["di chuyển", "HUD"], stats: { "Mặc định": "3 lượt", "Hồi": "1.6 giây/lượt" }, links: ["run_corn_churros"] });
+  add({ id: "armor", cat: "coop", name: "Armor", vi: "Giáp", icon: "🛡", status: "ingame",
+    desc: "Tấm giáp đỡ trọn 1 đòn trước khi mất tim (kèm 0.6 giây bất tử). Tấm vỡ mọc lại từng tấm một sau 8 giây không bị đánh. Có được từ món Crème Brûlée Băng. HUD hiện ô bạc bên trái các ô dash.",
+    tags: ["phòng thủ", "HUD"], stats: { "Mọc lại": "8 giây không bị đánh" }, links: ["run_frost_brulee"] });
 
   const cats = {
     weapon: { label: "Dụng cụ", icon: "🔪" },

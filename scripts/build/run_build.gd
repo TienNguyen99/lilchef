@@ -256,8 +256,12 @@ func recompute() -> void:
 		# đánh đổi của món chính / tráng miệng chỉ số
 		if d.stat == "radius":
 			stats["power"] = stats.get("power", 0.0) - 15.0
-		elif d.stat == "max_hp":
+		elif d.id == "flan":
 			stats["speed"] = stats.get("speed", 0.0) - 4.0 * v
+		elif d.id == "magma_pie":
+			stats["power"] = stats.get("power", 0.0) - 5.0 * v
+		elif d.id == "corn_churros":
+			stats["dash_slow"] = stats.get("dash_slow", 0.0) + 10.0 * (int(tray[id].level) + 1)
 	for k in style.get("stats", {}):
 		var v := float(style.stats[k])
 		if k in ["fire_ring_cd", "storm_cd", "heal_every"]:

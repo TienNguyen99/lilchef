@@ -54,6 +54,9 @@ var _ring_t := 0.0
 var _ss_pot := {}
 var _rush := {}
 var _selfburn_t := 0.0
+## Số sát thương + bộ đếm tổng (chỉ máy chủ phòng / chơi đơn có dữ liệu đòn trúng)
+var _dmg_ui: DmgNumbers
+const DEATH_COL := [Color(1.0, 0.35, 0.25), Color(1.0, 0.88, 0.3)]
 # ---- món cơ chế (DishDB): trạng thái trên máy người chơi
 var _savory := 0          # Savory Broth: số tầng
 var _static := 0.0        # Static Popcorn: số tầng điện tích
@@ -123,6 +126,8 @@ func _ready() -> void:
 	add_child(_build_hud)
 	build.changed.connect(_on_build_changed)
 	_build_hud.refresh(build)
+	_dmg_ui = DmgNumbers.new()
+	add_child(_dmg_ui)
 	_chain_ui = CanvasLayer.new()
 	_chain_ui.set_script(load("res://scripts/build/chain_ui.gd"))
 	add_child(_chain_ui)
@@ -357,6 +362,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_drain_hit_events()
 	if role != "" and role != "JOINING":
 		_update_build(delta)
 		_update_weapon_hud()
@@ -2368,6 +2374,29 @@ func _horde_fx_events() -> void:
 	for e in horde.fx_events.slice(0, 6):
 		_fx.rpc(names[e[0]], e[1], Vector2.ZERO)
 	horde.fx_events.clear()
+
+
+## Số sát thương bay + hiệu ứng quái chết (nổ hạt màu theo loại quái, con to nổ to hơn)
+func _drain_hit_events() -> void:
+	if horde == null:
+		return
+	if not horde.dmg_events.is_empty():
+		_dmg_ui.feed(horde.dmg_events)
+		horde.dmg_events.clear()
+	var n := 0
+	for e in horde.death_events:
+		if n >= 6:
+			break
+		n += 1
+		var p: Vector2 = e[0]
+		var big: float = e[2]
+		var col: Color = DEATH_COL[int(e[1]) % DEATH_COL.size()]
+		var p3 := Vector3(p.x, 0.6, p.y)
+		FX.sparks(self, p3, col, 10 + int(big * 6.0), 4.5, 0.4)
+		FX.sparks(self, p3, Color(1, 1, 1), 5, 2.5, 0.25)
+		if big > 1.2:
+			FX.debris(self, p3, 6, 2.0, col.darkened(0.3))
+	horde.death_events.clear()
 
 
 ## Đập Thớ: Chảo Gang đập vào chỗ Đánh Dấu Thớ -> chí mạng x3 cả vùng.

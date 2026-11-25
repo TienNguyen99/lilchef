@@ -94,6 +94,9 @@ var boss_dmg_mult := 1.0
 var _pending: Array = []
 ## Sự kiện để horde_test vẽ hiệu ứng: [loại, vị trí]
 var fx_events: Array = []
+## Cho hiệu ứng trên màn hình (horde_test xả mỗi frame): [vị trí, sát thương] và [vị trí, loại, cỡ]
+var dmg_events: Array = []
+var death_events: Array = []
 const STATUS_MARINATE := 1
 const STATUS_TENDER := 2
 const STATUS_SLICE := 3
@@ -434,6 +437,8 @@ func _kill(i: int) -> void:
 	frame[i] = _t_hurt[kind[i]]
 	kills += 1
 	last_kills.append(pos[i])
+	if death_events.size() < 64:
+		death_events.append([pos[i], int(kind[i]), big[i]])
 	if fuse_t[i] > 0.0:
 		fuse_t[i] = 0.0
 		fuse_pops.append([pos[i], fuse_dmg[i] * 0.5])
@@ -463,6 +468,8 @@ func clear_all() -> void:
 		skew_owner[j] = 0
 	_pending.clear()
 	fx_events.clear()
+	dmg_events.clear()
+	death_events.clear()
 	boss_idx = -1
 	boss_dmg_mult = 1.0
 	high = 0
@@ -617,6 +624,8 @@ func _damage(i: int, damage: float, knock_v: Vector2, burn := 0.0, slow := 0.0) 
 	if skew_owner[i] != 0:
 		knock_v = Vector2.ZERO  # đang nằm trên que: không bị hất văng
 	hp[i] -= damage
+	if dmg_events.size() < 300:
+		dmg_events.append([pos[i], damage])
 	flash[i] = 1.0
 	if car_t[i] > 0.0 and damage >= 20.0:
 		car_t[i] = 0.0

@@ -1728,20 +1728,38 @@ func _chef_upgrade() -> void:
 	Sfx.play(&"chain_done", -8.0, 1.25, 0.0, 1.0)
 
 
-## Hạt giống: quái tinh anh có cơ hội rơi 1 hạt, boss rơi 3 hạt. Mỗi máy tự nhận phần của mình (coop ai cũng có).
+## Số người trong đội (chủ phòng + khách)
+func party_size() -> int:
+	var mp := multiplayer.multiplayer_peer
+	if mp == null or mp is OfflineMultiplayerPeer:
+		return 1
+	return multiplayer.get_peers().size() + 1
+
+
+## Hạt giống: CHỦ PHÒNG quyết định rơi gì rồi gửi cho cả đội -> đi chung thưởng chung, ai cũng nhận đủ.
+## Càng đông càng nhiều: tinh anh 30% (+15% mỗi người thêm), boss 3 hạt (+2 mỗi người thêm).
 const KIND_FLAVOR := ["boom", "shock"]
 
 
 func _seed_drop(p: Vector2, kind: int, big: float) -> void:
+	var extra := party_size() - 1
 	var n := 0
 	if big >= 2.4:
-		n = 3
-	elif big >= 1.4 and randf() < 0.3:
+		n = 3 + extra * 2
+	elif big >= 1.4 and randf() < minf(0.3 + 0.15 * extra, 0.9):
 		n = 1
 	if n == 0:
 		return
+	var fl := PackedStringArray()
 	for k in n:
-		var f: String = KIND_FLAVOR[kind % KIND_FLAVOR.size()] if randf() < 0.55 else DishDB.WHEEL[randi() % DishDB.WHEEL.size()]
+		fl.append(KIND_FLAVOR[kind % KIND_FLAVOR.size()] if randf() < 0.55 else DishDB.WHEEL[randi() % DishDB.WHEEL.size()])
+	_give_seeds.rpc(p, fl)
+
+
+@rpc("authority", "call_local", "reliable")
+func _give_seeds(p: Vector2, fl: PackedStringArray) -> void:
+	for k in fl.size():
+		var f: String = fl[k]
 		GameState.add_seed(f)
 		var col: Color = DishDB.FLAVORS[f].color
 		FX.damage_number(self, Vector3(p.x, 1.4 + k * 0.4, p.y), "+%s SEED" % String(DishDB.FLAVORS[f].name).to_upper(), col, k == 0)
@@ -2621,7 +2639,7 @@ func _hit_sounds(ev: Array) -> void:
 
 
 func _death_fx(p: Vector2, kind: int, big: float) -> void:
-	if run_mode:
+	if run_mode and multiplayer.is_server():
 		_seed_drop(p, kind, big)
 	var mat: String = HordeManager.TYPES[kind % HordeManager.TYPES.size()].get("mat", "fruit")
 	Sfx.play(StringName("death_" + mat), -4.0 + minf(big, 2.0) * 2.0, 1.0 / maxf(big, 1.0), 0.1, 0.6)

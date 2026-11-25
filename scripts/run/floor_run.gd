@@ -807,6 +807,8 @@ func _room_cleared_host(idx: int) -> void:
 	rooms[idx].cleared = true
 	var t: String = rooms[idx].type
 	var coins: int = {"hunt": 12, "elite": 30, "boss": 80}.get(t, 0)
+	# đi chung thưởng chung: ai cũng nhận đủ, mỗi người thêm trong đội +25% cho cả đội
+	coins = roundi(coins * (1.0 + 0.25 * (hg.call(&"party_size") - 1)))
 	_on_cleared.rpc(idx, coins)
 
 

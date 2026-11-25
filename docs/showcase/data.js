@@ -399,7 +399,7 @@ window.LILCHEF = (() => {
   }
 
   add({ id: "seed_garden", cat: "flavor", name: "Seed Garden", vi: "Vườn Hạt Giống", icon: "🌱", status: "ingame",
-    desc: "Quái tinh anh (30%) và boss (3 hạt) rơi hạt giống theo vị, coop ai cũng nhận phần mình. Trồng ở Vườn (Bếp, phím G): 6 ô 3x2, mỗi chuyến thám hiểm lớn 1 nấc, 2 nấc là chín. Hai cây kề nhau có vị ghép được trên Bánh Xe Vị có 40% lai thành cây HYBRID: thu 5 + 3 nông sản hai vị và 1 Sao.",
+    desc: "Quái tinh anh (30%, +15% mỗi người thêm) và boss (3 hạt, +2 mỗi người thêm) rơi hạt giống theo vị. Đi chung thưởng chung: chủ phòng tung hạt, cả đội ai cũng nhận đủ; xu dọn phòng +25% mỗi người thêm. Trồng ở Vườn (Bếp, phím G): 6 ô 3x2, mỗi chuyến thám hiểm lớn 1 nấc, 2 nấc là chín. Hai cây kề nhau có vị ghép được trên Bánh Xe Vị có 40% lai thành cây HYBRID: thu 5 + 3 nông sản hai vị và 1 Sao.",
     tags: ["làng", "build", "coop"], stats: { "Ô vườn": "6", "Chín sau": "2 chuyến", "Lai": "40% khi vừa chín" }, links: ["flavor_wheel", "bento"] });
   add({ id: "bento", cat: "flavor", name: "Bento", vi: "Hộp Cơm", icon: "🍱", status: "ingame",
     desc: "Dùng nông sản nấu tối đa 3 món (4 khi Bếp Lv2) mang vào chuyến sau, mở ra ngay đầu trận. Giá 2 nông sản cùng vị món; Đĩa Sứ +2, Bạc +4, Vàng +4 và 1 Sao. Trong trận không còn bảng chọn món: lên cấp Bếp (đầy Cảm Hứng) thì bếp tự nâng một món đang có hoặc tặng món mới hợp vị, không che màn hình.",

@@ -364,6 +364,10 @@ func _on_step(info: Dictionary) -> void:
 		_pop[i] = 1.0
 		_flash[i] = 1.0 if info.mult >= 1.0 else -0.8
 	_combo_pop = 1.0
+	# mỗi bước nấu cao dần một nốt, bước chốt món có tiếng riêng
+	Sfx.play(&"step", -6.0, 1.0 + 0.12 * i, 0.0)
+	if info.complete:
+		Sfx.play(&"chain_done", -2.0)
 	if info.complete:
 		# chuỗi xong: làn sóng sáng vàng chạy qua các ô + chữ SERVED to
 		_combo.text = "SERVED!"
@@ -389,6 +393,7 @@ func _on_step(info: Dictionary) -> void:
 
 
 func _on_broken() -> void:
+	Sfx.play(&"chain_break", -4.0)
 	_flash_note("Chain broken", Color(1, 0.45, 0.4))
 	for k in _cells.size():
 		_flash[k] = -1.0

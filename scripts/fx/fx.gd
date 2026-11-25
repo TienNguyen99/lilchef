@@ -21,6 +21,10 @@ static func _plane(size: Vector2, shader: Shader) -> MeshInstance3D:
 
 
 static func _flash_light(parent: Node, pos: Vector3, color: Color, energy: float, rng: float, time: float) -> void:
+	if _lights_alive >= MAX_LIGHTS:
+		return
+	_lights_alive += 1
+	parent.get_tree().create_timer(time).timeout.connect(func(): _lights_alive -= 1)
 	var l := OmniLight3D.new()
 	l.light_color = color
 	l.light_energy = energy
@@ -60,9 +64,12 @@ static func explosion(parent: Node, pos: Vector3, radius := 2.2,
 	tw.tween_method(func(v: float): mat.set_shader_parameter("progress", v), 0.0, 1.0, 0.45) \
 			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tw.tween_callback(mi.queue_free)
-	sparks(parent, pos + Vector3.UP * 0.5, outer.lerp(Color.WHITE, 0.3), 48, 7.0, 0.7)
-	sparks(parent, pos + Vector3.UP * 0.6, Color(0.25, 0.22, 0.22), 18, 2.0, 1.2, true)
-	_flash_light(parent, pos, outer.lerp(inner, 0.5), 12.0, radius * 3.0, 0.5)
+	sparks(parent, pos + Vector3.UP * 0.5, outer.lerp(Color.WHITE, 0.3), 24, 7.0, 0.5)
+	if radius >= 2.4:
+		sparks(parent, pos + Vector3.UP * 0.6, Color(0.25, 0.22, 0.22), 10, 2.0, 0.8, true)
+	_flash_light(parent, pos, outer.lerp(inner, 0.5), 6.0, radius * 2.0, 0.3)
+	if parent.is_inside_tree():
+		Sfx.play(&"boom" if radius >= 2.4 else &"pop", -4.0)
 
 
 ## Nổ kiểu bom: vụ nổ + khói đen cuộn bốc lên + mặt đất nám đen vài giây.
@@ -84,10 +91,22 @@ static func bomb(parent: Node, pos: Vector3, radius := 1.6,
 
 ## Hạt bắn tung toé (one-shot). smoke = hạt to, chậm, bay lên.
 static var _spark_cache := {}
+## Giới hạn khói/đèn loé đang tồn tại cùng lúc: chuỗi đòn liên tục không được phủ kín màn hình
+const MAX_SMOKE := 4
+const MAX_LIGHTS := 3
+static var _smoke_alive := 0
+static var _lights_alive := 0
 
 
 static func sparks(parent: Node, pos: Vector3, color: Color, amount := 16, speed := 5.0,
 		lifetime := 0.5, smoke := false) -> void:
+	if smoke:
+		if _smoke_alive >= MAX_SMOKE:
+			return
+		_smoke_alive += 1
+		amount = mini(amount, 14)
+		lifetime = minf(lifetime, 0.8)
+		parent.get_tree().create_timer(lifetime).timeout.connect(func(): _smoke_alive -= 1)
 	var key := "%s|%s|%s|%s" % [color.to_html(), speed, smoke, lifetime]
 	var p := GPUParticles3D.new()
 	if _spark_cache.has(key):
@@ -139,7 +158,7 @@ static func sparks(parent: Node, pos: Vector3, color: Color, amount := 16, speed
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		m.albedo_texture = preload("res://assets/sprites/soft_dot.png")
 		var g := Gradient.new()
-		g.set_color(0, Color(1, 1, 1, 0.45))
+		g.set_color(0, Color(1, 1, 1, 0.22))
 		g.set_color(1, Color(1, 1, 1, 0.0))
 		var gt := GradientTexture1D.new()
 		gt.gradient = g
@@ -161,6 +180,8 @@ static func sparks(parent: Node, pos: Vector3, color: Color, amount := 16, speed
 ## Hiệu ứng trúng đòn tại một con quái: tia lửa kim loại trắng nóng + hạt lửa cam (theo lượng lửa
 ## của kỹ thuật) + chớp sáng nhỏ. Chỉ gọi khi lưỡi dao thật sự trúng.
 static func hit_burst(parent: Node, pos: Vector3, fire := 0.4, light := false) -> void:
+	if light:
+		Sfx.play(&"hit", -3.0)
 	sparks(parent, pos, Color(1.0, 0.95, 0.75), 10, 7.0, 0.22)
 	if fire > 0.05:
 		sparks(parent, pos, Color(1.0, 0.5, 0.12), int(6.0 + 16.0 * fire), 4.0, 0.6)

@@ -430,6 +430,21 @@ func request_hit(origin: Vector2, facing: Vector2, radius: float, damage: float,
 	# --- Chuỗi Nấu: nhát chém này là bước nấu nào
 	if _chain_ui.is_editing():
 		return
+	# Giữ chuột lặp lại = băm thường (không nhảy bước, không hiệu ứng kỹ thuật).
+	# Chỉ cú BẤM mới mới đánh bước tiếp theo của chuỗi -> người chơi tự chọn nhịp 1-2-3-4-5.
+	var lp0 := local_player()
+	if lp0 and lp0.get(&"swing_fresh") == false:
+		var cur: String = lp0.call(&"weapon")
+		lp0.call(&"play_weapon_swing", cur, step, false, false)
+		Sfx.play(&"swing", -6.0)
+		if multiplayer.is_server():
+			_apply_hit(origin, facing, radius, damage * 0.7, knock, mods)
+		else:
+			horde.predict_hit(origin, facing, radius)
+			_send_later(func(): _req_hit.rpc_id(1, origin, facing, radius, damage * 0.7, knock, mods))
+		return
+	if lp0:
+		lp0.set(&"swing_fresh", false)
 	var info := chain.next_step()
 	# hiệu ứng ngay trên máy mình: hạt lửa theo kỹ thuật + tia lửa tại quái bị trúng
 	var lp := local_player()
@@ -474,6 +489,7 @@ func request_hit(origin: Vector2, facing: Vector2, radius: float, damage: float,
 			var n := horde.enemies_in_arc(origin, facing, 2.1, 20).size()
 			lp.set(&"pan_heat", minf(heat + 8.0 + n * 6.0, 100.0))
 	lp.call(&"play_weapon_swing", performer, step, info.get("slam", false), info.native)
+	Sfx.play(&"swing", -2.0, 0.9 if step == 3 else 1.0)
 	_send_tech(origin, facing, tech_dmg, info, mods, radius)
 
 

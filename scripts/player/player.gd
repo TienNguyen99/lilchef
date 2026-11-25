@@ -44,6 +44,10 @@ var _attack_buffered := false
 var _invuln := 0.0
 var _flash := 0.0
 var _combo_step := 0
+## Nhát chém hiện tại có phải do một cú BẤM mới (không phải giữ chuột lặp lại)?
+## Chỉ cú bấm mới mới tiến một bước Chuỗi Nấu; giữ chuột = băm thường, không nhảy bước.
+var swing_fresh := false
+var _press_queued := false
 
 ## --- chơi qua mạng
 ## Id người chơi sở hữu nhân vật này (1 = chủ phòng)
@@ -714,6 +718,8 @@ func _melee_input(state: StringName, dir: Vector3) -> void:
 	# Dao Sushi: giữ vẫn chém được, nhưng chỉ cú BẤM đúng nhịp mới chí mạng chắc chắn
 	var sushi := weapon() == "sushi"
 	var pressed := Input.is_action_pressed(&"attack")
+	if Input.is_action_just_pressed(&"attack"):
+		_press_queued = true
 	if sushi and Input.is_action_just_pressed(&"attack"):
 		sushi_perfect = on_beat()
 		if sushi_perfect:
@@ -724,6 +730,8 @@ func _melee_input(state: StringName, dir: Vector3) -> void:
 			if dir.length() > 0.1:
 				facing = dir.normalized()
 			_combo_step = 1
+			swing_fresh = _press_queued
+			_press_queued = false
 			playback.travel(&"attack_1")
 			velocity = facing * 3.0
 		elif state in ATTACK_STATES:
@@ -740,6 +748,8 @@ func _melee_input(state: StringName, dir: Vector3) -> void:
 			_next_attack(&"attack_3", dir)
 	if state == &"idle" or state == &"run":
 		_attack_buffered = false
+	if not pressed and state != &"idle" and state != &"run" and not state in ATTACK_STATES:
+		_press_queued = false
 	# Chảo Gang chỉ có 2 nhát nặng: không nối sang nhát 3
 	if weapon() == "pan" and state == &"attack_2":
 		_attack_buffered = false
@@ -788,6 +798,7 @@ func _dodge_input(state: StringName, dir: Vector3) -> void:
 		_roll_cd = roll_cooldown
 		_invuln = max(_invuln, 0.3)
 		playback.start(&"roll")
+		Sfx.play(&"dash", -6.0)
 		var hg := get_tree().get_first_node_in_group(&"horde_game")
 		if hg:
 			hg.on_dodge(global_position)
@@ -798,6 +809,8 @@ func _dodge_input(state: StringName, dir: Vector3) -> void:
 func _next_attack(anim: StringName, dir: Vector3) -> void:
 	if dir.length() > 0.1:
 		facing = dir.normalized()
+	swing_fresh = _press_queued
+	_press_queued = false
 	playback.travel(anim)
 	velocity = facing * (4.0 if anim == &"attack_3" else 3.0)
 
@@ -912,6 +925,7 @@ func take_damage(amount: int, from_pos: Vector3) -> void:
 	GameState.shake(0.35)
 	GameState.hitstop(0.08, 0.1)
 	FX.damage_number(_fx_root(), global_position, "-%d" % amount, Color(1.0, 0.35, 0.35), true)
+	Sfx.play(&"hurt")
 	if GameState.hp <= 0:
 		_die()
 	else:

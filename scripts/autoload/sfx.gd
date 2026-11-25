@@ -1,0 +1,55 @@
+extends Node
+## Âm thanh hiệu ứng. Chỉ phát file âm thanh thật trong res://assets/sfx/ (không tự tổng hợp tiếng).
+## Mỗi tên có thể có nhiều biến thể: swing.ogg, swing_2.ogg, swing_3.ogg... -> chọn ngẫu nhiên.
+## Thiếu file thì im lặng, không lỗi.
+
+const DIR := "res://assets/sfx/"
+const EXTS := ["ogg", "wav", "mp3"]
+const POOL := 16
+## Không phát lại cùng một tiếng nhanh hơn khoảng này (tránh 20 quái trúng đòn = 20 tiếng chồng nhau)
+const MIN_GAP_MS := 45
+
+var _bank: Dictionary = {}  # StringName -> Array[AudioStream]
+var _last: Dictionary = {}  # StringName -> ms
+var _players: Array[AudioStreamPlayer] = []
+var _next := 0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for i in POOL:
+		var p := AudioStreamPlayer.new()
+		p.bus = &"Master"
+		add_child(p)
+		_players.append(p)
+
+
+func _variants(name: StringName) -> Array:
+	if _bank.has(name):
+		return _bank[name]
+	var out: Array = []
+	for suffix in ["", "_2", "_3", "_4", "_5"]:
+		for e in EXTS:
+			var path := "%s%s%s.%s" % [DIR, name, suffix, e]
+			if ResourceLoader.exists(path):
+				out.append(load(path))
+				break
+	_bank[name] = out
+	return out
+
+
+## volume_db: âm lượng tương đối; pitch: cao độ gốc (thêm dao động ngẫu nhiên nhỏ)
+func play(name: StringName, volume_db := 0.0, pitch := 1.0, jitter := 0.06) -> void:
+	var v := _variants(name)
+	if v.is_empty():
+		return
+	var now := Time.get_ticks_msec()
+	if now - int(_last.get(name, -1000)) < MIN_GAP_MS:
+		return
+	_last[name] = now
+	var p := _players[_next]
+	_next = (_next + 1) % POOL
+	p.stream = v[randi() % v.size()]
+	p.volume_db = volume_db
+	p.pitch_scale = pitch * randf_range(1.0 - jitter, 1.0 + jitter)
+	p.play()

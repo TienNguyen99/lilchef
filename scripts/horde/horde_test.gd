@@ -860,7 +860,7 @@ func _serve_dish(origin: Vector2, info: Dictionary, portions: int) -> void:
 		_fx.rpc(&"ring", origin, Vector2(6.5, 0))
 		for k in 10:
 			var dir := Vector2.from_angle(k * TAU / 10.0)
-			_fx.rpc(&"boom", origin + dir * 4.0, Vector2.ZERO)
+			_fx.rpc(&"blast", origin + dir * 4.0, Vector2.ZERO)
 		var msg := ("LOST RECIPE RECOVERED: %s" if info.get("first_time", false) else "%s") % info.recipe_name
 		_say_all.rpc(msg, Color(1, 0.85, 0.3))
 		return
@@ -871,13 +871,13 @@ func _serve_dish(origin: Vector2, info: Dictionary, portions: int) -> void:
 			for k in 8:
 				var dir := Vector2.from_angle(k * TAU / 8.0)
 				horde.apply_line(origin, dir, radius + 2.5, 0.5, strength * 0.6)
-				_fx.rpc(&"boom", origin + dir * (radius + 2.5), Vector2.ZERO)
+				_fx.rpc(&"blast", origin + dir * (radius + 2.5), Vector2.ZERO)
 		"bomb_storm":
 			for j in horde.nearest_alive(origin, 12, 9.0, PackedInt32Array()):
 				var tp: Vector2 = horde.pos[j]
 				horde.apply_hit(tp, Vector2.ZERO, 1.5, strength * 0.5, 5.0)
 				_fx.rpc(&"zap", origin, tp)
-				_fx.rpc(&"boom", tp, Vector2.ZERO)
+				_fx.rpc(&"blast", tp, Vector2.ZERO)
 		"storm":
 			for j in horde.nearest_alive(origin, 12, 9.0, PackedInt32Array()):
 				var tp: Vector2 = horde.pos[j]
@@ -1305,6 +1305,9 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 	match kind:
 		&"boom":
 			FX.bomb(self, pa, 1.7)
+		&"blast":
+			# nổ gọn cho chùm nổ của món: sóng + tia lửa, không khói/nám/mảnh vỡ
+			FX.explosion(self, pa, 1.5, Color(1.0, 0.85, 0.45), Color(1.0, 0.35, 0.08))
 		&"zap":
 			FX.lightning(self, pa + Vector3.UP * 0.6, pb + Vector3.UP * 0.6, 0.2, 0.8)
 		&"blade":

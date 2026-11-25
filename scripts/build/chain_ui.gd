@@ -64,10 +64,10 @@ func show_portions(n: int) -> void:
 func _label(text: String, size: int, color := Color.WHITE) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override(&"font_size", size)
+	l.add_theme_font_size_override(&"font_size", UISkin.fs(size))
 	l.add_theme_color_override(&"font_color", color)
 	l.add_theme_color_override(&"font_outline_color", Color(0.05, 0.03, 0.06))
-	l.add_theme_constant_override(&"outline_size", 6)
+	l.add_theme_constant_override(&"outline_size", maxi(3, UISkin.fs(size) / 4))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return l
 
@@ -101,13 +101,7 @@ func _build() -> void:
 	add_child(center)
 	_editor = PanelContainer.new()
 	_editor.custom_minimum_size = Vector2(980, 0)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.08, 0.06, 0.07, 0.97)
-	sb.border_color = Color(0.8, 0.62, 0.35)
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(10)
-	sb.set_content_margin_all(18)
-	_editor.add_theme_stylebox_override(&"panel", sb)
+	_editor.add_theme_stylebox_override(&"panel", UISkin.panel(20))
 	_editor.visible = false
 	center.add_child(_editor)
 	var v := VBoxContainer.new()
@@ -148,11 +142,7 @@ func _rebuild() -> void:
 		var cell := PanelContainer.new()
 		cell.custom_minimum_size = Vector2(52, 52)
 		cell.pivot_offset = Vector2(32, 32)
-		var st := StyleBoxFlat.new()
-		st.bg_color = Color(0.1, 0.08, 0.09, 0.9)
-		st.border_color = _cat_color(t.cat)
-		st.set_border_width_all(2)
-		st.set_corner_radius_all(8)
+		var st := UISkin.slot(_cat_color(t.cat), 5)
 		cell.add_theme_stylebox_override(&"panel", st)
 		var vv := VBoxContainer.new()
 		vv.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -209,8 +199,7 @@ func _rebuild() -> void:
 				hb.add_child(_label("★", 12, Color(1, 0.85, 0.3)))
 			vv.add_child(hb)
 			if is_native:
-				st.border_color = Color(1, 0.85, 0.3)
-				st.set_border_width_all(3)
+				st.modulate_color = Color(1, 0.85, 0.3)
 		_ribbon.add_child(cell)
 		_cells.append(cell)
 		if i < chain.steps.size() - 1:

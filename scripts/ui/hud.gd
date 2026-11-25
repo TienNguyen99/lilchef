@@ -44,7 +44,7 @@ func _ready() -> void:
 func _label(text: String, size: int, color := Color.WHITE) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override(&"font_size", size)
+	l.add_theme_font_size_override(&"font_size", UISkin.fs(size))
 	l.add_theme_color_override(&"font_color", color)
 	l.add_theme_color_override(&"font_outline_color", Color(0.05, 0.03, 0.06))
 	l.add_theme_constant_override(&"outline_size", 8)

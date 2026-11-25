@@ -7,7 +7,7 @@ extends CanvasLayer
 static var _inst: RichTip
 
 var _panel: PanelContainer
-var _style: StyleBoxFlat
+var _style: StyleBoxTexture
 var _icon: TextureRect
 var _title: RichTextLabel
 var _body: RichTextLabel
@@ -36,14 +36,7 @@ func _ready() -> void:
 	_panel = PanelContainer.new()
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.visible = false
-	_style = StyleBoxFlat.new()
-	_style.bg_color = Color(0.06, 0.045, 0.06, 0.96)
-	_style.set_border_width_all(2)
-	_style.border_width_top = 4
-	_style.set_corner_radius_all(6)
-	_style.set_content_margin_all(8)
-	_style.shadow_color = Color(0, 0, 0, 0.5)
-	_style.shadow_size = 8
+	_style = UISkin.tip()
 	_panel.add_theme_stylebox_override(&"panel", _style)
 	add_child(_panel)
 	var v := VBoxContainer.new()
@@ -64,7 +57,7 @@ func _ready() -> void:
 	_title.scroll_active = false
 	_title.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_title.add_theme_font_size_override(&"normal_font_size", 16)
+	_title.add_theme_font_size_override(&"normal_font_size", UISkin.fs(16))
 	_title.add_theme_color_override(&"font_outline_color", Color(0.03, 0.02, 0.03))
 	_title.add_theme_constant_override(&"outline_size", 6)
 	_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -76,16 +69,16 @@ func _ready() -> void:
 	_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_body.custom_minimum_size = Vector2(280, 0)
 	_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_body.add_theme_font_size_override(&"normal_font_size", 13)
-	_body.add_theme_font_size_override(&"bold_font_size", 13)
-	_body.add_theme_font_size_override(&"italics_font_size", 12)
+	_body.add_theme_font_size_override(&"normal_font_size", UISkin.fs(13))
+	_body.add_theme_font_size_override(&"bold_font_size", UISkin.fs(13))
+	_body.add_theme_font_size_override(&"italics_font_size", UISkin.fs(12))
 	v.add_child(_body)
 
 
 func show_tip(owner: Control, d: Dictionary) -> void:
 	_owner = owner
 	var col := Tips.rarity_color(int(d.get("rarity", 0)))
-	_style.border_color = col
+	_style.modulate_color = col.lerp(Color.WHITE, 0.15)
 	_title.text = "[color=#%s]%s[/color]" % [col.to_html(false), Icons.swap_emoji(d.get("title", ""), 18)]
 	var tex: Texture2D = d.get("icon", null)
 	_icon.texture = tex

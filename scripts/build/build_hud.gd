@@ -5,6 +5,8 @@ var _insp_bar: ProgressBar
 var _insp_label: Label
 var _tray_box: VBoxContainer
 var _wheel: Control
+const COURSE_COLOR := {"appetizer": Color(1.0, 0.6, 0.3), "main": Color(1.0, 0.4, 0.35),
+	"drink": Color(0.45, 0.75, 1.0), "dessert": Color(1.0, 0.6, 0.85)}
 const WHEEL_SIZE := 150.0
 const WHEEL_R := 54.0
 var _wpn_box: HBoxContainer
@@ -28,16 +30,9 @@ func _ready() -> void:
 	_insp_bar = ProgressBar.new()
 	_insp_bar.show_percentage = false
 	_insp_bar.custom_minimum_size = Vector2(360, 10)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color(1.0, 0.75, 0.3)
-	fill.set_corner_radius_all(6)
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.1, 0.07, 0.08, 0.85)
-	bg.border_color = Color(0.8, 0.6, 0.3)
-	bg.set_border_width_all(2)
-	bg.set_corner_radius_all(6)
-	_insp_bar.add_theme_stylebox_override(&"fill", fill)
-	_insp_bar.add_theme_stylebox_override(&"background", bg)
+	_insp_bar.custom_minimum_size.y = 18
+	_insp_bar.add_theme_stylebox_override(&"fill", UISkin.bar_fill(Color(1.0, 0.75, 0.3)))
+	_insp_bar.add_theme_stylebox_override(&"background", UISkin.bar_bg())
 	top.add_child(_insp_bar)
 
 	var panel := PanelContainer.new()
@@ -46,23 +41,15 @@ func _ready() -> void:
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	panel.offset_right = -16
 	panel.offset_bottom = -16
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.07, 0.05, 0.06, 0.8)
-	sb.border_color = Color(0.6, 0.45, 0.25)
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(8)
-	sb.set_content_margin_all(6)
-	panel.add_theme_stylebox_override(&"panel", sb)
+	panel.add_theme_stylebox_override(&"panel", UISkin.panel(12))
 	add_child(panel)
 	var v := VBoxContainer.new()
 	panel.add_child(v)
 	_wpn_box = HBoxContainer.new()
 	_wpn_box.add_theme_constant_override(&"separation", 8)
 	v.add_child(_wpn_box)
-	v.add_child(_label("MEAL TRAY", 11, Color(1, 0.85, 0.5)))
 	_tray_box = VBoxContainer.new()
 	v.add_child(_tray_box)
-	v.add_child(_label("FLAVOR WHEEL", 11, Color(1, 0.85, 0.5)))
 	_wheel = Control.new()
 	_wheel.custom_minimum_size = Vector2(WHEEL_SIZE, WHEEL_SIZE)
 	_wheel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -74,10 +61,10 @@ func _ready() -> void:
 func _label(text: String, size: int, color := Color.WHITE) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override(&"font_size", size)
+	l.add_theme_font_size_override(&"font_size", UISkin.fs(size))
 	l.add_theme_color_override(&"font_color", color)
 	l.add_theme_color_override(&"font_outline_color", Color(0.05, 0.03, 0.06))
-	l.add_theme_constant_override(&"outline_size", 6)
+	l.add_theme_constant_override(&"outline_size", maxi(3, UISkin.fs(size) / 4))
 	return l
 
 
@@ -102,14 +89,8 @@ func _refresh_weapons() -> void:
 		var w: String = _weapons[i]
 		var held := i == _held
 		var cell := PanelContainer.new()
-		var sb := StyleBoxFlat.new()
 		var rc: Color = Tips.rarity_color(Tips.weapon_rarity(w))
-		sb.bg_color = Color(0.12, 0.09, 0.1, 0.95) if held else Color(0.08, 0.06, 0.07, 0.8)
-		sb.border_color = rc if held else rc.darkened(0.45)
-		sb.set_border_width_all(3 if held else 2)
-		sb.set_corner_radius_all(6)
-		sb.set_content_margin_all(4)
-		cell.add_theme_stylebox_override(&"panel", sb)
+		cell.add_theme_stylebox_override(&"panel", UISkin.slot(rc if held else rc.darkened(0.45), 7))
 		var t := TextureRect.new()
 		t.texture = Icons.weapon(w)
 		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -135,28 +116,46 @@ func refresh(build: RunBuild) -> void:
 		c.queue_free()
 	for c in _wheel.get_children():
 		c.queue_free()
+	# khay món: mỗi món một ô (viền theo màu nhóm món), ô trống mờ = còn chỗ
 	for course in ["appetizer", "main", "drink", "dessert"]:
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override(&"separation", 6)
+		row.add_theme_constant_override(&"separation", 3)
+		var cc: Color = COURSE_COLOR[course]
 		var cap: int = DishDB.COURSE_SLOTS[course]
-		var head := "%s %d/%s" % [{"appetizer": "App", "main": "Main", "drink": "Drk", "dessert": "Dsrt"}[course],
-				build.course_count(course), "∞" if cap > 50 else str(cap)]
-		var hl := _label(head, 11, Color(0.7, 0.7, 0.75))
-		hl.custom_minimum_size.x = 52
-		row.add_child(hl)
+		var n := 0
 		for id in build.order:
 			var d := DishDB.get_dish(id)
 			if d.course != course:
 				continue
+			n += 1
 			var lv: int = build.tray[id].level
 			var tip: Dictionary = Tips.dish_tip(build, id)
-			var dl := HBoxContainer.new()
-			dl.add_theme_constant_override(&"separation", 0)
-			dl.add_child(Icons.rect(Icons.dish(id), 20))
-			dl.add_child(_label("★".repeat(lv + 1), 10, Tips.rarity_color(tip.rarity)))
+			var cell := PanelContainer.new()
+			cell.add_theme_stylebox_override(&"panel", UISkin.slot(Tips.rarity_color(tip.rarity), 5))
+			var ov := Control.new()
+			ov.custom_minimum_size = Vector2(26, 26)
+			ov.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var ic := Icons.rect(Icons.dish(id), 26)
+			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			ov.add_child(ic)
+			var st := _label("★".repeat(lv + 1), 10, Color(1, 0.85, 0.3))
+			st.position = Vector2(-2, 14)
+			ov.add_child(st)
+			cell.add_child(ov)
 			var did: String = id
-			RichTip.attach(dl, func(): return Tips.dish_tip(build, did))
-			row.add_child(dl)
+			RichTip.attach(cell, func(): return Tips.dish_tip(build, did))
+			row.add_child(cell)
+		for k in (maxi(cap - n, 0) if cap < 50 else (1 if n == 0 else 0)):
+			var empty := PanelContainer.new()
+			empty.add_theme_stylebox_override(&"panel", UISkin.slot(cc.darkened(0.55), 5))
+			var sp := Control.new()
+			sp.custom_minimum_size = Vector2(26, 26)
+			empty.add_child(sp)
+			empty.modulate.a = 0.6
+			var cn: String = course
+			RichTip.attach(empty, func(): return {"title": "Empty %s slot" % cn.capitalize(), "rarity": 0,
+					"body": "[color=#8a8070]Fill it from the Cloche when Inspiration is full[/color]"})
+			row.add_child(empty)
 		_tray_box.add_child(row)
 	_fill_wheel(build)
 

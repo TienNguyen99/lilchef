@@ -1637,7 +1637,7 @@ func _build_ui() -> void:
 	layer.layer = 20
 	add_child(layer)
 	_overlay = Label.new()
-	_overlay.add_theme_font_size_override(&"font_size", 12)
+	_overlay.add_theme_font_size_override(&"font_size", UISkin.fs(12))
 	_overlay.visible = "--debug-hud" in OS.get_cmdline_user_args()
 	_overlay.add_theme_color_override(&"font_color", Color(0.7, 1, 0.7))
 	_overlay.add_theme_color_override(&"font_outline_color", Color.BLACK)
@@ -1658,7 +1658,7 @@ func _build_ui() -> void:
 	panel.add_child(v)
 	var title := Label.new()
 	title.text = "HORDE CO-OP TEST"
-	title.add_theme_font_size_override(&"font_size", 28)
+	title.add_theme_font_size_override(&"font_size", UISkin.fs(28))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
 	for pair in [["Solo", solo], ["Host game", host]]:
@@ -2044,17 +2044,14 @@ func _build_weapon_hud() -> void:
 	_weapon_label.scroll_active = false
 	_weapon_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_weapon_label.custom_minimum_size.x = 420
-	_weapon_label.add_theme_font_size_override(&"normal_font_size", 15)
+	_weapon_label.add_theme_font_size_override(&"normal_font_size", UISkin.fs(15))
 	_weapon_label.add_theme_color_override(&"font_outline_color", Color(0.05, 0.03, 0.06))
 	_weapon_label.add_theme_constant_override(&"outline_size", 6)
 	v.add_child(_weapon_label)
 	_heat_bar = ProgressBar.new()
-	_heat_bar.custom_minimum_size = Vector2(180, 8)
+	_heat_bar.custom_minimum_size = Vector2(180, 15)
 	_heat_bar.show_percentage = false
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color(1.0, 0.45, 0.15)
-	fill.set_corner_radius_all(5)
-	_heat_bar.add_theme_stylebox_override(&"fill", fill)
+	_heat_bar.add_theme_stylebox_override(&"fill", UISkin.bar_fill(Color(1.0, 0.45, 0.15)))
 	v.add_child(_heat_bar)
 
 
@@ -2082,7 +2079,7 @@ func _update_weapon_hud() -> void:
 	if main == "cleaver":
 		_heat_bar.visible = lp.chop_hold > 0.05 or lp.chop_count > 0
 		_heat_bar.value = (lp.anim_speed - 1.0) * 100.0
-		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxFlat).bg_color = Color(1.0, 0.4, 0.35)
+		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxTexture).modulate_color = Color(1.0, 0.4, 0.35)
 	elif main == "spear":
 		var n := 0
 		for i in horde.high:
@@ -2090,33 +2087,33 @@ func _update_weapon_hud() -> void:
 				n += 1
 		_heat_bar.visible = n > 0
 		_heat_bar.value = n / 8.0 * 100.0
-		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxFlat).bg_color = Color(1.0, 0.7, 0.35)
+		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxTexture).modulate_color = Color(1.0, 0.7, 0.35)
 	elif main == "pan":
 		_heat_bar.visible = true
 		_heat_bar.value = lp.pan_heat
 		_heat_bar.tooltip_text = "Pan heat"
-		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxFlat).bg_color = Color(1.0, 0.45, 0.15) if lp.pan_heat < 100.0 else Color(1.0, 0.95, 0.4)
+		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxTexture).modulate_color = Color(1.0, 0.45, 0.15) if lp.pan_heat < 100.0 else Color(1.0, 0.95, 0.4)
 	elif main == "rolling_pin":
 		_heat_bar.visible = lp.tool_hold >= 0.0
 		_heat_bar.value = (lp.dough_r - 0.35) / 0.75 * 100.0
-		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxFlat).bg_color = Color(0.95, 0.85, 0.6)
+		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxTexture).modulate_color = Color(0.95, 0.85, 0.6)
 	elif main == "whisk":
 		_heat_bar.visible = lp.tool_hold >= 0.0
 		_heat_bar.value = lp.whisk_lv / 3.0 * 100.0
-		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxFlat).bg_color = Color(1.0, 0.8, 0.95)
+		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxTexture).modulate_color = Color(1.0, 0.8, 0.95)
 	elif main == "blowtorch":
 		_heat_bar.visible = lp.torch_heat > 0.5 or lp.torch_over > 0.0
 		_heat_bar.value = lp.torch_heat
 		var gold: bool = lp.torch_heat >= 55.0 and lp.torch_heat <= 90.0
-		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxFlat).bg_color = Color(0.5, 0.75, 1.0) if gold else Color(1.0, 0.45, 0.15)
+		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxTexture).modulate_color = Color(0.5, 0.75, 1.0) if gold else Color(1.0, 0.45, 0.15)
 	elif main == "pepper_mill":
 		_heat_bar.visible = lp.mill_rpm > 0.02
 		_heat_bar.value = lp.mill_rpm * 100.0
-		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxFlat).bg_color = Color(0.85, 0.35, 0.2)
+		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxTexture).modulate_color = Color(0.85, 0.35, 0.2)
 	elif main == "shaker":
 		_heat_bar.visible = lp.shake_t >= 0.0
 		_heat_bar.value = lp.shake_level() / 3.0 * 100.0
-		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxFlat).bg_color = Color(0.75, 0.45, 1.0)
+		(_heat_bar.get_theme_stylebox(&"fill") as StyleBoxTexture).modulate_color = Color(0.75, 0.45, 1.0)
 	else:
 		_heat_bar.visible = false
 

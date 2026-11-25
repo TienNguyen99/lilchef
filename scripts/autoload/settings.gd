@@ -178,7 +178,7 @@ func _update_menu_btn() -> void:
 func _small(text: String, size := 14, color := Color(0.85, 0.82, 0.78)) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override(&"font_size", size)
+	l.add_theme_font_size_override(&"font_size", UISkin.fs(size))
 	l.add_theme_color_override(&"font_color", color)
 	return l
 
@@ -186,7 +186,7 @@ func _small(text: String, size := 14, color := Color(0.85, 0.82, 0.78)) -> Label
 func _build_ui() -> void:
 	_menu_btn = Button.new()
 	_menu_btn.text = "Settings [Esc]"
-	_menu_btn.add_theme_font_size_override(&"font_size", 13)
+	_menu_btn.add_theme_font_size_override(&"font_size", UISkin.fs(13))
 	_menu_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_menu_btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_menu_btn.offset_right = -12
@@ -204,13 +204,7 @@ func _build_ui() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(center)
 	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.08, 0.06, 0.07, 0.97)
-	sb.border_color = Color(0.8, 0.62, 0.35)
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(8)
-	sb.set_content_margin_all(16)
-	panel.add_theme_stylebox_override(&"panel", sb)
+	panel.add_theme_stylebox_override(&"panel", UISkin.panel(20))
 	center.add_child(panel)
 	var v := VBoxContainer.new()
 	v.custom_minimum_size = Vector2(460, 0)

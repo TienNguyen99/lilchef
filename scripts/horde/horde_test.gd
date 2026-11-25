@@ -516,18 +516,18 @@ func _step_feel(info: Dictionary, lp: Node) -> void:
 		"chop":
 			# 3 nhát băm nhanh: 3 tiếng chặt nối nhau
 			for k in 3:
-				get_tree().create_timer(0.07 * k).timeout.connect(func(): Sfx.play(&"tech_chop", -2.0, 1.0 + 0.08 * k, 0.03))
+				get_tree().create_timer(0.07 * k).timeout.connect(func(): Sfx.play(&"tech_chop", -2.0, 1.0 + 0.08 * k, 0.03, 0.35))
 			GameState.hitstop(0.04)
 		"slice":
 			Sfx.play(&"tech_slice", 0.0, 0.9)
 			GameState.hitstop(0.05)
 			GameState.shake(0.15)
 		"skewer":
-			Sfx.play(&"tech_skewer", 0.0)
+			Sfx.play(&"tech_skewer", 0.0, 1.0, 0.06, 0.6)
 			lp.set(&"velocity", f * 9.0)  # lao người theo que xiên
 			GameState.hitstop(0.05)
 		"sear", "toss", "simmer":
-			Sfx.play(&"tech_pan", -2.0)
+			Sfx.play(&"tech_pan", -2.0, 1.0, 0.06, 0.8)
 			if info.tech != "toss":
 				Sfx.play(&"tech_sizzle", -4.0 if info.tech == "sear" else -8.0, 1.0, 0.05, 0.9)
 			GameState.hitstop(0.07)
@@ -538,9 +538,9 @@ func _step_feel(info: Dictionary, lp: Node) -> void:
 			GameState.hitstop(0.06)
 			GameState.shake(0.3)
 		"season":
-			Sfx.play(&"tech_season", 0.0)
+			Sfx.play(&"tech_season", 0.0, 1.0, 0.06, 0.6)
 		"plate":
-			Sfx.play(&"tech_plate", 2.0)
+			Sfx.play(&"tech_plate", 2.0, 1.0, 0.06, 0.8)
 			GameState.hitstop(0.12)
 			GameState.shake(0.55)
 

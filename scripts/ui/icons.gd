@@ -69,7 +69,17 @@ static func swap_emoji(text: String, size := 18) -> String:
 	for id in ChainCook.TECH:
 		text = text.replace(ChainCook.TECH[id].icon, bb(tech(id), size))
 	text = text.replace("👑", bb(ui("crown"), size))
-	return text
+	for d in DishDB.DISHES:
+		text = text.replace(d.icon, bb(dish(d.id), size))
+	return strip(text)
+
+
+static var _emoji_re: RegEx
+## Bỏ mọi emoji còn sót (font pixel không có emoji). Giữ ★ ✦ → · ● ○ vì font LilchefChunky có vẽ.
+static func strip(text: String) -> String:
+	if _emoji_re == null:
+		_emoji_re = RegEx.create_from_string("[\\x{1F000}-\\x{1FAFF}\\x{2600}-\\x{2604}\\x{2606}-\\x{2725}\\x{2727}-\\x{27BF}\\x{2B00}-\\x{2BFF}\\x{FE0F}\\x{200D}\\x{2300}-\\x{23FF}] ?")
+	return _emoji_re.sub(text, "", true)
 
 
 ## Chèn icon vào chữ của RichTextLabel (cần bật bbcode): "[img=24x24]res://...svg[/img]"

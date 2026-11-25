@@ -59,5 +59,5 @@ func _apply() -> void:
 	$Sparkles.visible = golden
 	$Sparkles.emitting = golden
 	var lab: Label3D = $Label
-	lab.text = ("✨ Golden " if golden else "") + display_name
+	lab.text = ("Golden" if golden else "") + display_name
 	lab.modulate = Color(1, 0.85, 0.35) if golden else Color(0.9, 1.0, 0.8)

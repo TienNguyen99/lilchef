@@ -343,7 +343,7 @@ func _host_fight(delta: float) -> void:
 			_boss_ui.rpc(true, 1.0)
 			for m in _mechanics():
 				m.begin(self, _boss, _boss_max)
-			_say.rpc("👑 THE MOLTEN BLAST CHERRY AWAKENS!", Color(1, 0.4, 0.3))
+			_say.rpc("THE MOLTEN BLAST CHERRY AWAKENS!", Color(1, 0.4, 0.3))
 		_wave_t = 14.0
 		_grace = 1.0
 		_fx_spawn.rpc(_spawn_points(ids))
@@ -566,7 +566,7 @@ func _impact_line(a: Vector2, b: Vector2) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _boss_enrage() -> void:
-	_show_banner("🔥 MOLTEN BLAST CHERRY IS ENRAGED!", Color(1.0, 0.4, 0.25))
+	_show_banner("MOLTEN BLAST CHERRY IS ENRAGED!", Color(1.0, 0.4, 0.25))
 	GameState.shake(0.8)
 	if _arena:
 		_arena.enrage()
@@ -641,18 +641,18 @@ func _on_cleared(idx: int, coins: int) -> void:
 	match t:
 		"camp":
 			GameState.heal(3)
-			_show_banner("🔥 Campfire: rested (+3 hearts)  ·  edit your Cooking Chain [Tab]", ROOM_INFO.camp.color)
+			_show_banner("Campfire: rested (+3 hearts)  ·  edit your Cooking Chain [Tab]", ROOM_INFO.camp.color)
 		"pantry":
 			hg.set(&"_insp", float(hg.get(&"_insp_need")))  # một món miễn phí
 			GameState.run_coins += 15
 			_update_coins()
-			_show_banner("🎁 Hidden Grove: a free dish + 15 coins", ROOM_INFO.pantry.color)
+			_show_banner("Hidden Grove: a free dish + 15 coins", ROOM_INFO.pantry.color)
 		"boss":
 			state = "done"
-			_show_banner("🏆 %s HUNTED!  +%d coins" % [region.region_name.to_upper(), coins], Color(1, 0.85, 0.3))
+			_show_banner("%s HUNTED!  +%d coins" % [region.region_name.to_upper(), coins], Color(1, 0.85, 0.3))
 			get_tree().create_timer(4.0).timeout.connect(func(): hg.call(&"end_run", true))
 		"start":
-			_show_banner("%s  ·  find the Boss Clearing 👑" % region.region_name, Color(0.9, 0.95, 1.0))
+			_show_banner("%s  ·  find the Boss Clearing" % region.region_name, Color(0.9, 0.95, 1.0))
 		_:
 			if coins > 0:
 				_show_banner("Room cleared!  +%d coins" % coins, Color(0.6, 1.0, 0.6))
@@ -836,7 +836,7 @@ func _build_ui() -> void:
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_banner.modulate.a = 0.0
 	_boss_name = _mk_label(20, Color(1, 0.5, 0.4))
-	_boss_name.text = "👑 Molten Blast Cherry"
+	_boss_name.text = "Molten Blast Cherry"
 	_boss_name.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_boss_name.offset_left = -300
 	_boss_name.offset_right = 300
@@ -1000,7 +1000,7 @@ func _spawn_trees(data: Array) -> void:
 		var any_gold := false
 		for d in data:
 			any_gold = any_gold or d[3]
-		_show_banner("✨ A GOLDEN ingredient tree!" if any_gold else "🌳 Ingredient tree spotted! Chop it!",
+		_show_banner("A GOLDEN ingredient tree!" if any_gold else "Ingredient tree spotted! Chop it!",
 				Color(1, 0.85, 0.3) if any_gold else Color(0.7, 1.0, 0.6))
 
 

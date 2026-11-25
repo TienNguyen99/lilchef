@@ -49,16 +49,16 @@ const ATTACK_STATES := [&"attack_1", &"attack_2", &"attack_3"]
 ## --- vũ khí (dụng cụ bếp): mang 2 cái, Q để đổi tay
 signal weapon_changed
 const WEAPON_INFO := {
-	"cleaver": {"name": "Cleaver", "icon": "🔪"},
-	"pan": {"name": "Iron Pan", "icon": "🍳"},
-	"shaker": {"name": "Cocktail Shaker", "icon": "🍸"},
-	"spear": {"name": "Grill Spear", "icon": "🍢"},
-	"ladle": {"name": "Hotpot Ladle", "icon": "🥄"},
-	"sushi": {"name": "Sushi Blade", "icon": "🍣"},
-	"rolling_pin": {"name": "Rolling Pin", "icon": "🥖"},
-	"whisk": {"name": "Whisk", "icon": "🥚"},
-	"blowtorch": {"name": "Blowtorch", "icon": "🔥"},
-	"pepper_mill": {"name": "Pepper Mill", "icon": "🌶"},
+	"cleaver": {"name": "Cleaver", "icon": ""},
+	"pan": {"name": "Iron Pan", "icon": ""},
+	"shaker": {"name": "Cocktail Shaker", "icon": ""},
+	"spear": {"name": "Grill Spear", "icon": ""},
+	"ladle": {"name": "Hotpot Ladle", "icon": ""},
+	"sushi": {"name": "Sushi Blade", "icon": ""},
+	"rolling_pin": {"name": "Rolling Pin", "icon": ""},
+	"whisk": {"name": "Whisk", "icon": ""},
+	"blowtorch": {"name": "Blowtorch", "icon": ""},
+	"pepper_mill": {"name": "Pepper Mill", "icon": ""},
 }
 ## 4 dụng cụ giữ-chuột: không chém theo hoạt ảnh, mỗi cái một kiểu giữ riêng
 const HOLD_TOOLS := ["rolling_pin", "whisk", "blowtorch", "pepper_mill"]

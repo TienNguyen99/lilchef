@@ -533,6 +533,7 @@ func reset_run() -> void:
 
 
 func say(text: String, color := Color.WHITE) -> void:
+	text = Icons.strip(text).strip_edges()
 	toast.emit(text, color)
 
 

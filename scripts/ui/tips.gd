@@ -216,7 +216,7 @@ static func chain_step_tip(i: int, step: Dictionary, perf: String, native: bool,
 		lines.append("[color=#ffd27a]✦ Affinity with %s: x1.5[/color]" % ChainCook.CAT_NAMES[t.cat] if g.aff
 				else "[color=#8a8070]No affinity (%s fits %s)[/color]" % [gf.name, ChainCook.CAT_NAMES[DishDB.AFFINITY[gd.flavor]]])
 		if g.seasoned:
-			lines.append("[color=#e6e680]🧂 Seasoned later: counts as 2 %s sources[/color]" % gf.name)
+			lines.append("[color=#e6e680] Seasoned later: counts as 2 %s sources[/color]" % gf.name)
 	lines.append("")
 	lines.append("[color=#8a8070]Tab: edit chain · each step must land within the gap timer[/color]")
 	return {"title": "%s %s" % [t.icon, t.name], "rarity": 1 if native else 0, "body": "\n".join(lines)}
@@ -265,7 +265,7 @@ static func dominant_tip(flavor: String) -> Dictionary:
 
 [color=#8a8070]Needs 3+ sources and more than double any other flavor[/color]" % [
 			hex(f.color), f.icon, f.name, colorize(d.good), d.bad]
-	return {"title": "👑 %s" % d.name, "rarity": 3, "body": body}
+	return {"title": "%s" % d.name, "rarity": 3, "body": body}
 
 
 ## Tooltip nguyên liệu trong túi: phẩm chất theo độ nguy hiểm khi sơ chế

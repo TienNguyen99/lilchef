@@ -779,7 +779,7 @@ func _serve_dish(origin: Vector2, info: Dictionary, portions: int) -> void:
 		for k in 10:
 			var dir := Vector2.from_angle(k * TAU / 10.0)
 			_fx.rpc(&"boom", origin + dir * 4.0, Vector2.ZERO)
-		var msg := ("✨ LOST RECIPE RECOVERED: %s ✨" if info.get("first_time", false) else "✨ %s ✨") % info.recipe_name
+		var msg := ("LOST RECIPE RECOVERED: %s" if info.get("first_time", false) else "%s") % info.recipe_name
 		_say_all.rpc(msg, Color(1, 0.85, 0.3))
 		return
 	match info.get("dish", "shockwave"):
@@ -1482,7 +1482,7 @@ func _update_build(delta: float) -> void:
 			_selfburn_t = 0.0
 			if GameState.hp > 1:
 				GameState.damage_player(1)
-				GameState.say("🌶 Too spicy! -1 heart", Color(1, 0.4, 0.2))
+				GameState.say("Too spicy! -1 heart", Color(1, 0.4, 0.2))
 	# đồ uống tự kích hoạt theo nhịp
 	if lp and not lp.get(&"dead"):
 		var p2 := Vector2(lp.global_position.x, lp.global_position.z)
@@ -1897,7 +1897,7 @@ func _react_pan(ids: PackedInt32Array) -> int:
 		if n >= 12:
 			break
 	if n > 0:
-		_say_all.rpc("🔥 FLAMBÉ BURST x%d!" % n, Color(1.0, 0.55, 0.2))
+		_say_all.rpc("FLAMBÉ BURST x%d!" % n, Color(1.0, 0.55, 0.2))
 	return n
 
 
@@ -1915,7 +1915,7 @@ func _react_cleaver(ids: PackedInt32Array) -> int:
 		if n >= 10:
 			break
 	if n > 0:
-		_say_all.rpc("🥗 TOSSED CEVICHE x%d!" % n, Color(0.7, 1.0, 0.4))
+		_say_all.rpc("TOSSED CEVICHE x%d!" % n, Color(0.7, 1.0, 0.4))
 	return n
 
 
@@ -2068,7 +2068,7 @@ func _update_weapon_hud() -> void:
 	var alt: String = {"pan": "Guard", "spear": "Throw skewer", "ladle": "Stir", "sushi": "Dash slice",
 			"rolling_pin": "Pin bowl", "whisk": "Whipped vortex", "blowtorch": "Flame sweep",
 			"pepper_mill": "Pepper cloud"}.get(main, "")
-	_weapon_label.text = "%s %s  ⇄ [lb]Q] %s%s" % [Icons.bb(Icons.weapon(main), 26), info[main].name,
+	_weapon_label.text = "%s %s  <> [lb]Q] %s%s" % [Icons.bb(Icons.weapon(main), 26), info[main].name,
 			Icons.bb(Icons.weapon(sub), 18), ("  [color=#aaaaaa][lb]Shift] " + alt + "[/color]") if alt != "" else ""]
 	var sty := GameState.active_style(main)
 	if not sty.is_empty():
@@ -2167,7 +2167,7 @@ func _fd_fallen_souffle(ids: PackedInt32Array) -> int:
 			horde.tender_t[j] = 1.0
 		_fx.rpc(&"smash", p, Vector2.ZERO)
 	if sel.size() > 0:
-		_say_all.rpc("🍮 FALLEN SOUFFLÉ x%d!" % sel.size(), Color(1.0, 0.92, 0.7))
+		_say_all.rpc("FALLEN SOUFFLÉ x%d!" % sel.size(), Color(1.0, 0.92, 0.7))
 	return sel.size()
 
 
@@ -2183,7 +2183,7 @@ func _fd_pressed_kebab(ids: PackedInt32Array) -> int:
 				_fx.rpc(&"dough", horde.pos[i], Vector2(0.9, 0))
 				n += 1
 	if n > 0:
-		_say_all.rpc("🥙 PRESSED KEBAB x%d!" % n, Color(1.0, 0.8, 0.5))
+		_say_all.rpc("PRESSED KEBAB x%d!" % n, Color(1.0, 0.8, 0.5))
 	return n
 
 
@@ -2201,7 +2201,7 @@ func _fd_pepper_cyclone(ids: PackedInt32Array, origin: Vector2) -> int:
 	for j in horde.last_hits.duplicate():
 		horde.add_pepper(j, 2)
 	_fx.rpc(&"cyclone", origin, Vector2(3.2, 0))
-	_say_all.rpc("🌪 PEPPER CYCLONE x%d!" % sel.size(), Color(0.9, 0.75, 0.55))
+	_say_all.rpc("PEPPER CYCLONE x%d!" % sel.size(), Color(0.9, 0.75, 0.55))
 	return sel.size()
 
 
@@ -2217,7 +2217,7 @@ func _fd_bisque_foam(ids: PackedInt32Array, origin: Vector2) -> int:
 		horde.whip_t[j] = 3.0
 	_add_puddle(origin, 2.0, 1)
 	_fx.rpc(&"foam", origin, Vector2(3.0, 0))
-	_say_all.rpc("🫧 BISQUE FOAM x%d!" % sel.size(), Color(1.0, 0.85, 0.75))
+	_say_all.rpc("BISQUE FOAM x%d!" % sel.size(), Color(1.0, 0.85, 0.75))
 	return sel.size()
 
 
@@ -2234,7 +2234,7 @@ func _fd_firecracker_crepe(ids: PackedInt32Array) -> int:
 				horde.apply_hit(p, Vector2.ZERO, 1.4, 18.0, 3.0, 8.0)
 				_fx.rpc(&"boom", p, Vector2.ZERO))
 	if sel.size() > 0:
-		_say_all.rpc("🧨 FIRECRACKER CRÊPE x%d!" % sel.size(), Color(1.0, 0.5, 0.3))
+		_say_all.rpc("FIRECRACKER CRÊPE x%d!" % sel.size(), Color(1.0, 0.5, 0.3))
 	return sel.size()
 
 
@@ -2249,7 +2249,7 @@ func _fd_blue_brulee(ids: PackedInt32Array) -> int:
 			horde.car_t[j] = 6.0
 		_fx.rpc(&"bluefire", p, Vector2.ZERO)
 	if sel.size() > 0:
-		_say_all.rpc("🔵 BLUE FLAME BRÛLÉE x%d!" % sel.size(), Color(0.55, 0.75, 1.0))
+		_say_all.rpc("BLUE FLAME BRÛLÉE x%d!" % sel.size(), Color(0.55, 0.75, 1.0))
 	return sel.size()
 
 
@@ -2264,7 +2264,7 @@ func _fd_peppered_brittle(ids: PackedInt32Array) -> int:
 			horde.add_pepper(j, 2)
 		_fx.rpc(&"shatter", p, Vector2.ZERO)
 	if sel.size() > 0:
-		_say_all.rpc("🍬 PEPPERED BRITTLE x%d!" % sel.size(), Color(1.0, 0.75, 0.35))
+		_say_all.rpc("PEPPERED BRITTLE x%d!" % sel.size(), Color(1.0, 0.75, 0.35))
 	return sel.size()
 
 
@@ -2288,7 +2288,7 @@ func _fd_seeking_pepper(ids: PackedInt32Array, origin: Vector2) -> int:
 			_fx.rpc(&"pepper_hit", origin, horde.pos[i])
 			n += 1
 	if n > 0:
-		_say_all.rpc("🎯 SEEKING PEPPER x%d!" % n, Color(0.9, 1.0, 0.6))
+		_say_all.rpc("SEEKING PEPPER x%d!" % n, Color(0.9, 1.0, 0.6))
 	return n
 
 
@@ -2302,7 +2302,7 @@ func _fd_pancake_flip(ids: PackedInt32Array) -> int:
 		horde.tender_t[i] = 1.5
 	if sel.size() > 0:
 		_fx.rpc(&"toss", horde.pos[sel[0]], Vector2.ZERO)
-		_say_all.rpc("🥞 PANCAKE FLIP x%d!" % sel.size(), Color(1.0, 0.85, 0.5))
+		_say_all.rpc("PANCAKE FLIP x%d!" % sel.size(), Color(1.0, 0.85, 0.5))
 	return sel.size()
 
 
@@ -2317,7 +2317,7 @@ func _fd_cotton_candy(ids: PackedInt32Array, peer: int) -> int:
 		horde.hit_one(i, 20.0)
 		arr.append(i)
 	_skewer_add(peer, arr, 12)
-	_say_all.rpc("🍭 COTTON CANDY SKEWER x%d!" % sel.size(), Color(1.0, 0.7, 0.9))
+	_say_all.rpc("COTTON CANDY SKEWER x%d!" % sel.size(), Color(1.0, 0.7, 0.9))
 	return sel.size()
 
 
@@ -2329,7 +2329,7 @@ func _fd_sneeze_slice(ids: PackedInt32Array) -> int:
 		horde.pep_n[i] = 0
 	if sel.size() > 0:
 		_fx.rpc(&"fresh", horde.pos[sel[0]], Vector2.ZERO)
-		_say_all.rpc("🤧 SNEEZE SLICE x%d!" % sel.size(), Color(0.8, 1.0, 1.0))
+		_say_all.rpc("SNEEZE SLICE x%d!" % sel.size(), Color(0.8, 1.0, 1.0))
 	return sel.size()
 
 
@@ -2342,7 +2342,7 @@ func _fd_brulee_crack(ids: PackedInt32Array) -> int:
 		horde.apply_hit(p, Vector2.ZERO, 2.2, 40.0, 5.0, 0.0, 0.5)
 		_fx.rpc(&"shatter", p, Vector2.ZERO)
 	if sel.size() > 0:
-		_say_all.rpc("🍮 BRÛLÉE CRACK x%d!" % sel.size(), Color(1.0, 0.7, 0.3))
+		_say_all.rpc("BRÛLÉE CRACK x%d!" % sel.size(), Color(1.0, 0.7, 0.3))
 	return sel.size()
 
 
@@ -2381,7 +2381,7 @@ func _fd_tenderize_smash(ids: PackedInt32Array) -> int:
 		horde.apply_hit(p, Vector2.ZERO, 2.5, 60.0, 6.0)
 		_fx.rpc(&"smash", p, Vector2.ZERO)
 	if pts.size() > 0:
-		_say_all.rpc("💥 TENDERIZE SMASH x%d!" % pts.size(), Color(1.0, 0.95, 0.6))
+		_say_all.rpc("TENDERIZE SMASH x%d!" % pts.size(), Color(1.0, 0.95, 0.6))
 	return pts.size()
 
 
@@ -2396,7 +2396,7 @@ func _fd_kebab_chop(ids: PackedInt32Array) -> int:
 			_fx.rpc(&"acid", horde.pos[i], Vector2.ZERO)
 			n += 1
 	if n > 0:
-		_say_all.rpc("🍢 KEBAB CHOP x%d!" % n, Color(1.0, 0.75, 0.4))
+		_say_all.rpc("KEBAB CHOP x%d!" % n, Color(1.0, 0.75, 0.4))
 	return n
 
 
@@ -2416,7 +2416,7 @@ func _fd_rolled_kebab(ids: PackedInt32Array, facing: Vector2) -> int:
 			horde.apply_line(p, d, 5.0, 0.35, 12.0)
 			_fx.rpc(&"blade", p, p + d * 5.0)
 	if n > 0:
-		_say_all.rpc("🥙 ROLLED KEBAB x%d!" % n, Color(1.0, 0.6, 0.5))
+		_say_all.rpc("ROLLED KEBAB x%d!" % n, Color(1.0, 0.6, 0.5))
 	return n
 
 
@@ -2442,7 +2442,7 @@ func _fd_hotpot_skewer(ids: PackedInt32Array, origin: Vector2, peer: int) -> int
 	if pull.is_empty():
 		return 0
 	_skewer_add(peer, pull, 12)
-	_say_all.rpc("🍲 HOTPOT SKEWER x%d!" % pull.size(), Color(1.0, 0.8, 0.4))
+	_say_all.rpc("HOTPOT SKEWER x%d!" % pull.size(), Color(1.0, 0.8, 0.4))
 	return pull.size()
 
 
@@ -2461,7 +2461,7 @@ func _fd_shabu(ids: PackedInt32Array) -> int:
 		if _shabu_cd <= 0.0:
 			_shabu_cd = 2.0
 			_heal_all.rpc(1)
-		_say_all.rpc("🍲 SHABU-SHABU x%d!" % n, Color(1.0, 0.85, 0.55))
+		_say_all.rpc("SHABU-SHABU x%d!" % n, Color(1.0, 0.85, 0.55))
 	return n
 
 
@@ -2479,7 +2479,7 @@ func _fd_braise(ids: PackedInt32Array) -> int:
 			_fx.rpc(&"braise", p, Vector2.ZERO)
 			n += 1
 	if n > 0:
-		_say_all.rpc("🥘 SLOW BRAISE x%d!" % n, Color(0.95, 0.7, 0.45))
+		_say_all.rpc("SLOW BRAISE x%d!" % n, Color(0.95, 0.7, 0.45))
 	return n
 
 
@@ -2500,7 +2500,7 @@ func _fd_fillet(ids: PackedInt32Array) -> int:
 				_fx.rpc(&"blade", p - Vector2(0.6, 0), p + Vector2(0.6, 0))
 			n += 1
 	if n > 0:
-		_say_all.rpc("🐟 FILLET x%d!%s" % [n, ("  %d FRESH" % fresh) if fresh > 0 else ""], Color(0.6, 1.0, 1.0))
+		_say_all.rpc("FILLET x%d!%s" % [n, ("  %d FRESH" % fresh) if fresh > 0 else ""], Color(0.6, 1.0, 1.0))
 	return n
 
 
@@ -2519,7 +2519,7 @@ func _fd_skewer_sashimi(ids: PackedInt32Array) -> int:
 			prev = p
 			n += 1
 	if n > 0:
-		_say_all.rpc("🍣 SKEWER SASHIMI x%d!" % n, Color(0.7, 1.0, 1.0))
+		_say_all.rpc("SKEWER SASHIMI x%d!" % n, Color(0.7, 1.0, 1.0))
 	return n
 
 
@@ -2539,7 +2539,7 @@ func _fd_boiling(ids: PackedInt32Array, origin: Vector2) -> int:
 			horde.apply_hit(pd.pos, Vector2.ZERO, pd.r * 2.0, 20.0, 1.0, 12.0)
 			_fx.rpc(&"boil", pd.pos, Vector2(pd.r * 2.0, 0))
 			_puddle_fx.rpc(pd.id, pd.pos, pd.r, 3)
-	_say_all.rpc("♨️ BOILING COCKTAIL x%d!" % n, Color(1.0, 0.75, 0.4))
+	_say_all.rpc("BOILING COCKTAIL x%d!" % n, Color(1.0, 0.75, 0.4))
 	return n
 
 
@@ -2563,7 +2563,7 @@ func _fd_homing(ids: PackedInt32Array, origin: Vector2) -> int:
 		var p: Vector2 = horde.pos[i]
 		horde.apply_hit(p, Vector2.ZERO, 1.3, 24.0, 1.5, 0.0, 0.0, HordeManager.STATUS_MARINATE)
 		_fx.rpc(&"homing", origin, p)
-	_say_all.rpc("🎯 HOMING COCKTAIL x%d!" % targets.size(), Color(0.9, 0.7, 1.0))
+	_say_all.rpc("HOMING COCKTAIL x%d!" % targets.size(), Color(0.9, 0.7, 1.0))
 	return targets.size()
 
 
@@ -2642,7 +2642,7 @@ func _spear_throw(peer: int, o: Vector2, f: Vector2, m: float) -> void:
 		horde.apply_hit(end, Vector2.ZERO, 2.2, (10.0 + 6.0 * n) * m, 6.0)
 		_fx.rpc(&"lance", end, Vector2.ZERO)
 		if n >= 4:
-			_say_all.rpc("🍢 KEBAB LANCE x%d!" % n, Color(1.0, 0.7, 0.35))
+			_say_all.rpc("KEBAB LANCE x%d!" % n, Color(1.0, 0.7, 0.35))
 	_fx.rpc(&"skewer", o, f)
 
 
@@ -2737,7 +2737,7 @@ func end_run(victory: bool) -> void:
 	var rooms_done := floor_run.rooms_cleared if floor_run else 0
 	GameState.run_coins += horde.kills / 10
 	var gain := GameState.end_run(rooms_done)
-	GameState.say(("🏆 Expedition complete! +%d coins" if victory else "Back to the village... +%d coins") % gain,
+	GameState.say(("Expedition complete! +%d coins" if victory else "Back to the village... +%d coins") % gain,
 			Color(1, 0.85, 0.3))
 	if multiplayer.multiplayer_peer:
 		multiplayer.multiplayer_peer.close()

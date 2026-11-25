@@ -110,7 +110,7 @@ func _refresh_styles() -> void:
 [font_size=13]%s[/font_size]" % [
 			f.color.to_html(false), _gear_name(i), f.color.lerp(Color.WHITE, 0.4).to_html(false),
 			"%s · %s" % [s.name, f.name],
-			"  [color=#ffffff]✓ active[/color]" if cur == i else "",
+			"  [color=#ffffff]+ active[/color]" if cur == i else "",
 			Tips.colorize(s.desc) + ("  [color=#ffd27a]★ %s[/color]" % s.sig_desc if s.has("sig_desc") else "")]
 
 

@@ -122,7 +122,7 @@ func _build() -> void:
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override(&"separation", 12)
 	_panel.add_child(outer)
-	var title := _label("📖  THE LOST COOKBOOK", 28, Color(1, 0.85, 0.5))
+	var title := _label("THE LOST COOKBOOK", 28, Color(1, 0.85, 0.5))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	outer.add_child(title)
 
@@ -176,7 +176,7 @@ func _build() -> void:
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_detail.add_child(spacer)
 	_cook_btn = Button.new()
-	_cook_btn.text = "🔥  COOK"
+	_cook_btn.text = "COOK"
 	_cook_btn.custom_minimum_size = Vector2(0, 52)
 	_cook_btn.add_theme_font_size_override(&"font_size", 22)
 	_cook_btn.pressed.connect(_start_cooking)
@@ -215,7 +215,7 @@ func _rebuild_list() -> void:
 	for r in GameState.recipes:
 		var b := Button.new()
 		var known := GameState.discovered.has(r.id)
-		b.text = ("✔ " + r.display_name) if known else ("??? — " + r.region)
+		b.text = ("+ " + r.display_name) if known else ("??? — " + r.region)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size = Vector2(0, 44)
 		b.add_theme_font_size_override(&"font_size", 17)
@@ -226,7 +226,7 @@ func _rebuild_list() -> void:
 	_list.add_child(_label("— Uncharted lands —", 14, Color(0.55, 0.5, 0.5)))
 	for m in GameState.LOCKED_MENUS:
 		var b := Button.new()
-		b.text = "🔒 ??? — " + m[1]
+		b.text = "??? —" + m[1]
 		b.disabled = true
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size = Vector2(0, 40)
@@ -256,7 +256,7 @@ func _show_recipe(r: RecipeData) -> void:
 		t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		h.add_child(t)
-		var danger := "☠".repeat(data.danger_level)
+		var danger := "".repeat(data.danger_level)
 		var l := _label("%s  %d/%d   %s" % [data.display_name, have, need, danger], 18,
 				Color(0.6, 1, 0.6) if have >= need else Color(1, 0.5, 0.5))
 		l.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -269,7 +269,7 @@ func _show_recipe(r: RecipeData) -> void:
 		_cook_btn.text = "Stand next to a cooking pot to cook"
 	else:
 		_cook_btn.disabled = not GameState.can_cook(r)
-		_cook_btn.text = "🔥  COOK" if not _cook_btn.disabled else "Not enough ingredients"
+		_cook_btn.text = "COOK" if not _cook_btn.disabled else "Not enough ingredients"
 
 
 # ------------------------------------------------------------------ nấu & sơ chế
@@ -355,7 +355,7 @@ func _finish() -> void:
 	GameState.add_buff(r.buff_id, r.buff_duration)
 	mode = Mode.RESULT
 	_flash_color(Color(1, 0.9, 0.5, 0.5))
-	_prep_title.text = ("✨ LOST RECIPE RECOVERED! ✨\n" if first else "") + r.display_name
+	_prep_title.text = ("LOST RECIPE RECOVERED! \n" if first else "") + r.display_name
 	_prep_hint.text = r.description + "\n\n" + r.buff_text
 	_prep_status.text = "[E / Enter] continue"
 	GameState.say("Cooked: %s" % r.display_name, Color(1, 0.9, 0.5))

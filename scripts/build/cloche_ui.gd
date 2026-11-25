@@ -85,7 +85,7 @@ func _reroll() -> void:
 # ------------------------------------------------------------------ dựng giao diện
 func _label(text: String, size: int, color := Color.WHITE) -> Label:
 	var l := Label.new()
-	l.text = text
+	l.text = Icons.strip(text)
 	l.add_theme_font_size_override(&"font_size", UISkin.fs(size))
 	l.add_theme_color_override(&"font_color", color)
 	l.add_theme_color_override(&"font_outline_color", Color(0.05, 0.03, 0.06))
@@ -113,7 +113,7 @@ func _build() -> void:
 	v.custom_minimum_size = Vector2(820, 0)
 	v.add_theme_constant_override(&"separation", 14)
 	center.add_child(v)
-	_title = _label("✨ INSPIRATION! Choose a dish ✨", 30, Color(1, 0.88, 0.55))
+	_title = _label("INSPIRATION! Choose a dish", 30, Color(1, 0.88, 0.55))
 	_title.autowrap_mode = TextServer.AUTOWRAP_OFF
 	v.add_child(_title)
 	_row = HBoxContainer.new()
@@ -141,7 +141,7 @@ func _show_offer() -> void:
 		_row.remove_child(c)  # gỡ ngay để thẻ cũ không chồng lên thẻ mới
 		c.queue_free()
 	_cards.clear()
-	_reroll_btn.text = "🔄 Order again [R] (%d)" % build.rerolls
+	_reroll_btn.text = "Order again [R] (%d)" % build.rerolls
 	_reroll_btn.disabled = build.rerolls <= 0
 	for i in _offer.size():
 		var card := _make_card(i, _offer[i])
@@ -157,14 +157,7 @@ func _make_card(i: int, o: Dictionary) -> Control:
 	card.custom_minimum_size = Vector2(250, 330)
 	card.pivot_offset = Vector2(125, 165)
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.08, 0.06, 0.08, 0.96)
-	sb.border_color = plate.color
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(12)
-	sb.set_content_margin_all(14)
-	sb.shadow_color = Color(plate.color, 0.0)
-	sb.shadow_size = 18
+	var sb := UISkin.tip(plate.color)
 	card.add_theme_stylebox_override(&"panel", sb)
 	card.gui_input.connect(func(ev):
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
@@ -213,7 +206,7 @@ func _make_card(i: int, o: Dictionary) -> Control:
 	tw.parallel().tween_property(cloche, "modulate:a", 0.0, 0.28)
 	tw.parallel().tween_property(info, "modulate:a", 1.0, 0.3)
 	if o.plate >= 2:
-		tw.parallel().tween_method(func(a: float): sb.shadow_color = Color(plate.color, a), 0.0, 0.8, 0.3)
+		tw.parallel().tween_method(func(a: float): sb.modulate_color = plate.color.lerp(Color(1.8, 1.8, 1.8), a * 0.5), 0.0, 0.8, 0.3)
 		tw.tween_property(card, "scale", Vector2.ONE * 1.08, 0.1)
 		tw.tween_property(card, "scale", Vector2.ONE, 0.15)
 		tw.tween_callback(func(): GameState.shake(0.25 if o.plate == 2 else 0.5))

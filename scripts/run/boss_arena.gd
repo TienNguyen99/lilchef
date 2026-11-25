@@ -4,7 +4,7 @@ extends Node3D
 ## Kéo thả sạp (BurntStall) trong boss_arena.tscn để đổi bố cục. Màu trời / sương / cỏ khi vào sân boss
 ## chỉnh ở nhóm "Mood" trong Inspector, FloorRun áp lên khi vào phòng boss và trả lại khi rời đi.
 
-@export_multiline var banner := "👑 MOLTEN BLAST CHERRY\nswallowed the page: Firework Festival"
+@export_multiline var banner := "MOLTEN BLAST CHERRY\nswallowed the page: Firework Festival"
 @export var banner_color := Color(1.0, 0.45, 0.3)
 @export var banner_delay := 1.8
 ## Mặt sàn sân boss (đá phiến cháy sém). Để trống = giữ sàn cỏ của vùng.

@@ -17,6 +17,12 @@ var _editor: PanelContainer
 var _slots_box: VBoxContainer
 var _recipes_box: VBoxContainer
 var _cells: Array[PanelContainer] = []
+## Hiệu ứng combo: nảy (pop), nháy sáng (flash > 0 trắng, < 0 đỏ khi đứt chuỗi), bộ đếm bước
+var _pop: Array[float] = []
+var _flash: Array[float] = []
+var _combo: Label
+var _combo_pop := 0.0
+var _t := 0.0
 
 
 func _ready() -> void:
@@ -43,17 +49,56 @@ func toggle_editor() -> void:
 	editor_toggled.emit(_editor.visible)
 
 
-func _process(_delta: float) -> void:
-	if chain:
-		_gap_bar.value = chain.gap_ratio() * 100.0
-		for i in _cells.size():
-			var done := i < chain.index
-			_cells[i].modulate = Color(1, 1, 1, 1) if done or chain.index == 0 else Color(0.6, 0.6, 0.65, 0.85)
-			_cells[i].scale = Vector2.ONE * (1.12 if i == chain.index and chain.index > 0 else 1.0)
+func _process(delta: float) -> void:
+	if chain == null:
+		return
+	_t += delta
+	var g := chain.gap_ratio()
+	_gap_bar.value = g * 100.0
+	# thanh thời gian nối chuỗi: xanh -> vàng -> đỏ, gần hết thì rung nhẹ
+	var gc := Color(1.0, 0.3, 0.25).lerp(Color(1.0, 0.85, 0.3), clampf(g * 2.0, 0.0, 1.0)) if g < 0.5 \
+			else Color(1.0, 0.85, 0.3).lerp(Color(0.45, 1.0, 0.45), (g - 0.5) * 2.0)
+	(_gap_bar.get_theme_stylebox(&"fill") as StyleBoxTexture).modulate_color = gc
+	_gap_bar.visible = chain.index > 0
+	for i in _cells.size():
+		var c := _cells[i]
+		c.pivot_offset = c.size / 2.0
+		_pop[i] = maxf(_pop[i] - delta * 4.0, 0.0)
+		_flash[i] = move_toward(_flash[i], 0.0, delta * 3.0)
+		var done := i < chain.index
+		var nxt := i == chain.index
+		var sc := 1.0 + _pop[i] * 0.45
+		var m := Color(1, 1, 1, 1)
+		if chain.index > 0:
+			if done:
+				m = Color(1.15, 1.12, 1.0)
+			elif nxt:
+				sc += 0.07 * (0.5 + 0.5 * sin(_t * 12.0))
+				m = Color(1, 1, 1, 1)
+			else:
+				m = Color(0.5, 0.5, 0.55, 0.8)
+		else:
+			m = Color(0.85, 0.85, 0.9, 0.9)
+		if _flash[i] > 0.0:
+			m = m.lerp(Color(2.2, 2.0, 1.4, 1.0), _flash[i])
+		elif _flash[i] < 0.0:
+			m = m.lerp(Color(1.6, 0.25, 0.2, 1.0), -_flash[i])
+		c.modulate = m
+		c.scale = Vector2.ONE * sc
+	# bộ đếm combo
+	_combo_pop = maxf(_combo_pop - delta * 3.5, 0.0)
+	_combo.pivot_offset = _combo.size / 2.0
+	_combo.scale = Vector2.ONE * (1.0 + _combo_pop * 0.6)
+	if chain.index > 0:
+		_combo.text = "COMBO %d/%d" % [chain.index, chain.steps.size()]
+		_combo.add_theme_color_override(&"font_color", Color(1, 1, 1).lerp(Color(1, 0.8, 0.25), float(chain.index) / chain.steps.size()))
+		_combo.modulate.a = 1.0
+	elif _combo_pop <= 0.0:
+		_combo.modulate.a = move_toward(_combo.modulate.a, 0.0, delta * 2.0)
 
 
 func show_portions(n: int) -> void:
-	_portion.text = "🍽 %d portions" % n
+	_portion.text = "%d portions" % n
 	_portion.modulate.a = 1.0
 	var tw := _portion.create_tween()
 	tw.tween_interval(1.2)
@@ -63,7 +108,7 @@ func show_portions(n: int) -> void:
 # ------------------------------------------------------------------ dựng giao diện
 func _label(text: String, size: int, color := Color.WHITE) -> Label:
 	var l := Label.new()
-	l.text = text
+	l.text = Icons.strip(text)
 	l.add_theme_font_size_override(&"font_size", UISkin.fs(size))
 	l.add_theme_color_override(&"font_color", color)
 	l.add_theme_color_override(&"font_outline_color", Color(0.05, 0.03, 0.06))
@@ -84,13 +129,17 @@ func _build() -> void:
 	bottom.add_child(_note)
 	_portion = _label("", 15, Color(1, 0.8, 0.6))
 	bottom.add_child(_portion)
+	_combo = _label("", 30, Color(1, 0.9, 0.5))
+	_combo.modulate.a = 0.0
+	bottom.add_child(_combo)
 	_ribbon = HBoxContainer.new()
 	_ribbon.alignment = BoxContainer.ALIGNMENT_CENTER
 	_ribbon.add_theme_constant_override(&"separation", 6)
 	bottom.add_child(_ribbon)
 	_gap_bar = ProgressBar.new()
 	_gap_bar.show_percentage = false
-	_gap_bar.custom_minimum_size = Vector2(300, 4)
+	_gap_bar.custom_minimum_size = Vector2(300, 15)
+	_gap_bar.add_theme_stylebox_override(&"fill", UISkin.bar_fill(Color(0.45, 1.0, 0.45)))
 	_gap_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	bottom.add_child(_gap_bar)
 
@@ -136,6 +185,8 @@ func _rebuild() -> void:
 	for c in _ribbon.get_children():
 		c.queue_free()
 	_cells.clear()
+	_pop.clear()
+	_flash.clear()
 	for i in chain.steps.size():
 		var s: Dictionary = chain.steps[i]
 		var t: Dictionary = ChainCook.TECH[s.tech]
@@ -202,6 +253,8 @@ func _rebuild() -> void:
 				st.modulate_color = Color(1, 0.85, 0.3)
 		_ribbon.add_child(cell)
 		_cells.append(cell)
+		_pop.append(0.0)
+		_flash.append(0.0)
 		if i < chain.steps.size() - 1:
 			_ribbon.add_child(_label("›", 22, Color(0.6, 0.55, 0.5)))
 	if _editor.visible:
@@ -287,9 +340,9 @@ func _rebuild_editor() -> void:
 			for st in r.steps:
 				var p: PackedStringArray = st.split(":")
 				parts.append(ChainCook.TECH[p[0]].name + ("(" + DishDB.FLAVORS[p[1]].name + ")" if p[1] != "" else ""))
-			txt = "✔ %s: %s" % [r.name, " → ".join(PackedStringArray(parts))]
+			txt = "+ %s: %s" % [r.name, " → ".join(PackedStringArray(parts))]
 		else:
-			txt = "❔ \"%s\"" % r.riddle
+			txt = "? \"%s\"" % r.riddle
 		var l := _label(txt, 14, Color(0.6, 1, 0.6) if known else Color(0.85, 0.8, 0.7))
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(700, 0)
@@ -306,19 +359,43 @@ static func _cat_color(cat: String) -> Color:
 
 
 func _on_step(info: Dictionary) -> void:
+	var i: int = info.index
+	if i < _cells.size():
+		_pop[i] = 1.0
+		_flash[i] = 1.0 if info.mult >= 1.0 else -0.8
+	_combo_pop = 1.0
+	if info.complete:
+		# chuỗi xong: làn sóng sáng vàng chạy qua các ô + chữ SERVED to
+		_combo.text = "SERVED!"
+		_combo.add_theme_color_override(&"font_color", Color(1, 0.82, 0.25))
+		_combo.modulate.a = 1.0
+		_combo_pop = 1.6
+		for k in _cells.size():
+			var kk := k
+			get_tree().create_timer(0.06 * k).timeout.connect(func():
+				if kk < _cells.size():
+					_pop[kk] = 1.0
+					_flash[kk] = 1.0)
+		GameState.shake(0.25)
 	var txt: String = info.note
 	if info.complete:
 		var dish_name: String = ChainCook.DISH_NAMES.get(info.get("dish", ""), "Dish")
 		if info.has("recipe"):
-			txt = "✨ %s! ✨" % info.recipe_name
+			txt = "%s!" % info.recipe_name
 		else:
-			txt = "🍽 %s served!" % dish_name
+			txt = "%s served!" % dish_name
 	if txt != "":
 		_flash_note(txt, Color(1, 0.4, 0.35) if info.mult < 1.0 else Color(1, 0.9, 0.5))
 
 
 func _on_broken() -> void:
-	_flash_note("Chain broken", Color(0.7, 0.7, 0.7))
+	_flash_note("Chain broken", Color(1, 0.45, 0.4))
+	for k in _cells.size():
+		_flash[k] = -1.0
+	_combo.text = "BROKEN"
+	_combo.add_theme_color_override(&"font_color", Color(1, 0.4, 0.35))
+	_combo.modulate.a = 1.0
+	_combo_pop = 0.6
 
 
 func _flash_note(txt: String, col: Color) -> void:

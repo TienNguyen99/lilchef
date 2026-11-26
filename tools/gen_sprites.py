@@ -6,8 +6,6 @@ Kết quả ghi vào assets/sprites/.
 """
 import math
 import os
-import sys
-sys.path.insert(0, os.path.dirname(__file__))
 from PIL import Image
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "sprites")
@@ -381,156 +379,8 @@ def build_misc():
     outline(p).save(os.path.join(OUT, "cooking_pot.png"))
 
 
-# ------------------------------------------------------------- FIRE CHILI
-# Vẽ theo .claude/skills/pixel-art (ramp lệch sắc, sáng trên-trái, cel shading, viền chọn lọc).
-import pixel as P
-
-CHI_R = P.ramp((214, 40, 34))          # thân ớt
-HOT_R = P.ramp((255, 140, 40))         # thân khi tích lửa
-STEM_R = P.ramp((84, 160, 60))
-FLAME_R = P.ramp((255, 196, 64))
-
-
-def _tube(f, pts, rmp):
-    """Thân cong: hợp các đĩa dọc đường cong; mỗi pixel tô theo đĩa 'sâu' nhất -> khối liền, không đường nối."""
-    light = (-0.6, -0.8)
-    xs = [p[0] for p in pts]
-    ys = [p[1] for p in pts]
-    for y in range(int(min(ys) - 8), int(max(ys) + 8)):
-        for x in range(int(min(xs) - 8), int(max(xs) + 8)):
-            best = None
-            for (cx, cy, r) in pts:
-                nx, ny = (x + 0.5 - cx) / r, (y + 0.5 - cy) / r
-                d = nx * nx + ny * ny
-                if d <= 1.0 and (best is None or d < best[0]):
-                    best = (d, nx, ny)
-            if best is None:
-                continue
-            d, nx, ny = best
-            nz = (1.0 - d) ** 0.5
-            lum = nx * light[0] * 0.8 + ny * light[1] * 0.35 + nz * 0.55
-            c = rmp[4] if lum > 0.85 else rmp[3] if lum > 0.6 else rmp[2] if lum > 0.2 else rmp[1] if lum > -0.25 else rmp[0]
-            P.put(f, x, y, c)
-
-
-def chili(bob=0, lean=0, puff=0.0, hurt=False):
-    """Ớt cong: đầu tròn to, đuôi nhọn cong sang trái; puff = phồng má tích lửa (0..1)."""
-    f = P.blank(32, 32)
-    y0 = 10 - bob
-    pts = []
-    for t in range(14):
-        k = t / 13
-        cx = 16 + lean + math.sin(k * 2.6) * 3.5 - k * 3
-        cy = y0 + k * 17
-        r = 6.2 - k * 4.9 + puff * (1 - k) * 1.3
-        pts.append((cx, cy, max(r, 0.9)))
-    rmp = CHI_R if puff < 0.55 else [CHI_R[i] if puff < 0.8 else HOT_R[i] for i in range(5)]
-    _tube(f, pts, rmp)
-    P.clean(f)
-    # cuống: mũ lá + cọng
-    for x in range(12, 21):
-        P.put(f, x + lean, y0 - 5, STEM_R[2] if x < 17 else STEM_R[1])
-    for x in range(13, 20):
-        P.put(f, x + lean, y0 - 6, STEM_R[3])
-    P.put(f, 16 + lean, y0 - 7, STEM_R[2])
-    P.put(f, 17 + lean, y0 - 8, STEM_R[2])
-    P.put(f, 18 + lean, y0 - 9, STEM_R[1])
-    # mặt
-    ex = 13 + lean
-    ey = y0
-    if hurt:
-        for dx in (0, 5):
-            P.put(f, ex + dx, ey, P.OUTLINE); P.put(f, ex + dx + 1, ey + 1, P.OUTLINE)
-            P.put(f, ex + dx + 1, ey, P.OUTLINE); P.put(f, ex + dx, ey + 1, P.OUTLINE)
-    else:
-        for dx in (0, 5):
-            for yy in range(2):
-                for xx in range(2):
-                    P.put(f, ex + dx + xx, ey + yy, (246, 240, 232, 255))
-            P.put(f, ex + dx + 1, ey + 1, P.OUTLINE)
-            P.put(f, ex + dx + 1, ey, P.OUTLINE if puff > 0.3 else (246, 240, 232, 255))
-        # lông mày giận
-        P.put(f, ex - 1, ey - 2, P.OUTLINE); P.put(f, ex, ey - 2, P.OUTLINE); P.put(f, ex + 1, ey - 1, P.OUTLINE)
-        P.put(f, ex + 7, ey - 2, P.OUTLINE); P.put(f, ex + 6, ey - 2, P.OUTLINE); P.put(f, ex + 5, ey - 1, P.OUTLINE)
-        if puff > 0.3:
-            for yy in range(2 + int(puff)):
-                for xx in range(2 + int(puff * 1.5)):
-                    P.put(f, 15 + lean + xx, ey + 3 + yy, P.OUTLINE)
-            if puff > 0.7:
-                P.put(f, 16 + lean, ey + 4, FLAME_R[3])
-        else:
-            for xx in range(4):
-                P.put(f, 14 + lean + xx, ey + 4 - (1 if xx in (0, 3) else 0), P.OUTLINE)
-    if puff > 0.5:   # tia lửa nhỏ bay quanh đầu
-        for (fx, fy) in ((8, 4), (24, 6), (22, 1)):
-            P.put(f, fx + lean, fy - bob, FLAME_R[3])
-            P.put(f, fx + lean, fy - bob - 1, FLAME_R[4])
-            P.put(f, fx + lean + 1, fy - bob, FLAME_R[2])
-    return P.selout(f)
-
-
-def build_chili():
-    idle = [chili(bob=b) for b in (0, 1, 1, 0)]
-    walk = [chili(bob=b, lean=l) for b, l in ((0, -1), (2, 0), (1, 1), (2, 0))]
-    wind = [chili(puff=p) for p in (0.3, 0.55, 0.8, 1.0)]
-    hurt = [chili(hurt=True), chili(hurt=True, bob=1)]
-    sheet([idle, walk, wind, hurt], 32, 32).save(os.path.join(OUT, "fire_chili.png"))
-    return idle + wind
-
-
-# ------------------------------------------------------------- SPORE SHROOM
-CAP_R = P.ramp((150, 64, 186))
-STALK_R = P.ramp((232, 216, 188))
-SPOT_R = P.ramp((200, 250, 120))
-
-
-def shroom(bob=0, squash=0.0, glow=0.0, hurt=False):
-    """Nấm mũ tím chấm độc; squash = nén trước khi phun, glow = chấm phát sáng."""
-    f = P.blank(32, 32)
-    y = -bob + int(squash * 2)
-    # chân (vẽ trước, mũ đè lên)
-    P.shade_ellipse(f, 16, 24 + y * 0.5, 4.6, 5.6 - squash * 1.4, STALK_R)
-    # mũ
-    rx = 11.5 + squash * 1.6
-    ry = 7.0 - squash
-    P.shade_ellipse(f, 16, 12.5 + y, rx, ry, CAP_R)
-    P.clean(f)
-    # mép dưới mũ (phiến nấm): dải tối mỏng
-    for x in range(int(16 - rx + 2), int(16 + rx - 1)):
-        yy = int(12.5 + y + ry * 0.62)
-        if f.getpixel((x, yy))[3]:
-            P.put(f, x, yy + 1, CAP_R[0])
-    # chấm: mỗi chấm một khối nhỏ + 1 px sáng trên-trái
-    sp = SPOT_R if glow < 0.5 else [SPOT_R[min(4, i + 1)] for i in range(5)]
-    for (sx, sy, r) in ((9, 13, 1.7), (16, 8, 2.0), (22, 12, 1.7), (19, 16, 1.1), (12, 17, 1.0)):
-        rr = r + glow * 0.5
-        P.shade_disc(f, sx, sy + y, rr, sp, rim=False)
-    # mặt trên chân
-    yy = int(22 + y * 0.5)
-    if hurt:
-        for ex in (13, 17):
-            P.put(f, ex, yy, P.OUTLINE); P.put(f, ex + 1, yy + 1, P.OUTLINE)
-            P.put(f, ex + 1, yy, P.OUTLINE); P.put(f, ex, yy + 1, P.OUTLINE)
-    else:
-        for ex in (13, 17):
-            P.put(f, ex, yy, P.OUTLINE); P.put(f, ex, yy + 1, P.OUTLINE)
-            P.put(f, ex + 1, yy, P.OUTLINE); P.put(f, ex + 1, yy + 1, P.OUTLINE)
-            P.put(f, ex, yy, (250, 246, 236, 255))
-        P.put(f, 15, yy + 3, P.OUTLINE); P.put(f, 16, yy + 3, P.OUTLINE)
-    if glow > 0.5:   # bào tử bay
-        for (gx, gy) in ((5, 4), (26, 3), (15, 1), (28, 9)):
-            P.put(f, gx, gy + y, SPOT_R[4])
-            P.put(f, gx + 1, gy + y, SPOT_R[2])
-    return P.selout(f)
-
-
-def build_shroom():
-    idle = [shroom(bob=b) for b in (0, 1, 1, 0)]
-    walk = [shroom(bob=b, squash=s) for b, s in ((0, 0.3), (1, 0.0), (2, 0.0), (1, 0.0))]
-    wind = [shroom(squash=s, glow=g) for s, g in ((0.4, 0.2), (0.8, 0.5), (1.0, 0.8), (0.2, 1.0))]
-    hurt = [shroom(hurt=True), shroom(hurt=True, bob=1)]
-    sheet([idle, walk, wind, hurt], 32, 32).save(os.path.join(OUT, "spore_shroom.png"))
-    return idle + wind
+# Ớt Phun Lửa (fire_chili.png) và Nấm Bào Tử (spore_shroom.png): vẽ bằng PixelLab, không sinh ở đây.
+# Sheet 128x128 = 4x4 khung 32px: hàng 0 idle, 1 đi, 2 gồng đòn, 3 bị đánh.
 
 
 # --------------------------------------------------------- ORB STAR (EXP)
@@ -572,8 +422,6 @@ if __name__ == "__main__":
     build_chef()
     build_cherry()
     build_corn()
-    build_chili()
-    build_shroom()
     build_icons()
     build_misc()
     print("OK ->", os.path.abspath(OUT))

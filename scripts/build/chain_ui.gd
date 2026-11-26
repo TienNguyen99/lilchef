@@ -149,14 +149,14 @@ func _build() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 	_editor = PanelContainer.new()
-	_editor.add_theme_stylebox_override(&"panel", UISkin.panel(18))
+	_editor.add_theme_stylebox_override(&"panel", UISkin.ornate())
 	_editor.visible = false
 	center.add_child(_editor)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override(&"separation", 12)
 	_editor.add_child(v)
 	# ít chữ: tiêu đề + ô icon; mọi giải thích nằm trong tooltip khi rê chuột
-	v.add_child(_label("COOKING CHAIN", 20, Color(1, 0.85, 0.5)))
+	v.add_child(UISkin.title("COOKING CHAIN"))
 	var steps_row := HBoxContainer.new()
 	steps_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	steps_row.add_theme_constant_override(&"separation", 6)

@@ -215,3 +215,116 @@ sprite([
     "....KKKK..",
 ], {"K": K, "W": NAIL, "L": WOOD_L, "D": WOOD_D, "R": RED}, "boss_cap_r")
 print("boss ok")
+
+
+# ------------------------------------------------------------------ KHUNG HOA VĂN
+# Bảng lớn có hoa văn (40x40, margin 12): khung gỗ, góc bọc vàng chạm hoa văn + đá hồng ngọc,
+# cạnh có dải vàng chấm đều (tile), nền tối chạm lưới hình thoi nhẹ (tile, chu kỳ 8px).
+ORN_GOLD = (236, 184, 72, 255)
+ORN_GOLD_L = (255, 236, 150, 255)
+ORN_GOLD_D = (150, 96, 36, 255)
+RUBY = (220, 52, 70, 255)
+RUBY_L = (255, 150, 160, 255)
+LATTICE = (44, 31, 40, 238)
+
+
+def ornate_panel():
+    n = 40
+    im = canvas(n, n)
+    rect(im, 1, 1, n - 2, n - 2, WOOD)
+    frame(im, 0, K, K, cut=1)
+    frame(im, 1, WOOD_L, WOOD_D)
+    frame(im, 2, WOOD, WOOD_D)
+    # dải vàng chạy quanh (inset 4) + chấm sáng mỗi 4px
+    frame(im, 4, ORN_GOLD_L, ORN_GOLD_D)
+    frame(im, 5, ORN_GOLD, ORN_GOLD)
+    for i in range(12, n - 12):
+        if i % 4 == 0:
+            for (x, y) in ((i, 5), (i, n - 6), (5, i), (n - 6, i)):
+                im.putpixel((x, y), ORN_GOLD_L)
+            for (x, y) in ((i, 3), (i, n - 4), (3, i), (n - 4, i)):
+                im.putpixel((x, y), ORN_GOLD_D)
+    frame(im, 6, K, K)
+    # nền: lưới hình thoi chu kỳ 8
+    for y in range(7, n - 7):
+        for x in range(7, n - 7):
+            dx, dy = (x - 12) % 8, (y - 12) % 8
+            on = abs(dx - 4) + abs(dy - 4) == 4
+            im.putpixel((x, y), LATTICE if on else FILL)
+    # góc: miếng bọc vàng hình L chạm cuộn + hồng ngọc
+    corner = [
+        "KKKKKKKKKK..",
+        "KYYYYYYYGK..",
+        "KYGLLGYYGK..",
+        "KYLRRLYGK...",
+        "KYLRWLGGK...",
+        "KYGLLGGK....",
+        "KYYGGGK.....",
+        "KYGGKK......",
+        "KGGK........",
+        "KKK.........",
+        "............",
+        "............",
+    ]
+    pal = {"K": K, "Y": ORN_GOLD, "G": ORN_GOLD_D, "L": ORN_GOLD_L, "R": RUBY, "W": RUBY_L}
+    for fx, fy in ((False, False), (True, False), (False, True), (True, True)):
+        for y, row in enumerate(corner):
+            for x, ch in enumerate(row):
+                if ch not in pal:
+                    continue
+                px_ = n - 1 - x if fx else x
+                py_ = n - 1 - y if fy else y
+                im.putpixel((px_, py_), pal[ch])
+    save(im, "panel_ornate")
+
+
+def title_plaque():
+    """Bảng tên kiểu dải lụa: thân đỏ thẫm viền vàng, hai đầu đuôi én (48x16, margin 10/5)."""
+    w, h = 48, 16
+    im = canvas(w, h)
+    for y in range(2, h - 2):
+        for x in range(4, w - 4):
+            im.putpixel((x, y), (120, 34, 46, 255))
+    for x in range(4, w - 4):
+        im.putpixel((x, 2), ORN_GOLD_L)
+        im.putpixel((x, 3), ORN_GOLD)
+        im.putpixel((x, h - 4), ORN_GOLD)
+        im.putpixel((x, h - 3), ORN_GOLD_D)
+        im.putpixel((x, 1), K)
+        im.putpixel((x, h - 2), K)
+        if x % 4 == 0:
+            im.putpixel((x, 4), (160, 56, 66, 255))
+            im.putpixel((x, h - 5), (90, 24, 34, 255))
+    # đuôi én hai bên
+    tail = [
+        "....KK",
+        "...KYK",
+        "..KYRK",
+        ".KYRRK",
+        "KYRRRK",
+        ".KYRRK",
+        "..KYRK",
+        "KKYRRK",
+        "KYRRRK",
+        ".KYRRK",
+        "..KYRK",
+        "...KYK",
+        "....KK",
+    ]
+    pal = {"K": K, "Y": ORN_GOLD, "R": (96, 26, 38, 255)}
+    for side in (0, 1):
+        for y, row in enumerate(tail):
+            for x, ch in enumerate(row):
+                if ch in pal:
+                    xx = x if side == 0 else w - 1 - x
+                    im.putpixel((xx, y + 1), pal[ch])
+    # hoa văn kim cương ở hai đầu thân
+    for cx in (8, w - 9):
+        for (dx, dy) in ((0, -2), (-1, -1), (1, -1), (-2, 0), (2, 0), (-1, 1), (1, 1), (0, 2)):
+            im.putpixel((cx + dx, h // 2 + dy), ORN_GOLD_L)
+        im.putpixel((cx, h // 2), RUBY)
+    save(im, "title_plaque")
+
+
+ornate_panel()
+title_plaque()

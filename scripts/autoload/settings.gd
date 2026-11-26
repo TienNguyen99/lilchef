@@ -204,7 +204,7 @@ func _build_ui() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(center)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override(&"panel", UISkin.panel(20))
+	panel.add_theme_stylebox_override(&"panel", UISkin.ornate())
 	center.add_child(panel)
 	var v := VBoxContainer.new()
 	v.custom_minimum_size = Vector2(460, 0)

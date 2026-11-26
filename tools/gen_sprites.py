@@ -87,81 +87,6 @@ STEEL_D = (130, 144, 168, 255)
 WOOD = (130, 80, 48, 255)
 
 
-def chef(bob=0, leg=0.0, arm_ang=-30, knife=True, lean=0, squash=0, roll=None, hurt=False):
-    f = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    if roll is not None:
-        # Cuộn tròn khi lăn né
-        cx, cy = 16, 24
-        disc(f, cx, cy, 6, WHITE)
-        a = roll
-        for i in range(3):
-            ang = a + i * 2.1
-            disc(f, cx + math.cos(ang) * 3, cy + math.sin(ang) * 3, 2, [RED, SKIN, WHITE_D][i])
-        return outline(f)
-    y = bob + squash
-    x = lean
-    # chân
-    l1 = round(math.sin(leg) * 2)
-    l2 = -l1
-    rect(f, 13 + l1 + x, 25, 14 + l1 + x, 29, PANTS)
-    rect(f, 17 + l2 + x, 25, 18 + l2 + x, 29, PANTS)
-    rect(f, 13 + l1 + x, 30, 15 + l1 + x, 31, SHOE)
-    rect(f, 17 + l2 + x, 30, 19 + l2 + x, 31, SHOE)
-    # thân áo bếp
-    rect(f, 11 + x, 17 + y, 20 + x, 25, WHITE)
-    rect(f, 11 + x, 23 + y, 20 + x, 25, WHITE_D)
-    px(f, 16 + x, 20 + y, WHITE_D)
-    px(f, 16 + x, 22 + y, WHITE_D)
-    # khăn quàng đỏ
-    rect(f, 12 + x, 16 + y, 19 + x, 17 + y, RED)
-    rect(f, 11 + x, 18 + y, 12 + x, 20 + y, RED_D)
-    # đầu
-    rect(f, 12 + x, 10 + y, 19 + x, 15 + y, SKIN)
-    rect(f, 12 + x, 15 + y, 19 + x, 15 + y, SKIN_D)
-    rect(f, 11 + x, 10 + y, 12 + x, 13 + y, HAIR)
-    eye = (90, 40, 40, 255) if hurt else (30, 24, 40, 255)
-    if hurt:
-        line(f, 16 + x, 12 + y, 17 + x, 13 + y, eye)
-        line(f, 17 + x, 12 + y, 16 + x, 13 + y, eye)
-    else:
-        rect(f, 17 + x, 12 + y, 17 + x, 13 + y, eye)
-    px(f, 18 + x, 14 + y, (230, 120, 120, 255))
-    # mũ đầu bếp (toque)
-    rect(f, 11 + x, 8 + y, 20 + x, 9 + y, WHITE_D)
-    disc(f, 13 + x, 5 + y, 2.6, WHITE)
-    disc(f, 18 + x, 5 + y, 2.6, WHITE)
-    disc(f, 15.5 + x, 3.5 + y, 3, WHITE)
-    rect(f, 12 + x, 5 + y, 19 + x, 8 + y, WHITE)
-    # tay + dao phay
-    sx, sy = 19 + x, 19 + y
-    a = math.radians(arm_ang)
-    hx, hy = sx + math.cos(a) * 4, sy + math.sin(a) * 4
-    line(f, sx, sy, hx, hy, WHITE)
-    px(f, round(hx), round(hy), SKIN)
-    if knife:
-        kx, ky = hx + math.cos(a) * 9, hy + math.sin(a) * 9
-        line(f, hx, hy, hx + math.cos(a) * 2, hy + math.sin(a) * 2, WOOD)
-        bx, by = hx + math.cos(a) * 2, hy + math.sin(a) * 2
-        nx, ny = -math.sin(a), math.cos(a)
-        for t in range(0, 3):
-            line(f, bx + nx * t, by + ny * t, kx + nx * t, ky + ny * t, STEEL if t < 2 else STEEL_D)
-    return outline(f)
-
-
-def build_chef():
-    idle = [chef(bob=b, arm_ang=40) for b in (0, 0, 1, 1)]
-    run = [chef(bob=(i % 2), leg=i * math.pi / 3, arm_ang=60 + 15 * math.sin(i), lean=1) for i in range(6)]
-    # combo 3 nhát: vung lên -> chém xuống
-    atk1 = [chef(arm_ang=a, lean=l) for a, l in ((-110, -1), (-60, 0), (10, 1), (60, 2), (70, 1), (60, 0))]
-    atk2 = [chef(arm_ang=a, lean=l) for a, l in ((80, 1), (40, 1), (-20, 2), (-80, 2), (-90, 1), (-60, 0))]
-    atk3 = [chef(arm_ang=a, lean=l, squash=s) for a, l, s in
-            ((-150, -2, 1), (-170, -2, 2), (-90, 0, 0), (0, 2, 0), (80, 3, 1), (90, 2, 1))]
-    roll = [chef(roll=i * math.pi / 3) for i in range(6)]
-    hurt = [chef(hurt=True, lean=-2, arm_ang=120), chef(hurt=True, lean=-1, arm_ang=110)]
-    img = sheet([idle, run, atk1, atk2, atk3, roll, hurt], 32, 32)
-    img.save(os.path.join(OUT, "chef.png"))
-
-
 # ---------------------------------------------------------- BLAST CHERRY
 CH = (220, 30, 54, 255)
 CH_L = (255, 110, 120, 255)
@@ -171,106 +96,12 @@ LEAF = (110, 190, 80, 255)
 FUSE = (255, 210, 80, 255)
 
 
-def cherry(bob=0, swell=0.0, glow=0.0, hurt=False, angry=True):
-    f = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    r = 6 + swell
-    y = 22 - bob
-    c = tuple(int(CH[i] + (255 - CH[i]) * glow) for i in range(3)) + (255,)
-    cl = tuple(int(CH_L[i] + (255 - CH_L[i]) * glow) for i in range(3)) + (255,)
-    # cuống (cũng là ngòi nổ!)
-    line(f, 11, y - r + 1, 16, 7 - bob, STEM)
-    line(f, 21, y - r + 2, 16, 7 - bob, STEM)
-    ellipse(f, 19, 6 - bob, 3, 1.5, LEAF)
-    disc(f, 21, y + 1, r, CH_D)
-    disc(f, 21, y, r - 0.5, c)
-    disc(f, 11, y + 1, r, CH_D)
-    disc(f, 11, y, r - 0.5, c)
-    disc(f, 9, y - 3, 1.5, cl)
-    disc(f, 19, y - 3, 1.5, cl)
-    if glow > 0.3:
-        disc(f, 16, 5 - bob, 1.5 + glow, FUSE)
-        px(f, 16, 3 - bob, (255, 255, 220, 255))
-    # mắt cáu kỉnh
-    if hurt:
-        line(f, 9, y - 1, 11, y + 1, OUTLINE)
-        line(f, 11, y - 1, 9, y + 1, OUTLINE)
-        line(f, 21, y - 1, 23, y + 1, OUTLINE)
-        line(f, 23, y - 1, 21, y + 1, OUTLINE)
-    else:
-        for ex in (10, 21):
-            rect(f, ex, y - 1, ex + 2, y + 1, WHITE)
-            rect(f, ex + 1, y, ex + 2, y + 1, OUTLINE)
-            if angry:
-                line(f, ex - 1, y - 3, ex + 2, y - 2, OUTLINE)
-        line(f, 14, y + 4, 18, y + 4, OUTLINE)
-    return outline(f)
-
-
-def build_cherry():
-    idle = [cherry(bob=b) for b in (0, 1, 1, 0)]
-    hop = [cherry(bob=b) for b in (0, 2, 4, 2)]
-    fuse = [cherry(swell=s, glow=g) for s, g in ((0.5, 0.2), (1, 0.45), (1.5, 0.7), (2, 0.95))]
-    hurt = [cherry(hurt=True), cherry(hurt=True, bob=1)]
-    sheet([idle, hop, fuse, hurt], 32, 32).save(os.path.join(OUT, "blast_cherry.png"))
-
-
 # ---------------------------------------------------------- LIGHTNING CORN
 CORN = (250, 210, 60, 255)
 CORN_D = (210, 150, 30, 255)
 HUSK = (90, 170, 70, 255)
 HUSK_D = (50, 110, 50, 255)
 ZAP = (150, 240, 255, 255)
-
-
-def corn(bob=0, charge=0.0, fire=False, hurt=False):
-    f = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    y = -bob
-    ellipse(f, 16, 15 + y, 6, 11, CORN_D)
-    # hạt bắp, sáng lên khi tích điện
-    for ky in range(6 + y, 26 + y, 2):
-        for kx in range(11, 22, 2):
-            if ((kx - 16) / 6) ** 2 + ((ky - 15 - y) / 11) ** 2 <= 0.8:
-                k = CORN
-                if charge > 0 and ((kx + ky) % 4 == 0 or charge > 0.6):
-                    t = min(1.0, charge)
-                    k = tuple(int(CORN[i] + (ZAP[i] - CORN[i]) * t) for i in range(3)) + (255,)
-                rect(f, kx, ky, kx + 1, ky, k)
-    # vỏ lá
-    for side in (-1, 1):
-        for i in range(10):
-            xx = 16 + side * (4 + i * 0.5)
-            line(f, 16 + side * 2, 29, xx, 29 - i * 1.6 + y * 0.5, HUSK if i % 3 else HUSK_D)
-    # râu bắp (tia lửa điện khi bắn)
-    tip = ZAP if (charge > 0.5 or fire) else (230, 200, 140, 255)
-    line(f, 16, 4 + y, 13, 0 + y, tip)
-    line(f, 16, 4 + y, 19, 1 + y, tip)
-    # mặt
-    if hurt:
-        line(f, 12, 13 + y, 14, 15 + y, OUTLINE)
-        line(f, 14, 13 + y, 12, 15 + y, OUTLINE)
-        line(f, 18, 13 + y, 20, 15 + y, OUTLINE)
-        line(f, 20, 13 + y, 18, 15 + y, OUTLINE)
-    else:
-        rect(f, 12, 13 + y, 14, 15 + y, WHITE)
-        rect(f, 18, 13 + y, 20, 15 + y, WHITE)
-        rect(f, 13, 14 + y, 14, 15 + y, OUTLINE)
-        rect(f, 19, 14 + y, 20, 15 + y, OUTLINE)
-        if fire:
-            ellipse(f, 16, 19 + y, 2, 2, OUTLINE)
-        else:
-            line(f, 14, 19 + y, 18, 19 + y, OUTLINE)
-    if fire or charge > 0.7:
-        for (ax, ay, bx, by) in ((4, 8, 8, 12), (8, 12, 5, 15), (28, 9, 24, 13), (24, 13, 27, 17)):
-            line(f, ax, ay + y, bx, by + y, ZAP)
-    return outline(f)
-
-
-def build_corn():
-    idle = [corn(bob=b) for b in (0, 1, 1, 0)]
-    charge = [corn(charge=c) for c in (0.25, 0.5, 0.75, 1.0)]
-    fire = [corn(fire=True, charge=1.0), corn(fire=True, bob=1, charge=0.6)]
-    hurt = [corn(hurt=True), corn(hurt=True, bob=1)]
-    sheet([idle, charge, fire, hurt], 32, 32).save(os.path.join(OUT, "lightning_corn.png"))
 
 
 # ---------------------------------------------------------- ICONS 16x16
@@ -367,19 +198,10 @@ def build_misc():
         w = 8 - (yy - 7)
         rect(he, 8 - w, yy, 7 + w, yy, (60, 40, 50, 255))
     outline(he).save(os.path.join(OUT, "heart_empty.png"))
-    # nồi nấu
-    p = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    for i, (lx, ly) in enumerate(((8, 31), (16, 31), (24, 31))):
-        line(p, 16, 14, lx, ly, WOOD)
-    ellipse(p, 16, 20, 10, 6, (60, 60, 72, 255))
-    ellipse(p, 16, 17, 9, 3, (90, 90, 104, 255))
-    ellipse(p, 16, 17, 7, 2, (230, 120, 50, 255))
-    rect(p, 5, 18, 6, 19, (60, 60, 72, 255))
-    rect(p, 26, 18, 27, 19, (60, 60, 72, 255))
-    outline(p).save(os.path.join(OUT, "cooking_pot.png"))
 
 
-# Ớt Phun Lửa (fire_chili.png) và Nấm Bào Tử (spore_shroom.png): vẽ bằng PixelLab, không sinh ở đây.
+# Chef (assets/sprites/chef/, tools/pack_chef.py) và mọi quái (blast_cherry, lightning_corn, fire_chili,
+# spore_shroom): vẽ bằng PixelLab, không sinh ở đây.
 # Sheet 128x128 = 4x4 khung 32px: hàng 0 idle, 1 đi, 2 gồng đòn, 3 bị đánh.
 
 
@@ -419,9 +241,6 @@ if __name__ == "__main__":
         for n in sys.argv[1:]:
             globals()["build_" + n]()
         raise SystemExit
-    build_chef()
-    build_cherry()
-    build_corn()
     build_icons()
     build_misc()
     print("OK ->", os.path.abspath(OUT))

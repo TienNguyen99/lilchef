@@ -6,6 +6,8 @@ signal hp_changed(hp: int, max_hp: int)
 signal recipe_discovered(recipe: RecipeData)
 signal buffs_changed
 signal toast(text: String, color: Color)
+## Thông báo gọn: vài icon pixel + vài ký tự (★, +3...) thay cho cả câu chữ
+signal icon_toast(icons: Array, text: String, color: Color)
 signal player_hurt
 
 const INGREDIENT_PATHS := [
@@ -714,6 +716,10 @@ func reset_run() -> void:
 	wave = 0
 	hp_changed.emit(hp, max_hp)
 	buffs_changed.emit()
+
+
+func say_icons(icons: Array, text := "", color := Color.WHITE) -> void:
+	icon_toast.emit(icons, text, color)
 
 
 func say(text: String, color := Color.WHITE) -> void:

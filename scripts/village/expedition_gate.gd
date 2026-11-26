@@ -3,7 +3,7 @@ extends Node3D
 
 ## Scene vùng săn sẽ mở khi đi qua cổng
 @export_file("*.tscn") var hunt_scene := "res://scenes/horde_test.tscn"
-@export var prompt := "[E] Go hunting: Firework Grove"
+@export var prompt := "[E] Firework Grove"
 
 @onready var _veil: MeshInstance3D = $Veil
 var _mat: StandardMaterial3D

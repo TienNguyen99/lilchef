@@ -906,7 +906,9 @@ func _serve_dish(origin: Vector2, info: Dictionary, portions: int) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _say_all(text: String, color: Color) -> void:
-	GameState.say(text, color)
+	# tên chiêu nổ ra liên tục ("FLAMBÉ BURST x5!") không hiện chữ giữa màn nữa: hiệu ứng đã đủ nói
+	if not text.contains(" x") or not text.ends_with("!"):
+		GameState.say(text, color)
 	var now := Time.get_ticks_msec()
 	if now - _juice_ms > 250:
 		_juice_ms = now
@@ -1595,7 +1597,7 @@ func _update_build(delta: float) -> void:
 			_selfburn_t = 0.0
 			if GameState.hp > 1:
 				GameState.damage_player(1)
-				GameState.say("Too spicy! -1 heart", Color(1, 0.4, 0.2))
+				GameState.say_icons([Icons.flavor("spicy")], "-1", Color(1, 0.4, 0.2))
 	# đồ uống tự kích hoạt theo nhịp
 	if lp and not lp.get(&"dead"):
 		var p2 := Vector2(lp.global_position.x, lp.global_position.z)
@@ -1699,15 +1701,17 @@ func absorb_hit() -> bool:
 ## Mở Hộp Cơm nấu ở làng: các món vào build ngay đầu chuyến
 func _eat_bento() -> void:
 	var names: PackedStringArray = []
+	var icons: Array = [Icons.ui("cloche")]
 	for e in GameState.take_bento():
 		var d := DishDB.get_dish(String(e.id))
 		if d.is_empty():
 			continue
 		build.eat(d, int(e.plate))
 		names.append(String(d.name))
+		icons.append(Icons.dish(d.id))
 	if names.size() > 0:
 		GameState.heal(99)
-		GameState.say("Bento opened: " + ", ".join(names), Color(1, 0.85, 0.45))
+		GameState.say_icons(icons, "", Color(1, 0.85, 0.45))
 
 
 ## Đủ Cảm Hứng (lên cấp Bếp): không mở bảng chọn nữa, bếp TỰ nấu thêm cho bạn -> không che màn hình,
@@ -1724,15 +1728,15 @@ func _chef_upgrade() -> void:
 		var d := DishDB.get_dish(String(up[randi() % up.size()]))
 		build.eat(d, 0)
 		var lvn: String = DishDB.LEVEL_NAMES[build.level_of(d.id)]
-		GameState.say("Chef Lv%d! %s is now %s" % [_chef_level, d.name, lvn], Color(1, 0.85, 0.4))
-		FX.damage_number(self, where, "%s UP!" % String(d.name).to_upper(), Color(1, 0.85, 0.4), false)
+		GameState.say_icons([Icons.dish(d.id)], "★".repeat(build.level_of(d.id) + 1), Color(1, 0.85, 0.4))
+		FX.damage_number(self, where, "UP!", Color(1, 0.85, 0.4), false)
 	else:
 		var offer := build.roll_offer()
 		if offer.is_empty():
 			return
 		var o: Dictionary = offer[0]
 		_on_dish_picked(o.dish, int(o.plate))
-		FX.damage_number(self, where, "CHEF'S SPECIAL!", DishDB.PLATES[int(o.plate)].color, false)
+		FX.damage_number(self, where, "NEW!", DishDB.PLATES[int(o.plate)].color, false)
 	Sfx.play(&"chain_done", -8.0, 1.25, 0.0, 1.0)
 
 
@@ -1789,8 +1793,10 @@ func _give_seeds(p: Vector2, fl: PackedStringArray) -> void:
 		if _orbs:
 			_orbs.burst(Vector3(p.x, 0.0, p.y), 1, DishDB.FLAVORS[f].color, 0.55, 2.2, 0.8)
 		var col: Color = DishDB.FLAVORS[f].color
-		FX.damage_number(self, Vector3(p.x, 1.4 + k * 0.4, p.y), "+%s SEED" % String(DishDB.FLAVORS[f].name).to_upper(), col, k == 0)
-	GameState.say("Seeds found! Plant them in the Kitchen garden [G]", Color(0.7, 1.0, 0.5))
+	var icons: Array = []
+	for f in fl:
+		icons.append(Icons.flavor(f))
+	GameState.say_icons(icons, "+%d" % fl.size(), Color(0.7, 1.0, 0.5))
 
 
 func _on_dish_picked(dish: Dictionary, plate: int) -> void:
@@ -1802,7 +1808,7 @@ func _on_dish_picked(dish: Dictionary, plate: int) -> void:
 	if GameState.max_hp > was_hp:
 		GameState.heal(99)
 	var pl: Dictionary = DishDB.PLATES[plate]
-	GameState.say("%s (%s)" % [dish.name, DishDB.LEVEL_NAMES[build.level_of(dish.id)]], pl.color)
+	GameState.say_icons([Icons.dish(dish.id)], "★".repeat(build.level_of(dish.id) + 1), pl.color)
 
 
 ## Trường phái của dụng cụ đang cầm vào build (chỉ máy của người chơi đó)

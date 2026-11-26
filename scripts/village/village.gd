@@ -101,20 +101,17 @@ func _interact() -> void:
 func _build(b: VillageBuilding) -> void:
 	var lv := b.level()
 	if lv >= b.max_level():
-		GameState.say("%s is at max level" % b.display_name, Color(0.8, 0.8, 0.8))
+		GameState.say("MAX", Color(0.8, 0.8, 0.8))
 		return
 	var cost := b.next_cost()
 	if int(GameState.meta.coins) < cost:
-		GameState.say("Not enough coins (%d needed)" % cost, Color(1, 0.5, 0.4))
+		GameState.say("%dc ✕" % cost, Color(1, 0.5, 0.4))
 		return
 	GameState.meta.coins = int(GameState.meta.coins) - cost
 	GameState.meta.buildings[b.id] = lv + 1
 	GameState.save_meta()
 	b.play_build_fx()
-	var msg := "%s reached Lv%d!" % [b.display_name, lv + 1]
-	if b.id == "forge":
-		msg += "  +1 forge point — press [F] to open the Tool Tree"
-	GameState.say(msg, Color(1, 0.85, 0.4))
+	GameState.say("%s Lv%d!" % [b.display_name, lv + 1], Color(1, 0.85, 0.4))
 	_refresh_ui()
 	_refresh_prompt()
 
@@ -149,9 +146,8 @@ func _tool_text(w: String) -> String:
 func _refresh_ui() -> void:
 	_coins.text = "%d coins" % int(GameState.meta.coins)
 	var lo: Array = GameState.meta.loadout
-	_info.text = "Expeditions: %d  ·  Best: %d rooms\nTools: %s  +  %s\nMax hearts: %d" % [
-		int(GameState.meta.runs), int(GameState.meta.best_rooms), _tool_text(lo[0]), _tool_text(lo[1]),
-		8 + GameState.building_level("kitchen")]
+	# gọn: số chuyến + kỷ lục (dụng cụ hiện trên giá, tim hiện trên HUD)
+	_info.text = "Runs %d  ·  Best %d" % [int(GameState.meta.runs), int(GameState.meta.best_rooms)]
 	_rack.call(&"show_loadout", lo[0], lo[1])
 
 
@@ -161,23 +157,21 @@ func _refresh_prompt() -> void:
 	elif _near == _gate:
 		_prompt.text = _gate.prompt
 	elif _near == _rack:
-		_prompt.text = "[E] change main tool  ·  [R] change second tool   (%d tools unlocked)" % GameState.unlocked_weapons().size()
+		_prompt.text = "[E] / [R]  %s + %s" % [_tool_text(GameState.meta.loadout[0]), _tool_text(GameState.meta.loadout[1])]
 	elif _near is VillageBuilding:
 		var b: VillageBuilding = _near
 		var lv := b.level()
+		# gọn: tên + cấp + giá; phần mô tả dài bỏ đi
 		if lv >= b.max_level():
-			_prompt.text = "%s  Lv%d (max)  ·  %s" % [b.display_name, lv, b.desc]
-			if b.id == "forge":
-				_prompt.text = "[F] Tool Tree (%d points)  ·  %s Lv%d (max)" % [GameState.forge_points(), b.display_name, lv]
-			if b.id == "kitchen":
-				_prompt.text = "[G] Garden & Bento  ·  " + _prompt.text
+			_prompt.text = "%s Lv%d MAX" % [b.display_name, lv]
 		else:
 			var cost := b.next_cost()
 			var can := int(GameState.meta.coins) >= cost
-			_prompt.text = "[E] %s %s — %d%s\n%s" % ["Build" if lv == 0 else "Upgrade", b.display_name,
-					cost, "" if can else "  (not enough)", b.desc]
-			if b.id == "kitchen":
-				_prompt.text = "[G] Garden & Bento  ·  " + _prompt.text
+			_prompt.text = "[E] %s  Lv%d  %dc%s" % [b.display_name, lv + 1, cost, "" if can else " ✕"]
+		if b.id == "forge" and lv > 0:
+			_prompt.text = "[F] Tools (%d)   " % GameState.forge_points() + _prompt.text
+		if b.id == "kitchen":
+			_prompt.text = "[G] Garden   " + _prompt.text
 
 
 ## Kiểm thử: --village-test xây Lò Rèn và Bếp.

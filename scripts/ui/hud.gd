@@ -30,6 +30,7 @@ func _ready() -> void:
 	GameState.inventory_changed.connect(_refresh_inventory)
 	GameState.buffs_changed.connect(_refresh_buffs)
 	GameState.toast.connect(_on_toast)
+	GameState.icon_toast.connect(_on_icon_toast)
 	GameState.recipe_discovered.connect(func(_r): _refresh_menu())
 	GameState.player_hurt.connect(_on_hurt)
 	var arena := get_tree().get_first_node_in_group(&"arena")
@@ -202,9 +203,25 @@ func _refresh_menu() -> void:
 	_menu_label.text = "Lost recipes: %d / %d" % [GameState.discovered.size(), total]
 
 
+func _on_icon_toast(icons: Array, text: String, color: Color) -> void:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override(&"separation", 6)
+	for t in icons:
+		if t is Texture2D:
+			row.add_child(Icons.rect(t, 40))
+	if text != "":
+		row.add_child(_label(text, 24, color))
+	_fade_toast(row)
+
+
 func _on_toast(text: String, color: Color) -> void:
-	var l := _label(text, 26, color)
+	var l := _label(text, 22, color)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_fade_toast(l)
+
+
+func _fade_toast(l: Control) -> void:
 	_toast_box.add_child(l)
 	l.modulate.a = 0.0
 	var tw := l.create_tween()
@@ -212,7 +229,7 @@ func _on_toast(text: String, color: Color) -> void:
 	tw.tween_interval(1.8)
 	tw.tween_property(l, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(l.queue_free)
-	while _toast_box.get_child_count() > 4:
+	while _toast_box.get_child_count() > 3:
 		_toast_box.get_child(0).free()
 
 

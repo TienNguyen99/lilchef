@@ -1806,18 +1806,17 @@ func _host_spawn_prime(role_key: String, at: Vector3, no_pick: int) -> void:
 @rpc("authority", "call_local", "reliable")
 func _spawn_prime(id: int, role_key: String, at: Vector3, no_pick: int) -> void:
 	var sp := Sprite3D.new()
-	sp.texture = Icons.flavor(MenuBookData.PRIMES[role_key].flavor)
-	sp.pixel_size = 0.03
+	sp.texture = MenuBookData.prime_tex(role_key)
+	sp.pixel_size = 0.028
 	sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sp.shaded = false
-	sp.modulate = Color(1.5, 1.25, 0.55)
 	add_child(sp)
 	sp.position = at + Vector3.UP * 0.5
 	var lab := Label3D.new()
 	lab.text = MenuBookData.PRIMES[role_key].name
 	lab.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	lab.font_size = 28
+	lab.font_size = 22
 	lab.pixel_size = 0.01
 	lab.outline_size = 8
 	lab.modulate = MenuBookData.ROLES[role_key].color.lightened(0.3)
@@ -1871,7 +1870,7 @@ func _prime_taken(id: int, peer: int) -> void:
 	_on_build_changed()
 	var pr: Dictionary = MenuBookData.PRIMES[role_key]
 	var mine := role_key == GameState.menu_role()
-	GameState.say_icons([Icons.flavor(pr.flavor)], "%s!  %s" % [pr.name,
+	GameState.say_icons([MenuBookData.prime_tex(role_key)], "%s!  %s" % [pr.name,
 			"Menu Lv %d" % MenuBookData.menu_level(role_key) if mine
 			else "%s needs it: drag it out of your bag for a teammate" % MenuBookData.ROLES[role_key].name],
 			Color(1, 0.85, 0.35))

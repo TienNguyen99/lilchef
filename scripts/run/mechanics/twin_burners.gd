@@ -32,6 +32,8 @@ extends BossMechanic
 @export var shell_color := Color(1.0, 0.42, 0.12)
 @export var lit_color := Color(1.0, 0.85, 0.35)
 
+const BURNER_TEX := preload("res://assets/sprites/primes/burner.png")
+
 ## Mọi máy: idle · shell (đang đóng vỏ) · cracked (vỏ nứt)
 var state := "idle"
 var _next := 0                       # máy chủ: mốc kế tiếp
@@ -41,7 +43,7 @@ var _need := 2.2
 var _pts := PackedVector2Array()
 var _sync_t := 0.0
 # mọi máy: hình ảnh
-var _plates: Array[MeshInstance3D] = []
+var _plates: Array[Sprite3D] = []
 var _rings: Array[MeshInstance3D] = []
 var _tags: Array[Node] = []
 var _shell: MeshInstance3D
@@ -187,19 +189,16 @@ func _state_fx(occ: int, prog: float) -> void:
 func _build(pts: PackedVector2Array) -> void:
 	_clear()
 	for p in pts:
-		var plate := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = burner_radius
-		cm.bottom_radius = burner_radius
-		cm.height = 0.08
-		plate.mesh = cm
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.albedo_color = Color(shell_color, 0.45)
-		plate.material_override = mat
+		# bếp lửa vẽ bằng PixelLab, nằm phẳng trên đất
+		var plate := Sprite3D.new()
+		plate.texture = BURNER_TEX
+		plate.axis = Vector3.AXIS_Y
+		plate.pixel_size = burner_radius * 2.4 / 32.0
+		plate.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		plate.shaded = false
+		plate.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 		add_child(plate)
-		plate.global_position = Vector3(p.x, 0.05, p.y)
+		plate.global_position = Vector3(p.x, 0.04, p.y)
 		_plates.append(plate)
 		# vòng tiến độ nhóm lửa: đĩa vàng nở dần trong bếp
 		var ring := MeshInstance3D.new()
@@ -210,10 +209,11 @@ func _build(pts: PackedVector2Array) -> void:
 		ring.mesh = rm
 		var rmat := StandardMaterial3D.new()
 		rmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		rmat.albedo_color = lit_color
+		rmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		rmat.albedo_color = Color(lit_color, 0.55)
 		ring.material_override = rmat
 		add_child(ring)
-		ring.global_position = Vector3(p.x, 0.07, p.y)
+		ring.global_position = Vector3(p.x, 0.09, p.y)
 		ring.scale = Vector3(0.01, 1, 0.01)
 		_rings.append(ring)
 	_shell = MeshInstance3D.new()
@@ -276,7 +276,7 @@ func _process(_delta: float) -> void:
 	_label.global_position = bp + Vector3.UP * 3.8
 	for k in _plates.size():
 		var on := (_occ >> k) & 1 == 1
-		(_plates[k].material_override as StandardMaterial3D).albedo_color = Color(lit_color if on else shell_color, 0.7 if on else 0.4)
+		_plates[k].modulate = Color(1.6, 1.4, 0.9) if on else Color(1.05, 0.95, 0.9)
 		_rings[k].scale = Vector3(maxf(_vis_prog, 0.01), 1, maxf(_vis_prog, 0.01))
 		if on and randf() < 0.3:
 			FX.sparks(get_parent(), _plates[k].global_position + Vector3.UP * 0.2, lit_color, 2, 2.0, 0.3)

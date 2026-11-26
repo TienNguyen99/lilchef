@@ -174,6 +174,11 @@ static func toggle_risky(role: String) -> void:
 	GameState.save_meta()
 
 
+## Hình nguyên liệu quý (PixelLab, assets/sprites/primes/<id>.png).
+static func prime_tex(role: String) -> Texture2D:
+	return load("res://assets/sprites/primes/%s.png" % PRIMES[role].id)
+
+
 static func prime_count(role: String) -> int:
 	return int((GameState.meta.get("primes", {}) as Dictionary).get(role, 0))
 

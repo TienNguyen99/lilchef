@@ -299,7 +299,7 @@ func _page_rank(v: VBoxContainer) -> void:
 	grid.add_theme_constant_override(&"h_separation", 14)
 	for rid in MenuBookData.ROLE_ORDER:
 		var pr: Dictionary = MenuBookData.PRIMES[rid]
-		grid.add_child(_row(Icons.flavor(pr.flavor), "%s ×%d" % [pr.name, MenuBookData.prime_count(rid)]))
+		grid.add_child(_row(MenuBookData.prime_tex(rid), "%s ×%d" % [pr.name, MenuBookData.prime_count(rid)]))
 	v.add_child(grid)
 
 
@@ -359,7 +359,7 @@ func _page_role(v: VBoxContainer, id: String) -> void:
 	var lv := MenuBookData.menu_level(id)
 	var pr: Dictionary = MenuBookData.PRIMES[id]
 	v.add_child(_row(Icons.ui("star"), MenuBookData.perk_text(id, lv)))
-	v.add_child(_row(Icons.flavor(pr.flavor), "Cooked from %s  ×%d   Lv %d/%d" % [pr.name, MenuBookData.prime_count(id), lv, MenuBookData.PRIME_MAX]))
+	v.add_child(_row(MenuBookData.prime_tex(id), "Cooked from %s  ×%d   Lv %d/%d" % [pr.name, MenuBookData.prime_count(id), lv, MenuBookData.PRIME_MAX]))
 	if lv < MenuBookData.PRIME_MAX:
 		v.add_child(_ink("Next level: %s" % MenuBookData.perk_text(id, lv + 1), 13, INK_SOFT, true))
 	v.add_child(_gap(4))

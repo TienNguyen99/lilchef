@@ -31,7 +31,7 @@ func _ready() -> void:
 		bg.border_color = Color(MenuBookData.ROLES[r].color, 0.8)
 		bg.set_border_width_all(2)
 		s.add_theme_stylebox_override(&"panel", bg)
-		var ic := Icons.rect(Icons.flavor(MenuBookData.PRIMES[r].flavor), 32)
+		var ic := Icons.rect(MenuBookData.prime_tex(r), 32)
 		ic.set_anchors_preset(Control.PRESET_CENTER)
 		ic.position = Vector2(6, 6)
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -82,7 +82,7 @@ class _Slot:
 	func _get_drag_data(_at: Vector2) -> Variant:
 		if MenuBookData.prime_count(role_key) <= 0:
 			return null
-		var pv := Icons.rect(Icons.flavor(MenuBookData.PRIMES[role_key].flavor), 40)
+		var pv := Icons.rect(MenuBookData.prime_tex(role_key), 40)
 		pv.modulate = Color(1.4, 1.2, 0.6)
 		set_drag_preview(pv)
 		_dragging = true

@@ -28,4 +28,6 @@ void fragment() {
 	if (g.x < px.x || g.x > 1.0 - px.x || g.y > hem - px.y) { col = outline_color.rgb; }
 	if (!FRONT_FACING) { col = mix(col, lining_color.rgb, 0.35); }
 	ALBEDO = col * light;
+	// vẽ ở lượt trong suốt, sau bóng viền "bị che" của sprite (silhouette) nên vải không bị tô vàng
+	ALPHA = 1.0;
 }

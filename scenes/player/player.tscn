@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_p47bc"]
 [ext_resource type="Shader" path="res://shaders/silhouette.gdshader" id="2_75vfm"]
-[ext_resource type="Texture2D" path="res://assets/sprites/chef.png" id="3_0owmy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/chef/chef_south.png" id="3_0owmy"]
 [ext_resource type="Shader" path="res://shaders/sprite_fx.gdshader" id="4_qek5x"]
 [ext_resource type="Texture2D" path="res://assets/sprites/blob_shadow.png" id="5_5gtgg"]
 [ext_resource type="Texture2D" path="res://assets/icons/weapons/cleaver.svg" id="ic_cleaver"]

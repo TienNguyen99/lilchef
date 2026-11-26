@@ -158,6 +158,8 @@ func _maybe_capture() -> void:
 			delay = a.trim_prefix("--capture-delay=").to_float()
 		elif a == "--demo":
 			_demo()
+		elif a.begins_with("--demo-walk="):
+			_demo_walk(a.get_slice("=", 1))
 		elif a == "--demo-chain":
 			_demo_chain()
 		elif a == "--demo-hold":
@@ -308,6 +310,13 @@ func _demo() -> void:
 			await get_tree().create_timer(s[1]).timeout
 			Input.action_release(s[0])
 			await get_tree().create_timer(0.05).timeout
+
+
+## --demo-walk=move_left : giữ một hướng đi liên tục (kiểm thử áo choàng bay / sprite 8 hướng).
+func _demo_walk(action: String) -> void:
+	await get_tree().create_timer(1.5).timeout
+	for act in action.split("+"):
+		Input.action_press(StringName(act))
 
 
 func _process(delta: float) -> void:

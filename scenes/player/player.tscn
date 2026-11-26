@@ -6,6 +6,12 @@
 [ext_resource type="Shader" path="res://shaders/sprite_fx.gdshader" id="4_qek5x"]
 [ext_resource type="Texture2D" path="res://assets/sprites/blob_shadow.png" id="5_5gtgg"]
 [ext_resource type="Texture2D" path="res://assets/icons/weapons/cleaver.svg" id="ic_cleaver"]
+[ext_resource type="Script" path="res://scripts/fx/cloak.gd" id="cloak_gd"]
+[ext_resource type="Shader" path="res://shaders/cloak.gdshader" id="cloak_sh"]
+
+[sub_resource type="ShaderMaterial" id="CloakMat"]
+render_priority = 0
+shader = ExtResource("cloak_sh")
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_h17s1"]
 radius = 0.3
@@ -308,6 +314,10 @@ texture_filter = 0
 texture = ExtResource("3_0owmy")
 hframes = 6
 vframes = 7
+
+[node name="Cloak" type="MeshInstance3D" parent="."]
+material_override = SubResource("CloakMat")
+script = ExtResource("cloak_gd")
 
 [node name="ShadowDecal" type="Decal" parent="." unique_id=1628168757]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)

@@ -231,7 +231,8 @@ func _ready() -> void:
 	# tự tua hoạt ảnh để Dao Phay băm nhanh dần được
 	anim_tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	motion_mode = MOTION_MODE_FLOATING
-	mat = sprite.material_override
+	mat = (sprite.material_override as ShaderMaterial).duplicate(true)
+	sprite.material_override = mat   # mỗi người chơi một bản (hướng sprite / nháy riêng)
 	playback = anim_tree.get("parameters/playback")
 	GameState.hp_changed.emit(GameState.hp, GameState.max_hp)
 
@@ -284,8 +285,7 @@ func _physics_process(delta: float) -> void:
 	global_position.y = 0.0
 
 	is_moving = dir.length() > 0.1 and not dead
-	if absf(facing.x) > 0.1:
-		sprite.flip_h = facing.x < 0.0
+	_update_dir_sprite()
 	hitbox.rotation.y = atan2(-facing.z, facing.x)
 
 	if not input_locked and not dead:
@@ -318,11 +318,44 @@ func _physics_process(delta: float) -> void:
 ## Nhân vật của người khác: trượt mượt tới vị trí nhận được, phát đúng hoạt ảnh.
 func _remote_update(delta: float) -> void:
 	global_position = global_position.lerp(net_pos, 1.0 - exp(-18.0 * delta))
-	if absf(facing.x) > 0.1:
-		sprite.flip_h = facing.x < 0.0
+	_update_dir_sprite()
 	if net_anim != &"" and playback.get_current_node() != net_anim:
 		playback.start(net_anim)
 	light.shadow_enabled = false
+
+
+## Sprite 8 hướng: mỗi hướng một sheet cùng bố cục 6x7 (assets/sprites/chef/chef_<hướng>.png),
+## AnimationPlayer vẫn đặt frame như cũ, ở đây chỉ đổi texture theo hướng nhìn.
+const DIR_NAMES := ["south", "south-east", "east", "north-east", "north", "north-west", "west", "south-west"]
+var _dir_tex: Array[Texture2D] = []
+var _dir_idx := -1
+
+
+func _update_dir_sprite() -> void:
+	if _dir_tex.is_empty():
+		if _dir_idx == -1:
+			_dir_idx = -2
+			for n in DIR_NAMES:
+				var path := "res://assets/sprites/chef/chef_%s.png" % n
+				if not ResourceLoader.exists(path):
+					_dir_tex.clear()
+					break
+				_dir_tex.append(load(path))
+		if _dir_tex.is_empty():
+			if absf(facing.x) > 0.1:
+				sprite.flip_h = facing.x < 0.0
+			return
+	var a := atan2(facing.x, facing.z)
+	var idx := posmod(int(round(a / (PI / 4.0))), 8)
+	if idx == _dir_idx:
+		return
+	_dir_idx = idx
+	var tex := _dir_tex[idx]
+	sprite.flip_h = false
+	sprite.texture = tex
+	mat.set_shader_parameter("sprite_texture", tex)
+	if mat.next_pass is ShaderMaterial:
+		(mat.next_pass as ShaderMaterial).set_shader_parameter("sprite_texture", tex)
 
 
 func weapon() -> String:

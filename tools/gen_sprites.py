@@ -6,6 +6,8 @@ Kết quả ghi vào assets/sprites/.
 """
 import math
 import os
+import sys
+sys.path.insert(0, os.path.dirname(__file__))
 from PIL import Image
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "sprites")
@@ -380,53 +382,91 @@ def build_misc():
 
 
 # ------------------------------------------------------------- FIRE CHILI
-CHI = (226, 48, 36, 255)
-CHI_D = (150, 24, 28, 255)
-CHI_L = (255, 130, 90, 255)
-FLAME = (255, 196, 60, 255)
-FLAME_L = (255, 248, 190, 255)
+# Vẽ theo .claude/skills/pixel-art (ramp lệch sắc, sáng trên-trái, cel shading, viền chọn lọc).
+import pixel as P
+
+CHI_R = P.ramp((214, 40, 34))          # thân ớt
+HOT_R = P.ramp((255, 140, 40))         # thân khi tích lửa
+STEM_R = P.ramp((84, 160, 60))
+FLAME_R = P.ramp((255, 196, 64))
 
 
-def _mix(a, b, t):
-    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3)) + (255,)
+def _tube(f, pts, rmp):
+    """Thân cong: hợp các đĩa dọc đường cong; mỗi pixel tô theo đĩa 'sâu' nhất -> khối liền, không đường nối."""
+    light = (-0.6, -0.8)
+    xs = [p[0] for p in pts]
+    ys = [p[1] for p in pts]
+    for y in range(int(min(ys) - 8), int(max(ys) + 8)):
+        for x in range(int(min(xs) - 8), int(max(xs) + 8)):
+            best = None
+            for (cx, cy, r) in pts:
+                nx, ny = (x + 0.5 - cx) / r, (y + 0.5 - cy) / r
+                d = nx * nx + ny * ny
+                if d <= 1.0 and (best is None or d < best[0]):
+                    best = (d, nx, ny)
+            if best is None:
+                continue
+            d, nx, ny = best
+            nz = (1.0 - d) ** 0.5
+            lum = nx * light[0] * 0.8 + ny * light[1] * 0.35 + nz * 0.55
+            c = rmp[4] if lum > 0.85 else rmp[3] if lum > 0.6 else rmp[2] if lum > 0.2 else rmp[1] if lum > -0.25 else rmp[0]
+            P.put(f, x, y, c)
 
 
 def chili(bob=0, lean=0, puff=0.0, hurt=False):
-    """Quả ớt cong đứng, cuống xanh; puff = phồng má tích lửa (0..1)."""
-    f = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    y = -bob
-    body = CHI if puff < 0.6 else _mix(CHI, FLAME, (puff - 0.6) * 1.2)
-    for t in range(12):
-        k = t / 11
-        cx = 16 + lean + math.sin(k * 2.4) * 4 - k * 2
-        cy = 9 + y + k * 17
-        r = 5.6 - k * 4.2 + puff * (1 - k) * 1.2
-        disc(f, cx, cy + 0.6, r, CHI_D)
-        disc(f, cx - 0.4, cy, r - 0.6, body)
-    disc(f, 13 + lean, 7 + y, 1.6, CHI_L)
-    rect(f, 14 + lean, 2 + y, 18 + lean, 4 + y, LEAF)
-    line(f, 16 + lean, 3 + y, 18 + lean, 0 + y, (70, 130, 50, 255))
+    """Ớt cong: đầu tròn to, đuôi nhọn cong sang trái; puff = phồng má tích lửa (0..1)."""
+    f = P.blank(32, 32)
+    y0 = 10 - bob
+    pts = []
+    for t in range(14):
+        k = t / 13
+        cx = 16 + lean + math.sin(k * 2.6) * 3.5 - k * 3
+        cy = y0 + k * 17
+        r = 6.2 - k * 4.9 + puff * (1 - k) * 1.3
+        pts.append((cx, cy, max(r, 0.9)))
+    rmp = CHI_R if puff < 0.55 else [CHI_R[i] if puff < 0.8 else HOT_R[i] for i in range(5)]
+    _tube(f, pts, rmp)
+    P.clean(f)
+    # cuống: mũ lá + cọng
+    for x in range(12, 21):
+        P.put(f, x + lean, y0 - 5, STEM_R[2] if x < 17 else STEM_R[1])
+    for x in range(13, 20):
+        P.put(f, x + lean, y0 - 6, STEM_R[3])
+    P.put(f, 16 + lean, y0 - 7, STEM_R[2])
+    P.put(f, 17 + lean, y0 - 8, STEM_R[2])
+    P.put(f, 18 + lean, y0 - 9, STEM_R[1])
+    # mặt
+    ex = 13 + lean
+    ey = y0
     if hurt:
-        for ex in (12, 18):
-            line(f, ex + lean, 9 + y, ex + 2 + lean, 11 + y, OUTLINE)
-            line(f, ex + 2 + lean, 9 + y, ex + lean, 11 + y, OUTLINE)
+        for dx in (0, 5):
+            P.put(f, ex + dx, ey, P.OUTLINE); P.put(f, ex + dx + 1, ey + 1, P.OUTLINE)
+            P.put(f, ex + dx + 1, ey, P.OUTLINE); P.put(f, ex + dx, ey + 1, P.OUTLINE)
     else:
-        for ex in (12, 18):
-            rect(f, ex + lean, 9 + y, ex + 2 + lean, 11 + y, WHITE)
-            rect(f, ex + 1 + lean, 10 + y, ex + 2 + lean, 11 + y, OUTLINE)
-        line(f, 11 + lean, 7 + y, 14 + lean, 8 + y, OUTLINE)
-        line(f, 21 + lean, 7 + y, 18 + lean, 8 + y, OUTLINE)
+        for dx in (0, 5):
+            for yy in range(2):
+                for xx in range(2):
+                    P.put(f, ex + dx + xx, ey + yy, (246, 240, 232, 255))
+            P.put(f, ex + dx + 1, ey + 1, P.OUTLINE)
+            P.put(f, ex + dx + 1, ey, P.OUTLINE if puff > 0.3 else (246, 240, 232, 255))
+        # lông mày giận
+        P.put(f, ex - 1, ey - 2, P.OUTLINE); P.put(f, ex, ey - 2, P.OUTLINE); P.put(f, ex + 1, ey - 1, P.OUTLINE)
+        P.put(f, ex + 7, ey - 2, P.OUTLINE); P.put(f, ex + 6, ey - 2, P.OUTLINE); P.put(f, ex + 5, ey - 1, P.OUTLINE)
         if puff > 0.3:
-            ellipse(f, 16 + lean, 14 + y, 1.5 + puff, 1.2 + puff * 0.6, OUTLINE)
+            for yy in range(2 + int(puff)):
+                for xx in range(2 + int(puff * 1.5)):
+                    P.put(f, 15 + lean + xx, ey + 3 + yy, P.OUTLINE)
             if puff > 0.7:
-                disc(f, 16 + lean, 14 + y, 1, FLAME)
+                P.put(f, 16 + lean, ey + 4, FLAME_R[3])
         else:
-            line(f, 14 + lean, 14 + y, 18 + lean, 13 + y, OUTLINE)
-    if puff > 0.5:
-        for (fx, fy) in ((9, 4), (23, 5), (21, 1)):
-            disc(f, fx + lean, fy + y, 1 + puff * 0.6, FLAME)
-            px(f, fx + lean, fy + y, FLAME_L)
-    return outline(f)
+            for xx in range(4):
+                P.put(f, 14 + lean + xx, ey + 4 - (1 if xx in (0, 3) else 0), P.OUTLINE)
+    if puff > 0.5:   # tia lửa nhỏ bay quanh đầu
+        for (fx, fy) in ((8, 4), (24, 6), (22, 1)):
+            P.put(f, fx + lean, fy - bob, FLAME_R[3])
+            P.put(f, fx + lean, fy - bob - 1, FLAME_R[4])
+            P.put(f, fx + lean + 1, fy - bob, FLAME_R[2])
+    return P.selout(f)
 
 
 def build_chili():
@@ -435,44 +475,53 @@ def build_chili():
     wind = [chili(puff=p) for p in (0.3, 0.55, 0.8, 1.0)]
     hurt = [chili(hurt=True), chili(hurt=True, bob=1)]
     sheet([idle, walk, wind, hurt], 32, 32).save(os.path.join(OUT, "fire_chili.png"))
+    return idle + wind
 
 
 # ------------------------------------------------------------- SPORE SHROOM
-CAP = (150, 70, 180, 255)
-CAP_D = (96, 40, 124, 255)
-CAP_L = (200, 130, 230, 255)
-SPOT = (226, 255, 150, 255)
-STALK = (236, 224, 200, 255)
-STALK_D = (190, 170, 146, 255)
-SPORE = (170, 255, 110, 255)
+CAP_R = P.ramp((150, 64, 186))
+STALK_R = P.ramp((232, 216, 188))
+SPOT_R = P.ramp((200, 250, 120))
 
 
 def shroom(bob=0, squash=0.0, glow=0.0, hurt=False):
-    """Nấm mũ tím chấm xanh độc; squash = nén xuống trước khi phun, glow = chấm sáng."""
-    f = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    """Nấm mũ tím chấm độc; squash = nén trước khi phun, glow = chấm phát sáng."""
+    f = P.blank(32, 32)
     y = -bob + int(squash * 2)
-    ellipse(f, 16, 24 + y * 0.5, 5, 6 - squash * 1.5, STALK_D)
-    ellipse(f, 15.5, 23.5 + y * 0.5, 4.2, 5.4 - squash * 1.5, STALK)
-    rx = 11 + squash * 1.5
-    ellipse(f, 16, 13 + y, rx, 7 - squash, CAP_D)
-    ellipse(f, 16, 12 + y, rx - 0.8, 6.2 - squash, CAP)
-    ellipse(f, 12, 9 + y, 3, 1.6, CAP_L)
-    sp = _mix(SPOT, (255, 255, 255), glow)
-    for (sx, sy, r) in ((9, 13, 1.6), (16, 8, 1.8), (22, 12, 1.6), (19, 15, 1.1), (12, 16, 1.0)):
-        disc(f, sx, sy + y, r + glow * 0.6, sp)
+    # chân (vẽ trước, mũ đè lên)
+    P.shade_ellipse(f, 16, 24 + y * 0.5, 4.6, 5.6 - squash * 1.4, STALK_R)
+    # mũ
+    rx = 11.5 + squash * 1.6
+    ry = 7.0 - squash
+    P.shade_ellipse(f, 16, 12.5 + y, rx, ry, CAP_R)
+    P.clean(f)
+    # mép dưới mũ (phiến nấm): dải tối mỏng
+    for x in range(int(16 - rx + 2), int(16 + rx - 1)):
+        yy = int(12.5 + y + ry * 0.62)
+        if f.getpixel((x, yy))[3]:
+            P.put(f, x, yy + 1, CAP_R[0])
+    # chấm: mỗi chấm một khối nhỏ + 1 px sáng trên-trái
+    sp = SPOT_R if glow < 0.5 else [SPOT_R[min(4, i + 1)] for i in range(5)]
+    for (sx, sy, r) in ((9, 13, 1.7), (16, 8, 2.0), (22, 12, 1.7), (19, 16, 1.1), (12, 17, 1.0)):
+        rr = r + glow * 0.5
+        P.shade_disc(f, sx, sy + y, rr, sp, rim=False)
+    # mặt trên chân
     yy = int(22 + y * 0.5)
     if hurt:
-        for ex in (12, 17):
-            line(f, ex, yy - 1, ex + 2, yy + 1, OUTLINE)
-            line(f, ex + 2, yy - 1, ex, yy + 1, OUTLINE)
+        for ex in (13, 17):
+            P.put(f, ex, yy, P.OUTLINE); P.put(f, ex + 1, yy + 1, P.OUTLINE)
+            P.put(f, ex + 1, yy, P.OUTLINE); P.put(f, ex, yy + 1, P.OUTLINE)
     else:
-        rect(f, 13, yy, 14, yy + 1, OUTLINE)
-        rect(f, 17, yy, 18, yy + 1, OUTLINE)
-        line(f, 15, yy + 3, 16, yy + 3, OUTLINE)
-    if glow > 0.5:
+        for ex in (13, 17):
+            P.put(f, ex, yy, P.OUTLINE); P.put(f, ex, yy + 1, P.OUTLINE)
+            P.put(f, ex + 1, yy, P.OUTLINE); P.put(f, ex + 1, yy + 1, P.OUTLINE)
+            P.put(f, ex, yy, (250, 246, 236, 255))
+        P.put(f, 15, yy + 3, P.OUTLINE); P.put(f, 16, yy + 3, P.OUTLINE)
+    if glow > 0.5:   # bào tử bay
         for (gx, gy) in ((5, 4), (26, 3), (15, 1), (28, 9)):
-            disc(f, gx, gy + y, 0.8 + glow * 0.5, SPORE)
-    return outline(f)
+            P.put(f, gx, gy + y, SPOT_R[4])
+            P.put(f, gx + 1, gy + y, SPOT_R[2])
+    return P.selout(f)
 
 
 def build_shroom():
@@ -481,6 +530,7 @@ def build_shroom():
     wind = [shroom(squash=s, glow=g) for s, g in ((0.4, 0.2), (0.8, 0.5), (1.0, 0.8), (0.2, 1.0))]
     hurt = [shroom(hurt=True), shroom(hurt=True, bob=1)]
     sheet([idle, walk, wind, hurt], 32, 32).save(os.path.join(OUT, "spore_shroom.png"))
+    return idle + wind
 
 
 # --------------------------------------------------------- ORB STAR (EXP)

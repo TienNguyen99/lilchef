@@ -14,7 +14,7 @@ const TYPES := [
 	{"tex": "res://assets/sprites/blast_cherry.png", "hp": 30.0, "speed": 2.5, "radius": 0.36,
 		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "fruit", "wind": [8, 9, 10, 11]},
 	{"tex": "res://assets/sprites/lightning_corn.png", "hp": 40.0, "speed": 1.8, "radius": 0.34,
-		"walk": [0, 1, 2, 3], "hurt": 12, "mat": "veg", "wind": [4, 5, 6, 7]},
+		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "veg", "wind": [8, 9, 10, 11]},
 	# Ớt Phun Lửa: áp sát rồi phun lửa hình nón trước mặt (tinh anh: vòng lửa quanh mình)
 	{"tex": "res://assets/sprites/fire_chili.png", "hp": 36.0, "speed": 2.2, "radius": 0.32,
 		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "veg", "wind": [8, 9, 10, 11]},

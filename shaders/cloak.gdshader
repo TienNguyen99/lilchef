@@ -2,9 +2,9 @@ shader_type spatial;
 // Vải áo choàng kiểu pixel: lưới UV lượng tử hoá, viền tối, nếp gấp sọc, gấu lót đỏ.
 render_mode unshaded, cull_disabled;
 
-uniform vec4 main_color : source_color = vec4(0.26, 0.35, 0.51, 1.0);
-uniform vec4 fold_color : source_color = vec4(0.235, 0.275, 0.46, 1.0);
-uniform vec4 lining_color : source_color = vec4(0.62, 0.17, 0.16, 1.0);
+uniform vec4 main_color : source_color = vec4(0.25, 0.24, 0.26, 1.0);
+uniform vec4 fold_color : source_color = vec4(0.17, 0.16, 0.18, 1.0);
+uniform vec4 lining_color : source_color = vec4(0.36, 0.34, 0.36, 1.0);
 uniform vec4 outline_color : source_color = vec4(0.08, 0.06, 0.11, 1.0);
 uniform vec2 grid = vec2(10.0, 20.0);   // số "pixel" theo ngang / dọc vải
 uniform float light = 0.85;

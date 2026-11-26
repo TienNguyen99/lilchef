@@ -268,16 +268,13 @@ func _physics_process(delta: float) -> void:
 		&"hurt":
 			velocity = velocity.move_toward(Vector3.ZERO, acceleration * 0.5 * delta)
 		&"attack_1", &"attack_2", &"attack_3":
-			# lướt nhẹ về phía trước khi chém
-			velocity = velocity.move_toward(Vector3.ZERO, acceleration * delta)
+			# vừa chạy vừa chém: giữ nguyên tốc độ chạy, hướng chém giữ theo lúc vung
+			velocity = velocity.move_toward(dir * move_speed * speed_mult, acceleration * delta)
 		_:
+			# chém / giữ dụng cụ / lắc bình không làm chậm; chỉ đỡ đòn (guard) mới chậm
 			var spd := move_speed * speed_mult
 			if guarding:
 				spd *= 0.35
-			elif shake_t >= 0.0:
-				spd *= 0.7
-			elif tool_hold >= 0.0:
-				spd *= 0.55 if weapon() == "blowtorch" else 0.75
 			velocity = velocity.move_toward(dir * spd, acceleration * delta)
 			if dir.length() > 0.1:
 				facing = dir.normalized()

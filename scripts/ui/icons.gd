@@ -65,12 +65,17 @@ static func swap_emoji(text: String, size := 18) -> String:
 	for id in DishDB.FLAVORS:
 		text = text.replace(DishDB.FLAVORS[id].icon, bb(flavor(id), size))
 	for f in DishDB.FUSIONS:
+		if f.get("icon", "") == "":
+			continue
 		text = text.replace(f.icon, bb(flavor(f.a), size - 4) + bb(flavor(f.b), size - 4))
 	for id in ChainCook.TECH:
 		text = text.replace(ChainCook.TECH[id].icon, bb(tech(id), size))
 	text = text.replace("👑", bb(ui("crown"), size))
 	for d in DishDB.DISHES:
-		text = text.replace(d.icon, bb(dish(d.id), size))
+		# món mới có thể chưa có emoji (icon pixel vẽ riêng) -> bỏ qua, tránh lỗi khi rê chuột xem tooltip
+		var ic: String = d.get("icon", "")
+		if ic != "":
+			text = text.replace(ic, bb(dish(d.id), size))
 	return strip(text)
 
 

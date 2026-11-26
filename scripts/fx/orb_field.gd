@@ -35,7 +35,9 @@ func _ready() -> void:
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	m.vertex_color_use_as_albedo = true
-	m.albedo_texture = preload("res://assets/sprites/soft_dot.png")
+	# ngôi sao 4 cánh pixel (tools/gen_sprites.py build_star), giữ nét pixel
+	m.albedo_texture = preload("res://assets/sprites/orb_star.png")
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	m.no_depth_test = true
 	q.material = m
 	mm.mesh = q
@@ -112,8 +114,8 @@ func _process(delta: float) -> void:
 					continue
 		_pos[i] = p
 		_vel[i] = v
-		var pulse := 1.0 + sin(_t[i] * 18.0 + float(i)) * 0.15
-		var s := _size[i] * pulse
+		var pulse := 1.0 + sin(_t[i] * 14.0 + float(i)) * 0.18
+		var s := _size[i] * pulse * 1.6
 		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(s, s, s)), p))
 		mm.set_instance_color(i, _col[i])
 		i += 1

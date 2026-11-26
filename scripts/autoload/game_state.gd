@@ -166,6 +166,18 @@ func _maybe_capture() -> void:
 			_demo_alt()
 		elif a == "--quit-after":
 			pass
+		elif a == "--press-tab":
+			# thử phím Tab (sổ công thức / sửa chuỗi) sau 3 giây
+			get_tree().create_timer(3.0).timeout.connect(func():
+				var ev := InputEventAction.new()
+				ev.action = &"recipe_book"
+				ev.pressed = true
+				Input.parse_input_event(ev)
+				await get_tree().process_frame
+				await get_tree().process_frame
+				ev = ev.duplicate()
+				ev.pressed = false
+				Input.parse_input_event(ev))
 		elif a.begins_with("--style="):
 			# thử trường phái không cần mở ở Lò Rèn (không lưu): --style=cleaver:0
 			var sp := a.trim_prefix("--style=").split(":")

@@ -149,36 +149,57 @@ func _build() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 	_editor = PanelContainer.new()
-	_editor.custom_minimum_size = Vector2(980, 0)
-	_editor.add_theme_stylebox_override(&"panel", UISkin.panel(20))
+	_editor.add_theme_stylebox_override(&"panel", UISkin.panel(18))
 	_editor.visible = false
 	center.add_child(_editor)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override(&"separation", 8)
+	v.add_theme_constant_override(&"separation", 12)
 	_editor.add_child(v)
-	v.add_child(_label("COOKING CHAIN [Tab]", 20, Color(1, 0.85, 0.5)))
-	var hint := _label("Slash = step: Prep → Cook → Season → Plate. Attached dish fires x2 on its step; right category ✦ x1.5.", 12, Color(1, 0.8, 0.5))
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.custom_minimum_size = Vector2(720, 0)
-	v.add_child(hint)
-	_slots_box = VBoxContainer.new()
-	v.add_child(_slots_box)
-	var len_row := HBoxContainer.new()
-	len_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_child(len_row)
-	for pair in [["− step", -1], ["+ step", 1]]:
-		var b := Button.new()
-		b.text = pair[0]
+	# ít chữ: tiêu đề + ô icon; mọi giải thích nằm trong tooltip khi rê chuột
+	v.add_child(_label("COOKING CHAIN", 20, Color(1, 0.85, 0.5)))
+	var steps_row := HBoxContainer.new()
+	steps_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	steps_row.add_theme_constant_override(&"separation", 6)
+	v.add_child(steps_row)
+	_slots_box = VBoxContainer.new()  # giữ tên cũ: chứa hàng cột bước
+	steps_row.add_child(_slots_box)
+	var len_col := VBoxContainer.new()
+	len_col.alignment = BoxContainer.ALIGNMENT_CENTER
+	steps_row.add_child(len_col)
+	for pair in [["plus", 1], ["minus", -1]]:
+		var b := _icon_btn(Icons.ui(pair[0]), 34)
 		var d: int = pair[1]
 		b.pressed.connect(func(): chain.resize(chain.steps.size() + d))
-		len_row.add_child(b)
-	v.add_child(_label("— Lost recipes —", 13, Color(1, 0.8, 0.5)))
+		RichTip.attach(b, func(): return {"title": "Add step" if d > 0 else "Remove step", "body": "Chain length %d" % chain.steps.size()})
+		len_col.add_child(b)
 	_recipes_box = VBoxContainer.new()
+	_recipes_box.add_theme_constant_override(&"separation", 4)
 	v.add_child(_recipes_box)
-	var close := Button.new()
-	close.text = "Done [Tab]"
-	close.pressed.connect(toggle_editor)
-	v.add_child(close)
+	v.add_child(_label("Tab", 12, Color(0.7, 0.65, 0.6)))
+
+
+## Ô vuông bấm được chỉ có icon (trái/phải chuột để đổi)
+func _icon_btn(tex: Texture2D, size: int, tint := Color(0.75, 0.7, 0.65)) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(size, size)
+	b.icon = tex
+	b.expand_icon = true
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.add_theme_stylebox_override(&"normal", UISkin.slot(tint, 6))
+	b.add_theme_stylebox_override(&"hover", UISkin.slot(tint.lerp(Color.WHITE, 0.45), 6))
+	b.add_theme_stylebox_override(&"pressed", UISkin.slot(tint.lerp(Color.WHITE, 0.7), 6))
+	b.add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())
+	b.focus_mode = Control.FOCUS_NONE
+	return b
+
+
+func _cycle_on(b: Control, f: Callable) -> void:
+	b.gui_input.connect(func(ev):
+		if ev is InputEventMouseButton and ev.pressed:
+			if ev.button_index == MOUSE_BUTTON_LEFT:
+				f.call(1)
+			elif ev.button_index == MOUSE_BUTTON_RIGHT:
+				f.call(-1))
 
 
 func _rebuild() -> void:
@@ -219,7 +240,6 @@ func _rebuild() -> void:
 		var nrow := HBoxContainer.new()
 		nrow.alignment = BoxContainer.ALIGNMENT_CENTER
 		nrow.add_theme_constant_override(&"separation", 2)
-		nrow.add_child(_label(t.name, 11, _cat_color(t.cat)))
 		if s.flavor != "":
 			nrow.add_child(Icons.rect(Icons.flavor(s.flavor), 12))
 		vv.add_child(nrow)
@@ -264,89 +284,96 @@ func _rebuild() -> void:
 func _rebuild_editor() -> void:
 	for c in _slots_box.get_children():
 		c.queue_free()
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 6)
+	_slots_box.add_child(row)
 	for i in chain.steps.size():
 		var s: Dictionary = chain.steps[i]
 		var t: Dictionary = ChainCook.TECH[s.tech]
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override(&"separation", 10)
-		row.add_child(_label("%d." % (i + 1), 18))
-		var tb := Button.new()
-		tb.text = "%s  (%s)" % [t.name, ChainCook.CAT_NAMES[t.cat]]
-		if performer_for.is_valid():
-			var perf: String = performer_for.call(s.tech)
-			tb.text += "  ★" if s.tech in natives.get(perf, []) else "  "
-			tb.icon = Icons.weapon(perf)
-			tb.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			tb.add_theme_constant_override(&"icon_max_width", 20)
-		tb.custom_minimum_size = Vector2(230, 38)
-		tb.tooltip_text = t.desc
 		var idx := i
-		tb.gui_input.connect(func(ev):
-			if ev is InputEventMouseButton and ev.pressed:
-				if ev.button_index == MOUSE_BUTTON_LEFT:
-					chain.cycle_tech(idx, 1)
-				elif ev.button_index == MOUSE_BUTTON_RIGHT:
-					chain.cycle_tech(idx, -1))
-		row.add_child(tb)
-		var fb := Button.new()
+		var perf := ""
+		var native := false
+		if performer_for.is_valid():
+			perf = performer_for.call(s.tech)
+			native = s.tech in natives.get(perf, [])
+		var tip := func(): return Tips.chain_step_tip(idx, chain.steps[idx], perf, native, chain.steps.size())
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override(&"separation", 4)
+		col.add_child(_label(str(i + 1), 13, Color(0.75, 0.7, 0.65)))
+		# kỹ thuật: ô lớn màu theo nhóm, góc có icon dụng cụ (+ sao vàng nếu sở trường)
+		var tb := _icon_btn(Icons.tech(s.tech), 64, Color(1, 0.85, 0.3) if native else _cat_color(t.cat))
+		if perf != "":
+			var wi := Icons.rect(Icons.weapon(perf), 20)
+			wi.position = Vector2(40, 40)
+			tb.add_child(wi)
+			if native:
+				var si := Icons.rect(Icons.ui("star"), 16)
+				si.position = Vector2(2, 2)
+				tb.add_child(si)
+		_cycle_on(tb, func(d): chain.cycle_tech(idx, d))
+		RichTip.attach(tb, tip)
+		col.add_child(tb)
+		# nguyên liệu (vị)
+		var fb := _icon_btn(Icons.flavor(s.flavor) if s.flavor != "" else Icons.ui("plus"), 46,
+				Color(DishDB.FLAVORS[s.flavor].color) if s.flavor != "" else Color(0.45, 0.42, 0.42))
 		if s.flavor == "":
-			fb.text = "no ingredient"
-		else:
-			var f: Dictionary = DishDB.FLAVORS[s.flavor]
-			fb.text = f.name
-			fb.icon = Icons.flavor(s.flavor)
-			fb.add_theme_constant_override(&"icon_max_width", 20)
-		fb.custom_minimum_size = Vector2(150, 38)
-		fb.gui_input.connect(func(ev):
-			if ev is InputEventMouseButton and ev.pressed:
-				if ev.button_index == MOUSE_BUTTON_LEFT:
-					chain.cycle_flavor(idx, 1)
-				elif ev.button_index == MOUSE_BUTTON_RIGHT:
-					chain.cycle_flavor(idx, -1))
-		row.add_child(fb)
-		var gb := Button.new()
+			fb.modulate.a = 0.6
+		fb.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		_cycle_on(fb, func(d): chain.cycle_flavor(idx, d))
+		RichTip.attach(fb, tip)
+		col.add_child(fb)
+		# món gắn vào bước (✦ = đúng ái lực x1.5)
 		var g: Dictionary = build.garnish_at(i) if build else {}
+		var gb := _icon_btn(Icons.dish(g.dish.id) if not g.is_empty() else Icons.ui("plus"), 46,
+				Color(1, 0.85, 0.3) if (not g.is_empty() and g.aff) else Color(0.45, 0.42, 0.42))
 		if g.is_empty():
-			gb.text = "+ attach dish"
-		else:
-			gb.text = "%s%s" % [g.dish.name, " ✦x1.5" if g.aff else ""]
-			gb.icon = Icons.dish(g.dish.id)
-			gb.add_theme_constant_override(&"icon_max_width", 20)
-		gb.custom_minimum_size = Vector2(200, 38)
+			gb.modulate.a = 0.6
+		gb.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		gb.disabled = build == null
-		gb.gui_input.connect(func(ev):
-			if ev is InputEventMouseButton and ev.pressed and build:
-				var pool: Array = []
-				for id in build.order:
-					if DishDB.get_dish(id).course == "appetizer":
-						pool.append(id)
-				if ev.button_index == MOUSE_BUTTON_LEFT:
-					chain.cycle_garnish(idx, pool, 1)
-				elif ev.button_index == MOUSE_BUTTON_RIGHT:
-					chain.cycle_garnish(idx, pool, -1))
-		RichTip.attach(gb, func(): return Tips.chain_step_tip(idx, chain.steps[idx], "", false, chain.steps.size()))
-		row.add_child(gb)
-		var desc := _label(t.desc, 13, Color(0.75, 0.72, 0.7))
-		desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		row.add_child(desc)
-		_slots_box.add_child(row)
+		_cycle_on(gb, func(d):
+			if build == null:
+				return
+			var pool: Array = []
+			for id in build.order:
+				if DishDB.get_dish(id).course == "appetizer":
+					pool.append(id)
+			chain.cycle_garnish(idx, pool, d))
+		RichTip.attach(gb, tip)
+		col.add_child(gb)
+		row.add_child(col)
+		if i < chain.steps.size() - 1:
+			var arrow := _label("›", 26, Color(0.6, 0.55, 0.5))
+			arrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			row.add_child(arrow)
+	# công thức thất truyền: hàng icon (đã biết = các bước; chưa biết = dấu ?), câu đố trong tooltip
 	for c in _recipes_box.get_children():
 		c.queue_free()
+	var rrow := HBoxContainer.new()
+	rrow.alignment = BoxContainer.ALIGNMENT_CENTER
+	rrow.add_theme_constant_override(&"separation", 18)
+	_recipes_box.add_child(rrow)
 	for r in ChainCook.RECIPES:
 		var known: bool = chain.discovered.has(r.id)
-		var txt: String
+		var box := PanelContainer.new()
+		box.add_theme_stylebox_override(&"panel", UISkin.slot(Color(0.5, 0.9, 0.5) if known else Color(0.55, 0.5, 0.45), 4))
+		var hb := HBoxContainer.new()
+		hb.add_theme_constant_override(&"separation", 1)
+		box.add_child(hb)
 		if known:
-			var parts: Array[String] = []
 			for st in r.steps:
 				var p: PackedStringArray = st.split(":")
-				parts.append(ChainCook.TECH[p[0]].name + ("(" + DishDB.FLAVORS[p[1]].name + ")" if p[1] != "" else ""))
-			txt = "+ %s: %s" % [r.name, " → ".join(PackedStringArray(parts))]
+				hb.add_child(Icons.rect(Icons.tech(p[0]), 22))
+				if p[1] != "":
+					hb.add_child(Icons.rect(Icons.flavor(p[1]), 14))
 		else:
-			txt = "? \"%s\"" % r.riddle
-		var l := _label(txt, 14, Color(0.6, 1, 0.6) if known else Color(0.85, 0.8, 0.7))
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size = Vector2(700, 0)
-		_recipes_box.add_child(l)
+			for k in r.steps.size():
+				var q := Icons.rect(Icons.ui("question"), 22)
+				q.modulate.a = 0.7
+				hb.add_child(q)
+		var rr: Dictionary = r
+		RichTip.attach(box, func(): return {"title": rr.name if known else "Lost recipe",
+				"rarity": 2 if known else 0, "body": "" if known else "\"%s\"" % rr.riddle})
+		rrow.add_child(box)
 
 
 static func _cat_color(cat: String) -> Color:

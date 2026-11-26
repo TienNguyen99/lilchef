@@ -483,6 +483,36 @@ def build_shroom():
     sheet([idle, walk, wind, hurt], 32, 32).save(os.path.join(OUT, "spore_shroom.png"))
 
 
+# --------------------------------------------------------- ORB STAR (EXP)
+def build_star():
+    """Ngôi sao 4 cánh pixel 15x15, trắng (tô màu bằng vertex color): lõi sáng, cánh dài nhọn."""
+    G = [
+        ".......1.......",
+        ".......1.......",
+        "......121......",
+        "......121......",
+        "......232......",
+        ".....12321.....",
+        "....1233321....",
+        "11223333333221.",
+        "....1233321....",
+        ".....12321.....",
+        "......232......",
+        "......121......",
+        "......121......",
+        ".......1.......",
+        ".......1.......",
+    ]
+    G[7] = "112233333332211"
+    pal = {"1": (255, 255, 255, 110), "2": (255, 255, 255, 200), "3": (255, 255, 255, 255)}
+    f = Image.new("RGBA", (15, 15), (0, 0, 0, 0))
+    for y, row in enumerate(G):
+        for x, ch in enumerate(row):
+            if ch in pal:
+                f.putpixel((x, y), pal[ch])
+    f.save(os.path.join(OUT, "orb_star.png"))
+
+
 if __name__ == "__main__":
     import sys
     if len(sys.argv) > 1:   # chỉ sinh vài sprite: python tools/gen_sprites.py chili shroom

@@ -377,12 +377,12 @@ window.LILCHEF = (() => {
   // Sổ Menu: mỗi người một cuốn theo vai trò, hạng tăng theo số trang tìm lại
   add({ id: "menu_book", cat: "story", name: "Menu Book", vi: "Sổ Menu", icon: "📖", status: "ingame", region: "world",
     desc: "Mở bằng [B] hoặc bấm dòng Menu trên HUD: cuốn sách bìa da, lật trang (A/D, góc trang, ruy băng). Trang đầu: hạng menu + chọn nhánh vai trò. 4 trang nhánh: công thức thuộc nhánh, thang hạng, món hiểm. 7 trang vùng: boss, elite, 3 trang công thức thất lạc. Hạng càng cao đĩa quý càng dễ ra và mở thêm món hiểm (mạnh kèm cái giá).",
-    tags: ["menu", "HUD", "coop"], stats: { "Hạng": "Street Stall 0 · Bistro 3 · Fine Dining 7 · Royal Banquet 12 · Legend's Feast 17", "May đĩa": "+0 / 15 / 30 / 50 / 80%", "Món hiểm": "0 → 4" } });
+    tags: ["menu", "HUD", "coop"], stats: { "Hạng": "Street Stall 0 · Bistro 3 · Fine Dining 7 · Royal Banquet 12 · Legend's Feast 17", "May đĩa": "+0 / 15 / 30 / 50 / 80%", "Món hiểm": "0 → 4 (nhánh mình mở trước, bật/tắt trong sổ)" } });
   const roles = [
-    ["menu_tank", "Hearty Stewpot", "Nồi Hầm (Tank)", "🍲", "+1 tấm giáp · quái ưu tiên đánh bạn", "ingame", "Iron Cauldron Stew: +3 giáp, -30% tốc độ"],
-    ["menu_dps", "Blazing Wok", "Chảo Lửa (DPS)", "🔥", "+15% sát thương · chí mạng gây bỏng", "ingame", "Dragon Chili: +60% sát thương, tự bỏng"],
-    ["menu_healer", "Sweet Bakery", "Lò Bánh Ngọt (Healer)", "🧁", "món ăn hồi máu cả đồng đội gần", "design", "Sugar Rush Cake: cả đội +2 tim, bạn bị chậm"],
-    ["menu_support", "Tea House", "Trà Quán (Support)", "🍵", "hào quang: đồng đội +10% tốc độ, quái -10%", "design", "Overbrewed Tea: cả đội tăng tốc, bạn nhận +25% sát thương"],
+    ["menu_tank", "Hearty Stewpot", "Nồi Hầm (Tank)", "🍲", "+1 tấm giáp", "ingame", "Iron Cauldron Stew: +3 giáp, -30% tốc độ"],
+    ["menu_dps", "Blazing Wok", "Chảo Lửa (DPS)", "🔥", "+15% sát thương", "ingame", "Inferno Chili: +60% sát thương, tự bỏng mỗi 30s"],
+    ["menu_healer", "Sweet Bakery", "Lò Bánh Ngọt (Healer)", "🧁", "cả đội hồi 1 tim mỗi 45 kill (có nguồn hồi máu thì nhanh hơn 20%)", "ingame", "Sugar Crash Cake: +2 tim tối đa, -20% tốc độ"],
+    ["menu_support", "Tea House", "Trà Quán (Support)", "🍵", "+10% tốc độ · quái quanh bạn chậm 15%", "ingame", "Overbrewed Tea: +25% tốc độ, +10% sát thương, -1 tim tối đa"],
   ];
   for (const [id, name, vi, icon, perk, status, risky] of roles) {
     add({ id, cat: "story", name, vi, icon, status, region: "world", desc: "Nhánh Sổ Menu. " + perk + ". Chọn ở trang đầu Sổ Menu, đổi được giữa các ván.",

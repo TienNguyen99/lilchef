@@ -160,6 +160,18 @@ func _maybe_capture() -> void:
 			_demo()
 		elif a.begins_with("--open-book="):
 			_test_book(int(a.get_slice("=", 1)))
+		elif a.begins_with("--book-found="):
+			# kiểm thử: coi như đã tìm N trang đầu (chỉ trong bộ nhớ, không lưu)
+			var n := int(a.get_slice("=", 1))
+			for c in MenuBookData.CHAPTERS:
+				for r in c.recipes:
+					if n > 0:
+						discovered[StringName(r.id)] = true
+						n -= 1
+		elif a.begins_with("--menu-role="):
+			meta["menu_role"] = a.get_slice("=", 1)
+		elif a.begins_with("--risky-on="):
+			meta["risky_on"] = Array(a.get_slice("=", 1).split(","))
 		elif a.begins_with("--demo-walk="):
 			_demo_walk(a.get_slice("=", 1))
 		elif a == "--demo-chain":

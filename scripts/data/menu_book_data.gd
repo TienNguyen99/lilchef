@@ -13,18 +13,31 @@ extends RefCounted
 const ROLES := {
 	"tank": {"name": "Hearty Stewpot", "role": "Tank", "color": Color(0.85, 0.55, 0.25), "flavor": "umami",
 		"desc": "Slow-cooked comfort. Thick armor, holds aggro, shrugs off hits.",
-		"perk": "+1 armor plate · enemies prefer you"},
+		"perk": "+1 armor plate"},
 	"dps": {"name": "Blazing Wok", "role": "DPS", "color": Color(1.0, 0.32, 0.2), "flavor": "spicy",
 		"desc": "High heat, fast hands. Burst damage and chain combos.",
-		"perk": "+15% damage · crits ignite"},
+		"perk": "+15% damage"},
 	"healer": {"name": "Sweet Bakery", "role": "Healer", "color": Color(1.0, 0.6, 0.82), "flavor": "sweet",
 		"desc": "Warm pastries for the whole crew. Shares dishes, mends allies.",
-		"perk": "dishes also heal nearby allies"},
+		"perk": "crew heals 1 heart every 45 kills (sweet heals 20% sooner)"},
 	"support": {"name": "Tea House", "role": "Support", "color": Color(0.35, 0.85, 0.8), "flavor": "shock",
 		"desc": "Calm brews that bend the fight: haste, slows, shields.",
-		"perk": "aura: allies +10% speed, foes -10%"},
+		"perk": "+10% speed · foes near you -15% speed"},
 }
 const ROLE_ORDER := ["tank", "dps", "healer", "support"]
+
+## Món hiểm: sức mạnh lớn kèm cái giá. Mỗi hạng menu mở thêm một món (món của nhánh mình trước),
+## bật/tắt trong Sổ Menu, áp vào chỉ số cả ván (RunBuild.stat).
+const RISKY := {
+	"tank": {"id": "iron_stew", "name": "Iron Cauldron Stew", "text": "+3 armor, -30% speed",
+		"stats": {"armor": 3, "speed": -30}},
+	"dps": {"id": "inferno_chili", "name": "Inferno Chili", "text": "+60% damage, scorch yourself every 30s",
+		"stats": {"power": 60, "self_burn": 30}},
+	"healer": {"id": "sugar_crash_cake", "name": "Sugar Crash Cake", "text": "+2 max hearts, -20% speed",
+		"stats": {"max_hp": 2, "speed": -20}},
+	"support": {"id": "overbrewed_tea", "name": "Overbrewed Tea", "text": "+25% speed, +10% damage, -1 max heart",
+		"stats": {"speed": 25, "power": 10, "max_hp": -1}},
+}
 
 ## Hạng menu theo số công thức đã tìm. luck: cộng vào tỉ lệ đĩa quý; risky: số món "hiểm" được mở.
 const RANKS := [
@@ -118,3 +131,33 @@ static func rank_index(found: int) -> int:
 		if found >= int(RANKS[i].need):
 			idx = i
 	return idx
+
+
+## Các nhánh có món hiểm đã mở, theo thứ tự: nhánh đang chọn trước rồi tới các nhánh khác.
+static func risky_unlocked() -> Array:
+	var n := int(RANKS[rank_index(found_count())].risky)
+	var order: Array = [GameState.menu_role()]
+	for r in ROLE_ORDER:
+		if r != order[0]:
+			order.append(r)
+	return order.slice(0, n)
+
+
+## Món hiểm đang bật (chỉ tính món đã mở).
+static func risky_active() -> Array:
+	var on: Array = GameState.meta.get("risky_on", [])
+	var out := []
+	for r in risky_unlocked():
+		if r in on:
+			out.append(r)
+	return out
+
+
+static func toggle_risky(role: String) -> void:
+	var on: Array = (GameState.meta.get("risky_on", []) as Array).duplicate()
+	if role in on:
+		on.erase(role)
+	else:
+		on.append(role)
+	GameState.meta["risky_on"] = on
+	GameState.save_meta()

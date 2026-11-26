@@ -57,6 +57,7 @@ var _ring_t := 0.0
 ## chủ phòng: peer -> bộ đếm kill của fusion Sweet & Sour / Sugar Rush
 var _ss_pot := {}
 var _rush := {}
+var _aura_t := 0.0
 var _selfburn_t := 0.0
 ## Số sát thương + bộ đếm tổng (chỉ máy chủ phòng / chơi đơn có dữ liệu đòn trúng)
 var _dmg_ui: DmgNumbers
@@ -1598,6 +1599,12 @@ func _update_build(delta: float) -> void:
 			if GameState.hp > 1:
 				GameState.damage_player(1)
 				GameState.say_icons([Icons.flavor("spicy")], "-1", Color(1, 0.4, 0.2))
+	# Trà Quán (Support): quái quanh bạn chậm 15%
+	if GameState.menu_role() == "support" and lp and not lp.get(&"dead"):
+		_aura_t -= delta
+		if _aura_t <= 0.0:
+			_aura_t = 0.25
+			horde.affect_area(Vector2(lp.global_position.x, lp.global_position.z), 4.0, 0.15, 0.0)
 	# đồ uống tự kích hoạt theo nhịp
 	if lp and not lp.get(&"dead"):
 		var p2 := Vector2(lp.global_position.x, lp.global_position.z)

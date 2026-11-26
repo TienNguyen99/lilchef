@@ -374,15 +374,42 @@ func _page_ladder(v: VBoxContainer, id: String) -> void:
 	v.add_child(_gap(8))
 	v.add_child(_ink("Risky dishes", 18, INK))
 	v.add_child(_ink("Huge power with a price. More pages, more of them on your menu.", 13, INK_SOFT, true))
-	var risky: Dictionary = {
-		"tank": ["Iron Cauldron Stew", "+3 armor, -30% speed"],
-		"dps": ["Dragon Chili", "+60% damage, burns you"],
-		"healer": ["Sugar Rush Cake", "team +2 hearts, you slow"],
-		"support": ["Overbrewed Tea", "team haste, you take +25%"],
-	}
-	var rd: Array = risky[id]
-	var unlocked := int(MenuBookData.RANKS[ri].risky) > 0
-	v.add_child(_row(Icons.flavor("boom"), "%s: %s" % [rd[0], rd[1]] if unlocked else "??? (rank Bistro)", not unlocked))
+	var rd: Dictionary = MenuBookData.RISKY[id]
+	if id in MenuBookData.risky_unlocked():
+		var on: bool = id in MenuBookData.risky_active()
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(0, 64)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.85, 0.25, 0.15, 0.3 if on else 0.08)
+		sb.border_color = Color(0.6, 0.15, 0.1) if on else Color(INK_SOFT, 0.5)
+		sb.set_border_width_all(3 if on else 2)
+		for st in [&"normal", &"hover", &"pressed", &"focus"]:
+			b.add_theme_stylebox_override(st, sb)
+		var col := VBoxContainer.new()
+		col.set_anchors_preset(Control.PRESET_FULL_RECT)
+		col.offset_left = 10
+		col.alignment = BoxContainer.ALIGNMENT_CENTER
+		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_child(_ink("%s   [%s]" % [rd.name, "ON" if on else "OFF"], 16, INK))
+		col.add_child(_ink(rd.text, 13, INK_SOFT, true))
+		b.add_child(col)
+		b.pressed.connect(func():
+			MenuBookData.toggle_risky(id)
+			_put(_right, _content(_spread, true)))
+		v.add_child(b)
+	else:
+		# vị trí mở: nhánh đang chọn trước, các nhánh khác theo thứ tự
+		var order: Array = [GameState.menu_role()]
+		for o in MenuBookData.ROLE_ORDER:
+			if o != order[0]:
+				order.append(o)
+		var pos := order.find(id)
+		var need := ""
+		for rk in MenuBookData.RANKS:
+			if int(rk.risky) > pos:
+				need = rk.name
+				break
+		v.add_child(_row(Icons.flavor("boom"), "??? (rank %s)" % need, true))
 
 
 func _page_region(v: VBoxContainer, i: int) -> void:

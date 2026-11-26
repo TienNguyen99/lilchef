@@ -285,7 +285,7 @@ func recompute() -> void:
 
 func stat(key: String, default := 0.0) -> float:
 	var v: float = stats.get(key, default)
-	# Nhánh menu (Sổ Menu): Blazing Wok +15% sát thương, Hearty Stewpot +1 tấm giáp
+	# Nhánh menu (Sổ Menu)
 	match GameState.menu_role():
 		"dps":
 			if key == "power":
@@ -293,6 +293,21 @@ func stat(key: String, default := 0.0) -> float:
 		"tank":
 			if key == "armor":
 				v += 1.0
+		"healer":
+			# cả đội hồi 1 tim mỗi 45 kill; đã có nguồn hồi máu thì nhanh hơn 20%
+			if key == "heal_every":
+				v = 45.0 if v <= 0.0 else maxf(v * 0.8, 15.0)
+		"support":
+			if key == "speed":
+				v += 10.0
+	# Món hiểm đang bật
+	for r in MenuBookData.risky_active():
+		var rs: Dictionary = MenuBookData.RISKY[r].stats
+		if rs.has(key):
+			if key == "self_burn":
+				v = float(rs[key]) if v <= 0.0 else minf(v, float(rs[key]))
+			else:
+				v += float(rs[key])
 	return v
 
 

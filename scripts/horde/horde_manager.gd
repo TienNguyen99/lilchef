@@ -24,6 +24,9 @@ const TYPES := [
 	# Abyssal Squid (boss vùng 2, chỉ dùng làm boss qua BossArena.boss_kind = 4)
 	{"tex": "res://assets/sprites/abyssal_squid.png", "hp": 30.0, "speed": 1.6, "radius": 0.42,
 		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "fruit", "wind": [8, 9, 10, 11]},
+	# Molten Blast Cherry (boss vùng 1, sprite PixelLab không mặt; BossArena.boss_kind = 5)
+	{"tex": "res://assets/sprites/boss/molten_blast_cherry.png", "hp": 30.0, "speed": 2.0, "radius": 0.42,
+		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "fruit", "wind": [8, 9, 10, 11]},
 ]
 ## tỉ lệ ớt / nấm khi sinh quái (phần còn lại chia anh đào / bắp)
 const CHILI_RATIO := 0.14

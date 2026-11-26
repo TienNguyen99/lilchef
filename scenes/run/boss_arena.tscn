@@ -84,6 +84,7 @@ enrage = true
 
 [node name="BossArena" type="Node3D" unique_id=1100292707]
 script = ExtResource("1_6nipq")
+boss_kind = 5
 ground_material = ExtResource("m_floor")
 sky_top = Color(0.08, 0.07, 0.1, 1)
 sky_horizon = Color(0.45, 0.25, 0.2, 1)

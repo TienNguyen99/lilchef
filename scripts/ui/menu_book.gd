@@ -291,6 +291,16 @@ func _page_rank(v: VBoxContainer) -> void:
 	v.add_child(_gap(8))
 	v.add_child(_row(Icons.ui("star"), "Rare plate luck  +%d%%" % int(rk.luck)))
 	v.add_child(_row(Icons.flavor("boom"), "Risky dishes unlocked  %d" % int(rk.risky)))
+	v.add_child(_gap(4))
+	v.add_child(_ink("Prime ingredients", 18, INK))
+	v.add_child(_ink("Elites and bosses drop them. Drag one out of your bag to give a teammate.", 13, INK_SOFT, true))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override(&"h_separation", 14)
+	for rid in MenuBookData.ROLE_ORDER:
+		var pr: Dictionary = MenuBookData.PRIMES[rid]
+		grid.add_child(_row(Icons.flavor(pr.flavor), "%s ×%d" % [pr.name, MenuBookData.prime_count(rid)]))
+	v.add_child(grid)
 
 
 func _page_roles(v: VBoxContainer) -> void:
@@ -321,7 +331,7 @@ func _page_roles(v: VBoxContainer) -> void:
 		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		col.add_child(_ink("%s  ·  %s" % [r.name, r.role], 18, INK))
-		col.add_child(_ink(r.perk, 13, INK_SOFT, true))
+		col.add_child(_ink("Lv %d · %s" % [MenuBookData.menu_level(id), MenuBookData.perk_text(id, MenuBookData.menu_level(id))], 13, INK_SOFT, true))
 		h.add_child(col)
 		if id == cur:
 			var st := Icons.rect(Icons.ui("star"), 28)
@@ -346,7 +356,12 @@ func _page_role(v: VBoxContainer, id: String) -> void:
 	col.add_child(_ink(r.desc, 14, INK_SOFT, true))
 	h.add_child(col)
 	v.add_child(h)
-	v.add_child(_row(Icons.ui("star"), r.perk))
+	var lv := MenuBookData.menu_level(id)
+	var pr: Dictionary = MenuBookData.PRIMES[id]
+	v.add_child(_row(Icons.ui("star"), MenuBookData.perk_text(id, lv)))
+	v.add_child(_row(Icons.flavor(pr.flavor), "Cooked from %s  ×%d   Lv %d/%d" % [pr.name, MenuBookData.prime_count(id), lv, MenuBookData.PRIME_MAX]))
+	if lv < MenuBookData.PRIME_MAX:
+		v.add_child(_ink("Next level: %s" % MenuBookData.perk_text(id, lv + 1), 13, INK_SOFT, true))
 	v.add_child(_gap(4))
 	v.add_child(_ink("Branch recipes", 16, INK))
 	for c in MenuBookData.CHAPTERS:

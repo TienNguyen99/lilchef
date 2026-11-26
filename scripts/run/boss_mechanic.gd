@@ -37,6 +37,21 @@ func blocks_skills() -> bool:
 	return false
 
 
+## true = cơ chế đang chạy pha riêng; các cơ chế khác chờ (không tung pha chồng lên nhau).
+func busy() -> bool:
+	return false
+
+
+## Có cơ chế khác (cùng sân boss) đang bận không.
+func others_busy() -> bool:
+	if get_parent() == null:
+		return false
+	for c in get_parent().get_children():
+		if c != self and c is BossMechanic and c.busy():
+			return true
+	return false
+
+
 ## Người chơi vừa chém trúng quanh `origin` (bán kính `radius`).
 func on_player_hit(_origin: Vector2, _radius: float) -> void:
 	pass

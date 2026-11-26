@@ -332,6 +332,7 @@ window.LILCHEF = (() => {
     ["boss_ring", "Festival Ring", "Vòng Lửa Hội", "🍩", "Vòng khuyên", "Từ phase 2: chỉ tâm là an toàn. Chạy vào sát boss."],
     ["boss_spiral", "Spiral Finale", "Pháo Hoa Xoắn Ốc", "🌀", "Vòng xoắn", "Phase 3: 14 quả bom anh đào rơi theo vòng xoắn từ boss lan ra ngoài, nổ nối tiếp. Chạy ngược chiều xoắn."],
     ["boss_fuse_pits", "Fuse Pits", "Hạt Pháo Ngòi", "🧨", "Hạt + dây ngòi", "Cơ chế riêng: boss nhả 3–4 hạt pháo, dây ngòi nối về boss, đốm lửa chạy về phía boss. Còn ngòi cháy boss chỉ nhận 15% sát thương. Chém vỡ hết hạt: boss 'bị bỏ hạt', đứng yên 5 giây, nhận x2 sát thương. Để lửa chạy tới: Đại Pháo Hoa nổ vòng lớn + boss hồi 8% máu."],
+    ["boss_twin_burners", "Molten Shell · Twin Burners", "Vỏ Dung Nham · Đôi Bếp", "🔥", "Hai bếp đối xứng", "Cơ chế đồng đội: ở mốc 66% và 33% máu boss đóng vỏ, không nhận sát thương, ngừng ra chiêu. Hai bếp hiện đối xứng qua tâm sân, cách xa nhau, một người không đứng cả hai được: phải có người đứng cùng lúc ở cả hai bếp 2.2 giây (rời bếp thì tụt). Nứt vỏ: boss choáng, nhận x2.2 sát thương 5 giây. Hết 15 giây chưa nứt: vỏ phun trào vòng lớn + boss hồi 6% máu. Chơi một mình: một bếp, giữ 3.5 giây. Chờ ngòi pháo xong mới đóng vỏ, không chồng hai cơ chế."],
   ];
   for (const [id, name, vi, icon, shape, desc] of skills) {
     add({ id, cat: "skill", name, vi, icon, status: "ingame", desc, tags: ["boss", "cảnh báo", shape], stats: { "Hình cảnh báo": shape, "Boss": "Molten Blast Cherry" }, links: ["boss_molten_cherry"] });
@@ -375,6 +376,9 @@ window.LILCHEF = (() => {
     tags: ["cốt truyện", "boss"], stats: { "Boss": "Hollow Gourmand", "Tổng": "7 boss · 12 elite · 19 công thức" } });
 
   // Sổ Menu: mỗi người một cuốn theo vai trò, hạng tăng theo số trang tìm lại
+  add({ id: "prime_ingredients", cat: "story", name: "Prime Ingredients", vi: "Nguyên Liệu Quý", icon: "🍯", status: "ingame", region: "world",
+    desc: "Mỗi cuốn menu nấu từ một loại nguyên liệu quý: Marrow Bone (Tank), Ember Pepper (DPS), Golden Honey (Healer), Storm Leaf (Support). Có càng nhiều, menu càng lên cấp (tối đa 5). Elite (35%) và boss (mỗi người 1 viên) rơi ra đất, loại ngẫu nhiên, ai đi qua thì nhặt, nên hay vào tay người không cần. Kéo viên đó từ túi (góc dưới trái) ra ngoài và thả: nó rơi xuống đất chỗ con trỏ, đồng đội đi qua nhặt (người vừa thả không tự nhặt lại trong 2.5 giây).",
+    tags: ["menu", "coop", "kéo thả"], stats: { "Tank": "+1 giáp, +1 mỗi 2 cấp", "DPS": "+15% sát thương, +5%/cấp", "Healer": "hồi 1 tim mỗi 45 kill, -4 kill/cấp", "Support": "+10% tốc độ +2%/cấp, quái gần chậm 15% +3%/cấp" }, links: ["menu_book"] });
   add({ id: "menu_book", cat: "story", name: "Menu Book", vi: "Sổ Menu", icon: "📖", status: "ingame", region: "world",
     desc: "Mở bằng [B] hoặc bấm dòng Menu trên HUD: cuốn sách bìa da, lật trang (A/D, góc trang, ruy băng). Trang đầu: hạng menu + chọn nhánh vai trò. 4 trang nhánh: công thức thuộc nhánh, thang hạng, món hiểm. 7 trang vùng: boss, elite, 3 trang công thức thất lạc. Hạng càng cao đĩa quý càng dễ ra và mở thêm món hiểm (mạnh kèm cái giá).",
     tags: ["menu", "HUD", "coop"], stats: { "Hạng": "Street Stall 0 · Bistro 3 · Fine Dining 7 · Royal Banquet 12 · Legend's Feast 17", "May đĩa": "+0 / 15 / 30 / 50 / 80%", "Món hiểm": "0 → 4 (nhánh mình mở trước, bật/tắt trong sổ)" } });

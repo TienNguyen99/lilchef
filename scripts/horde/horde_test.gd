@@ -58,6 +58,9 @@ var _ring_t := 0.0
 var _ss_pot := {}
 var _rush := {}
 var _aura_t := 0.0
+var _primes := {}         # id -> nguyên liệu quý nằm dưới đất
+var _prime_seq := 0
+var _prime_bag: CanvasLayer
 var _selfburn_t := 0.0
 ## Số sát thương + bộ đếm tổng (chỉ máy chủ phòng / chơi đơn có dữ liệu đòn trúng)
 var _dmg_ui: DmgNumbers
@@ -133,6 +136,14 @@ func _ready() -> void:
 	add_child(_build_hud)
 	build.changed.connect(_on_build_changed)
 	_build_hud.refresh(build)
+	_prime_bag = CanvasLayer.new()
+	_prime_bag.set_script(load("res://scripts/ui/prime_bag.gd"))
+	add_child(_prime_bag)
+	_prime_bag.dropped.connect(_on_prime_dropped)
+	_prime_bag.dragging.connect(func(on: bool):
+		var lp := local_player()
+		if lp:
+			lp.set(&"input_locked", on))
 	_dmg_ui = DmgNumbers.new()
 	add_child(_dmg_ui)
 	_chain_ui = CanvasLayer.new()
@@ -1590,6 +1601,7 @@ func _update_build(delta: float) -> void:
 				request_skill(&"sugar", Vector2(lp.global_position.x, lp.global_position.z),
 						1.0 if build.style.get("mastered", false) else 0.0)
 	_update_dishes(delta, lp)
+	_update_primes(delta)
 	# Át vị Cay: thỉnh thoảng tự bỏng (không chết)
 	var sb := build.stat("self_burn")
 	if sb > 0.0 and lp and not lp.get(&"dead"):
@@ -1599,12 +1611,12 @@ func _update_build(delta: float) -> void:
 			if GameState.hp > 1:
 				GameState.damage_player(1)
 				GameState.say_icons([Icons.flavor("spicy")], "-1", Color(1, 0.4, 0.2))
-	# Trà Quán (Support): quái quanh bạn chậm 15%
+	# Trà Quán (Support): quái quanh bạn chậm 15% (+3% mỗi cấp menu)
 	if GameState.menu_role() == "support" and lp and not lp.get(&"dead"):
 		_aura_t -= delta
 		if _aura_t <= 0.0:
 			_aura_t = 0.25
-			horde.affect_area(Vector2(lp.global_position.x, lp.global_position.z), 4.0, 0.15, 0.0)
+			horde.affect_area(Vector2(lp.global_position.x, lp.global_position.z), 4.0, 0.15 + 0.03 * MenuBookData.menu_level("support"), 0.0)
 	# đồ uống tự kích hoạt theo nhịp
 	if lp and not lp.get(&"dead"):
 		var p2 := Vector2(lp.global_position.x, lp.global_position.z)
@@ -1772,6 +1784,116 @@ func party_size() -> int:
 	return multiplayer.get_peers().size() + 1
 
 
+## Nguyên liệu quý (Sổ Menu) nằm dưới đất: ai đi qua thì nhặt. CHỦ PHÒNG giữ danh sách và xử lý
+## tranh nhặt. Boss rơi mỗi người 1 viên, elite 35%; loại ngẫu nhiên nên hay vào tay người không cần
+## -> kéo viên đó từ túi (prime_bag) ra đất cho đồng đội nhặt.
+func _prime_drop(p: Vector2, big: float) -> void:
+	var n := 0
+	if big >= 2.4:
+		n = party_size()
+	elif big >= 1.4 and randf() < 0.35:
+		n = 1
+	for k in n:
+		var at := p + Vector2.from_angle(randf() * TAU) * randf_range(0.8, 2.0)
+		_host_spawn_prime(MenuBookData.ROLE_ORDER[randi() % 4], Vector3(at.x, 0, at.y), 0)
+
+
+func _host_spawn_prime(role_key: String, at: Vector3, no_pick: int) -> void:
+	_prime_seq += 1
+	_spawn_prime.rpc(_prime_seq, role_key, at, no_pick)
+
+
+@rpc("authority", "call_local", "reliable")
+func _spawn_prime(id: int, role_key: String, at: Vector3, no_pick: int) -> void:
+	var sp := Sprite3D.new()
+	sp.texture = Icons.flavor(MenuBookData.PRIMES[role_key].flavor)
+	sp.pixel_size = 0.03
+	sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sp.shaded = false
+	sp.modulate = Color(1.5, 1.25, 0.55)
+	add_child(sp)
+	sp.position = at + Vector3.UP * 0.5
+	var lab := Label3D.new()
+	lab.text = MenuBookData.PRIMES[role_key].name
+	lab.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lab.font_size = 28
+	lab.pixel_size = 0.01
+	lab.outline_size = 8
+	lab.modulate = MenuBookData.ROLES[role_key].color.lightened(0.3)
+	lab.position = Vector3(0, 0.55, 0)
+	sp.add_child(lab)
+	FX.sparks(self, sp.position, Color(1, 0.85, 0.35), 12, 2.5, 0.4)
+	# người vừa vứt không tự nhặt lại ngay
+	_primes[id] = {"node": sp, "role": role_key, "t": 0.0, "no_pick": no_pick, "asked": false}
+
+
+func _update_primes(delta: float) -> void:
+	if _primes.is_empty():
+		return
+	var lp := local_player()
+	var me := multiplayer.get_unique_id()
+	for id in _primes:
+		var d: Dictionary = _primes[id]
+		var sp: Sprite3D = d.node
+		d.t += delta
+		sp.position.y = 0.5 + sin(d.t * 4.0) * 0.08
+		if lp == null or lp.get(&"dead") or d.asked:
+			continue
+		if d.no_pick == me and d.t < 2.5:
+			continue
+		var lp3: Vector3 = (lp as Node3D).global_position
+		if Vector2(lp3.x - sp.position.x, lp3.z - sp.position.z).length() < 0.8:
+			d.asked = true
+			_claim_prime.rpc_id(1, id, me)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _claim_prime(id: int, peer: int) -> void:
+	if not multiplayer.is_server() or not _primes.has(id) or _primes[id].get("taken", false):
+		return
+	_primes[id]["taken"] = true
+	_prime_taken.rpc(id, peer)
+
+
+@rpc("authority", "call_local", "reliable")
+func _prime_taken(id: int, peer: int) -> void:
+	if not _primes.has(id):
+		return
+	var d: Dictionary = _primes[id]
+	_primes.erase(id)
+	var role_key: String = d.role
+	FX.sparks(self, (d.node as Node3D).position, Color(1, 0.85, 0.35), 16, 3.0, 0.4)
+	(d.node as Node).queue_free()
+	if peer != multiplayer.get_unique_id():
+		return
+	MenuBookData.add_prime(role_key, 1)
+	_on_build_changed()
+	var pr: Dictionary = MenuBookData.PRIMES[role_key]
+	var mine := role_key == GameState.menu_role()
+	GameState.say_icons([Icons.flavor(pr.flavor)], "%s!  %s" % [pr.name,
+			"Menu Lv %d" % MenuBookData.menu_level(role_key) if mine
+			else "%s needs it: drag it out of your bag for a teammate" % MenuBookData.ROLES[role_key].name],
+			Color(1, 0.85, 0.35))
+
+
+## Kéo một viên ra khỏi túi: bớt trong túi rồi nhờ chủ phòng thả xuống đất.
+func _on_prime_dropped(role_key: String, _at: Vector3) -> void:
+	var lp := local_player()
+	if lp == null or MenuBookData.prime_count(role_key) <= 0:
+		return
+	var at: Vector3 = _prime_bag.ground_under_mouse((lp as Node3D).global_position)
+	MenuBookData.add_prime(role_key, -1)
+	_on_build_changed()
+	_req_drop_prime.rpc_id(1, role_key, at, multiplayer.get_unique_id())
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _req_drop_prime(role_key: String, at: Vector3, peer: int) -> void:
+	if multiplayer.is_server() and MenuBookData.PRIMES.has(role_key):
+		_host_spawn_prime(role_key, at, peer)
+
+
 ## Hạt giống: CHỦ PHÒNG quyết định rơi gì rồi gửi cho cả đội -> đi chung thưởng chung, ai cũng nhận đủ.
 ## Càng đông càng nhiều: tinh anh 30% (+15% mỗi người thêm), boss 3 hạt (+2 mỗi người thêm).
 const KIND_FLAVOR := ["boom", "shock"]
@@ -1835,6 +1957,8 @@ func _on_build_changed() -> void:
 	if lp:
 		lp.set(&"move_speed", BASE_SPEED * (1.0 + build.stat("speed") / 100.0))
 	_build_hud.refresh(build)
+	if _prime_bag:
+		_prime_bag.refresh()
 
 
 # ------------------------------------------------------------------ đòn đánh của quái
@@ -2886,6 +3010,7 @@ func _death_fx(p: Vector2, kind: int, big: float) -> void:
 		_orbs.burst(Vector3(p.x, 0.0, p.y), 1 if big < 1.2 else 4, Color(0.35, 0.95, 1.0), 0.26 if big < 1.2 else 0.38, 1.6, 0.3)
 	if run_mode and multiplayer.is_server():
 		_seed_drop(p, kind, big)
+		_prime_drop(p, big)
 	var mat: String = HordeManager.TYPES[kind % HordeManager.TYPES.size()].get("mat", "fruit")
 	Sfx.play(StringName("death_" + mat), -4.0 + minf(big, 2.0) * 2.0, 1.0 / maxf(big, 1.0), 0.1, 0.6)
 	var col: Color = DEATH_COL[kind % DEATH_COL.size()]

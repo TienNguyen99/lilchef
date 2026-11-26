@@ -285,21 +285,24 @@ func recompute() -> void:
 
 func stat(key: String, default := 0.0) -> float:
 	var v: float = stats.get(key, default)
-	# Nhánh menu (Sổ Menu)
-	match GameState.menu_role():
+	# Nhánh menu (Sổ Menu), mạnh lên theo cấp nguyên liệu quý (MenuBookData.perk_text)
+	var role := GameState.menu_role()
+	var lv := MenuBookData.menu_level(role)
+	match role:
 		"dps":
 			if key == "power":
-				v += 15.0
+				v += 15.0 + 5.0 * lv
 		"tank":
 			if key == "armor":
-				v += 1.0
+				v += 1.0 + floorf(lv / 2.0)
 		"healer":
-			# cả đội hồi 1 tim mỗi 45 kill; đã có nguồn hồi máu thì nhanh hơn 20%
+			# cả đội hồi 1 tim mỗi N kill; đã có nguồn hồi máu thì nhanh hơn 20%
 			if key == "heal_every":
-				v = 45.0 if v <= 0.0 else maxf(v * 0.8, 15.0)
+				var base := 45.0 - 4.0 * lv
+				v = base if v <= 0.0 else maxf(minf(v * 0.8, base), 15.0)
 		"support":
 			if key == "speed":
-				v += 10.0
+				v += 10.0 + 2.0 * lv
 	# Món hiểm đang bật
 	for r in MenuBookData.risky_active():
 		var rs: Dictionary = MenuBookData.RISKY[r].stats

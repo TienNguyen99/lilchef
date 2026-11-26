@@ -68,9 +68,15 @@ func blocks_skills() -> bool:
 	return state == "exposed" or state == "finale"
 
 
+func busy() -> bool:
+	return state != "idle" and state != "off"
+
+
 func host_tick(delta: float) -> void:
 	match state:
 		"idle":
+			if others_busy():
+				return
 			_t -= delta
 			if _t <= 0.0:
 				_spit()

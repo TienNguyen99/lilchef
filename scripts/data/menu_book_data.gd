@@ -26,6 +26,17 @@ const ROLES := {
 }
 const ROLE_ORDER := ["tank", "dps", "healer", "support"]
 
+## Nguyên liệu quý: mỗi cuốn menu được nấu từ một loại. Có càng nhiều, menu càng lên cấp (tối đa
+## PRIME_MAX). Rơi từ elite/boss cho một người ngẫu nhiên, nên thường rơi vào tay người không cần:
+## đứng gần đồng đội bấm [G] để tặng đúng loại menu của họ cần.
+const PRIMES := {
+	"tank": {"id": "marrow_bone", "name": "Marrow Bone", "flavor": "umami"},
+	"dps": {"id": "ember_pepper", "name": "Ember Pepper", "flavor": "spicy"},
+	"healer": {"id": "golden_honey", "name": "Golden Honey", "flavor": "sweet"},
+	"support": {"id": "storm_leaf", "name": "Storm Leaf", "flavor": "shock"},
+}
+const PRIME_MAX := 5
+
 ## Món hiểm: sức mạnh lớn kèm cái giá. Mỗi hạng menu mở thêm một món (món của nhánh mình trước),
 ## bật/tắt trong Sổ Menu, áp vào chỉ số cả ván (RunBuild.stat).
 const RISKY := {
@@ -161,3 +172,29 @@ static func toggle_risky(role: String) -> void:
 		on.append(role)
 	GameState.meta["risky_on"] = on
 	GameState.save_meta()
+
+
+static func prime_count(role: String) -> int:
+	return int((GameState.meta.get("primes", {}) as Dictionary).get(role, 0))
+
+
+static func add_prime(role: String, n: int) -> void:
+	var d: Dictionary = (GameState.meta.get("primes", {}) as Dictionary).duplicate()
+	d[role] = maxi(int(d.get(role, 0)) + n, 0)
+	GameState.meta["primes"] = d
+	GameState.save_meta()
+
+
+## Cấp menu của nhánh = số nguyên liệu quý loại đó (tối đa PRIME_MAX).
+static func menu_level(role: String) -> int:
+	return mini(prime_count(role), PRIME_MAX)
+
+
+## Dòng mô tả thưởng nhánh theo cấp.
+static func perk_text(role: String, lv: int) -> String:
+	match role:
+		"tank": return "+%d armor plate%s" % [1 + int(lv / 2.0), "" if lv < 2 else "s"]
+		"dps": return "+%d%% damage" % (15 + 5 * lv)
+		"healer": return "crew heals 1 heart every %d kills" % (45 - 4 * lv)
+		"support": return "+%d%% speed · foes near you -%d%% speed" % [10 + 2 * lv, 15 + 3 * lv]
+	return ""

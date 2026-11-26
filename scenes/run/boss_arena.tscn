@@ -4,6 +4,7 @@
 [ext_resource type="Material" path="res://assets/materials/run/lava_crack.tres" id="2_dktt3"]
 [ext_resource type="PackedScene" path="res://scenes/run/props/burnt_stall.tscn" id="3_go2kq"]
 [ext_resource type="PackedScene" path="res://scenes/run/mechanics/fuse_pits.tscn" id="m_fusepits"]
+[ext_resource type="Script" path="res://scripts/run/mechanics/twin_burners.gd" id="m_twin"]
 [ext_resource type="PackedScene" path="res://scenes/run/props/rock_cliff.tscn" id="p_cliff"]
 [ext_resource type="Material" path="res://assets/materials/run/arena_floor.tres" id="m_floor"]
 [ext_resource type="Script" path="res://scripts/run/boss_phase.gd" id="s_phase"]
@@ -130,6 +131,9 @@ process_material = SubResource("ParticleProcessMaterial_mi3eo")
 draw_pass_1 = SubResource("QuadMesh_1mscg")
 
 [node name="FusePits" parent="." instance=ExtResource("m_fusepits")]
+
+[node name="TwinBurners" type="Node3D" parent="."]
+script = ExtResource("m_twin")
 
 [node name="Cliffs" type="Node3D" parent="."]
 

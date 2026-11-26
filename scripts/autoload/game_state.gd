@@ -158,6 +158,8 @@ func _maybe_capture() -> void:
 			delay = a.trim_prefix("--capture-delay=").to_float()
 		elif a == "--demo":
 			_demo()
+		elif a.begins_with("--open-book="):
+			_test_book(int(a.get_slice("=", 1)))
 		elif a.begins_with("--demo-walk="):
 			_demo_walk(a.get_slice("=", 1))
 		elif a == "--demo-chain":
@@ -312,6 +314,18 @@ func _demo() -> void:
 			await get_tree().create_timer(0.05).timeout
 
 
+## --open-book=N : mở Sổ Menu rồi lật tới trang đôi N (kiểm thử chụp màn hình)
+func _test_book(n: int) -> void:
+	await get_tree().create_timer(1.2).timeout
+	var b := get_tree().get_first_node_in_group(&"menu_book")
+	if b:
+		b.open()
+		await get_tree().create_timer(0.8).timeout
+		for i in n:
+			b.flip_to(i + 1)
+			await get_tree().create_timer(0.5).timeout
+
+
 ## --demo-walk=move_left : giữ một hướng đi liên tục (kiểm thử áo choàng bay / sprite 8 hướng).
 func _demo_walk(action: String) -> void:
 	await get_tree().create_timer(1.5).timeout
@@ -346,6 +360,16 @@ func load_meta() -> void:
 func save_meta() -> void:
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	f.store_string(JSON.stringify(meta, "  "))
+
+
+## Nhánh Sổ Menu đang dùng: tank / dps / healer / support (MenuBookData.ROLES)
+func menu_role() -> String:
+	return String(meta.get("menu_role", "dps"))
+
+
+func set_menu_role(r: String) -> void:
+	meta["menu_role"] = r
+	save_meta()
 
 
 func building_level(id: String) -> int:

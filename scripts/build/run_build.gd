@@ -200,6 +200,8 @@ func _roll_plate(luck: float) -> int:
 	if _pity >= 8:
 		_pity = 0
 		return 2 if randf() > 0.15 else 3
+	# hạng Sổ Menu càng cao, đĩa quý càng dễ ra
+	luck += MenuBookData.RANKS[MenuBookData.rank_index(MenuBookData.found_count())].luck
 	var ws: Array[float] = []
 	for i in DishDB.PLATES.size():
 		var w: float = DishDB.PLATES[i].weight
@@ -282,7 +284,16 @@ func recompute() -> void:
 
 
 func stat(key: String, default := 0.0) -> float:
-	return stats.get(key, default)
+	var v: float = stats.get(key, default)
+	# Nhánh menu (Sổ Menu): Blazing Wok +15% sát thương, Hearty Stewpot +1 tấm giáp
+	match GameState.menu_role():
+		"dps":
+			if key == "power":
+				v += 15.0
+		"tank":
+			if key == "armor":
+				v += 1.0
+	return v
 
 
 ## Mô tả món ở cấp sắp tới (dùng cho đĩa đang dọn)

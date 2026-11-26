@@ -33,6 +33,16 @@ func _ready() -> void:
 	GameState.icon_toast.connect(_on_icon_toast)
 	GameState.recipe_discovered.connect(func(_r): _refresh_menu())
 	GameState.player_hurt.connect(_on_hurt)
+	# Sổ Menu (sách lật trang): phím B hoặc bấm dòng Menu
+	var book := CanvasLayer.new()
+	book.set_script(load("res://scripts/ui/menu_book.gd"))
+	book.add_to_group(&"menu_book")
+	add_child(book)
+	_menu_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	_menu_label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_menu_label.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			book.open())
 	var arena := get_tree().get_first_node_in_group(&"arena")
 	if arena:
 		arena.wave_started.connect(func(w, _n): _wave_label.text = "WAVE %d" % w)
@@ -199,8 +209,7 @@ func _refresh_buffs() -> void:
 
 
 func _refresh_menu() -> void:
-	var total := GameState.recipes.size() + GameState.LOCKED_MENUS.size()
-	_menu_label.text = "Lost recipes: %d / %d" % [GameState.discovered.size(), total]
+	_menu_label.text = "Menu %d/%d  [B]" % [MenuBookData.found_count(), MenuBookData.total_recipes()]
 
 
 func _on_icon_toast(icons: Array, text: String, color: Color) -> void:

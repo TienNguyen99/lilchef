@@ -1,0 +1,120 @@
+class_name MenuBookData
+extends RefCounted
+## Sổ Menu — cốt truyện "Đi tìm thực đơn thất lạc".
+##
+## Ngày xưa Đại Thực Đơn Ngàn Vị giữ cho các vùng đất no ấm. Kẻ Háu Ăn Rỗng (Hollow Gourmand) nuốt
+## nó, các trang văng khắp 6 vùng và hoá thành quái nguyên liệu. Mỗi đầu bếp mang một cuốn menu riêng
+## theo vai trò; mỗi trang tìm lại được viết thêm vào sổ → hạng menu tăng → đĩa quý hơn, món mạnh hơn,
+## nhưng cũng mở ra những món "hiểm" (sức mạnh lớn kèm cái giá).
+##
+## Tổng: 6 vùng + Bàn Tiệc Cuối · 7 boss · 12 elite · 19 công thức thất lạc · 4 nhánh menu · 5 hạng.
+
+## Nhánh menu theo vai trò. Mỗi người chơi chọn một cuốn ở làng, đổi được giữa các ván.
+const ROLES := {
+	"tank": {"name": "Hearty Stewpot", "role": "Tank", "color": Color(0.85, 0.55, 0.25), "flavor": "umami",
+		"desc": "Slow-cooked comfort. Thick armor, holds aggro, shrugs off hits.",
+		"perk": "+1 armor plate · enemies prefer you"},
+	"dps": {"name": "Blazing Wok", "role": "DPS", "color": Color(1.0, 0.32, 0.2), "flavor": "spicy",
+		"desc": "High heat, fast hands. Burst damage and chain combos.",
+		"perk": "+15% damage · crits ignite"},
+	"healer": {"name": "Sweet Bakery", "role": "Healer", "color": Color(1.0, 0.6, 0.82), "flavor": "sweet",
+		"desc": "Warm pastries for the whole crew. Shares dishes, mends allies.",
+		"perk": "dishes also heal nearby allies"},
+	"support": {"name": "Tea House", "role": "Support", "color": Color(0.35, 0.85, 0.8), "flavor": "shock",
+		"desc": "Calm brews that bend the fight: haste, slows, shields.",
+		"perk": "aura: allies +10% speed, foes -10%"},
+}
+const ROLE_ORDER := ["tank", "dps", "healer", "support"]
+
+## Hạng menu theo số công thức đã tìm. luck: cộng vào tỉ lệ đĩa quý; risky: số món "hiểm" được mở.
+const RANKS := [
+	{"name": "Street Stall", "need": 0, "luck": 0.0, "risky": 0},
+	{"name": "Bistro", "need": 3, "luck": 15.0, "risky": 1},
+	{"name": "Fine Dining", "need": 7, "luck": 30.0, "risky": 2},
+	{"name": "Royal Banquet", "need": 12, "luck": 50.0, "risky": 3},
+	{"name": "Legend's Feast", "need": 17, "luck": 80.0, "risky": 4},
+]
+
+## Chương = vùng đất (khớp docs/showcase: region_1..6 + Bàn Tiệc Cuối). Mỗi vùng: 1 boss giữ trang chính,
+## 2 elite giữ trang phụ. recipe: id (khớp RecipeData nếu đã có), tên, icon món (assets/icons/px/dish_*),
+## nhánh vai trò, ai giữ.
+const CHAPTERS := [
+	{"region": "Firework Grove", "page": "Firework Festival", "flavor": "boom",
+		"story": "Cherry trees that bloom into fireworks. The first torn page fell here.",
+		"boss": "Molten Blast Cherry", "elites": ["Fuse Matriarch", "Thunder Corn Captain"],
+		"recipes": [
+			{"id": "cherry_tart", "name": "Cherry Tart", "icon": "blast_cherry", "role": "dps", "from": "Molten Blast Cherry"},
+			{"id": "thunder_popcorn", "name": "Thunder Popcorn", "icon": "static_popcorn", "role": "support", "from": "Thunder Corn Captain"},
+			{"id": "storm_stew", "name": "Storm Stew", "icon": "savory_broth", "role": "tank", "from": "Fuse Matriarch"},
+		]},
+	{"region": "Coral Abyss", "page": "Deep Sea Soup", "flavor": "umami",
+		"story": "A sunken banquet hall. Something huge stirs the broth below.",
+		"boss": "Abyssal Squid", "elites": ["Swordfish Duelist", "Weeping Onion Siren"],
+		"recipes": [
+			{"id": "deep_sea_soup", "name": "Deep Sea Soup", "icon": "tentacle_salad", "role": "healer", "from": "Abyssal Squid"},
+			{"id": "tentacle_kebab", "name": "Tentacle Kebab", "icon": "tentacle_kebab", "role": "tank", "from": "Swordfish Duelist"},
+			{"id": "lullaby_tea", "name": "Lullaby Tea", "icon": "lullaby_tea", "role": "support", "from": "Weeping Onion Siren"},
+		]},
+	{"region": "Stormgrass Plains", "page": "Thunder Bread", "flavor": "shock",
+		"story": "Endless wheat that crackles before every storm.",
+		"boss": "Storm Bull", "elites": ["Static Marshmallow", "Capacitor Hen"],
+		"recipes": [
+			{"id": "thunder_bread", "name": "Thunder Bread", "icon": "capacitor_rolls", "role": "support", "from": "Storm Bull"},
+			{"id": "thunder_smoothie", "name": "Thunder Smoothie", "icon": "thunder_smoothie", "role": "dps", "from": "Static Marshmallow"},
+			{"id": "magnet_mochi", "name": "Magnet Mochi", "icon": "magnet_mochi", "role": "healer", "from": "Capacitor Hen"},
+		]},
+	{"region": "Forge Mountain", "page": "Volcano Roast", "flavor": "spicy",
+		"story": "A volcano kitchen where the lava never stops simmering.",
+		"boss": "Roaring Magma Bull", "elites": ["Ember Skewer Knight", "Cinder Chili Brute"],
+		"recipes": [
+			{"id": "volcano_roast", "name": "Volcano Roast", "icon": "magma_meatball", "role": "tank", "from": "Roaring Magma Bull"},
+			{"id": "ember_skewers", "name": "Ember Skewers", "icon": "ember_skewers", "role": "dps", "from": "Ember Skewer Knight"},
+			{"id": "blazing_ginger_tea", "name": "Blazing Ginger Tea", "icon": "blazing_ginger_tea", "role": "healer", "from": "Cinder Chili Brute"},
+		]},
+	{"region": "White Tundra", "page": "Everfrost Gelato", "flavor": "sour",
+		"story": "A frozen pantry. Everything here is pickled, iced or both.",
+		"boss": "Ice Cream Bear", "elites": ["Glacier Flan Sentinel", "Rime Pickle Witch"],
+		"recipes": [
+			{"id": "everfrost_gelato", "name": "Everfrost Gelato", "icon": "frost_cream", "role": "healer", "from": "Ice Cream Bear"},
+			{"id": "frost_brulee", "name": "Frost Brulee", "icon": "frost_brulee", "role": "tank", "from": "Glacier Flan Sentinel"},
+			{"id": "brine_pickles", "name": "Brine Pickles", "icon": "brine_pickles", "role": "support", "from": "Rime Pickle Witch"},
+		]},
+	{"region": "Floating Isles", "page": "Cloud Tea", "flavor": "sweet",
+		"story": "Islands of meringue drifting on warm clouds.",
+		"boss": "Cloud Whale", "elites": ["Cloudpuff Queen", "Honey Stinger Ace"],
+		"recipes": [
+			{"id": "cloud_tea", "name": "Cloud Tea", "icon": "whirlwind_noodles", "role": "support", "from": "Cloud Whale"},
+			{"id": "breeze_gelato", "name": "Breeze Gelato", "icon": "breeze_gelato", "role": "healer", "from": "Cloudpuff Queen"},
+			{"id": "stinger_honey", "name": "Stinger Honey", "icon": "stinger_honey", "role": "dps", "from": "Honey Stinger Ace"},
+		]},
+	{"region": "The Final Banquet", "page": "Thousand-Flavor Feast", "flavor": "",
+		"story": "Where the Hollow Gourmand sits, still chewing the last page.",
+		"boss": "Hollow Gourmand", "elites": [],
+		"recipes": [
+			{"id": "thousand_flavor_feast", "name": "Thousand-Flavor Feast", "icon": "magma_pie", "role": "", "from": "Hollow Gourmand"},
+		]},
+]
+
+
+static func total_recipes() -> int:
+	var n := 0
+	for c in CHAPTERS:
+		n += (c.recipes as Array).size()
+	return n
+
+
+static func found_count() -> int:
+	var n := 0
+	for c in CHAPTERS:
+		for r in c.recipes:
+			if GameState.discovered.has(StringName(r.id)) or GameState.discovered.has(String(r.id)):
+				n += 1
+	return n
+
+
+static func rank_index(found: int) -> int:
+	var idx := 0
+	for i in RANKS.size():
+		if found >= int(RANKS[i].need):
+			idx = i
+	return idx

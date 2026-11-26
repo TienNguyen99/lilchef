@@ -328,3 +328,80 @@ def title_plaque():
 
 ornate_panel()
 title_plaque()
+
+# ---------------------------------------------------------------- Sổ Menu (sách)
+LEATHER = (110, 36, 34, 255)
+LEATHER_D = (66, 20, 24, 255)
+LEATHER_L = (150, 58, 48, 255)
+PAPER = (238, 222, 186, 255)
+PAPER_D = (214, 192, 150, 255)
+PAPER_DD = (176, 148, 108, 255)
+INK = (92, 62, 44, 255)
+
+
+def book_cover():
+    """Bìa da đỏ sẫm: viền chỉ khâu vàng, góc bọc kim loại vàng (9-slice, margin 10)."""
+    n = 32
+    im = canvas(n, n)
+    rect(im, 1, 1, n - 2, n - 2, LEATHER)
+    frame(im, 0, K, K, cut=1)
+    frame(im, 1, LEATHER_L, LEATHER_D)
+    # vân da: chấm tối rải theo lưới lệch
+    for y in range(4, n - 4):
+        for x in range(4, n - 4):
+            if (x * 7 + y * 13) % 11 == 0:
+                im.putpixel((x, y), LEATHER_D)
+    # chỉ khâu vàng đứt nét ở inset 3
+    for i in range(4, n - 4):
+        if i % 3 != 0:
+            for (x, y) in ((i, 3), (i, n - 4), (3, i), (n - 4, i)):
+                im.putpixel((x, y), ORN_GOLD_D)
+    corner = [
+        "KKKKKKK.",
+        "KLYYYGK.",
+        "KYLYGK..",
+        "KYYGK...",
+        "KYGK....",
+        "KGK.....",
+        "KK......",
+        "........",
+    ]
+    pal = {"K": K, "Y": ORN_GOLD, "G": ORN_GOLD_D, "L": ORN_GOLD_L}
+    for fx, fy in ((False, False), (True, False), (False, True), (True, True)):
+        for y, row in enumerate(corner):
+            for x, ch in enumerate(row):
+                if ch in pal:
+                    im.putpixel((n - 1 - x if fx else x, n - 1 - y if fy else y), pal[ch])
+    save(im, "book_cover")
+
+
+def book_page(right):
+    """Trang giấy: mép ngoài xếp lớp (độ dày sách), phía gáy tối dần (9-slice, margin 8)."""
+    n = 32
+    im = canvas(n, n)
+    rect(im, 0, 0, n - 1, n - 1, PAPER)
+    # đốm giấy cũ
+    for y in range(n):
+        for x in range(n):
+            if (x * 5 + y * 9) % 23 == 0:
+                im.putpixel((x, y), PAPER_D)
+    outer = range(n - 3, n) if right else range(0, 3)
+    for i, x in enumerate(outer):
+        shade = [PAPER_D, PAPER_DD, INK][i if right else 2 - i]
+        for y in range(n):
+            im.putpixel((x, y), shade)
+    for y in (0, n - 1):
+        for x in range(n):
+            im.putpixel((x, y), PAPER_DD)
+    # bóng gáy: 4 cột tối dần về phía gáy
+    gut = [INK, PAPER_DD, PAPER_D, PAPER_D]      # đậm nhất sát gáy
+    for i, c in enumerate(gut):
+        x = i if right else n - 1 - i
+        for y in range(1, n - 1):
+            im.putpixel((x, y), c)
+    save(im, "book_page_r" if right else "book_page_l")
+
+
+book_cover()
+book_page(False)
+book_page(True)

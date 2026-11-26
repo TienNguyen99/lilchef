@@ -361,9 +361,32 @@ window.LILCHEF = (() => {
     ["region_5", "White Tundra", "Lãnh Nguyên Trắng", "❄", "Kem Băng Vĩnh Cửu", "Gấu Kem", "tìm thấy nhật ký Ông Mặn"],
     ["region_6", "Floating Isles", "Quần Đảo Lơ Lửng", "☁", "Trà Mây", "Cá Voi Mây", "lên được Bàn Tiệc Cuối"],
   ];
+  const elites = {
+    region_1: "Fuse Matriarch, Thunder Corn Captain", region_2: "Swordfish Duelist, Weeping Onion Siren",
+    region_3: "Static Marshmallow, Capacitor Hen", region_4: "Ember Skewer Knight, Cinder Chili Brute",
+    region_5: "Glacier Flan Sentinel, Rime Pickle Witch", region_6: "Cloudpuff Queen, Honey Stinger Ace",
+  };
   for (const [id, name, vi, icon, page, boss, reward] of regions) {
-    add({ id, cat: "story", name, vi, icon, status: id === "region_1" ? "ingame" : "design", region: "world", desc: "Vùng đất bị mất trang \u201c" + page + "\u201d. Lấy lại: " + reward + ".",
-      tags: ["cốt truyện", "vùng đất"], stats: { "Trang bị nuốt": page, "Boss": boss, "Khi lấy lại": reward } });
+    add({ id, cat: "story", name, vi, icon, status: id === "region_1" ? "ingame" : "design", region: "world", desc: "Vùng đất bị mất trang “" + page + "”. Lấy lại: " + reward + ". Mỗi vùng giữ 3 trang công thức: 1 ở boss, 2 ở elite.",
+      tags: ["cốt truyện", "vùng đất"], stats: { "Trang bị nuốt": page, "Boss": boss, "Elite": elites[id], "Khi lấy lại": reward } });
+  }
+  add({ id: "final_banquet", cat: "story", name: "The Final Banquet", vi: "Bàn Tiệc Cuối", icon: "🍽", status: "design", region: "world",
+    desc: "Kẻ Háu Ăn Rỗng (Hollow Gourmand) nuốt Đại Thực Đơn Ngàn Vị; các trang văng khắp 6 vùng và hoá quái nguyên liệu. Gom đủ trang để mở bàn tiệc cuối, giành lại trang Thousand-Flavor Feast.",
+    tags: ["cốt truyện", "boss"], stats: { "Boss": "Hollow Gourmand", "Tổng": "7 boss · 12 elite · 19 công thức" } });
+
+  // Sổ Menu: mỗi người một cuốn theo vai trò, hạng tăng theo số trang tìm lại
+  add({ id: "menu_book", cat: "story", name: "Menu Book", vi: "Sổ Menu", icon: "📖", status: "ingame", region: "world",
+    desc: "Mở bằng [B] hoặc bấm dòng Menu trên HUD: cuốn sách bìa da, lật trang (A/D, góc trang, ruy băng). Trang đầu: hạng menu + chọn nhánh vai trò. 4 trang nhánh: công thức thuộc nhánh, thang hạng, món hiểm. 7 trang vùng: boss, elite, 3 trang công thức thất lạc. Hạng càng cao đĩa quý càng dễ ra và mở thêm món hiểm (mạnh kèm cái giá).",
+    tags: ["menu", "HUD", "coop"], stats: { "Hạng": "Street Stall 0 · Bistro 3 · Fine Dining 7 · Royal Banquet 12 · Legend's Feast 17", "May đĩa": "+0 / 15 / 30 / 50 / 80%", "Món hiểm": "0 → 4" } });
+  const roles = [
+    ["menu_tank", "Hearty Stewpot", "Nồi Hầm (Tank)", "🍲", "+1 tấm giáp · quái ưu tiên đánh bạn", "ingame", "Iron Cauldron Stew: +3 giáp, -30% tốc độ"],
+    ["menu_dps", "Blazing Wok", "Chảo Lửa (DPS)", "🔥", "+15% sát thương · chí mạng gây bỏng", "ingame", "Dragon Chili: +60% sát thương, tự bỏng"],
+    ["menu_healer", "Sweet Bakery", "Lò Bánh Ngọt (Healer)", "🧁", "món ăn hồi máu cả đồng đội gần", "design", "Sugar Rush Cake: cả đội +2 tim, bạn bị chậm"],
+    ["menu_support", "Tea House", "Trà Quán (Support)", "🍵", "hào quang: đồng đội +10% tốc độ, quái -10%", "design", "Overbrewed Tea: cả đội tăng tốc, bạn nhận +25% sát thương"],
+  ];
+  for (const [id, name, vi, icon, perk, status, risky] of roles) {
+    add({ id, cat: "story", name, vi, icon, status, region: "world", desc: "Nhánh Sổ Menu. " + perk + ". Chọn ở trang đầu Sổ Menu, đổi được giữa các ván.",
+      tags: ["menu", "vai trò", "coop"], stats: { "Thưởng": perk, "Món hiểm": risky }, links: ["menu_book"] });
   }
 
   // Ghép Vị (Bánh Xe Vị) + gắn món Khai Vị vào Chuỗi Nấu — thay hệ cộng hưởng 2/4/6 cũ

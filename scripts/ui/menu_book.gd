@@ -1,0 +1,514 @@
+extends CanvasLayer
+## Sổ Menu: cuốn sách hai trang. Mở bằng [B] hoặc bấm dòng Menu trên HUD.
+## Lật trang: A/D, ←/→, bấm góc trang, hoặc bấm ruy băng (Menu · 4 nhánh vai trò · Bản đồ).
+## Lật = trang phải co về gáy, trang mới bung ra phía bên kia (đổi tỉ lệ ngang quanh gáy + tối dần).
+## Dữ liệu: MenuBookData.
+
+const PAGE := Vector2(500, 600)
+const EDGE := 24.0
+const INK := Color(0.30, 0.19, 0.12)
+const INK_SOFT := Color(0.47, 0.34, 0.24)
+const FLIP_T := 0.19
+
+var _root: Control
+var _book: Control
+var _left: Panel
+var _right: Panel
+var _spread := 0
+var _busy := false
+var _spreads: Array = []
+var _ribbons: Array = []
+
+
+func _ready() -> void:
+	layer = 40
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	visible = false
+	_spreads = [{"kind": "menu"}]
+	for r in MenuBookData.ROLE_ORDER:
+		_spreads.append({"kind": "role", "id": r})
+	for i in MenuBookData.CHAPTERS.size():
+		_spreads.append({"kind": "chapter", "i": i})
+	_build()
+
+
+func toggle() -> void:
+	if visible:
+		close()
+	else:
+		open()
+
+
+func open() -> void:
+	if visible:
+		return
+	visible = true
+	get_tree().paused = true
+	_set_pages(_spread)
+	_busy = true
+	_book.scale = Vector2(0.92, 0.92)
+	_book.modulate.a = 0.0
+	# bìa trước đậy trang phải rồi lật mở về gáy; trang trái bung ra sau
+	var cover := Panel.new()
+	cover.add_theme_stylebox_override(&"panel", _tiled("book_cover", 10))
+	cover.position = _right.position - Vector2(0, EDGE)
+	cover.size = PAGE + Vector2(EDGE, EDGE * 2)
+	cover.pivot_offset = Vector2(0, cover.size.y / 2)
+	_book.add_child(cover)
+	_left.scale.x = 0.0
+	var tw := create_tween()
+	tw.tween_property(_book, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(_book, "modulate:a", 1.0, 0.12)
+	tw.tween_property(cover, "scale:x", 0.0, 0.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(cover, "modulate", Color(0.5, 0.5, 0.5), 0.2)
+	tw.tween_property(_left, "scale:x", 1.0, 0.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func():
+		cover.queue_free()
+		_busy = false)
+
+
+func close() -> void:
+	if not visible:
+		return
+	var tw := create_tween()
+	tw.tween_property(_book, "scale", Vector2(0.94, 0.94), 0.1)
+	tw.parallel().tween_property(_book, "modulate:a", 0.0, 0.1)
+	tw.tween_callback(func():
+		visible = false
+		_busy = false
+		get_tree().paused = false)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	var k: int = event.physical_keycode
+	if k == KEY_B:
+		toggle()
+	elif not visible:
+		return
+	elif k == KEY_ESCAPE:
+		close()
+	elif k in [KEY_D, KEY_RIGHT, KEY_E]:
+		flip_to(_spread + 1)
+	elif k in [KEY_A, KEY_LEFT, KEY_Q]:
+		flip_to(_spread - 1)
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+# ------------------------------------------------------------------ dựng sách
+func _build() -> void:
+	_root = Control.new()
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_root)
+	var dim := ColorRect.new()
+	dim.color = Color(0.03, 0.02, 0.05, 0.62)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed:
+			close())
+	_root.add_child(dim)
+
+	_book = Control.new()
+	var bs := PAGE * Vector2(2, 1) + Vector2(EDGE * 2, EDGE * 2)
+	_book.set_anchors_preset(Control.PRESET_CENTER)
+	_book.offset_left = -bs.x / 2
+	_book.offset_right = bs.x / 2
+	_book.offset_top = -bs.y / 2 + 16
+	_book.offset_bottom = bs.y / 2 + 16
+	_book.pivot_offset = bs / 2
+	_root.add_child(_book)
+
+	var cover := Panel.new()
+	cover.add_theme_stylebox_override(&"panel", _tiled("book_cover", 10))
+	cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_book.add_child(cover)
+
+	_left = _page_panel(false)
+	_left.position = Vector2(EDGE, EDGE)
+	_left.pivot_offset = Vector2(PAGE.x, 0)
+	_book.add_child(_left)
+	_right = _page_panel(true)
+	_right.position = Vector2(EDGE + PAGE.x, EDGE)
+	_book.add_child(_right)
+
+	# ruy băng đánh dấu: Menu, 4 nhánh vai trò, Bản đồ — treo ở mép trên
+	var marks: Array = [[0, Icons.ui("star"), Color(0.95, 0.75, 0.3)]]
+	for i in MenuBookData.ROLE_ORDER.size():
+		var r: Dictionary = MenuBookData.ROLES[MenuBookData.ROLE_ORDER[i]]
+		marks.append([1 + i, Icons.flavor(r.flavor), r.color])
+	marks.append([1 + MenuBookData.ROLE_ORDER.size(), Icons.ui("crown"), Color(0.6, 0.45, 0.95)])
+	for j in marks.size():
+		var rb := _Ribbon.new()
+		rb.color = marks[j][2]
+		rb.icon = marks[j][1]
+		rb.position = Vector2(EDGE + PAGE.x + 40 + j * 46, -30)
+		rb.size = Vector2(36, 70)
+		var target: int = marks[j][0]
+		rb.gui_input.connect(func(e):
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+				flip_to(target))
+		_book.add_child(rb)
+		_ribbons.append([rb, target])
+
+	# góc trang gấp: bấm để lật
+	for fwd in [false, true]:
+		var c := _Corner.new()
+		c.forward = fwd
+		c.size = Vector2(40, 40)
+		c.position = Vector2(EDGE + PAGE.x * 2 - 40, EDGE + PAGE.y - 40) if fwd else Vector2(EDGE, EDGE + PAGE.y - 40)
+		c.gui_input.connect(func(e):
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+				flip_to(_spread + (1 if fwd else -1)))
+		_book.add_child(c)
+
+
+func _page_panel(right: bool) -> Panel:
+	var p := Panel.new()
+	p.add_theme_stylebox_override(&"panel", _tiled("book_page_r" if right else "book_page_l", 8))
+	p.size = PAGE
+	p.mouse_filter = Control.MOUSE_FILTER_PASS
+	return p
+
+
+func _put(page: Panel, content: Control) -> void:
+	for c in page.get_children():
+		c.queue_free()
+	page.add_child(content)
+
+
+func _set_pages(i: int) -> void:
+	_spread = i
+	_put(_left, _content(i, false))
+	_put(_right, _content(i, true))
+	_mark_ribbons()
+
+
+func _mark_ribbons() -> void:
+	for pair in _ribbons:
+		var rb: _Ribbon = pair[0]
+		var t: int = pair[1]
+		var nxt := t + 1
+		for q in _ribbons:
+			if q[1] > t:
+				nxt = q[1]
+				break
+		rb.active = _spread >= t and (_spread < nxt or pair == _ribbons.back())
+		rb.queue_redraw()
+
+
+# ------------------------------------------------------------------ lật trang
+func flip_to(to: int) -> void:
+	if _busy or to == _spread or to < 0 or to >= _spreads.size():
+		return
+	_busy = true
+	var fwd := to > _spread
+	# trang đang lật đi (mang nội dung cũ) và trang lật tới (nội dung mới), đè lên trên
+	var leaving := _page_panel(fwd)
+	var arriving := _page_panel(not fwd)
+	leaving.position = _right.position if fwd else _left.position
+	arriving.position = _left.position if fwd else _right.position
+	leaving.pivot_offset = Vector2(0, 0) if fwd else Vector2(PAGE.x, 0)
+	arriving.pivot_offset = Vector2(PAGE.x, 0) if fwd else Vector2(0, 0)
+	var src := _right if fwd else _left
+	for c in src.get_children():
+		c.reparent(leaving, false)
+	_book.add_child(leaving)
+	arriving.add_child(_content(to, not fwd))
+	arriving.scale.x = 0.0
+	arriving.modulate = Color(0.45, 0.42, 0.4)
+	_book.add_child(arriving)
+	# trang dưới cùng phía bên kia đổi ngay sang nội dung mới
+	_put(src, _content(to, fwd))
+	var tw := create_tween()
+	tw.tween_property(leaving, "scale:x", 0.0, FLIP_T).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(leaving, "scale:y", 1.025, FLIP_T)
+	tw.parallel().tween_property(leaving, "modulate", Color(0.45, 0.42, 0.4), FLIP_T)
+	tw.tween_property(arriving, "scale:x", 1.0, FLIP_T).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(arriving, "modulate", Color.WHITE, FLIP_T)
+	tw.tween_callback(func():
+		var dst := _left if fwd else _right
+		for c in dst.get_children():
+			c.queue_free()
+		for c in arriving.get_children():
+			c.reparent(dst, false)
+		leaving.queue_free()
+		arriving.queue_free()
+		_spread = to
+		_mark_ribbons()
+		_busy = false)
+
+
+# ------------------------------------------------------------------ nội dung trang
+func _content(i: int, right: bool) -> Control:
+	var m := MarginContainer.new()
+	m.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "right", "top", "bottom"]:
+		m.add_theme_constant_override("margin_" + side, 34)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override(&"separation", 10)
+	m.add_child(v)
+	var sp: Dictionary = _spreads[i]
+	match sp.kind:
+		"menu":
+			_page_rank(v) if not right else _page_roles(v)
+		"role":
+			_page_role(v, sp.id) if not right else _page_ladder(v, sp.id)
+		"chapter":
+			_page_region(v, sp.i) if not right else _page_recipes(v, sp.i)
+	var foot := _ink("%d" % (i * 2 + (2 if right else 1)), 13, INK_SOFT)
+	foot.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
+	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if right else HORIZONTAL_ALIGNMENT_LEFT
+	v.add_child(foot)
+	return m
+
+
+func _page_rank(v: VBoxContainer) -> void:
+	v.add_child(_center(UISkin.title("MY MENU", 18)))
+	v.add_child(_ink("The Thousand-Flavor Menu was swallowed by the Hollow Gourmand. Its pages became monsters. Win them back, one dish at a time.", 15, INK_SOFT, true))
+	var found := MenuBookData.found_count()
+	var total := MenuBookData.total_recipes()
+	var ri := MenuBookData.rank_index(found)
+	var rk: Dictionary = MenuBookData.RANKS[ri]
+	v.add_child(_gap(6))
+	v.add_child(_ink(rk.name, 26, INK))
+	v.add_child(_ink("%d / %d recipes found" % [found, total], 15, INK_SOFT))
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0, 18)
+	bar.add_theme_stylebox_override(&"background", UISkin.bar_bg())
+	bar.add_theme_stylebox_override(&"fill", UISkin.bar_fill(Color(0.95, 0.7, 0.3)))
+	var nxt: Dictionary = MenuBookData.RANKS[mini(ri + 1, MenuBookData.RANKS.size() - 1)]
+	var lo := float(rk.need)
+	var hi := float(nxt.need) if ri + 1 < MenuBookData.RANKS.size() else float(total)
+	bar.max_value = maxf(hi - lo, 1.0)
+	bar.value = float(found) - lo
+	v.add_child(bar)
+	if ri + 1 < MenuBookData.RANKS.size():
+		v.add_child(_ink("Next: %s at %d" % [nxt.name, nxt.need], 14, INK_SOFT))
+	v.add_child(_gap(8))
+	v.add_child(_row(Icons.ui("star"), "Rare plate luck  +%d%%" % int(rk.luck)))
+	v.add_child(_row(Icons.flavor("boom"), "Risky dishes unlocked  %d" % int(rk.risky)))
+
+
+func _page_roles(v: VBoxContainer) -> void:
+	v.add_child(_center(UISkin.title("CHOOSE A MENU", 18)))
+	var cur := GameState.menu_role()
+	for id in MenuBookData.ROLE_ORDER:
+		var r: Dictionary = MenuBookData.ROLES[id]
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(0, 104)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(r.color, 0.16 if id != cur else 0.34)
+		sb.border_color = r.color.darkened(0.25) if id == cur else Color(INK_SOFT, 0.5)
+		sb.set_border_width_all(4 if id == cur else 2)
+		sb.set_corner_radius_all(2)
+		for st in [&"normal", &"hover", &"pressed", &"focus"]:
+			b.add_theme_stylebox_override(st, sb)
+		var h := HBoxContainer.new()
+		h.set_anchors_preset(Control.PRESET_FULL_RECT)
+		h.offset_left = 12
+		h.offset_right = -12
+		h.add_theme_constant_override(&"separation", 12)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var ic := Icons.rect(Icons.flavor(r.flavor), 48)
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(ic)
+		var col := VBoxContainer.new()
+		col.alignment = BoxContainer.ALIGNMENT_CENTER
+		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_child(_ink("%s  ·  %s" % [r.name, r.role], 18, INK))
+		col.add_child(_ink(r.perk, 13, INK_SOFT, true))
+		h.add_child(col)
+		if id == cur:
+			var st := Icons.rect(Icons.ui("star"), 28)
+			st.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			h.add_child(st)
+		b.add_child(h)
+		b.pressed.connect(func():
+			GameState.set_menu_role(id)
+			_put(_right, _content(_spread, true)))
+		v.add_child(b)
+
+
+func _page_role(v: VBoxContainer, id: String) -> void:
+	var r: Dictionary = MenuBookData.ROLES[id]
+	v.add_child(_center(UISkin.title(r.role.to_upper(), 18)))
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override(&"separation", 12)
+	h.add_child(Icons.rect(Icons.flavor(r.flavor), 56))
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_child(_ink(r.name, 22, r.color.darkened(0.45)))
+	col.add_child(_ink(r.desc, 14, INK_SOFT, true))
+	h.add_child(col)
+	v.add_child(h)
+	v.add_child(_row(Icons.ui("star"), r.perk))
+	v.add_child(_gap(4))
+	v.add_child(_ink("Branch recipes", 16, INK))
+	for c in MenuBookData.CHAPTERS:
+		for rec in c.recipes:
+			if rec.role != id:
+				continue
+			var got := _has(rec.id)
+			var row := _row(Icons.dish(rec.icon), rec.name if got else "???", not got)
+			if not got:
+				row.add_child(_ink("· %s" % c.region, 12, INK_SOFT))
+			v.add_child(row)
+
+
+func _page_ladder(v: VBoxContainer, id: String) -> void:
+	var r: Dictionary = MenuBookData.ROLES[id]
+	v.add_child(_ink("Menu ranks", 18, INK))
+	var ri := MenuBookData.rank_index(MenuBookData.found_count())
+	for i in MenuBookData.RANKS.size():
+		var rk: Dictionary = MenuBookData.RANKS[i]
+		var line := "%s   %d+   luck +%d%%" % [rk.name, rk.need, int(rk.luck)]
+		var l := _ink(line, 15, INK if i <= ri else Color(INK_SOFT, 0.55))
+		if i == ri:
+			l.add_theme_color_override(&"font_color", r.color.darkened(0.4))
+		v.add_child(l)
+	v.add_child(_gap(8))
+	v.add_child(_ink("Risky dishes", 18, INK))
+	v.add_child(_ink("Huge power with a price. More pages, more of them on your menu.", 13, INK_SOFT, true))
+	var risky: Dictionary = {
+		"tank": ["Iron Cauldron Stew", "+3 armor, -30% speed"],
+		"dps": ["Dragon Chili", "+60% damage, burns you"],
+		"healer": ["Sugar Rush Cake", "team +2 hearts, you slow"],
+		"support": ["Overbrewed Tea", "team haste, you take +25%"],
+	}
+	var rd: Array = risky[id]
+	var unlocked := int(MenuBookData.RANKS[ri].risky) > 0
+	v.add_child(_row(Icons.flavor("boom"), "%s: %s" % [rd[0], rd[1]] if unlocked else "??? (rank Bistro)", not unlocked))
+
+
+func _page_region(v: VBoxContainer, i: int) -> void:
+	var c: Dictionary = MenuBookData.CHAPTERS[i]
+	var open := i == 0
+	v.add_child(_center(UISkin.title(c.region.to_upper(), 17)))
+	v.add_child(_ink(c.story, 15, INK_SOFT, true))
+	if not open:
+		v.add_child(_ink("Not yet reachable", 14, Color(0.6, 0.2, 0.15)))
+	v.add_child(_gap(8))
+	v.add_child(_row(Icons.room("boss"), c.boss, not open))
+	for e in c.elites:
+		v.add_child(_row(Icons.room("elite"), e, not open))
+
+
+func _page_recipes(v: VBoxContainer, i: int) -> void:
+	var c: Dictionary = MenuBookData.CHAPTERS[i]
+	v.add_child(_ink("Lost pages", 18, INK))
+	for rec in c.recipes:
+		var got := _has(rec.id)
+		var card := PanelContainer.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(1, 1, 1, 0.18)
+		sb.border_color = Color(INK_SOFT, 0.45)
+		sb.set_border_width_all(2)
+		sb.set_content_margin_all(10)
+		card.add_theme_stylebox_override(&"panel", sb)
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override(&"separation", 12)
+		var ic := Icons.rect(Icons.dish(rec.icon), 56)
+		if not got:
+			ic.modulate = Color(0.25, 0.18, 0.14, 0.75)
+		h.add_child(ic)
+		var col := VBoxContainer.new()
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_child(_ink(rec.name if got else "???", 17, INK))
+		col.add_child(_ink("Held by %s" % rec.from, 13, INK_SOFT, true))
+		h.add_child(col)
+		if rec.role != "":
+			var r: Dictionary = MenuBookData.ROLES[rec.role]
+			var chip := _ink(r.role, 13, r.color.darkened(0.5))
+			h.add_child(chip)
+		card.add_child(h)
+		v.add_child(card)
+
+
+# ------------------------------------------------------------------ tiện ích
+## 9-slice có cạnh + nền lát lặp (không kéo giãn đốm giấy / vân da thành ô to)
+func _tiled(name: String, margin: int) -> StyleBoxTexture:
+	var sb := UISkin.box(name, margin)
+	sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+	sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+	return sb
+
+
+func _has(id: String) -> bool:
+	return GameState.discovered.has(StringName(id)) or GameState.discovered.has(id)
+
+
+func _ink(text: String, size: int, col: Color, wrap := false) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override(&"font_size", UISkin.fs(size))
+	l.add_theme_color_override(&"font_color", col)
+	if wrap:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 120
+	return l
+
+
+func _row(tex: Texture2D, text: String, dim := false) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override(&"separation", 10)
+	var ic := Icons.rect(tex, 32)
+	if dim:
+		ic.modulate = Color(0.3, 0.22, 0.16, 0.7)
+	h.add_child(ic)
+	var l := _ink(text, 16, INK_SOFT if dim else INK, true)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	h.add_child(l)
+	return h
+
+
+func _center(c: Control) -> Control:
+	c.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	return c
+
+
+func _gap(h: int) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(0, h)
+	return c
+
+
+## Ruy băng đánh dấu trang: dải màu, đuôi khía chữ V, icon nhánh
+class _Ribbon extends Control:
+	var color := Color.WHITE
+	var icon: Texture2D
+	var active := false
+
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y + (10.0 if active else 0.0)
+		var pts := PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, h), Vector2(w / 2, h - 10), Vector2(0, h)])
+		draw_colored_polygon(pts, color.darkened(0.05 if active else 0.3))
+		var outline := pts.duplicate()
+		outline.append(pts[0])
+		draw_polyline(outline, Color(0.1, 0.06, 0.08), 2.0)
+		draw_line(Vector2(4, 0), Vector2(4, h - 3), color.lightened(0.3), 2.0)
+		if icon:
+			draw_texture_rect(icon, Rect2(w / 2 - 12, h - 40, 24, 24), false)
+
+
+## Góc trang gấp (bấm để lật)
+class _Corner extends Control:
+	var forward := true
+
+	func _draw() -> void:
+		var s := size
+		var tri := PackedVector2Array([Vector2(s.x, 0), Vector2(s.x, s.y), Vector2(0, s.y)]) if forward \
+				else PackedVector2Array([Vector2(0, 0), Vector2(s.x, s.y), Vector2(0, s.y)])
+		var fold := PackedVector2Array([Vector2(s.x, 0), Vector2(0, s.y), Vector2(0, 0)]) if forward \
+				else PackedVector2Array([Vector2(0, 0), Vector2(s.x, s.y), Vector2(s.x, 0)])
+		draw_colored_polygon(tri, Color(0.18, 0.12, 0.1, 0.35))
+		draw_colored_polygon(fold, Color(0.84, 0.74, 0.56))
+		var ol := fold.duplicate()
+		ol.append(fold[0])
+		draw_polyline(ol, Color(0.45, 0.32, 0.22), 2.0)

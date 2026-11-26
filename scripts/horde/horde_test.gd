@@ -1813,15 +1813,6 @@ func _spawn_prime(id: int, role_key: String, at: Vector3, no_pick: int) -> void:
 	sp.shaded = false
 	add_child(sp)
 	sp.position = at + Vector3.UP * 0.5
-	var lab := Label3D.new()
-	lab.text = MenuBookData.PRIMES[role_key].name
-	lab.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	lab.font_size = 22
-	lab.pixel_size = 0.01
-	lab.outline_size = 8
-	lab.modulate = MenuBookData.ROLES[role_key].color.lightened(0.3)
-	lab.position = Vector3(0, 0.55, 0)
-	sp.add_child(lab)
 	FX.sparks(self, sp.position, Color(1, 0.85, 0.35), 12, 2.5, 0.4)
 	# người vừa vứt không tự nhặt lại ngay
 	_primes[id] = {"node": sp, "role": role_key, "t": 0.0, "no_pick": no_pick, "asked": false}
@@ -1862,18 +1853,18 @@ func _prime_taken(id: int, peer: int) -> void:
 	var d: Dictionary = _primes[id]
 	_primes.erase(id)
 	var role_key: String = d.role
-	FX.sparks(self, (d.node as Node3D).position, Color(1, 0.85, 0.35), 16, 3.0, 0.4)
+	var wp: Vector3 = (d.node as Node3D).position
+	FX.sparks(self, wp, Color(1, 0.85, 0.35), 16, 3.0, 0.4)
 	(d.node as Node).queue_free()
 	if peer != multiplayer.get_unique_id():
 		return
+	var lv0 := MenuBookData.menu_level(role_key)
 	MenuBookData.add_prime(role_key, 1)
 	_on_build_changed()
-	var pr: Dictionary = MenuBookData.PRIMES[role_key]
-	var mine := role_key == GameState.menu_role()
-	GameState.say_icons([MenuBookData.prime_tex(role_key)], "%s!  %s" % [pr.name,
-			"Menu Lv %d" % MenuBookData.menu_level(role_key) if mine
-			else "%s needs it: drag it out of your bag for a teammate" % MenuBookData.ROLES[role_key].name],
-			Color(1, 0.85, 0.35))
+	# không chữ: hình bay từ chỗ nhặt vào ô túi góc trái, ô nháy sáng (lên cấp menu: nháy vàng lâu hơn)
+	var cam := get_viewport().get_camera_3d()
+	var from := cam.unproject_position(wp) if cam else Vector2.ZERO
+	_prime_bag.pickup_fx(role_key, from, role_key == GameState.menu_role() and MenuBookData.menu_level(role_key) > lv0)
 
 
 ## Kéo một viên ra khỏi túi: bớt trong túi rồi nhờ chủ phòng thả xuống đất.

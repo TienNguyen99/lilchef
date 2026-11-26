@@ -7,6 +7,7 @@ signal dropped(role_key: String, at: Vector3)
 signal dragging(on: bool)
 
 var _slots := {}   # role -> Label số lượng
+var _icons := {}   # role -> TextureRect trong ô
 
 
 func _ready() -> void:
@@ -36,6 +37,7 @@ func _ready() -> void:
 		ic.position = Vector2(6, 6)
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		s.add_child(ic)
+		_icons[r] = ic
 		var l := Label.new()
 		l.add_theme_font_size_override(&"font_size", 14)
 		l.add_theme_constant_override(&"outline_size", 4)
@@ -53,6 +55,39 @@ func refresh() -> void:
 		var n := MenuBookData.prime_count(r)
 		_slots[r].text = str(n)
 		(_slots[r].get_parent() as Control).modulate.a = 1.0 if n > 0 else 0.4
+
+
+## Nhặt được: hình bay từ `from` (toạ độ màn hình) vào ô, ô nảy lên và nháy sáng. level_up: nháy vàng lâu hơn.
+func pickup_fx(role_key: String, from: Vector2, level_up := false) -> void:
+	var slot: Control = _icons[role_key].get_parent()
+	var fly := Icons.rect(MenuBookData.prime_tex(role_key), 40)
+	fly.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(fly)
+	fly.position = from - Vector2(20, 20)
+	var to := slot.global_position + Vector2(2, 2)
+	var mid := (from + to) * 0.5 + Vector2(0, -140)
+	var tw := fly.create_tween()
+	tw.tween_method(func(t: float):
+		var a := from.lerp(mid, t)
+		var b := mid.lerp(to + Vector2(20, 20), t)
+		fly.position = a.lerp(b, t) - Vector2(20, 20)
+		fly.scale = Vector2.ONE * lerpf(1.3, 0.8, t), 0.0, 1.0, 0.45).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw.tween_callback(func():
+		fly.queue_free()
+		_bump(slot, level_up))
+
+
+func _bump(slot: Control, level_up: bool) -> void:
+	slot.pivot_offset = slot.size * 0.5
+	var tw := slot.create_tween()
+	tw.tween_property(slot, "scale", Vector2.ONE * 1.35, 0.07)
+	tw.tween_property(slot, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var flash := Color(1.8, 1.6, 0.7) if level_up else Color(1.8, 1.8, 1.8)
+	var n := 4 if level_up else 2
+	var bl := slot.create_tween()
+	for k in n:
+		bl.tween_property(slot, "modulate", flash, 0.06)
+		bl.tween_property(slot, "modulate", Color.WHITE, 0.1)
 
 
 ## Điểm trên mặt đất dưới con trỏ, kéo về trong tầm 3m quanh `center`.

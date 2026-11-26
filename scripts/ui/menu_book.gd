@@ -434,8 +434,12 @@ func _page_region(v: VBoxContainer, i: int) -> void:
 	v.add_child(_ink(c.story, 15, INK_SOFT, true))
 	if not open:
 		v.add_child(_ink("Not yet reachable", 14, Color(0.6, 0.2, 0.15)))
-	v.add_child(_gap(8))
-	v.add_child(_row(Icons.room("boss"), c.boss, not open))
+	v.add_child(_gap(6))
+	if c.guardian != "":
+		v.add_child(_row(Icons.room("boss"), "Gate: " + c.guardian, not open))
+		v.add_child(_ink(c.guardian_mech, 13, INK_SOFT, true))
+	v.add_child(_row(Icons.room("boss"), "Lord: " + c.boss, not open))
+	v.add_child(_ink(c.boss_mech, 13, INK_SOFT, true))
 	for e in c.elites:
 		v.add_child(_row(Icons.room("elite"), e, not open))
 

@@ -373,9 +373,26 @@ window.LILCHEF = (() => {
   }
   add({ id: "final_banquet", cat: "story", name: "The Final Banquet", vi: "Bàn Tiệc Cuối", icon: "🍽", status: "design", region: "world",
     desc: "Kẻ Háu Ăn Rỗng (Hollow Gourmand) nuốt Đại Thực Đơn Ngàn Vị; các trang văng khắp 6 vùng và hoá quái nguyên liệu. Gom đủ trang để mở bàn tiệc cuối, giành lại trang Thousand-Flavor Feast.",
-    tags: ["cốt truyện", "boss"], stats: { "Boss": "Hollow Gourmand", "Tổng": "7 boss · 12 elite · 19 công thức" } });
+    tags: ["cốt truyện", "boss"], stats: { "Boss": "Hollow Gourmand", "Tổng": "13 boss (6 giữ cổng + 7 chúa) · 12 elite · 19 công thức" } });
 
   // Sổ Menu: mỗi người một cuốn theo vai trò, hạng tăng theo số trang tìm lại
+  // 13 boss: mỗi vùng 1 boss giữ cổng + 1 boss chúa, cộng Kẻ Háu Ăn Rỗng. Cơ chế nào cũng cần đồng đội.
+  const bossRoster = [
+    ["Firework Grove", "Rocket Gourd", "Chuyền Ngòi: ngòi cháy dính vào một người, chạm đồng đội để chuyền, chuyền ngược vào quả bầu để làm nó choáng.", "Molten Blast Cherry", "Hạt Pháo Ngòi + Vỏ Dung Nham / Đôi Bếp (đang có trong game)."],
+    ["Coral Abyss", "Brine Urchin Bloom", "Chụm Lại: trước loạt gai lớn, ai đứng chụm với nhau thì chia sát thương; đứng một mình chịu hết.", "Abyssal Squid", "Xúc Tu Ghim: xúc tu ghim một người tại chỗ, đồng đội chém đứt để cứu, cứu xong boss choáng (bản thử: --boss=squid)."],
+    ["Stormgrass Plains", "Thunder Hive", "Tản Ra: sét nhảy giữa những người đứng gần nhau, phải giữ khoảng cách.", "Storm Bull", "Đấu Bò: bò khoá một người rồi húc; người đó dụ bò đâm vào cột, đồng đội gõ chuông."],
+    ["Forge Mountain", "Bellows Golem", "Ống Bễ: hai ống bễ phải được hai người khác nhau đánh luân phiên để làm nguội lõi.", "Roaring Magma Bull", "Chia Nhiệt: ai cũng nóng dần, đứng cạnh đồng đội để chia bớt trước khi có người sôi trào."],
+    ["White Tundra", "Frost Flan Colossus", "Vòng Rã Đông: người bị đóng băng rã nhanh hơn khi có nhiều đồng đội đứng quanh.", "Ice Cream Bear", "Chồng Kem: viên kem chồng lên người làm chậm, chạm đồng đội hoặc bát để dỡ bớt."],
+    ["Floating Isles", "Meringue Wyrm", "Neo Lại: gió quét sân, ai đứng gần đồng đội thì không bị thổi bay.", "Cloud Whale", "Đảo Tách: sân tách làm hai đảo, phải gõ chuông ở cả hai đảo cùng lúc để phá vỏ."],
+    ["The Final Banquet", "", "", "Hollow Gourmand", "Phục Vụ Món: boss gọi món, cả đội thả đúng nguyên liệu quý lên đĩa của nó · Thực Đơn Vọng: lặp lại mọi cơ chế đã gặp."],
+  ];
+  for (const [region, gate, gm, lord, lm] of bossRoster) {
+    const slug = lord.toLowerCase().replace(/[^a-z]+/g, "_");
+    if (gate) add({ id: "gate_" + gate.toLowerCase().replace(/[^a-z]+/g, "_"), cat: "enemy", name: gate, vi: "Boss giữ cổng · " + region, icon: "🚪", status: "design", region: "world",
+      desc: gm, tags: ["boss", "coop", "boss giữ cổng"], stats: { "Vùng": region, "Cơ chế": gm } });
+    if (lord !== "Molten Blast Cherry") add({ id: "lord_" + slug, cat: "enemy", name: lord, vi: "Boss chúa · " + region, icon: "👑", status: lord === "Molten Blast Cherry" || lord === "Abyssal Squid" ? "ingame" : "design", region: "world",
+      desc: lm, tags: ["boss", "coop", "boss chúa"], stats: { "Vùng": region, "Cơ chế": lm } });
+  }
   add({ id: "prime_ingredients", cat: "story", name: "Prime Ingredients", vi: "Nguyên Liệu Quý", icon: "🍯", status: "ingame", region: "world",
     desc: "Mỗi cuốn menu nấu từ một loại nguyên liệu quý: Marrow Bone (Tank), Ember Pepper (DPS), Golden Honey (Healer), Storm Leaf (Support). Có càng nhiều, menu càng lên cấp (tối đa 5). Elite (35%) và boss (mỗi người 1 viên) rơi ra đất, loại ngẫu nhiên, ai đi qua thì nhặt, nên hay vào tay người không cần. Kéo viên đó từ túi (góc dưới trái) ra ngoài và thả: nó rơi xuống đất chỗ con trỏ, đồng đội đi qua nhặt (người vừa thả không tự nhặt lại trong 2.5 giây).",
     tags: ["menu", "coop", "kéo thả"], stats: { "Tank": "+1 giáp, +1 mỗi 2 cấp", "DPS": "+15% sát thương, +5%/cấp", "Healer": "hồi 1 tim mỗi 45 kill, -4 kill/cấp", "Support": "+10% tốc độ +2%/cấp, quái gần chậm 15% +3%/cấp" }, links: ["menu_book"] });

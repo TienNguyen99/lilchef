@@ -26,6 +26,8 @@ var mat: ShaderMaterial
 var is_moving := false
 var facing := Vector3.RIGHT
 var input_locked := false
+## Bị xúc tu ghim (Abyssal Squid): đứng yên tại chỗ nhưng vẫn chém / xoay hướng được
+var pinned := false
 var dead := false
 
 var _roll_dir := Vector3.RIGHT
@@ -280,11 +282,13 @@ func _physics_process(delta: float) -> void:
 			if dir.length() > 0.1:
 				facing = dir.normalized()
 
+	if pinned:
+		velocity = Vector3.ZERO
 	velocity.y = 0.0
 	move_and_slide()
 	global_position.y = 0.0
 
-	is_moving = dir.length() > 0.1 and not dead
+	is_moving = dir.length() > 0.1 and not dead and not pinned
 	_update_dir_sprite()
 	hitbox.rotation.y = atan2(-facing.z, facing.x)
 

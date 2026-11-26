@@ -7,7 +7,8 @@ extends RefCounted
 ## theo vai trò; mỗi trang tìm lại được viết thêm vào sổ → hạng menu tăng → đĩa quý hơn, món mạnh hơn,
 ## nhưng cũng mở ra những món "hiểm" (sức mạnh lớn kèm cái giá).
 ##
-## Tổng: 6 vùng + Bàn Tiệc Cuối · 7 boss · 12 elite · 19 công thức thất lạc · 4 nhánh menu · 5 hạng.
+## Tổng: 6 vùng + Bàn Tiệc Cuối · 13 boss (6 boss giữ cổng + 7 boss chúa) · 12 elite · 19 công thức thất lạc
+## · 4 nhánh menu · 5 hạng. Boss nào cũng có cơ chế cần đồng đội phối hợp (chơi một mình có cách thay thế).
 
 ## Nhánh menu theo vai trò. Mỗi người chơi chọn một cuốn ở làng, đổi được giữa các ván.
 const ROLES := {
@@ -65,7 +66,8 @@ const RANKS := [
 const CHAPTERS := [
 	{"region": "Firework Grove", "page": "Firework Festival", "flavor": "boom",
 		"story": "Cherry trees that bloom into fireworks. The first torn page fell here.",
-		"boss": "Molten Blast Cherry", "elites": ["Fuse Matriarch", "Thunder Corn Captain"],
+		"boss": "Molten Blast Cherry", "boss_mech": "Fuse Pits: snuff the fuse seeds spread around the arena · Molten Shell: hold both burners together to crack it.",
+			"guardian": "Rocket Gourd", "guardian_mech": "Pass the Fuse: a lit fuse sticks to one chef; touch a teammate to pass it, pass it back into the gourd to stun it.", "elites": ["Fuse Matriarch", "Thunder Corn Captain"],
 		"recipes": [
 			{"id": "cherry_tart", "name": "Cherry Tart", "icon": "blast_cherry", "role": "dps", "from": "Molten Blast Cherry"},
 			{"id": "thunder_popcorn", "name": "Thunder Popcorn", "icon": "static_popcorn", "role": "support", "from": "Thunder Corn Captain"},
@@ -73,7 +75,8 @@ const CHAPTERS := [
 		]},
 	{"region": "Coral Abyss", "page": "Deep Sea Soup", "flavor": "umami",
 		"story": "A sunken banquet hall. Something huge stirs the broth below.",
-		"boss": "Abyssal Squid", "elites": ["Swordfish Duelist", "Weeping Onion Siren"],
+		"boss": "Abyssal Squid", "boss_mech": "Tentacle Pin: a tentacle pins a chef in place; teammates chop it free before it squeezes.",
+			"guardian": "Brine Urchin Bloom", "guardian_mech": "Huddle: before its spine burst, chefs standing together split the damage; alone takes it all.", "elites": ["Swordfish Duelist", "Weeping Onion Siren"],
 		"recipes": [
 			{"id": "deep_sea_soup", "name": "Deep Sea Soup", "icon": "tentacle_salad", "role": "healer", "from": "Abyssal Squid"},
 			{"id": "tentacle_kebab", "name": "Tentacle Kebab", "icon": "tentacle_kebab", "role": "tank", "from": "Swordfish Duelist"},
@@ -81,7 +84,8 @@ const CHAPTERS := [
 		]},
 	{"region": "Stormgrass Plains", "page": "Thunder Bread", "flavor": "shock",
 		"story": "Endless wheat that crackles before every storm.",
-		"boss": "Storm Bull", "elites": ["Static Marshmallow", "Capacitor Hen"],
+		"boss": "Storm Bull", "boss_mech": "Matador: the bull locks onto one chef and charges; lead it into a pillar while the others ring the bell.",
+			"guardian": "Thunder Hive", "guardian_mech": "Spread Out: lightning chains between chefs standing close; keep apart.", "elites": ["Static Marshmallow", "Capacitor Hen"],
 		"recipes": [
 			{"id": "thunder_bread", "name": "Thunder Bread", "icon": "capacitor_rolls", "role": "support", "from": "Storm Bull"},
 			{"id": "thunder_smoothie", "name": "Thunder Smoothie", "icon": "thunder_smoothie", "role": "dps", "from": "Static Marshmallow"},
@@ -89,7 +93,8 @@ const CHAPTERS := [
 		]},
 	{"region": "Forge Mountain", "page": "Volcano Roast", "flavor": "spicy",
 		"story": "A volcano kitchen where the lava never stops simmering.",
-		"boss": "Roaring Magma Bull", "elites": ["Ember Skewer Knight", "Cinder Chili Brute"],
+		"boss": "Roaring Magma Bull", "boss_mech": "Heat Share: chefs heat up; stand by a teammate to share the heat before someone boils over.",
+			"guardian": "Bellows Golem", "guardian_mech": "Bellows: two pumps must be struck in turn by different chefs to cool its core.", "elites": ["Ember Skewer Knight", "Cinder Chili Brute"],
 		"recipes": [
 			{"id": "volcano_roast", "name": "Volcano Roast", "icon": "magma_meatball", "role": "tank", "from": "Roaring Magma Bull"},
 			{"id": "ember_skewers", "name": "Ember Skewers", "icon": "ember_skewers", "role": "dps", "from": "Ember Skewer Knight"},
@@ -97,7 +102,8 @@ const CHAPTERS := [
 		]},
 	{"region": "White Tundra", "page": "Everfrost Gelato", "flavor": "sour",
 		"story": "A frozen pantry. Everything here is pickled, iced or both.",
-		"boss": "Ice Cream Bear", "elites": ["Glacier Flan Sentinel", "Rime Pickle Witch"],
+		"boss": "Ice Cream Bear", "boss_mech": "Scoop Stack: scoops pile on a chef and slow them; touch a teammate or the bowl to unload.",
+			"guardian": "Frost Flan Colossus", "guardian_mech": "Thaw Circle: a frozen chef thaws faster with more teammates around.", "elites": ["Glacier Flan Sentinel", "Rime Pickle Witch"],
 		"recipes": [
 			{"id": "everfrost_gelato", "name": "Everfrost Gelato", "icon": "frost_cream", "role": "healer", "from": "Ice Cream Bear"},
 			{"id": "frost_brulee", "name": "Frost Brulee", "icon": "frost_brulee", "role": "tank", "from": "Glacier Flan Sentinel"},
@@ -105,7 +111,8 @@ const CHAPTERS := [
 		]},
 	{"region": "Floating Isles", "page": "Cloud Tea", "flavor": "sweet",
 		"story": "Islands of meringue drifting on warm clouds.",
-		"boss": "Cloud Whale", "elites": ["Cloudpuff Queen", "Honey Stinger Ace"],
+		"boss": "Cloud Whale", "boss_mech": "Split Isles: the arena splits; ring the bells on both islands at once to break its shell.",
+			"guardian": "Meringue Wyrm", "guardian_mech": "Anchor: gusts sweep the arena; chefs close together are not blown away.", "elites": ["Cloudpuff Queen", "Honey Stinger Ace"],
 		"recipes": [
 			{"id": "cloud_tea", "name": "Cloud Tea", "icon": "whirlwind_noodles", "role": "support", "from": "Cloud Whale"},
 			{"id": "breeze_gelato", "name": "Breeze Gelato", "icon": "breeze_gelato", "role": "healer", "from": "Cloudpuff Queen"},
@@ -113,7 +120,8 @@ const CHAPTERS := [
 		]},
 	{"region": "The Final Banquet", "page": "Thousand-Flavor Feast", "flavor": "",
 		"story": "Where the Hollow Gourmand sits, still chewing the last page.",
-		"boss": "Hollow Gourmand", "elites": [],
+		"boss": "Hollow Gourmand", "boss_mech": "Course Service: it calls a dish; drop the right prime ingredients on its plate as a team · Echo Menu: replays every mechanic you have met.",
+			"guardian": "", "guardian_mech": "", "elites": [],
 		"recipes": [
 			{"id": "thousand_flavor_feast", "name": "Thousand-Flavor Feast", "icon": "magma_pie", "role": "", "from": "Hollow Gourmand"},
 		]},

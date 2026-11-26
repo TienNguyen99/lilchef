@@ -367,6 +367,8 @@ func _host_fight(delta: float) -> void:
 				_elites[i] = horde.hp[i]
 		if rooms[cur].type == "boss" and _boss < 0 and ids.size() > 0:
 			_boss = ids[0]
+			if _arena and _arena.boss_kind >= 0:
+				horde.kind[_boss] = _arena.boss_kind
 			_boss_max = horde.hp[_boss]
 			horde.boss_idx = _boss
 			_phases = _arena.phases.duplicate() if _arena and not _arena.phases.is_empty() else [BossPhase.new()]
@@ -761,13 +763,23 @@ func _stagger_fx(at: Vector2, start: bool) -> void:
 
 ## Sân boss: thêm scene sân boss của vùng (Bãi Pháo Tàn), đổi trời / sương / cỏ theo nhóm "Mood" của nó.
 ## Rời sân boss thì trả lại màu bình thường của vùng.
+## Sân boss của vùng. Kiểm thử: --boss=squid dùng sân Abyssal Squid (scenes/run/boss_arena_<tên>.tscn).
+func _arena_scene() -> PackedScene:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--boss="):
+			var ps := load("res://scenes/run/boss_arena_%s.tscn" % a.get_slice("=", 1)) as PackedScene
+			if ps:
+				return ps
+	return region.boss_arena
+
+
 func _boss_arena(on: bool) -> void:
 	if _arena:
 		hg.remove_child(_arena)
 		_arena.queue_free()
 		_arena = null
 	if on and region.boss_arena:
-		_arena = region.boss_arena.instantiate()
+		_arena = _arena_scene().instantiate()
 		_arena.name = &"BossArena"   # cùng tên trên mọi máy (cơ chế boss gửi tin qua mạng theo đường dẫn node)
 		hg.add_child(_arena)
 	var a := _arena

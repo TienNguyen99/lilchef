@@ -8,6 +8,8 @@ extends Node3D
 @export var banner_color := Color(1.0, 0.45, 0.3)
 @export var banner_delay := 1.8
 @export var boss_name := "Molten Blast Cherry"
+## Loại quái dùng làm boss (chỉ số trong HordeManager.TYPES). -1 = ngẫu nhiên như lính thường.
+@export var boss_kind := -1
 ## Các phase của boss theo % máu (BossPhase, máu giảm dần). Thanh máu vẽ vạch ở mốc mỗi phase.
 @export var phases: Array[BossPhase] = []
 @export_group("Poise")

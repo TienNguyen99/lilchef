@@ -21,6 +21,9 @@ const TYPES := [
 	# Nấm Bào Tử: chậm, đứng xa ném đám bào tử độc vào chỗ người chơi, độc đọng lại vài giây
 	{"tex": "res://assets/sprites/spore_shroom.png", "hp": 55.0, "speed": 1.3, "radius": 0.4,
 		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "veg", "wind": [8, 9, 10, 11]},
+	# Abyssal Squid (boss vùng 2, chỉ dùng làm boss qua BossArena.boss_kind = 4)
+	{"tex": "res://assets/sprites/abyssal_squid.png", "hp": 30.0, "speed": 1.6, "radius": 0.42,
+		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "fruit", "wind": [8, 9, 10, 11]},
 ]
 ## tỉ lệ ớt / nấm khi sinh quái (phần còn lại chia anh đào / bắp)
 const CHILI_RATIO := 0.14

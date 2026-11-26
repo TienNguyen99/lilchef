@@ -22,6 +22,9 @@ extends BossMechanic
 @export var ink_color := Color(0.35, 0.2, 0.55)
 @export var tentacle_color := Color(0.45, 0.25, 0.6)
 
+const TENTACLE_TEX := preload("res://assets/sprites/boss/tentacle.png")
+const INK_TEX := preload("res://assets/sprites/boss/ink_puddle.png")
+
 var _t := 0.0
 ## máy chủ: các lần ghim {peer, pos, hp, squeeze, life}
 var _pins: Array[Dictionary] = []
@@ -159,22 +162,30 @@ func _show(peer: int, at: Vector2, on: bool) -> void:
 	var root := Node3D.new()
 	add_child(root)
 	root.global_position = Vector3(at.x, 0, at.y)
-	# xúc tu: 5 khúc tròn nhỏ dần cuộn quanh người bị ghim
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = tentacle_color
-	mat.emission_enabled = true
-	mat.emission = tentacle_color * 0.4
-	for k in 5:
-		var seg := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		var rr := 0.32 - k * 0.045
-		sm.radius = rr
-		sm.height = rr * 2.0
-		seg.mesh = sm
-		seg.material_override = mat
-		root.add_child(seg)
-		var a := k * 1.25
-		seg.position = Vector3(cos(a) * 0.45, 0.15 + k * 0.28, sin(a) * 0.45)
+	# vũng mực + xúc tu vẽ bằng PixelLab (assets/sprites/boss/)
+	var ink := Sprite3D.new()
+	ink.texture = INK_TEX
+	ink.axis = Vector3.AXIS_Y
+	ink.pixel_size = 0.06
+	ink.shaded = false
+	ink.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	ink.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	ink.position = Vector3(0, 0.03, 0)
+	root.add_child(ink)
+	for k in 2:
+		var tc := Sprite3D.new()
+		tc.texture = TENTACLE_TEX
+		tc.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+		tc.pixel_size = 0.042
+		tc.shaded = false
+		tc.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		tc.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		tc.flip_h = k == 1
+		tc.position = Vector3(-0.8 if k == 0 else 0.8, 0.62, 0.35)
+		root.add_child(tc)
+		# trồi lên từ vũng mực
+		tc.scale = Vector3(1, 0.1, 1)
+		tc.create_tween().tween_property(tc, "scale", Vector3.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_nodes[peer] = root
 	FX.ground_impact(get_parent(), root.global_position, 1.2, ink_color, 0.3)
 	GameState.shake(0.3)
@@ -199,4 +210,6 @@ func _process(_delta: float) -> void:
 	for peer in _nodes:
 		var nd: Node3D = _nodes[peer]
 		if is_instance_valid(nd):
-			nd.rotation.y += _delta * 1.5
+			for c in nd.get_children():
+				if c is Sprite3D and c.billboard != BaseMaterial3D.BILLBOARD_DISABLED:
+					c.rotation.z = sin(Time.get_ticks_msec() * 0.006 + c.position.x) * 0.12

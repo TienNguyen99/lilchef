@@ -9,7 +9,7 @@ extends Node3D
 ## Độ cao hai đầu dây (ở hạt / ở boss)
 @export var fuse_height := Vector2(0.3, 0.7)
 
-@onready var _seed: MeshInstance3D = $Seed
+@onready var _seed: Node3D = $Seed
 @onready var _fuse: MeshInstance3D = $Fuse
 @onready var _spark: Node3D = $Spark
 @onready var _glow: OmniLight3D = $Glow

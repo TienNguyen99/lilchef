@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/boss/firework_seed.png" id="t_seed"]
 [ext_resource type="Script" path="res://scripts/run/mechanics/firework_pit.gd" id="1_pit"]
 
 [sub_resource type="SphereMesh" id="SphereMesh_seed"]
@@ -41,10 +42,13 @@ albedo_color = Color(1, 0.92, 0.55, 1)
 [node name="FireworkPit" type="Node3D"]
 script = ExtResource("1_pit")
 
-[node name="Seed" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
-mesh = SubResource("SphereMesh_seed")
-surface_material_override/0 = SubResource("Mat_seed")
+[node name="Seed" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+pixel_size = 0.03
+billboard = 1
+shaded = false
+texture_filter = 0
+texture = ExtResource("t_seed")
 
 [node name="Glow" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)

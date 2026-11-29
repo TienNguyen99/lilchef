@@ -175,7 +175,7 @@ func _show(peer: int, at: Vector2, on: bool) -> void:
 	for k in 2:
 		var tc := Sprite3D.new()
 		tc.texture = TENTACLE_TEX
-		tc.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+		tc.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		tc.pixel_size = 0.042
 		tc.shaded = false
 		tc.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST

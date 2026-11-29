@@ -29,7 +29,7 @@ func _ready() -> void:
 		i = absi(int(p.x * 7.13 + p.z * 3.71)) % TEXTURES.size()
 	var s := Sprite3D.new()
 	s.texture = TEXTURES[i]
-	s.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	s.shaded = false
 	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD

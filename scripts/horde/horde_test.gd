@@ -1425,7 +1425,6 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 			# hạt lựu: khối vuông nhỏ văng tung + vòng chém thép
 			FX.sparks(self, pa + Vector3.UP * 0.5, Color(1.0, 0.45, 0.35), 22, 4.5, 0.7, true, 0.12)
 			FX.sparks(self, pa + Vector3.UP * 0.5, Color(0.85, 0.95, 1.0), 12, 6.0, 0.25)
-			FX.slash(self, pa + Vector3.UP * 0.1, Vector3.RIGHT, 2.0, false, Color(0.85, 0.95, 1.0))
 			GameState.shake(0.15)
 			Sfx.play(&"swing", -4.0, 1.4)
 		&"shabu":
@@ -3448,8 +3447,10 @@ func _dice_step(at: Vector2) -> void:
 	var lp := local_player()
 	if lp == null or _chain_ui.is_editing():
 		return
-	var f3: Vector3 = lp.get(&"facing")
+	# chiêu ra từ tay đầu bếp, hướng về con vừa thái (không tự mọc ra giữa đám quái)
+	var me := Vector2(lp.global_position.x, lp.global_position.z)
+	var dir := (at - me).normalized() if at.distance_to(me) > 0.1 else Vector2(lp.facing.x, lp.facing.z)
 	var dmg := 10.0 * (1.0 + build.stat("power") / 100.0)
 	var mods := _mods(3)
 	mods.crit = false
-	_chain_strike(at, Vector2(f3.x, f3.z), 1.9, dmg, 3, mods, lp.call(&"step_feel", "cleaver", 3))
+	_chain_strike(me, dir, 1.9, dmg, 3, mods, lp.call(&"step_feel", "cleaver", 3))

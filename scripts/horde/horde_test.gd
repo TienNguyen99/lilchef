@@ -462,7 +462,12 @@ func request_hit(origin: Vector2, facing: Vector2, radius: float, damage: float,
 	# Nhát thường của combo vũ khí: đòn của riêng vũ khí, không nhảy bước Chuỗi Nấu.
 	# Chỉ nhát KẾT combo mới ra chiêu nấu tiếp theo -> 1 chiêu mỗi combo, không spam được.
 	var lp0 := lpw
-	if lp0 and not wf.get("finisher", true):
+	var cleaver := lp0 != null and String(lp0.call(&"weapon")) == "cleaver"
+	if cleaver:
+		# Dao Phay: mọi nhát đều là nhát băm để lại dấu thái; bước Chuỗi Nấu đến từ lúc THÁI HẠT LỰU
+		mods.dice = true
+		mods.peer = multiplayer.get_unique_id()
+	if lp0 and (cleaver or not wf.get("finisher", true)):
 		var cur: String = lp0.call(&"weapon")
 		lp0.call(&"play_weapon_swing", cur, step, false, false)
 		Sfx.play(&"swing", -6.0)
@@ -472,6 +477,12 @@ func request_hit(origin: Vector2, facing: Vector2, radius: float, damage: float,
 			horde.predict_hit(origin, facing, radius)
 			_send_later(func(): _req_hit.rpc_id(1, origin, facing, radius, damage, knock, mods))
 		return
+	_chain_strike(origin, facing, radius, damage, step, mods, wf)
+
+
+## Một bước Chuỗi Nấu ra chiêu tại origin (nhát kết combo, hoặc lúc Dao Phay thái hạt lựu).
+func _chain_strike(origin: Vector2, facing: Vector2, radius: float, damage: float, step: int,
+		mods: Dictionary, wf: Dictionary) -> void:
 	var info := chain.next_step()
 	# hiệu ứng ngay trên máy mình: hạt lửa theo kỹ thuật + tia lửa tại quái bị trúng
 	var lp := local_player()
@@ -966,6 +977,8 @@ func _apply_hit(origin: Vector2, facing: Vector2, radius: float, damage: float, 
 	horde.apply_hit(origin, facing, radius, damage, knock, mods.get("burn", 0.0), mods.get("slow", 0.0))
 	var hit_ids := horde.last_hits.duplicate()
 	var kills := horde.last_kills.duplicate()
+	if mods.get("dice", false):
+		kills.append_array(_cleaver_marks(hit_ids, damage, int(mods.get("peer", 1))))
 	# sét lan
 	var chain: int = mods.get("shock_chain", 0)
 	if chain > 0 and hit_ids.size() > 0:
@@ -1408,6 +1421,13 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 			FX.explosion(self, pa, 2.5, Color(1.0, 1.0, 0.9), Color(1.0, 0.5, 0.2))
 			FX.sparks(self, pa + Vector3.UP * 0.6, Color(1, 1, 0.8), 30, 8.0, 0.35)
 			_scar(pa, 2.3, Color(1.0, 0.75, 0.35), 12, 0.45)
+		&"dice":
+			# hạt lựu: khối vuông nhỏ văng tung + vòng chém thép
+			FX.sparks(self, pa + Vector3.UP * 0.5, Color(1.0, 0.45, 0.35), 22, 4.5, 0.7, true, 0.12)
+			FX.sparks(self, pa + Vector3.UP * 0.5, Color(0.85, 0.95, 1.0), 12, 6.0, 0.25)
+			FX.slash(self, pa + Vector3.UP * 0.1, Vector3.RIGHT, 2.0, false, Color(0.85, 0.95, 1.0))
+			GameState.shake(0.15)
+			Sfx.play(&"swing", -4.0, 1.4)
 		&"shabu":
 			FX.explosion(self, pa, 1.3, Color(1.0, 0.9, 0.6), Color(0.9, 0.55, 0.2))
 		&"braise":
@@ -3384,3 +3404,52 @@ func end_run(victory: bool) -> void:
 		multiplayer.multiplayer_peer.close()
 	GameState.net_mode = false
 	get_tree().change_scene_to_file("res://scenes/village.tscn")
+
+
+
+# ============================================================ DAO PHAY: THÁI HẠT LỰU
+## Mỗi nhát Dao Phay thêm 1 dấu thái lên con bị trúng (quái đỏ dần). Con đã có DICE_MARKS dấu mà trúng thêm
+## (hoặc bị giết khi đang có dấu) -> vỡ thành hạt lựu: văng ra trúng quái quanh đó, và người chém được một bước Chuỗi Nấu.
+const DICE_MARKS := 2
+const DICE_RADIUS := 2.0
+
+
+func _cleaver_marks(ids: PackedInt32Array, damage: float, peer: int) -> PackedVector2Array:
+	var kills := PackedVector2Array()
+	var diced := 0
+	for i in ids:
+		var dead := horde.state[i] != 1
+		# vừa bị nhát này giết mà đã có dấu thái -> cũng vỡ hạt lựu (quái thường ít máu vẫn thái được)
+		if (dead and horde.slice_n[i] >= 1) or (not dead and horde.slice_n[i] >= DICE_MARKS):
+			horde.slice_n[i] = 0
+			var p: Vector2 = horde.pos[i]
+			if not dead:
+				horde.hit_one(i, damage * 2.5)
+				kills.append_array(horde.last_kills)
+			horde.apply_hit(p, Vector2.ZERO, DICE_RADIUS, damage * 1.2, 3.5)
+			kills.append_array(horde.last_kills)
+			_fx.rpc(&"dice", p, Vector2.ZERO)
+			diced += 1
+			if "--mech-log" in OS.get_cmdline_user_args():
+				print("DICE at ", p, " kills=", kills.size())
+			if diced <= 1:   # một nhát thái nhiều con chỉ tính một bước nấu
+				if peer == multiplayer.get_unique_id():
+					_dice_step(p)
+				else:
+					_dice_step.rpc_id(peer, p)
+		elif not dead:
+			horde.add_slice(i)
+	return kills
+
+
+## Máy người chém: thái xong một con -> ra bước Chuỗi Nấu tiếp theo ngay tại chỗ con đó.
+@rpc("authority", "call_remote", "reliable")
+func _dice_step(at: Vector2) -> void:
+	var lp := local_player()
+	if lp == null or _chain_ui.is_editing():
+		return
+	var f3: Vector3 = lp.get(&"facing")
+	var dmg := 10.0 * (1.0 + build.stat("power") / 100.0)
+	var mods := _mods(3)
+	mods.crit = false
+	_chain_strike(at, Vector2(f3.x, f3.z), 1.9, dmg, 3, mods, lp.call(&"step_feel", "cleaver", 3))

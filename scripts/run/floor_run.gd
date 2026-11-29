@@ -21,7 +21,9 @@ const ROOM_INFO := {
 }
 ## Bắc, Đông, Nam, Tây (trên bản đồ: y âm = Bắc = phía xa camera)
 const DIRS := [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
-const DOOR_POS := [Vector2(0, -7.0), Vector2(10.0, 0), Vector2(0, 7.0), Vector2(-10.0, 0)]
+## Phòng rộng hơn sân gốc bao nhiêu lần (tường, cửa, rừng, vùng quái đều giãn theo)
+const ROOM_SCALE := 1.3
+const DOOR_POS := [Vector2(0, -7.0 * ROOM_SCALE), Vector2(10.0 * ROOM_SCALE, 0), Vector2(0, 7.0 * ROOM_SCALE), Vector2(-10.0 * ROOM_SCALE, 0)]
 const ROOM_COUNT := 10
 ## Vùng săn hiện tại (đổi scene này để sang vùng khác)
 const REGION_SCENE := preload("res://scenes/run/regions/firework_grove.tscn")
@@ -116,6 +118,7 @@ func _outdoor_setup() -> void:
 		return
 	region = REGION_SCENE.instantiate()
 	hg.add_child(region)
+	_widen_room()
 	for n in ["Torches", "EmberMotes", "Pillars"]:
 		var nd := hg.get_node_or_null(n)
 		if nd:
@@ -282,7 +285,7 @@ func _dress_room(idx: int, t: String) -> void:
 	var moon := hg.get_node_or_null("MoonLight") as DirectionalLight3D
 	if moon:
 		moon.light_color = region.sun_colors.get(t, region.sun_colors.get("default", Color.WHITE))
-		moon.light_energy = 0.85 if t in ["boss", "elite"] else 0.95
+		moon.light_energy = 1.0 if t in ["boss", "elite"] else 1.15
 	if _ground_mat:
 		_ground_mat.set_shader_parameter("seed", float(rooms[idx].cell.x * 37 + rooms[idx].cell.y * 91))
 	_clear_trees()
@@ -1510,3 +1513,47 @@ func _collect(d: Dictionary) -> void:
 	FX.sparks(hg, (d.node as Node3D).position, Color(1, 0.9, 0.5), 8, 2.0, 0.3)
 	if d.kind == "firework":
 		FX.damage_number(hg, (d.node as Node3D).position + Vector3.UP * 0.6, "DEFUSED!", Color(0.7, 1.0, 0.6))
+
+
+## Giãn phòng theo ROOM_SCALE: tường, rừng/bụi bao quanh, vùng quái, giới hạn camera. Bỏ thảm cỏ.
+func _widen_room() -> void:
+	var k := ROOM_SCALE
+	horde.set_arena_half(horde.arena_half * k)
+	var walls := hg.get_node_or_null("Walls")
+	if walls:
+		for body in walls.get_children():
+			var b := body as Node3D
+			b.position = Vector3(b.position.x * k, b.position.y, b.position.z * k)
+			var along_x := absf(b.position.z) > absf(b.position.x)
+			for c in b.get_children():
+				var n3 := c as Node3D
+				if along_x:
+					n3.position.x *= k
+				else:
+					n3.position.z *= k
+				var cs := c as CollisionShape3D
+				if cs and cs.shape is BoxShape3D:
+					var sh := cs.shape.duplicate() as BoxShape3D
+					if along_x:
+						sh.size.x *= k
+					else:
+						sh.size.z *= k
+					cs.shape = sh
+	for n in ["Forest", "Bushes"]:
+		var nd := region.get_node_or_null(n)
+		if nd:
+			for c in nd.get_children():
+				var n3 := c as Node3D
+				n3.position = Vector3(n3.position.x * k, n3.position.y, n3.position.z * k)
+	var grass := region.get_node_or_null("Grass")
+	if grass:
+		grass.queue_free()
+	if cam_rig_bounds_ok():
+		var rig := hg.get(&"cam_rig") as Node3D
+		var r: Rect2 = rig.get(&"bounds")
+		rig.set(&"bounds", Rect2(r.position * k, r.size * k))
+
+
+func cam_rig_bounds_ok() -> bool:
+	var rig = hg.get(&"cam_rig")
+	return rig != null and (rig as Object).get(&"bounds") != null

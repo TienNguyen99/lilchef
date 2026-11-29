@@ -60,7 +60,7 @@ func burst(at: Vector3, n: int, col: Color, size := 0.16, spread := 3.0, hover :
 		var a := randf() * TAU
 		var sp := randf_range(0.4, 1.0) * spread
 		_pos[i] = at + Vector3(0, 0.4, 0)
-		_vel[i] = Vector3(cos(a) * sp, randf_range(4.0, 6.5), sin(a) * sp)
+		_vel[i] = Vector3(cos(a) * sp, randf_range(2.2, 3.6), sin(a) * sp)
 		_t[i] = 0.0
 		_delay[i] = hover + randf_range(0.0, 0.25)
 		_size[i] = size * randf_range(0.85, 1.15)
@@ -114,8 +114,8 @@ func _process(delta: float) -> void:
 					continue
 		_pos[i] = p
 		_vel[i] = v
-		var pulse := 1.0 + sin(_t[i] * 14.0 + float(i)) * 0.18
-		var s := _size[i] * pulse * 1.6
+		var pulse := 1.0 + sin(_t[i] * 14.0 + float(i)) * 0.12
+		var s := _size[i] * pulse
 		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(s, s, s)), p))
 		mm.set_instance_color(i, _col[i])
 		i += 1

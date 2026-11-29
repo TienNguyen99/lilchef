@@ -1773,7 +1773,7 @@ func room_clear_burst(coins: int) -> void:
 	var n := clampi(coins / 2, 8, 50)
 	for k in 5:
 		var a := TAU * k / 5.0
-		_orbs.burst(at + Vector3(cos(a), 0, sin(a)) * 1.2, n / 5, Color(1.0, 0.82, 0.3), 0.3, 4.5, 0.65)
+		_orbs.burst(at + Vector3(cos(a), 0, sin(a)) * 1.2, n / 5, Color(1.0, 0.82, 0.3), 0.22, 4.5, 0.65)
 
 
 ## Số người trong đội (chủ phòng + khách)
@@ -1910,7 +1910,7 @@ func _give_seeds(p: Vector2, fl: PackedStringArray) -> void:
 		var f: String = fl[k]
 		GameState.add_seed(f)
 		if _orbs:
-			_orbs.burst(Vector3(p.x, 0.0, p.y), 1, DishDB.FLAVORS[f].color, 0.55, 2.2, 0.8)
+			_orbs.burst(Vector3(p.x, 0.0, p.y), 1, DishDB.FLAVORS[f].color, 0.3, 2.2, 0.8)
 		var col: Color = DishDB.FLAVORS[f].color
 	var icons: Array = []
 	for f in fl:
@@ -2997,7 +2997,7 @@ func _death_fx(p: Vector2, kind: int, big: float) -> void:
 		_orb_n = 0
 	if _orb_n < 10 and _orbs:
 		_orb_n += 1
-		_orbs.burst(Vector3(p.x, 0.0, p.y), 1 if big < 1.2 else 4, Color(0.35, 0.95, 1.0), 0.26 if big < 1.2 else 0.38, 1.6, 0.3)
+		_orbs.burst(Vector3(p.x, 0.0, p.y), 1 if big < 1.2 else 4, Color(0.35, 0.95, 1.0), 0.2 if big < 1.2 else 0.26, 1.4, 0.45)
 	if run_mode and multiplayer.is_server():
 		_seed_drop(p, kind, big)
 		_prime_drop(p, big)

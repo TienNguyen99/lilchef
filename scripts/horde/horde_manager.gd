@@ -311,6 +311,17 @@ func _init_tables() -> void:
 		_t_wind.append(PackedInt32Array(t.get("wind", t.walk)))
 
 
+## Đổi cỡ sân (phòng rộng hơn): tính lại lưới tra cứu.
+func set_arena_half(v: Vector2) -> void:
+	arena_half = v
+	if _gw == 0:
+		return
+	_gorigin = -arena_half - Vector2(2, 2)
+	_gw = int(ceil((arena_half.x * 2.0 + 4.0) / CELL)) + 1
+	_gh = int(ceil((arena_half.y * 2.0 + 4.0) / CELL)) + 1
+	_head.resize(_gw * _gh)
+
+
 func _cell_xy(p: Vector2) -> Vector2i:
 	return Vector2i(clampi(int((p.x - _gorigin.x) / CELL), 0, _gw - 1),
 			clampi(int((p.y - _gorigin.y) / CELL), 0, _gh - 1))

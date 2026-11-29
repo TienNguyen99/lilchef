@@ -1,4 +1,4 @@
-[gd_resource type="Environment" format=3]
+[gd_resource type="Environment" format=3 uid="uid://ba6kqvtovn20u"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_c4brf"]
 sky_top_color = Color(0.35, 0.55, 0.85, 1)
@@ -13,10 +13,10 @@ background_mode = 2
 background_color = Color(0.01, 0.01, 0.018, 1)
 sky = SubResource("Sky_543ep")
 ambient_light_source = 3
-ambient_light_color = Color(0.45, 0.45, 0.55, 1)
-ambient_light_energy = 0.4
+ambient_light_color = Color(0.75, 0.72, 0.68, 1)
+ambient_light_energy = 0.85
 tonemap_mode = 3
-tonemap_exposure = 0.85
+tonemap_exposure = 1.05
 ssao_enabled = true
 ssao_radius = 1.4
 ssao_intensity = 2.5
@@ -24,7 +24,7 @@ glow_enabled = true
 glow_strength = 1.1
 glow_hdr_threshold = 1.8
 volumetric_fog_enabled = true
-volumetric_fog_density = 0.006
+volumetric_fog_density = 0.0025
 volumetric_fog_albedo = Color(1, 0.9, 0.75, 1)
 volumetric_fog_anisotropy = 0.5
 volumetric_fog_length = 40.0

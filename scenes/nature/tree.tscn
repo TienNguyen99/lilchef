@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/world/pixel_tree.gd" id="0_ptree"]
+
 [ext_resource type="Material" path="res://assets/materials/nature/bark.tres" id="1_orht0"]
 [ext_resource type="Material" path="res://assets/materials/nature/leaf_tree_0.tres" id="2_4dcl8"]
 [ext_resource type="Material" path="res://assets/materials/nature/leaf_tree_1.tres" id="3_tov7x"]
@@ -36,6 +38,7 @@ radial_segments = 10
 rings = 6
 
 [node name="Tree" type="Node3D" unique_id=632678901]
+script = ExtResource("0_ptree")
 
 [node name="Trunk" type="MeshInstance3D" parent="." unique_id=192716939]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)

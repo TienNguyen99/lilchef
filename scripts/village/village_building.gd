@@ -11,6 +11,8 @@ extends Node3D
 @export var display_name := "Chef's Kitchen"
 ## Icon nổi trên nhà (để trống = assets/icons/buildings/<id>.svg)
 @export var icon: Texture2D
+## Hình pixel của nhà (để trống = assets/sprites/village/<id>.png nếu có; không có thì dùng mesh cũ)
+@export var art: Texture2D
 @export_multiline var desc := ""
 ## Giá nâng từng cấp (số phần tử = cấp tối đa)
 @export var costs: Array[int] = [40, 90, 160]
@@ -66,6 +68,7 @@ func show_level(lv: int) -> void:
 	for n in _house.find_children("*", "Node3D", false):
 		var need := int(n.get_meta(&"min_level", 1))
 		n.visible = lv >= need
+	_apply_art()
 	_label.text = "%s%s" % [display_name, ("  Lv%d" % lv) if lv > 0 else "\n(empty plot)"]
 	_label.modulate = Color(1, 0.92, 0.75) if lv > 0 else Color(0.85, 0.85, 0.85)
 	_label.position.y = 4.6 if lv > 0 else 2.2
@@ -94,3 +97,30 @@ func _apply_roof() -> void:
 		var mi := get_node_or_null(path) as MeshInstance3D
 		if mi:
 			mi.material_override = roof_material
+
+
+## Có hình pixel thì ẩn mesh nhà, hiện một Sprite3D đứng thay.
+func _apply_art() -> void:
+	var tex := art
+	if tex == null:
+		var p := "res://assets/sprites/village/%s.png" % id
+		if ResourceLoader.exists(p):
+			tex = load(p)
+	if tex == null:
+		return
+	for n in _house.get_children():
+		if n is MeshInstance3D or n is GPUParticles3D:
+			n.visible = false
+	var spr := _house.get_node_or_null("Art") as Sprite3D
+	if spr == null:
+		spr = Sprite3D.new()
+		spr.name = "Art"
+		spr.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		spr.shaded = false
+		spr.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		spr.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		spr.pixel_size = 0.045
+		_house.add_child(spr)
+	spr.texture = tex
+	spr.position = Vector3(0, tex.get_height() * spr.pixel_size * 0.45, 0)
+	spr.visible = true

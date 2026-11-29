@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/flagstone.gdshader" id="1_flag"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_flag")
+shader_parameter/stone_light = Color(0.66, 0.82, 0.8, 1)
+shader_parameter/stone_dark = Color(0.48, 0.64, 0.66, 1)
+shader_parameter/grout = Color(0.24, 0.36, 0.42, 1)
+shader_parameter/dirt = Color(0.78, 0.72, 0.58, 1)
+shader_parameter/scorch = Color(0.2, 0.28, 0.36, 1)
+shader_parameter/crack_amount = 0.25
+shader_parameter/dirt_amount = 0.3
+shader_parameter/scorch_amount = 0.15
+shader_parameter/ember = Color(0.3, 0.85, 1, 1)
+shader_parameter/ember_amount = 0.2

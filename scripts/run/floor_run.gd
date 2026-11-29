@@ -271,7 +271,8 @@ func _dress_room(idx: int, t: String) -> void:
 	if _layout:
 		_layout.queue_free()
 		_layout = null
-	if not region.layouts.is_empty():
+	# sân boss để trống cho rộng rãi: không cột, không bụi cỏ của bố cục phòng thường
+	if not region.layouts.is_empty() and t != "boss":
 		var k: int = (rooms[idx].cell.x * 7 + rooms[idx].cell.y * 13 + 100) % region.layouts.size()
 		_layout = region.layouts[k].instantiate()
 		hg.add_child(_layout)

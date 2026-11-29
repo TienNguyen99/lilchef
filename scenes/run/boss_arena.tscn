@@ -86,11 +86,11 @@ enrage = true
 script = ExtResource("1_6nipq")
 boss_kind = 5
 ground_material = ExtResource("m_floor")
-sky_top = Color(0.08, 0.07, 0.1, 1)
-sky_horizon = Color(0.45, 0.25, 0.2, 1)
-fog_density = 0.005
-fog_albedo = Color(0.6, 0.52, 0.5, 1)
-sun_energy = 0.55
+sky_top = Color(0.42, 0.5, 0.72, 1)
+sky_horizon = Color(1, 0.78, 0.55, 1)
+fog_density = 0.003
+fog_albedo = Color(1, 0.88, 0.72, 1)
+sun_energy = 1.15
 phases = Array[ExtResource("s_phase")]([SubResource("Phase_1"), SubResource("Phase_2"), SubResource("Phase_3")])
 
 [node name="LavaCrack" type="MeshInstance3D" parent="." unique_id=2039245809]
@@ -108,19 +108,19 @@ omni_range = 7.0
 [node name="Stalls" type="Node3D" parent="." unique_id=753854023]
 
 [node name="Stall1" type="Node3D" parent="Stalls" unique_id=2035919142 instance=ExtResource("3_go2kq")]
-transform = Transform3D(0.7366698, 0.0136130415, 0.6761156, -0.01847601, 0.9998293, 0, -0.6760002, -0.012491917, 0.73679554, 7.572495, 0, 6.0417233)
+transform = Transform3D(0.7366698, 0.0136130415, 0.6761156, -0.01847601, 0.9998293, 0, -0.6760002, -0.012491917, 0.73679554, 9.844, 0, 7.854)
 
 [node name="Stall2" type="Node3D" parent="Stalls" unique_id=1556138487 instance=ExtResource("3_go2kq")]
-transform = Transform3D(0.41469386, -0.02319188, -0.9096654, 0.055838052, 0.99843985, 0, 0.9082462, -0.050793946, 0.41534185, -10.188252, 0, 3.405803)
+transform = Transform3D(0.41469386, -0.02319188, -0.9096654, 0.055838052, 0.99843985, 0, 0.9082462, -0.050793946, 0.41534185, -13.245, 0, 4.428)
 
 [node name="Stall3" type="Node3D" parent="Stalls" unique_id=207965423 instance=ExtResource("3_go2kq")]
-transform = Transform3D(-0.73660284, -0.01684996, -0.67611563, -0.022869248, 0.99973845, 0, 0.6759388, 0.015462256, -0.73679554, -7.572495, 0, -6.0417233)
+transform = Transform3D(-0.73660284, -0.01684996, -0.67611563, -0.022869248, 0.99973845, 0, 0.6759388, 0.015462256, -0.73679554, -9.844, 0, -7.854)
 
 [node name="Stall4" type="Node3D" parent="Stalls" unique_id=1123775436 instance=ExtResource("3_go2kq")]
-transform = Transform3D(-0.86943877, -0.046968035, 0.49180302, -0.053942442, 0.99854404, 0, -0.49108696, -0.026529055, -0.8707065, 5.5081935, 0, -7.1397934)
+transform = Transform3D(-0.86943877, -0.046968035, 0.49180302, -0.053942442, 0.99854404, 0, -0.49108696, -0.026529055, -0.8707065, 7.161, 0, -9.282)
 
 [node name="Stall5" type="Node3D" parent="Stalls" unique_id=172810717 instance=ExtResource("3_go2kq")]
-transform = Transform3D(-0.41440222, 0.027921028, 0.90966547, 0.06722423, 0.9977379, 0, -0.9076077, 0.061151557, -0.41534176, 10.188252, 0, -3.405803)
+transform = Transform3D(-0.41440222, 0.027921028, 0.90966547, 0.06722423, 0.9977379, 0, -0.9076077, 0.061151557, -0.41534176, 13.245, 0, -4.428)
 
 [node name="Embers" type="GPUParticles3D" parent="." unique_id=1112091965]
 cast_shadow = 0

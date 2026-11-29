@@ -1807,7 +1807,7 @@ func _host_spawn_prime(role_key: String, at: Vector3, no_pick: int) -> void:
 func _spawn_prime(id: int, role_key: String, at: Vector3, no_pick: int) -> void:
 	var sp := Sprite3D.new()
 	sp.texture = MenuBookData.prime_tex(role_key)
-	sp.pixel_size = 0.028
+	sp.pixel_size = 0.014
 	sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sp.shaded = false

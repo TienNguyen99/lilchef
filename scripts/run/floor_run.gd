@@ -1402,7 +1402,7 @@ func _tree_burst(i: int) -> void:
 func _spawn_drop(from: Vector3, kind: String, golden: bool) -> void:
 	var sp := Sprite3D.new()
 	sp.texture = ICONS[kind]
-	sp.pixel_size = 0.03
+	sp.pixel_size = 0.024
 	sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sp.shaded = false

@@ -37,6 +37,8 @@ const SHROOM_RATIO := 0.11
 @export var target_count := 300
 @export var arena_half := Vector2(10.6, 7.6)
 @export var pixel_size := 0.042
+## Quái thường (sheet 32px) vẽ nhỏ hơn để không trông như bị phóng to: ~0.85 m, nhỏ hơn đầu bếp một chút
+@export var mob_pixel_size := 0.03
 ## Cột đá trong sân: (x, z, bán kính)
 @export var pillars: Array[Vector3] = [
 	Vector3(-5.5, -3.0, 0.7), Vector3(5.5, -3.0, 0.7), Vector3(-5.5, 3.5, 0.7), Vector3(5.5, 3.5, 0.7)]
@@ -186,7 +188,7 @@ func _ready() -> void:
 		mm.use_custom_data = true
 		mm.use_colors = true  # màu từng con: tô màu theo trạng thái
 		var q := QuadMesh.new()
-		q.size = Vector2(32, 32) * pixel_size
+		q.size = Vector2(32, 32) * (pixel_size if tex.get_width() > 128 else mob_pixel_size)
 		q.center_offset = Vector3(0, q.size.y * 0.5, 0)
 		var mat := ShaderMaterial.new()
 		mat.shader = SHADER

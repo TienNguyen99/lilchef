@@ -32,11 +32,12 @@ readable silhouette at small size, transparent background, no text, no UI frame
 
 Monsters/bosses add:
 ```
-faceless creature: NO eyes, NO mouth, NO face; read the mood from silhouette, glow and texture.
+plant/ingredient monsters: faceless, NO eyes, NO mouth; read the mood from silhouette, glow and texture.
+animal-shaped monsters (bull, bear, whale, serpent...): KEEP their eyes. Never add or remove facial features without asking the user.
 Ingredient-inspired body (food, kitchen, sea, weather), not a cute mascot, not a hooded humanoid
 ```
 
-Prohibited in every prompt: `eyes, face, smile, kawaii, chibi, hood, cloak, straw hat, human`. The cloak and straw hat belong to the chef; monsters must never wear them.
+Prohibited in every prompt: `smile, kawaii, chibi, hood, cloak, straw hat, human`. The cloak and straw hat belong to the chef; monsters must never wear them. Plant/ingredient prompts also add `eyes, face`.
 
 ## 3. Batches (each = 1 call with 64 slots)
 

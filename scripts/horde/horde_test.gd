@@ -1373,31 +1373,37 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 			for d in [1.5, 3.0, 4.5]:
 				FX.sparks(self, pa + f3 * d + Vector3.UP * 0.5, Color(1.0, 0.9, 0.7), 8, 4.0, 0.25)
 		&"sear":
-			FX.explosion(self, pa + Vector3(b.x, 0, b.y) * 1.3, 1.9, Color(1, 0.8, 0.4), Color(1, 0.35, 0.05))
-			_scar(pa + Vector3(b.x, 0, b.y) * 1.3, 1.4, Color(1.0, 0.5, 0.1), 4, 0.12)
+			# áp chảo: tiếng xèo = tia mỡ bắn + chút khói, không nổ
+			var sp := pa + Vector3(b.x, 0, b.y) * 1.2
+			FX.slash(self, pa, Vector3(b.x, 0, b.y), 1.7, false, Color(1.0, 0.75, 0.45))
+			FX.sparks(self, sp + Vector3.UP * 0.4, Color(1.0, 0.7, 0.3), 14, 4.0, 0.3)
+			FX.sparks(self, sp + Vector3.UP * 0.6, Color(0.75, 0.7, 0.68), 6, 1.0, 0.7, true)
 		&"simmer":
-			FX.explosion(self, pa, 2.6, Color(0.9, 0.95, 1.0), Color(0.3, 0.6, 1.0))
-			FX.sparks(self, pa + Vector3.UP * 0.5, Color(0.85, 0.9, 1.0), 24, 2.0, 0.9, true)
+			# ninh: hơi nước bốc lên quanh người
+			for k in 8:
+				var ang := TAU * k / 8.0
+				FX.sparks(self, pa + Vector3(cos(ang) * 1.3, 0.3, sin(ang) * 1.3), Color(0.88, 0.93, 1.0), 3, 1.0, 0.8)
 		&"flambe":
 			var f3 := Vector3(b.x, 0, b.y)
-			for d in [1.4, 2.6, 3.8]:
-				FX.explosion(self, pa + f3 * d, 0.6 + d * 0.25, Color(1, 0.9, 0.5), Color(1, 0.3, 0.05))
-			_scar(pa + Vector3(b.x, 0, b.y) * 2.6, 1.6, Color(1.0, 0.4, 0.08), 3, 0.1)
+			# flambé: một lưỡi lửa liếm theo hướng chém (tia lửa dọc đường), không nổ
+			for d in [0.8, 1.6, 2.4, 3.2]:
+				FX.sparks(self, pa + f3 * d + Vector3.UP * 0.4, Color(1.0, 0.6, 0.2), 8, 2.5, 0.35)
 		&"toss":
-			FX.explosion(self, pa, 2.8, Color(1, 0.9, 0.6), Color(0.8, 0.5, 0.2))
-			_scar(pa, 1.8, Color(0.9, 0.6, 0.3), 8, 0.2)
+			# tung chảo: vòng quét + bụi tung, không nổ
+			FX.slash(self, pa, Vector3(b.x, 0, b.y), 2.4, false, Color(1.0, 0.9, 0.7))
+			FX.slash(self, pa, -Vector3(b.x, 0, b.y), 2.4, true, Color(1.0, 0.9, 0.7))
+			FX.sparks(self, pa + Vector3.UP * 0.2, Color(0.8, 0.72, 0.6), 14, 3.0, 0.5, true)
 		&"season":
 			# rắc gia vị: vòng vàng loé + hạt vàng rơi từ trên xuống quanh người
-			FX.explosion(self, pa, 2.3, Color(1, 1, 0.8), Color(1.0, 0.85, 0.3))
 			for k in 6:
 				var ang := TAU * k / 6.0
 				FX.sparks(self, pa + Vector3(cos(ang) * 1.6, 1.6, sin(ang) * 1.6), Color(1, 0.95, 0.6), 6, 1.5, 0.6)
 		&"plate":
 			# chốt món: đĩa đập xuống, mặt đất nứt, vòng sáng lớn
 			var r := 2.4 if b.y == 0.0 and b.x < 1.5 else maxf(b.x, 2.4)
-			FX.explosion(self, pa, r, Color(1, 0.95, 0.85), Color(1, 0.6, 0.8))
-			FX.ground_impact(self, pa, r * 0.8, Color(1.0, 0.7, 0.85), 0.0)
-			FX.sparks(self, pa + Vector3.UP * 0.6, Color(1, 0.9, 0.95), 30, 9.0, 0.4)
+			# bước cuối vẫn là cú chốt nặng nhất, nhưng gọn: một vòng đập đất, không nấm nổ
+			FX.ground_impact(self, pa, r * 0.7, Color(1.0, 0.8, 0.9), 0.0)
+			FX.sparks(self, pa + Vector3.UP * 0.5, Color(1, 0.9, 0.95), 18, 6.0, 0.3)
 		&"pool":
 			FX.explosion(self, pa, b.x, Color(0.9, 1.0, 0.5), Color(1.0, 0.4, 0.1))
 		# --- vũ khí

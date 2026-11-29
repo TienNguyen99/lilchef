@@ -2,7 +2,7 @@
 
 Đầu vào: thư mục chứa <hướng>.png — mỗi file là sheet 'join idle hop attack1 run --as rows' của
 pixelart_workbench (ô vuông, khung nhỏ hơn được đặt giữa-đáy).
-Hàng đầu ra: 0 idle(4) · 1 run=hop(6) · 2-4 attack1..3 = attack1(6) · 5 roll = run(6) · 6 hurt = idle(2).
+Hàng đầu ra: 0 idle(4) · 1 run=run(6) (hop vẽ to hơn idle nên bỏ) · 2-4 attack1..3 = attack1(6) · 5 roll = run(6) · 6 hurt = idle(2).
 Mọi hàng được canh để chân (đáy bbox thấp nhất) trùng chân của idle, nên hop nảy lên đúng 1-2px.
 Đầu ra: assets/sprites/chef/chef_<hướng>.png (288x336). Sprite3D offset = (0, 24).
 
@@ -15,7 +15,7 @@ from PIL import Image
 
 OUT_CELL = 48
 SRC_ROWS = {"idle": 0, "hop": 1, "attack": 2, "run": 3}
-LAYOUT = [("idle", 4), ("hop", 6), ("attack", 6), ("attack", 6), ("attack", 6), ("run", 6), ("idle", 2)]
+LAYOUT = [("idle", 4), ("run", 6), ("attack", 6), ("attack", 6), ("attack", 6), ("run", 6), ("idle", 2)]
 DIRS = ["south", "south-east", "east", "north-east", "north", "north-west", "west", "south-west"]
 OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "sprites", "chef")
 

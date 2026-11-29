@@ -88,6 +88,13 @@ var _storm_t := 0.0
 
 # ---- Chuỗi Nấu
 var chain := ChainCook.new()
+## Khoảnh khắc riêng của từng vũ khí (máy người chơi): Xiên gom quái, Muôi múc nước dùng, Sushi chuỗi đúng nhịp
+var _skewer_stack := 0
+var _broth := 0
+var _sushi_streak := 0
+const SKEWER_NEED := 3
+const BROTH_NEED := 8
+const SUSHI_NEED := 3
 var _chain_ui: CanvasLayer
 var _portions: Dictionary = {}   # chủ phòng: peer -> số khẩu phần của chuỗi đang nấu
 
@@ -467,7 +474,10 @@ func request_hit(origin: Vector2, facing: Vector2, radius: float, damage: float,
 		# Dao Phay: mọi nhát đều là nhát băm để lại dấu thái; bước Chuỗi Nấu đến từ lúc THÁI HẠT LỰU
 		mods.dice = true
 		mods.peer = multiplayer.get_unique_id()
-	if lp0 and (cleaver or not wf.get("finisher", true)):
+	var moment := cleaver or _weapon_moment(lp0, origin, facing, radius, wf)
+	if moment and not cleaver and "--mech-log" in OS.get_cmdline_user_args():
+		print("MOMENT ", lp0.call(&"weapon") if lp0 else "?")
+	if lp0 and not moment:
 		var cur: String = lp0.call(&"weapon")
 		lp0.call(&"play_weapon_swing", cur, step, false, false)
 		Sfx.play(&"swing", -6.0)
@@ -3460,3 +3470,62 @@ func _dice_step(at: Vector2) -> void:
 	var mods := _mods(3)
 	mods.crit = false
 	_chain_strike(me, dir, 1.9, dmg, 3, mods, lp.call(&"step_feel", "cleaver", 3))
+
+
+
+## Mỗi vũ khí chỉ ra bước Chuỗi Nấu ở khoảnh khắc riêng của nó (Dao Phay: lúc thái hạt lựu, xử lý riêng):
+##   Chảo Gang: nhát đập khi chảo đã nung đầy nhiệt (mỗi nhát trúng quái nung thêm)
+##   Xiên: đã xiên đủ SKEWER_NEED con -> nhát kết combo phóng cả xiên
+##   Muôi: múc đủ BROTH_NEED phần nước dùng (mỗi con bị quét = 1) -> nhát kết combo hắt cả muôi
+##   Dao Sushi: SUSHI_NEED nhát đúng nhịp liền nhau (lỡ nhịp là mất chuỗi)
+## Vũ khí khác giữ luật cũ: nhát kết combo.
+func _weapon_moment(lp: Node, origin: Vector2, facing: Vector2, radius: float, wf: Dictionary) -> bool:
+	if lp == null:
+		return wf.get("finisher", true)
+	var w := String(lp.call(&"weapon"))
+	var n := horde.enemies_in_arc(origin, facing, radius, 20).size()
+	match w:
+		"pan":
+			var heat: float = lp.get(&"pan_heat")
+			if heat >= 100.0:
+				return true
+			lp.set(&"pan_heat", minf(heat + 8.0 + n * 6.0, 100.0))
+			if heat + 8.0 + n * 6.0 >= 100.0:
+				_ready_pulse(lp, Color(1.0, 0.45, 0.2))
+			return false
+		"spear":
+			var before := _skewer_stack
+			_skewer_stack = mini(_skewer_stack + n, 6)
+			if before < SKEWER_NEED and _skewer_stack >= SKEWER_NEED:
+				_ready_pulse(lp, Color(1.0, 0.85, 0.5))
+			if wf.get("finisher", true) and _skewer_stack >= SKEWER_NEED:
+				_skewer_stack = 0
+				return true
+			return false
+		"ladle":
+			var b0 := _broth
+			_broth = mini(_broth + n, BROTH_NEED)
+			if b0 < BROTH_NEED and _broth >= BROTH_NEED:
+				_ready_pulse(lp, Color(0.6, 0.85, 1.0))
+			if wf.get("finisher", true) and _broth >= BROTH_NEED:
+				_broth = 0
+				return true
+			return false
+		"sushi":
+			_sushi_streak = _sushi_streak + 1 if lp.get(&"sushi_perfect") else 0
+			if _sushi_streak >= SUSHI_NEED:
+				_sushi_streak = 0
+				return true
+			if _sushi_streak == SUSHI_NEED - 1:
+				_ready_pulse(lp, Color(0.7, 1.0, 1.0))
+			return false
+	return wf.get("finisher", true)
+
+
+## Báo "sẵn sàng ra chiêu": vòng tia sáng quanh đầu bếp + tiếng ting.
+func _ready_pulse(lp: Node, col: Color) -> void:
+	var p: Vector3 = (lp as Node3D).global_position
+	for k in 10:
+		var a := TAU * k / 10.0
+		FX.sparks(self, p + Vector3(cos(a) * 0.7, 0.9, sin(a) * 0.7), col, 2, 1.2, 0.35)
+	Sfx.play(&"step", -8.0, 2.0, 0.0, 0.0)

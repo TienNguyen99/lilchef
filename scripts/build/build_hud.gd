@@ -24,6 +24,7 @@ func _ready() -> void:
 	top.custom_minimum_size = Vector2(360, 0)
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(top)
+	top.visible = false   # Cảm Hứng đã nằm trong bảng trạng thái góc trên trái
 	_insp_label = _label("Inspiration", 13, Color(1, 0.88, 0.55))
 	_insp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	top.add_child(_insp_label)

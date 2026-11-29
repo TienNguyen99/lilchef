@@ -156,7 +156,8 @@ func refresh(build: RunBuild) -> void:
 			var did: String = id
 			RichTip.attach(cell, func(): return Tips.dish_tip(build, did))
 			row.add_child(cell)
-		for k in (maxi(cap - n, 0) if cap < 50 else (1 if n == 0 else 0)):
+		# ô trống không vẽ nữa: trông như ô vũ khí/đồ, gây hiểu nhầm. Chỉ món đã có mới hiện.
+		for k in 0:
 			var empty := PanelContainer.new()
 			empty.add_theme_stylebox_override(&"panel", UISkin.slot(cc.darkened(0.55), 5))
 			var sp := Control.new()
@@ -167,7 +168,10 @@ func refresh(build: RunBuild) -> void:
 			RichTip.attach(empty, func(): return {"title": "Empty %s slot" % cn.capitalize(), "rarity": 0,
 					"body": "[color=#8a8070]Fill it from the Cloche when Inspiration is full[/color]"})
 			row.add_child(empty)
-		_tray_box.add_child(row)
+		if n > 0:
+			_tray_box.add_child(row)
+		else:
+			row.queue_free()
 	_fill_wheel(build)
 
 

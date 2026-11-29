@@ -42,6 +42,7 @@ func _ready() -> void:
 	pips.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	pips.offset_bottom = -100  # nằm trên thanh Chuỗi Nấu
 	add_child(pips)
+	pips.visible = false   # dash đã nằm trong bảng trạng thái góc trên trái
 
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -77,6 +78,7 @@ func _label(text: String, size: int, color := Color.WHITE) -> Label:
 
 
 func set_inspiration(value: float, need: float, level: int) -> void:
+	get_tree().call_group(&"status_bars", &"set_inspiration", value, need, level)
 	_insp_bar.value = value / need * 100.0
 	_insp_label.text = "Inspiration · Chef Lv %d" % level
 

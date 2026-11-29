@@ -87,7 +87,9 @@ func _build() -> void:
 	root.add_child(tl)
 	_hearts = HBoxContainer.new()
 	_hearts.add_theme_constant_override(&"separation", 2)
+	_hearts.visible = false   # thay bằng bảng thanh máu/giáp/dash
 	tl.add_child(_hearts)
+	tl.add_child(StatusBars.new())
 	_buff_box = VBoxContainer.new()
 	tl.add_child(_buff_box)
 

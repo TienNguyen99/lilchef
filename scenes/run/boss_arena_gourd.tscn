@@ -1,0 +1,164 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/run/boss_arena.gd" id="1_6nipq"]
+[ext_resource type="Material" path="res://assets/materials/run/lava_crack.tres" id="2_dktt3"]
+[ext_resource type="PackedScene" path="res://scenes/run/props/burnt_stall.tscn" id="3_go2kq"]
+[ext_resource type="Script" path="res://scripts/run/mechanics/pass_the_fuse.gd" id="m_fuse"]
+[ext_resource type="PackedScene" path="res://scenes/run/props/rock_cliff.tscn" id="p_cliff"]
+[ext_resource type="Material" path="res://assets/materials/run/arena_floor.tres" id="m_floor"]
+[ext_resource type="Script" path="res://scripts/run/boss_phase.gd" id="s_phase"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_cl6y0"]
+size = Vector2(9, 9)
+
+[sub_resource type="Gradient" id="Gradient_1newp"]
+offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
+colors = PackedColorArray(1, 0.5, 0.2, 0, 1, 0.5, 0.2, 1, 1, 0.5, 0.2, 1, 1, 0.5, 0.2, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_5gady"]
+gradient = SubResource("Gradient_1newp")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_mi3eo"]
+emission_shape = 3
+emission_box_extents = Vector3(11, 2.5, 8)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.05
+initial_velocity_max = 0.3
+gravity = Vector3(0.05, 0.02, 0)
+color_ramp = SubResource("GradientTexture1D_5gady")
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+turbulence_noise_speed_random = 0.4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5llg4"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(3.5, 3.5, 3.5, 1)
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_1mscg"]
+material = SubResource("StandardMaterial3D_5llg4")
+size = Vector2(0.07, 0.07)
+
+[sub_resource type="Resource" id="Phase_1"]
+script = ExtResource("s_phase")
+skills = Array[String](["slam", "barrage", "dash", "fan"])
+minion_every = 9.0
+minion_count = 12
+barrage_extra = 2
+invuln = 0.0
+
+[sub_resource type="Resource" id="Phase_2"]
+script = ExtResource("s_phase")
+at = 0.66
+banner = "PHASE 2: SHORT FUSE"
+line = "Faster! Faster!"
+color = Color(1, 0.55, 0.2, 1)
+skills = Array[String](["slam", "barrage", "dash", "fan", "ring", "ring"])
+cd_mult = 0.85
+minion_every = 8.0
+minion_count = 14
+barrage_extra = 3
+enrage = true
+
+[sub_resource type="Resource" id="Phase_3"]
+script = ExtResource("s_phase")
+at = 0.33
+banner = "PHASE 3: FULL SALVO"
+line = "Every tube, all at once!"
+color = Color(1, 0.3, 0.45, 1)
+skills = Array[String](["slam", "barrage", "dash", "fan", "ring", "spiral", "spiral"])
+cd_mult = 0.7
+minion_every = 7.0
+minion_count = 16
+barrage_extra = 3
+invuln = 2.0
+enrage = true
+
+[node name="BossArena" type="Node3D"]
+script = ExtResource("1_6nipq")
+boss_kind = 6
+banner = "ROCKET GOURD
+guards the road to Firework Grove"
+banner_color = Color(1, 0.7, 0.25, 1)
+boss_name = "Rocket Gourd"
+ground_material = ExtResource("m_floor")
+sky_top = Color(0.08, 0.07, 0.1, 1)
+sky_horizon = Color(0.45, 0.25, 0.2, 1)
+fog_density = 0.005
+fog_albedo = Color(0.6, 0.52, 0.5, 1)
+sun_energy = 0.55
+phases = Array[ExtResource("s_phase")]([SubResource("Phase_1"), SubResource("Phase_2"), SubResource("Phase_3")])
+
+[node name="LavaCrack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)
+material_override = ExtResource("2_dktt3")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_cl6y0")
+
+[node name="LavaGlow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+light_color = Color(1, 0.4, 0.15, 1)
+light_energy = 1.3
+omni_range = 7.0
+
+[node name="Stalls" type="Node3D" parent="."]
+
+[node name="Stall1" type="Node3D" parent="Stalls" instance=ExtResource("3_go2kq")]
+transform = Transform3D(0.7366698, 0.0136130415, 0.6761156, -0.01847601, 0.9998293, 0, -0.6760002, -0.012491917, 0.73679554, 7.572495, 0, 6.0417233)
+
+[node name="Stall2" type="Node3D" parent="Stalls" instance=ExtResource("3_go2kq")]
+transform = Transform3D(0.41469386, -0.02319188, -0.9096654, 0.055838052, 0.99843985, 0, 0.9082462, -0.050793946, 0.41534185, -10.188252, 0, 3.405803)
+
+[node name="Stall3" type="Node3D" parent="Stalls" instance=ExtResource("3_go2kq")]
+transform = Transform3D(-0.73660284, -0.01684996, -0.67611563, -0.022869248, 0.99973845, 0, 0.6759388, 0.015462256, -0.73679554, -7.572495, 0, -6.0417233)
+
+[node name="Stall4" type="Node3D" parent="Stalls" instance=ExtResource("3_go2kq")]
+transform = Transform3D(-0.86943877, -0.046968035, 0.49180302, -0.053942442, 0.99854404, 0, -0.49108696, -0.026529055, -0.8707065, 5.5081935, 0, -7.1397934)
+
+[node name="Stall5" type="Node3D" parent="Stalls" instance=ExtResource("3_go2kq")]
+transform = Transform3D(-0.41440222, 0.027921028, 0.90966547, 0.06722423, 0.9977379, 0, -0.9076077, 0.061151557, -0.41534176, 10.188252, 0, -3.405803)
+
+[node name="Embers" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 70
+lifetime = 6.0
+preprocess = 6.0
+visibility_aabb = AABB(-11, -2.5, -8, 22, 5, 16)
+process_material = SubResource("ParticleProcessMaterial_mi3eo")
+draw_pass_1 = SubResource("QuadMesh_1mscg")
+
+[node name="PassTheFuse" type="Node3D" parent="."]
+script = ExtResource("m_fuse")
+
+[node name="Cliffs" type="Node3D" parent="."]
+
+[node name="Cliff1" parent="Cliffs" instance=ExtResource("p_cliff")]
+transform = Transform3D(1.0945, 0, 0.1098, 0, 1.1000, 0, -0.1098, 0, 1.0945, -8.50, 0, -9.70)
+
+[node name="Cliff2" parent="Cliffs" instance=ExtResource("p_cliff")]
+transform = Transform3D(0.9988, 0, -0.0500, 0, 1.0000, 0, 0.0500, 0, 0.9988, -3.20, 0, -10.10)
+
+[node name="Cliff3" parent="Cliffs" instance=ExtResource("p_cliff")]
+transform = Transform3D(1.1463, 0, 0.0919, 0, 1.1500, 0, -0.0919, 0, 1.1463, 2.20, 0, -9.90)
+
+[node name="Cliff4" parent="Cliffs" instance=ExtResource("p_cliff")]
+transform = Transform3D(0.9928, 0, -0.1197, 0, 1.0000, 0, 0.1197, 0, 0.9928, 7.60, 0, -9.60)
+
+[node name="Cliff5" parent="Cliffs" instance=ExtResource("p_cliff")]
+transform = Transform3D(0.0707, 0, 0.9975, 0, 1.0000, 0, -0.9975, 0, 0.0707, -12.60, 0, -5.50)
+
+[node name="Cliff6" parent="Cliffs" instance=ExtResource("p_cliff")]
+transform = Transform3D(-0.0443, 0, 0.8989, 0, 0.9000, 0, -0.8989, 0, -0.0443, -12.90, 0, 0.50)
+
+[node name="Cliff7" parent="Cliffs" instance=ExtResource("p_cliff")]
+transform = Transform3D(0.0218, 0, -1.0498, 0, 1.0500, 0, 1.0498, 0, 0.0218, 12.60, 0, -5.20)
+
+[node name="Cliff8" parent="Cliffs" instance=ExtResource("p_cliff")]
+transform = Transform3D(0.0637, 0, -0.8977, 0, 0.9000, 0, 0.8977, 0, 0.0637, 12.90, 0, 0.80)

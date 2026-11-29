@@ -489,10 +489,10 @@ size = Vector2(0.05, 0.05)
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_smgif"]
 dof_blur_far_enabled = true
-dof_blur_far_distance = 23.0
-dof_blur_far_transition = 6.0
+dof_blur_far_distance = 29.0
+dof_blur_far_transition = 8.0
 dof_blur_near_enabled = true
-dof_blur_near_distance = 16.0
+dof_blur_near_distance = 19.0
 dof_blur_near_transition = 3.0
 dof_blur_amount = 0.13
 
@@ -1088,7 +1088,7 @@ script = ExtResource("6_vlvnj")
 bounds = Rect2(-5.5, -3.5, 11, 8)
 
 [node name="Camera3D" type="Camera3D" parent="CameraRig" unique_id=1832750490]
-transform = Transform3D(1, 0, 0, 0, 0.6156615, 0.7880107, 0, -0.7880107, 0.6156615, 0, 14.972204, 11.697568)
+transform = Transform3D(1, 0, 0, 0, 0.6156615, 0.7880107, 0, -0.7880107, 0.6156615, 0, 18.715255, 14.62196)
 attributes = SubResource("CameraAttributesPractical_smgif")
 current = true
 fov = 32.0

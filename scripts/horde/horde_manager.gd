@@ -38,7 +38,7 @@ const SHROOM_RATIO := 0.11
 @export var arena_half := Vector2(10.6, 7.6)
 @export var pixel_size := 0.042
 ## Quái thường (sheet 32px) vẽ nhỏ hơn để không trông như bị phóng to: ~0.85 m, nhỏ hơn đầu bếp một chút
-@export var mob_pixel_size := 0.03
+@export var mob_pixel_size := 0.036
 ## Cột đá trong sân: (x, z, bán kính)
 @export var pillars: Array[Vector3] = [
 	Vector3(-5.5, -3.0, 0.7), Vector3(5.5, -3.0, 0.7), Vector3(-5.5, 3.5, 0.7), Vector3(5.5, 3.5, 0.7)]

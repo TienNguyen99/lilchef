@@ -4,8 +4,8 @@
 // VERTEX trong fragment là toạ độ view-space (mét), nên tự suy ra cỡ thật của mesh từ đạo hàm,
 // không cần script truyền kích thước.
 
-/** Mét trên 1 pixel (chef = 0.045). 0 = tắt, vẽ mịn như cũ */
-uniform float px_m = 0.045;
+/** Mét trên 1 pixel (chef = 0.045). 0 = tắt (mặc định: VFX kiểu HD-2D mịn, phát sáng) */
+uniform float px_m = 0.0;
 /** Số bậc độ sáng / độ mờ (ít màu) */
 uniform float px_levels = 4.0;
 

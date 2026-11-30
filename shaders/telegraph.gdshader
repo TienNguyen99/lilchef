@@ -13,7 +13,7 @@ uniform float inner = 0.45;         // vòng khuyên: bán kính trong (0..1)
 uniform float half_angle = 0.6;     // quạt: nửa góc (radian)
 uniform vec2 size = vec2(4.0, 4.0); // kích thước thật (mét) để vạch chéo đều nhau
 /** 0 = mịn; > 0 = vẽ kiểu pixel (số pixel trên 1 mét) */
-uniform float pixel_density = 22.2;
+uniform float pixel_density = 0.0;
 
 // bước mịn (khử răng cưa) thay cho step()
 float aastep(float edge, float x) {

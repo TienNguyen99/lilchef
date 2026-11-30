@@ -1792,6 +1792,7 @@ func _chef_upgrade() -> void:
 		_on_dish_picked(o.dish, int(o.plate))
 		FX.damage_number(self, where, "NEW!", DishDB.PLATES[int(o.plate)].color, false)
 	Sfx.play(&"chain_done", -8.0, 1.25, 0.0, 1.0)
+	GameState.quest_event("dishes")
 
 
 ## Dọn xong phòng: loé sáng + vòng nổ vàng quanh mình, xu vàng văng ra khắp nơi rồi bay về người
@@ -3426,6 +3427,7 @@ func end_run(victory: bool) -> void:
 		return
 	var rooms_done := floor_run.rooms_cleared if floor_run else 0
 	GameState.run_coins += horde.kills / 10
+	GameState.quest_event("kills", horde.kills)
 	var gain := GameState.end_run(rooms_done)
 	GameState.say(("Expedition complete! +%d coins" if victory else "Back to the village... +%d coins") % gain,
 			Color(1, 0.85, 0.3))

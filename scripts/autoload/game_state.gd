@@ -9,6 +9,8 @@ signal toast(text: String, color: Color)
 ## Thông báo gọn: vài icon pixel + vài ký tự (★, +3...) thay cho cả câu chữ
 signal icon_toast(icons: Array, text: String, color: Color)
 signal player_hurt
+## Hoàn thành nhiệm vụ (thưởng đã cộng): QuestToast chạy animation nhận thưởng
+signal quest_done(quest: Dictionary)
 
 const INGREDIENT_PATHS := [
 	"res://data/ingredients/blast_cherry.tres",
@@ -129,7 +131,7 @@ const STYLES := {
 			"stats": {"crit": 10, "power": 15}}],
 }
 var meta := {"coins": 150, "buildings": {}, "loadout": ["cleaver", "pan"], "runs": 0, "best_rooms": 0,
-		"forged": [], "styles": {}, "seeds": {}, "produce": {}, "garden": [], "bento": []}
+		"forged": [], "styles": {}, "seeds": {}, "produce": {}, "garden": [], "bento": [], "qstat": {}, "quests_done": []}
 ## Đang trong một lượt thám hiểm (tầng nhiều phòng)
 var run_active := false
 var run_coins := 0
@@ -155,6 +157,7 @@ func _ready() -> void:
 	for p in RECIPE_PATHS:
 		recipes.append(load(p))
 	_maybe_capture()
+	add_child(QuestToast.new())
 
 
 ## Kiểm thử: chạy với  -- --capture=D:/shot.png --capture-delay=5 [--demo]
@@ -393,6 +396,56 @@ func menu_role() -> String:
 func set_menu_role(r: String) -> void:
 	meta["menu_role"] = r
 	save_meta()
+
+
+# ============================================================ NHIỆM VỤ
+## Ghi một sự kiện nhiệm vụ (rooms, dishes, boss, kills, trees, runs, snow_m, clean_room) rồi xét hoàn thành.
+func quest_event(stat: String, n: float = 1.0) -> void:
+	var qs: Dictionary = meta.qstat
+	qs[stat] = float(qs.get(stat, 0.0)) + n
+	check_quests()
+
+
+## Tiến độ hiện tại của một nhiệm vụ (đếm dồn, hoặc đọc trực tiếp xu / cấp nhà)
+func quest_progress(q: Dictionary) -> float:
+	var st: String = q.stat
+	if st == "coins":
+		return float(meta.coins)
+	if st in ["kitchen", "forge", "pantry", "market"]:
+		return float(building_level(st))
+	return float(meta.qstat.get(st, 0.0))
+
+
+func quest_is_done(id: String) -> bool:
+	return id in meta.quests_done
+
+
+## Nhiệm vụ cốt truyện đang mở: cái đầu tiên chưa xong (làm lần lượt)
+func story_current() -> Dictionary:
+	for q in QuestData.QUESTS:
+		if q.kind == "story" and not quest_is_done(q.id):
+			return q
+	return {}
+
+
+## Xét mọi nhiệm vụ: đủ chỉ tiêu thì thưởng MỘT LẦN, lưu, báo cho thẻ thưởng.
+func check_quests() -> void:
+	var cur := story_current()
+	var changed := false
+	for q in QuestData.QUESTS:
+		if quest_is_done(q.id):
+			continue
+		if q.kind == "story" and q.id != cur.get("id", ""):
+			continue
+		if quest_progress(q) >= float(q.goal):
+			meta.quests_done.append(q.id)
+			meta.coins = int(meta.coins) + int(q.coins)
+			changed = true
+			quest_done.emit(q)
+			if q.kind == "story":
+				cur = story_current()
+	if changed:
+		save_meta()
 
 
 func building_level(id: String) -> int:
@@ -700,8 +753,10 @@ func end_run(rooms_cleared: int) -> int:
 	var gain := int(run_coins * (1.0 + 0.2 * building_level("market")))
 	meta.coins = int(meta.coins) + gain
 	meta.runs = int(meta.runs) + 1
+	meta.qstat["runs"] = float(meta.runs)
 	meta.best_rooms = maxi(int(meta.best_rooms), rooms_cleared)
 	grow_garden()
+	check_quests()
 	run_active = false
 	max_hp = 8
 	hp = max_hp

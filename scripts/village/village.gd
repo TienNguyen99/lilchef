@@ -109,6 +109,7 @@ func _build(b: VillageBuilding) -> void:
 		return
 	GameState.meta.coins = int(GameState.meta.coins) - cost
 	GameState.meta.buildings[b.id] = lv + 1
+	GameState.check_quests()
 	GameState.save_meta()
 	b.play_build_fx()
 	GameState.say("%s Lv%d!" % [b.display_name, lv + 1], Color(1, 0.85, 0.4))

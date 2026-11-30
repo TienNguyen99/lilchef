@@ -115,6 +115,8 @@ func _process(delta: float) -> void:
 			for i in range(1, steps + 1):
 				_stamp(prev.lerp(at, float(i) / steps))
 			_last[n.get_instance_id()] = at
+			if n.get(&"is_local") != false:
+				GameState.quest_event("snow_m", dist)
 		elif not _last.has(n.get_instance_id()):
 			_last[n.get_instance_id()] = at
 	# tuyết rơi đi theo camera

@@ -86,6 +86,7 @@ var _sky_mat: ProceduralSkyMaterial
 var _arena: BossArena
 var _hidden: Array[Node3D] = []
 var _move_cd := 0.0
+var _hurt_in_room := false   # nhiệm vụ bí mật "Untouched": dọn khu không bị đánh trúng
 # hình ảnh
 var _doors: Array = [null, null, null, null]
 var _ui: CanvasLayer
@@ -104,6 +105,7 @@ var _boss_name: Label
 
 
 func _ready() -> void:
+	GameState.player_hurt.connect(func(): _hurt_in_room = true)
 	name = "FloorRun"
 	_build_ui()
 	_outdoor_setup.call_deferred()
@@ -430,6 +432,7 @@ func _start_room(idx: int) -> void:
 			_room_cleared_host(idx)
 			return
 	state = "fighting"
+	_hurt_in_room = false
 	_wave_t = 1.2
 	_grace = 0.0
 
@@ -930,6 +933,11 @@ func _on_cleared(idx: int, coins: int) -> void:
 	state = "cleared"
 	if t in ["hunt", "elite", "boss"]:
 		rooms_cleared += 1
+		GameState.quest_event("rooms")
+		if not _hurt_in_room:
+			GameState.quest_event("clean_room")
+		if t == "boss":
+			GameState.quest_event("boss")
 	GameState.run_coins += coins
 	if coins > 0:
 		hg.call(&"room_clear_burst", coins)
@@ -1508,6 +1516,7 @@ func _tree_burst(i: int) -> void:
 	if i >= _trees.size():
 		return
 	var tr: Dictionary = _trees[i]
+	GameState.quest_event("trees")
 	var base: Vector3 = tr.node.position
 	var canopy: Node3D = tr.node.get_node("Canopy")
 	var tw := canopy.create_tween()

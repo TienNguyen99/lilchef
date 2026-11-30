@@ -23,7 +23,7 @@ func _ready() -> void:
 			continue
 		var p := m.global_position
 		var h := absi(hash(Vector2i(roundi(p.x * 10.0), roundi(p.z * 10.0))))
-		var tex := textures[h % textures.size()]
+		var tex := PixelSwap.seasonal(textures[h % textures.size()], self)
 		var s := Sprite3D.new()
 		s.texture = tex
 		s.pixel_size = pixel_size   # đúng mật độ chef, không phóng to
@@ -38,6 +38,20 @@ func _ready() -> void:
 		par.add_child(s)
 		s.position = Vector3(m.position.x, 0.0, m.position.z)
 		s.global_position.y = global_position.y + tex.get_height() * s.pixel_size * 0.5
+
+
+## Bản theo mùa của texture (<tên>_winter.png...), chỉ trong làng: phòng chạy luôn là đồng cỏ mùa hè.
+static func seasonal(tex: Texture2D, at: Node) -> Texture2D:
+	if tex == null or not at.is_inside_tree():
+		return tex
+	var tree := at.get_tree()
+	if tree.get_first_node_in_group(&"horde_game") or tree.get_first_node_in_group(&"arena"):
+		return tex
+	var gs := at.get_node_or_null(^"/root/GameState")
+	if gs == null:
+		return tex
+	var p := tex.resource_path.get_basename() + "_" + str(gs.season()) + ".png"
+	return load(p) if ResourceLoader.exists(p) else tex
 
 
 func _collect(n: Node, out: Array[MeshInstance3D]) -> void:

@@ -40,7 +40,7 @@ func _ready() -> void:
 			if i != 2 and i != 3:
 				s.texture = TEXTURES[7]
 		"winter":
-			s.texture = TEXTURES[2 + i % 2]
+			s.texture = PixelSwap.seasonal(TEXTURES[2 + i % 2], self)
 	s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	s.shaded = false
 	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST

@@ -11,6 +11,9 @@ var _t := 0.0
 
 func _ready() -> void:
 	_phase = randf() * TAU
+	var art := get_node_or_null(^"Art") as Sprite3D
+	if art:
+		art.texture = PixelSwap.seasonal(art.texture, self)
 
 
 func _process(delta: float) -> void:

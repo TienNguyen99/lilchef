@@ -135,6 +135,14 @@ var run_active := false
 var run_coins := 0
 
 
+const SEASONS := ["spring", "summer", "autumn", "winter"]
+
+
+## Mùa của làng (lều, cây, đom đóm...): sang mùa mới sau mỗi chuyến săn
+func season() -> String:
+	return SEASONS[int(meta.get("runs", 0)) % SEASONS.size()]
+
+
 func _ready() -> void:
 	_setup_input()
 	load_meta()

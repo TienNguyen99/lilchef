@@ -29,6 +29,18 @@ func _ready() -> void:
 		i = absi(int(p.x * 7.13 + p.z * 3.71)) % TEXTURES.size()
 	var s := Sprite3D.new()
 	s.texture = TEXTURES[i]
+	# theo mùa: xuân cây nào cũng ra hoa, thu lá vàng đỏ, đông chỉ còn thông
+	var gs := get_node_or_null(^"/root/GameState")
+	var season: String = gs.season() if gs else "summer"
+	match season:
+		"spring":
+			if i % 2 == 0:
+				s.texture = TEXTURES[5]
+		"autumn":
+			if i != 2 and i != 3:
+				s.texture = TEXTURES[7]
+		"winter":
+			s.texture = TEXTURES[2 + i % 2]
 	s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	s.shaded = false
 	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST

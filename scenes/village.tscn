@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="25_o0j8d"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/forge_tree.tscn" id="90_forgetree"]
+[ext_resource type="Texture2D" path="res://assets/sprites/soft_dot.png" id="ff_dot"]
 [sub_resource type="PlaneMesh" id="PlaneMesh_j3t0u"]
 size = Vector2(70, 50)
 
@@ -89,6 +90,41 @@ dof_blur_near_enabled = true
 dof_blur_near_distance = 16.0
 dof_blur_near_transition = 3.0
 dof_blur_amount = 0.08
+
+[sub_resource type="Gradient" id="Gradient_ff"]
+offsets = PackedFloat32Array(0, 0.15, 0.3, 0.45, 0.6, 0.8, 1)
+colors = PackedColorArray(0.8, 1, 0.4, 0, 0.85, 1, 0.45, 1, 0.8, 1, 0.4, 0.15, 0.85, 1, 0.45, 1, 0.8, 1, 0.4, 0.2, 0.85, 1, 0.45, 0.9, 0.8, 1, 0.4, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_ff"]
+gradient = SubResource("Gradient_ff")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ff"]
+emission_shape = 3
+emission_box_extents = Vector3(16, 1.2, 12)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.1
+initial_velocity_max = 0.35
+gravity = Vector3(0, 0.02, 0)
+scale_min = 0.6
+scale_max = 1.3
+color_ramp = SubResource("GradientTexture1D_ff")
+turbulence_enabled = true
+turbulence_noise_strength = 1.2
+turbulence_noise_scale = 3.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ff"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(2.5, 2.8, 1.4, 1)
+albedo_texture = ExtResource("ff_dot")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="QuadMesh_ff"]
+material = SubResource("StandardMaterial3D_ff")
+size = Vector2(0.16, 0.16)
 
 [node name="Village" type="Node3D" unique_id=900939618]
 script = ExtResource("1_6chju")
@@ -471,3 +507,13 @@ horizontal_alignment = 1
 [node name="ForgeTree" parent="VillageUI" instance=ExtResource("90_forgetree")]
 unique_name_in_owner = true
 process_mode = 3
+
+[node name="Fireflies" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+cast_shadow = 0
+amount = 46
+lifetime = 8.0
+preprocess = 8.0
+visibility_aabb = AABB(-17, -2, -13, 34, 5, 26)
+process_material = SubResource("ParticleProcessMaterial_ff")
+draw_pass_1 = SubResource("QuadMesh_ff")

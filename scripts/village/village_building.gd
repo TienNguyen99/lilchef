@@ -100,12 +100,41 @@ func _apply_roof() -> void:
 
 
 ## Có hình pixel thì ẩn mesh nhà, hiện một Sprite3D đứng thay.
+## Lều bếp: tiếng lửa củi lách tách lặp lại (thả file vào assets/sfx/fire_crackle.ogg / .mp3 / .wav là có)
+func _fire_sound() -> void:
+	if id != "kitchen" or Engine.is_editor_hint() or _house.get_node_or_null("Crackle"):
+		return
+	for ext in ["ogg", "mp3", "wav"]:
+		var p: String = "res://assets/sfx/fire_crackle." + ext
+		if ResourceLoader.exists(p):
+			var a := AudioStreamPlayer3D.new()
+			a.name = "Crackle"
+			var st: AudioStream = load(p)
+			if "loop" in st:
+				st.set(&"loop", true)
+			a.stream = st
+			a.unit_size = 4.0
+			a.max_distance = 18.0
+			a.volume_db = -6.0
+			a.autoplay = true
+			a.position = Vector3(1.3, 0.3, 0.6)
+			_house.add_child(a)
+			return
+
+
+func _season() -> String:
+	var gs := get_node_or_null(^"/root/GameState")
+	return gs.season() if gs and not Engine.is_editor_hint() else "summer"
+
+
 func _apply_art() -> void:
 	var tex := art
 	if tex == null:
-		var p := "res://assets/sprites/village/%s.png" % id
-		if ResourceLoader.exists(p):
-			tex = load(p)
+		# lều vẽ tay theo mùa (tools/gen_village.py): <id>_<mùa>.png, không có thì <id>.png
+		for p in ["res://assets/sprites/village/%s_%s.png" % [id, _season()], "res://assets/sprites/village/%s.png" % id]:
+			if ResourceLoader.exists(p):
+				tex = load(p)
+				break
 	if tex == null:
 		return
 	for n in _house.get_children():
@@ -122,5 +151,6 @@ func _apply_art() -> void:
 		spr.pixel_size = 0.045
 		_house.add_child(spr)
 	spr.texture = tex
+	_fire_sound()
 	spr.position = Vector3(0, tex.get_height() * spr.pixel_size * 0.45, 0)
 	spr.visible = true

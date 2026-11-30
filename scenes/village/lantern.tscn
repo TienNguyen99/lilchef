@@ -1,30 +1,22 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/village/lantern.gd" id="1_58fah"]
-[ext_resource type="Material" path="res://assets/materials/village/wood.tres" id="2_g100u"]
-[ext_resource type="Material" path="res://assets/materials/village/lamp_glow.tres" id="3_6lq74"]
-
-[sub_resource type="BoxMesh" id="BoxMesh_4u7x3"]
-size = Vector3(0.12, 1.8, 0.12)
-
-[sub_resource type="BoxMesh" id="BoxMesh_y1kan"]
-size = Vector3(0.32, 0.38, 0.32)
+[ext_resource type="Texture2D" path="res://assets/sprites/village/tribal_lamp.png" id="2_lamp"]
 
 [node name="Lantern" type="Node3D" unique_id=1969529896]
 script = ExtResource("1_58fah")
 
-[node name="Post" type="MeshInstance3D" parent="." unique_id=376529583]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-material_override = ExtResource("2_g100u")
-mesh = SubResource("BoxMesh_4u7x3")
-
-[node name="Lamp" type="MeshInstance3D" parent="." unique_id=2145701835]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, 0)
-material_override = ExtResource("3_6lq74")
-mesh = SubResource("BoxMesh_y1kan")
+[node name="Art" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.44, 0)
+pixel_size = 0.045
+billboard = 1
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("2_lamp")
 
 [node name="Light" type="OmniLight3D" parent="." unique_id=1427670890]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 2.0, 0.3)
 light_color = Color(1, 0.65, 0.35, 1)
 light_energy = 1.3
-omni_range = 4.0
+omni_range = 4.5

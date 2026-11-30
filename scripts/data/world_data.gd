@@ -8,19 +8,19 @@ extends RefCounted
 ## Tiến độ lưu ở GameState.meta.world = {unlocked, waypoints, found, cur}.
 
 const REGIONS := [
-	{"name": "Firework Grove", "flavor": "boom", "hp": 1.0, "pos": Vector2(0.16, 0.62), "links": [1, 2],
+	{"name": "Firework Grove", "flavor": "boom", "hp": 1.0, "pos": Vector2(0.27, 0.64), "links": [1, 2],
 		"sky": Color(0.35, 0.55, 0.85), "horizon": Color(0.95, 0.75, 0.6), "grass": [Color(0.35, 0.6, 0.25), Color(0.5, 0.72, 0.3)]},
-	{"name": "Coral Abyss", "flavor": "umami", "hp": 1.6, "pos": Vector2(0.36, 0.82), "links": [0, 4],
+	{"name": "Coral Abyss", "flavor": "umami", "hp": 1.6, "pos": Vector2(0.16, 0.47), "links": [0, 4],
 		"sky": Color(0.12, 0.3, 0.5), "horizon": Color(0.35, 0.75, 0.8), "grass": [Color(0.2, 0.45, 0.45), Color(0.35, 0.6, 0.55)]},
-	{"name": "Stormgrass Plains", "flavor": "shock", "hp": 1.6, "pos": Vector2(0.38, 0.36), "links": [0, 3],
+	{"name": "Stormgrass Plains", "flavor": "shock", "hp": 1.6, "pos": Vector2(0.47, 0.47), "links": [0, 3],
 		"sky": Color(0.3, 0.32, 0.45), "horizon": Color(0.8, 0.8, 0.55), "grass": [Color(0.45, 0.55, 0.25), Color(0.65, 0.7, 0.35)]},
-	{"name": "Forge Mountain", "flavor": "spicy", "hp": 2.3, "pos": Vector2(0.6, 0.22), "links": [2, 5],
+	{"name": "Forge Mountain", "flavor": "spicy", "hp": 2.3, "pos": Vector2(0.6, 0.45), "links": [2, 5],
 		"sky": Color(0.35, 0.18, 0.15), "horizon": Color(1.0, 0.5, 0.25), "grass": [Color(0.4, 0.3, 0.22), Color(0.55, 0.35, 0.2)]},
-	{"name": "White Tundra", "flavor": "sour", "hp": 2.3, "pos": Vector2(0.62, 0.74), "links": [1, 5],
+	{"name": "White Tundra", "flavor": "sour", "hp": 2.3, "pos": Vector2(0.35, 0.22), "links": [1, 5],
 		"sky": Color(0.6, 0.72, 0.85), "horizon": Color(0.92, 0.96, 1.0), "grass": [Color(0.75, 0.82, 0.85), Color(0.88, 0.92, 0.95)]},
-	{"name": "Floating Isles", "flavor": "sweet", "hp": 3.0, "pos": Vector2(0.8, 0.46), "links": [3, 4, 6],
+	{"name": "Floating Isles", "flavor": "sweet", "hp": 3.0, "pos": Vector2(0.535, 0.25), "links": [3, 4, 6],
 		"sky": Color(0.55, 0.5, 0.85), "horizon": Color(1.0, 0.8, 0.9), "grass": [Color(0.5, 0.7, 0.45), Color(0.75, 0.85, 0.55)]},
-	{"name": "The Final Banquet", "flavor": "", "hp": 4.0, "pos": Vector2(0.93, 0.2), "links": [5],
+	{"name": "The Final Banquet", "flavor": "", "hp": 4.0, "pos": Vector2(0.75, 0.66), "links": [5],
 		"sky": Color(0.15, 0.1, 0.25), "horizon": Color(1.0, 0.82, 0.4), "grass": [Color(0.35, 0.3, 0.4), Color(0.5, 0.4, 0.5)]},
 ]
 

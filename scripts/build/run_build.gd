@@ -151,6 +151,9 @@ func can_offer(d: Dictionary) -> bool:
 	var lv := level_of(d.id)
 	if lv >= 2:
 		return false
+	# mỗi nhân vật chỉ nấu khai vị thuộc 2 vị của mình
+	if not MenuBookData.char_can_cook(GameState.menu_role(), d):
+		return false
 	if lv == -1 and course_count(d.course) >= DishDB.COURSE_SLOTS[d.course]:
 		return false
 	return true
@@ -224,6 +227,7 @@ func eat(dish: Dictionary, plate: int) -> void:
 	else:
 		tray[dish.id] = {"level": 0, "mult": mult}
 		order.append(dish.id)
+	MenuBookData.mark_tasted(dish.id, tray[dish.id].level)
 	recompute()
 
 

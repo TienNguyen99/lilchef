@@ -5,7 +5,7 @@ extends CanvasLayer
 ## Dữ liệu: MenuBookData.
 
 const PAGE := Vector2(500, 600)
-const EDGE := 24.0
+const EDGE := 26.0
 const INK := Color(0.30, 0.19, 0.12)
 const INK_SOFT := Color(0.47, 0.34, 0.24)
 const FLIP_T := 0.19
@@ -18,6 +18,18 @@ var _spread := 0
 var _busy := false
 var _spreads: Array = []
 var _ribbons: Array = []
+var _sel := {}   # trang đôi -> id món đang xem
+const SVG := "res://assets/ui/svg/"
+const GOOD := Color(0.24, 0.42, 0.14)
+const BAD := Color(0.6, 0.16, 0.1)
+const COURSE_NAME := {"appetizer": "Appetizer", "main": "Main course", "drink": "Drink", "dessert": "Dessert"}
+const COURSE_RULE := {
+	"appetizer": "Appetizer: works on its own. Attach it to a Cooking Chain step of its technique for x1.5. 4 slots.",
+	"main": "Main course: changes how your chop works. 2 slots.",
+	"drink": "Drink: a skill that fires on its own timer. 1 slot.",
+	"dessert": "Dessert: a stat boost. No slot limit.",
+}
+const TECH_NAME := {"cook": "Cook", "prep": "Prep", "season": "Season", "plate": "Plate"}
 
 
 func _ready() -> void:
@@ -25,11 +37,26 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	_spreads = [{"kind": "menu"}]
+	# thực đơn riêng của từng nhân vật, rồi các món bếp nào cũng nấu
+	for r in MenuBookData.ROLE_ORDER:
+		_spreads.append({"kind": "dishes", "role": r})
+	_spreads.append({"kind": "dishes", "courses": ["main", "drink"], "title": "MAINS & DRINKS"})
+	_spreads.append({"kind": "dishes", "courses": ["dessert"], "title": "DESSERTS"})
 	for r in MenuBookData.ROLE_ORDER:
 		_spreads.append({"kind": "role", "id": r})
 	for i in MenuBookData.CHAPTERS.size():
 		_spreads.append({"kind": "chapter", "i": i})
 	_build()
+	# thử: --book=N mở sách ở trang đôi N; --book-taste đánh dấu vài món đã nếm
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--book="):
+			var n := int(arg.trim_prefix("--book="))
+			if "--book-taste" in OS.get_cmdline_user_args():
+				for k in 4:
+					MenuBookData.mark_tasted(DishDB.DISHES[k * 3].id, k % 3)
+			get_tree().create_timer(1.0).timeout.connect(func():
+				_spread = n
+				open())
 
 
 func toggle() -> void:
@@ -50,9 +77,16 @@ func open() -> void:
 	_book.modulate.a = 0.0
 	# bìa trước đậy trang phải rồi lật mở về gáy; trang trái bung ra sau
 	var cover := Panel.new()
-	cover.add_theme_stylebox_override(&"panel", _tiled("book_cover", 10))
+	cover.add_theme_stylebox_override(&"panel", _svg_box("book_front"))
 	cover.position = _right.position - Vector2(0, EDGE)
 	cover.size = PAGE + Vector2(EDGE, EDGE * 2)
+	var ttl := _ink("GRAND MENU", 30, Color(0.98, 0.85, 0.5))
+	ttl.add_theme_color_override(&"font_outline_color", Color(0.17, 0.06, 0.04))
+	ttl.add_theme_constant_override(&"outline_size", 6)
+	ttl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ttl.position = Vector2(11, cover.size.y * 0.74 + 8)
+	ttl.size = Vector2(cover.size.x, 44)
+	cover.add_child(ttl)
 	cover.pivot_offset = Vector2(0, cover.size.y / 2)
 	_book.add_child(cover)
 	_left.scale.x = 0.0
@@ -122,7 +156,7 @@ func _build() -> void:
 	_root.add_child(_book)
 
 	var cover := Panel.new()
-	cover.add_theme_stylebox_override(&"panel", _tiled("book_cover", 10))
+	cover.add_theme_stylebox_override(&"panel", _svg_box("book_back"))
 	cover.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_book.add_child(cover)
 
@@ -139,7 +173,11 @@ func _build() -> void:
 	for i in MenuBookData.ROLE_ORDER.size():
 		var r: Dictionary = MenuBookData.ROLES[MenuBookData.ROLE_ORDER[i]]
 		marks.append([1 + i, Icons.flavor(r.flavor), r.color])
-	marks.append([1 + MenuBookData.ROLE_ORDER.size(), Icons.ui("crown"), Color(0.6, 0.45, 0.95)])
+	marks.append([1 + MenuBookData.ROLE_ORDER.size(), Icons.dish("flan"), Color(0.85, 0.8, 0.65)])
+	for k in _spreads.size():
+		if _spreads[k].kind == "chapter":
+			marks.append([k, Icons.ui("crown"), Color(0.6, 0.45, 0.95)])
+			break
 	for j in marks.size():
 		var rb := _Ribbon.new()
 		rb.color = marks[j][2]
@@ -167,7 +205,7 @@ func _build() -> void:
 
 func _page_panel(right: bool) -> Panel:
 	var p := Panel.new()
-	p.add_theme_stylebox_override(&"panel", _tiled("book_page_r" if right else "book_page_l", 8))
+	p.add_theme_stylebox_override(&"panel", _svg_box("book_page_r" if right else "book_page_l"))
 	p.size = PAGE
 	p.mouse_filter = Control.MOUSE_FILTER_PASS
 	return p
@@ -258,6 +296,8 @@ func _content(i: int, right: bool) -> Control:
 			_page_role(v, sp.id) if not right else _page_ladder(v, sp.id)
 		"chapter":
 			_page_region(v, sp.i) if not right else _page_recipes(v, sp.i)
+		"dishes":
+			_page_dish_list(v, i) if not right else _page_dish_detail(v, i)
 	var foot := _ink("%d" % (i * 2 + (2 if right else 1)), 13, INK_SOFT)
 	foot.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if right else HORIZONTAL_ALIGNMENT_LEFT
@@ -475,7 +515,300 @@ func _page_recipes(v: VBoxContainer, i: int) -> void:
 		v.add_child(card)
 
 
+# ------------------------------------------------------------------ trang món ăn
+func _spread_dishes(i: int) -> Array:
+	var sp: Dictionary = _spreads[i]
+	if sp.has("role"):
+		return MenuBookData.char_appetizers(sp.role)
+	var out: Array = []
+	for c in sp.courses:
+		for d in DishDB.DISHES:
+			if d.course == c:
+				out.append(d)
+	return out
+
+
+func _selected(i: int) -> Dictionary:
+	var list := _spread_dishes(i)
+	if list.is_empty():
+		return {}
+	var id: String = _sel.get(i, list[0].id)
+	for d in list:
+		if d.id == id:
+			return d
+	return list[0]
+
+
+func _page_dish_list(v: VBoxContainer, i: int) -> void:
+	var sp: Dictionary = _spreads[i]
+	var list := _spread_dishes(i)
+	var tasted := 0
+	for d in list:
+		if MenuBookData.tasted_level(d.id) >= 0:
+			tasted += 1
+	if sp.has("role"):
+		var r: Dictionary = MenuBookData.ROLES[sp.role]
+		v.add_child(_center(UISkin.title(r.name.to_upper(), 17)))
+		var me := "  ·  your chef" if sp.role == GameState.menu_role() else ""
+		v.add_child(_center(_ink("%s%s  ·  tasted %d/%d" % [r.role, me, tasted, list.size()], 14, (r.color as Color).darkened(0.45))))
+		# dụng cụ sở trường của nhân vật (mờ = chưa rèn)
+		var h := HBoxContainer.new()
+		h.alignment = BoxContainer.ALIGNMENT_CENTER
+		h.add_theme_constant_override(&"separation", 8)
+		h.add_child(_ink("Tools:", 14, INK_SOFT))
+		for w in MenuBookData.CHAR_WEAPONS[sp.role]:
+			var ic := Icons.rect(Icons.weapon(w), 30)
+			if not GameState.has_weapon(w):
+				ic.modulate = Color(0.25, 0.18, 0.14, 0.55)
+			h.add_child(ic)
+			h.add_child(_ink(Player.WEAPON_INFO[w].name if Player.WEAPON_INFO.has(w) else w, 13,
+					INK if GameState.has_weapon(w) else Color(INK_SOFT, 0.6)))
+		v.add_child(h)
+	else:
+		v.add_child(_center(UISkin.title(sp.title, 17)))
+		v.add_child(_center(_ink("Any chef can cook these  ·  tasted %d/%d" % [tasted, list.size()], 14, INK_SOFT)))
+	# hai cột: theo vị (thực đơn nhân vật) hoặc theo loại món
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override(&"separation", 8)
+	var groups: Array = []
+	if sp.has("role"):
+		for f in MenuBookData.CHAR_FLAVORS[sp.role]:
+			groups.append({"name": DishDB.FLAVORS[f].name, "icon": Icons.flavor(f), "col": DishDB.FLAVORS[f].color,
+				"items": list.filter(func(d): return d.flavor == f)})
+	elif sp.courses.size() == 2:
+		for c in sp.courses:
+			groups.append({"name": COURSE_NAME[c] + "s", "icon": null, "col": INK,
+				"items": list.filter(func(d): return d.course == c)})
+	else:
+		var half := ceili(list.size() / 2.0)
+		groups.append({"name": "", "icon": null, "col": INK, "items": list.slice(0, half)})
+		groups.append({"name": "", "icon": null, "col": INK, "items": list.slice(half)})
+	var cur := _selected(i)
+	for g in groups:
+		var col := VBoxContainer.new()
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_theme_constant_override(&"separation", 2)
+		if g.name != "":
+			var hh := HBoxContainer.new()
+			hh.alignment = BoxContainer.ALIGNMENT_CENTER
+			if g.icon:
+				hh.add_child(Icons.rect(g.icon, 22))
+			hh.add_child(_ink(g.name, 16, (g.col as Color).darkened(0.45)))
+			col.add_child(hh)
+		for d in g.items:
+			col.add_child(_dish_cell(i, d, d.id == cur.get("id", "")))
+		cols.add_child(col)
+	v.add_child(cols)
+
+
+func _dish_cell(i: int, d: Dictionary, sel: bool) -> Control:
+	var lv := MenuBookData.tasted_level(d.id)
+	var b := Button.new()
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(0, 86 if _spread_dishes(i).size() <= 6 else 80)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.95, 0.75, 0.35, 0.24) if sel else Color(0, 0, 0, 0)
+	sb.set_corner_radius_all(6)
+	for st in [&"normal", &"pressed", &"focus"]:
+		b.add_theme_stylebox_override(st, sb)
+	var hv := sb.duplicate() as StyleBoxFlat
+	hv.bg_color = Color(0.95, 0.75, 0.35, 0.3 if sel else 0.12)
+	b.add_theme_stylebox_override(&"hover", hv)
+	var h := HBoxContainer.new()
+	h.set_anchors_preset(Control.PRESET_FULL_RECT)
+	h.add_theme_constant_override(&"separation", 6)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(_plate(d, 60, sel, lv < 0))
+	var tx := VBoxContainer.new()
+	tx.alignment = BoxContainer.ALIGNMENT_CENTER
+	tx.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var nm := _ink(d.name, 15, INK if lv >= 0 else INK_SOFT, true)
+	nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tx.add_child(nm)
+	var st := _ink(DishDB.LEVEL_NAMES[lv] if lv >= 0 else "not tasted", 13, GOOD if lv >= 0 else Color(BAD, 0.8))
+	st.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tx.add_child(st)
+	h.add_child(tx)
+	b.add_child(h)
+	b.pressed.connect(func():
+		_sel[i] = d.id
+		_put(_left, _content(i, false))
+		_put(_right, _content(i, true)))
+	return b
+
+
+## Đĩa SVG + icon món; chưa nếm: icon mờ, dấu sáp đỏ ở góc
+func _plate(d: Dictionary, px: int, sel: bool, locked: bool) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(px, px)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pl := TextureRect.new()
+	pl.texture = load(SVG + ("book_plate_big.svg" if px > 90 else ("book_plate_sel.svg" if sel else "book_plate.svg")))
+	pl.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pl.stretch_mode = TextureRect.STRETCH_SCALE
+	pl.size = Vector2(px, px)
+	pl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.add_child(pl)
+	var tex: Texture2D = Icons.dish(d.id)
+	if tex == null and d.flavor != "":
+		tex = Icons.flavor(d.flavor)
+	var ic := Icons.rect(tex, int(px * 0.62))
+	ic.position = Vector2(px, px) * 0.19
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if locked:
+		ic.modulate = Color(0.55, 0.5, 0.45, 0.6)
+	c.add_child(ic)
+	if locked:
+		var s := TextureRect.new()
+		s.texture = load(SVG + "book_seal.svg")
+		s.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		s.size = Vector2(px, px) * 0.42
+		s.position = Vector2(px, px) * 0.6
+		s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.add_child(s)
+	return c
+
+
+func _page_dish_detail(v: VBoxContainer, i: int) -> void:
+	var d := _selected(i)
+	if d.is_empty():
+		return
+	var lv := MenuBookData.tasted_level(d.id)
+	var show_lv := maxi(lv, 0)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override(&"separation", 14)
+	head.add_child(_plate(d, 116, true, lv < 0))
+	var col := VBoxContainer.new()
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_child(_ink(d.name, 25, INK, true))
+	var kind: String = COURSE_NAME[d.course]
+	if d.flavor != "":
+		kind += "  ·  " + DishDB.FLAVORS[d.flavor].name
+	col.add_child(_ink(kind, 15, (DishDB.FLAVORS[d.flavor].color as Color).darkened(0.5) if d.flavor != "" else INK_SOFT))
+	if lv >= 0:
+		col.add_child(_ink("Tasted  ·  best: %s" % DishDB.LEVEL_NAMES[lv], 14, GOOD))
+	else:
+		col.add_child(_ink("Not tasted yet. Find it under a cloche.", 14, BAD, true))
+	var who: Array = []
+	for r in MenuBookData.ROLE_ORDER:
+		if MenuBookData.char_can_cook(r, d):
+			who.append(MenuBookData.ROLES[r].role)
+	col.add_child(_ink("Cooked by: " + ("every chef" if who.size() == 4 else ", ".join(who)), 13, INK_SOFT, true))
+	head.add_child(col)
+	v.add_child(head)
+	v.add_child(_rule())
+	# hiệu ứng: lợi ích (mũi tên xanh) và cái giá phải trả (mũi tên đỏ)
+	for part in _effect_parts(d, show_lv):
+		v.add_child(_effect_row(part.text, part.good))
+	# giá trị theo cấp
+	var lvt := HBoxContainer.new()
+	lvt.add_theme_constant_override(&"separation", 14)
+	for k in 3:
+		var val := str(d.lv[k])
+		if d.has("x") and not String(d.desc).contains("%d"):
+			val = String(d.x[k])
+		var l := _ink("%s %s" % [DishDB.LEVEL_NAMES[k], val], 14, INK if k <= lv else Color(INK_SOFT, 0.6))
+		if k == lv:
+			l.add_theme_color_override(&"font_color", GOOD)
+		lvt.add_child(l)
+	v.add_child(lvt)
+	v.add_child(_rule())
+	v.add_child(_ink(COURSE_RULE[d.course], 13, INK_SOFT, true))
+	if d.course == "appetizer":
+		var f: String = d.flavor
+		v.add_child(_ink("Technique: %s steps (x1.5)" % TECH_NAME.get(DishDB.AFFINITY.get(f, ""), "-"), 13, INK_SOFT, true))
+		var pairs: Array = []
+		for fu in DishDB.FUSIONS:
+			if fu.a == f or fu.b == f:
+				var other: String = fu.b if fu.a == f else fu.a
+				pairs.append("%s%s (+%s)" % ["Clash: " if fu.clash else "", fu.name, DishDB.FLAVORS[other].name])
+		v.add_child(_ink("Fuses into: " + ", ".join(pairs), 13, INK_SOFT, true))
+		var dom: Dictionary = DishDB.DOMINANT[f]
+		v.add_child(_ink("If %s overpowers your menu (%s):" % [DishDB.FLAVORS[f].name, dom.name], 13, INK_SOFT, true))
+		v.add_child(_effect_row(dom.good, true, 13))
+		v.add_child(_effect_row(dom.bad, false, 13))
+	else:
+		v.add_child(_ink("Better plates make it stronger: Porcelain x1.5 · Silver x2.2 · Golden x3", 13, INK_SOFT, true))
+
+
+## Tách mô tả món thành các ý: câu hỏi điều kiện gộp với câu sau, "..., but ..." tách đôi.
+## Ý nào có dấu hiệu bất lợi là cái giá (đỏ), còn lại là lợi ích (xanh).
+func _effect_parts(d: Dictionary, lv: int) -> Array:
+	var t: String = String(d.desc).replace("%%", "\u0001")
+	t = t.replace("%d", str(d.lv[lv]))
+	if d.has("x"):
+		t = t.replace("%s", String(d.x[lv]))
+	t = t.replace("\u0001", "%")
+	var re := RegEx.new()
+	re.compile("[^.?!]+[.?!]+")
+	var units: Array[String] = []
+	var carry := ""
+	for m in re.search_all(t):
+		var sentence := m.get_string().strip_edges()
+		if sentence.ends_with("?"):
+			carry += sentence + " "
+			continue
+		units.append(carry + sentence)
+		carry = ""
+	if carry != "":
+		units.append(carry.strip_edges())
+	var out: Array = []
+	for u in units:
+		var k := u.find(", but ")
+		if k > 0:
+			out.append({"text": u.substr(0, k) + ".", "good": true})
+			var rest := u.substr(k + 6)
+			out.append({"text": rest.substr(0, 1).to_upper() + rest.substr(1), "good": false})
+		else:
+			out.append({"text": u, "good": not _is_catch(u)})
+	return out
+
+
+func _is_catch(u: String) -> bool:
+	var l := u.to_lower()
+	for w in [" but ", "nothing", "no whip", "none", "fizzle", "less", "slower", "loses", "lose ", "cracks", "bleeds",
+			"half power", " -", "wakes it", "breaks", "holds"]:
+		if l.contains(w):
+			return true
+	return false
+
+
+func _effect_row(text: String, good: bool, size := 15) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override(&"separation", 8)
+	var ic := TextureRect.new()
+	ic.texture = load(SVG + ("book_up.svg" if good else "book_down.svg"))
+	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ic.custom_minimum_size = Vector2(18, 18)
+	ic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	h.add_child(ic)
+	var l := _ink(text, size, GOOD if good else BAD, true)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(l)
+	return h
+
+
+func _rule() -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = load(SVG + "book_rule.svg")
+	r.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	r.custom_minimum_size = Vector2(0, 16)
+	return r
+
+
 # ------------------------------------------------------------------ tiện ích
+## Khung SVG vẽ đúng cỡ (tools/gen_book_svg.py): không cắt 9 mảnh
+func _svg_box(name: String) -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = load(SVG + name + ".svg")
+	sb.set_content_margin_all(0)
+	return sb
+
+
+
 ## 9-slice có cạnh + nền lát lặp (không kéo giãn đốm giấy / vân da thành ô to)
 func _tiled(name: String, margin: int) -> StyleBoxTexture:
 	var sb := UISkin.box(name, margin)

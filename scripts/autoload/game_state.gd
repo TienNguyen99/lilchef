@@ -42,19 +42,19 @@ var net_mode := false
 
 ## --- Tiến trình vĩnh viễn (Làng Đầu Bếp), lưu vào máy
 const SAVE_PATH := "user://lilchef_save.json"
-const BASE_WEAPONS := ["cleaver", "pan", "shaker"]
-## Cây Lò Rèn: mỗi cấp Lò Rèn = 1 điểm rèn. Dụng cụ con cần dụng cụ cha.
+## Mỗi nhân vật (cuốn menu) có bộ dụng cụ sở trường riêng (MenuBookData.CHAR_WEAPONS); dụng cụ đầu tiên
+## của mỗi người có sẵn, còn lại rèn ở Lò Rèn.
+const BASE_WEAPONS := ["cleaver", "pan", "whisk", "shaker"]
+## Cây Lò Rèn: mỗi cấp Lò Rèn = 1 điểm rèn. Dụng cụ con cần dụng cụ cha (cùng nhân vật).
 ## requires: mỗi nhóm cần có ít nhất 1 dụng cụ trong nhóm · sibling: nhánh anh em (mở sau tốn x2)
 ## kế thừa 1 kỹ thuật nấu của cha. Vị trí ô trên cây nằm trong scenes/ui/forge_tree.tscn.
 const WEAPON_TREE := {
 	"spear": {"requires": [["cleaver"]], "sibling": "sushi", "branch": "Pierce", "cost": 1},
 	"sushi": {"requires": [["cleaver"]], "sibling": "spear", "branch": "Precision", "cost": 1},
-	"blowtorch": {"requires": [["pan"]], "sibling": "ladle", "branch": "Fire", "cost": 1},
-	"ladle": {"requires": [["pan"]], "sibling": "blowtorch", "branch": "Stew", "cost": 1},
-	"pepper_mill": {"requires": [["shaker"]], "sibling": "whisk", "branch": "Spice", "cost": 1},
-	"whisk": {"requires": [["shaker"]], "sibling": "pepper_mill", "branch": "Vortex", "cost": 1},
-	"rolling_pin": {"requires": [["spear", "sushi"], ["blowtorch", "ladle"]], "sibling": "",
-		"branch": "Fusion", "cost": 2},
+	"ladle": {"requires": [["pan"]], "sibling": "", "branch": "Stew", "cost": 1},
+	"rolling_pin": {"requires": [["whisk"]], "sibling": "blowtorch", "branch": "Dough", "cost": 1},
+	"blowtorch": {"requires": [["whisk"]], "sibling": "rolling_pin", "branch": "Brûlée", "cost": 1},
+	"pepper_mill": {"requires": [["shaker"]], "sibling": "", "branch": "Spice", "cost": 1},
 }
 ## Trường phái của từng dụng cụ (chọn ở Cây Lò Rèn, tốn 1 điểm rèn, đổi lại miễn phí).
 ## Khi đang cầm dụng cụ: cộng chỉ số + tính như 1 món Khai Vị mang vị đó (góp vào cộng hưởng vị).
@@ -374,13 +374,13 @@ func _process(delta: float) -> void:
 
 # ------------------------------------------------------------------ tiến trình vĩnh viễn
 func load_meta() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
-		return
-	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	var d = JSON.parse_string(f.get_as_text())
-	if d is Dictionary:
-		for k in d:
-			meta[k] = d[k]
+	if FileAccess.file_exists(SAVE_PATH):
+		var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+		var d = JSON.parse_string(f.get_as_text())
+		if d is Dictionary:
+			for k in d:
+				meta[k] = d[k]
+	fix_loadout()
 
 
 func save_meta() -> void:
@@ -394,8 +394,42 @@ func menu_role() -> String:
 
 
 func set_menu_role(r: String) -> void:
+	# mỗi nhân vật giữ loadout riêng: cất bộ của người cũ, lấy bộ của người mới
+	var los: Dictionary = meta.get("loadouts", {})
+	los[menu_role()] = meta.loadout.duplicate()
+	meta["loadouts"] = los
 	meta["menu_role"] = r
+	meta.loadout = los.get(r, [])
+	fix_loadout()
 	save_meta()
+
+
+## Dụng cụ nhân vật đang chọn được cầm: sở trường của họ và đã có
+func char_weapons() -> Array[String]:
+	var out: Array[String] = []
+	for w in MenuBookData.CHAR_WEAPONS.get(menu_role(), []):
+		if has_weapon(w):
+			out.append(w)
+	return out
+
+
+## Sửa loadout không hợp lệ (dụng cụ của nhân vật khác / chưa có): 2 ô, chỉ có 1 dụng cụ thì cầm cả hai tay
+func fix_loadout() -> void:
+	var own := char_weapons()
+	if own.is_empty():
+		return
+	var lo: Array = []
+	for w in meta.get("loadout", []):
+		if String(w) in own and lo.size() < 2:
+			lo.append(String(w))
+	for w in own:
+		if lo.size() >= 2:
+			break
+		if not (w in lo):
+			lo.append(w)
+	while lo.size() < 2:
+		lo.append(lo[0] if lo.size() > 0 else own[0])
+	meta.loadout = lo
 
 
 # ============================================================ NHIỆM VỤ

@@ -119,12 +119,14 @@ func _build(b: VillageBuilding) -> void:
 
 ## Đổi dụng cụ ở giá: slot 0 = dụng cụ chính [E], slot 1 = dụng cụ phụ [R].
 func _cycle_tool(slot: int) -> void:
-	var un := GameState.unlocked_weapons()
+	var un := GameState.char_weapons()   # chỉ dụng cụ sở trường của nhân vật đang chọn
+	if un.is_empty():
+		return
 	var lo: Array = GameState.meta.loadout.duplicate()
 	var k := un.find(lo[slot])
 	for step in un.size():
 		k = (k + 1) % un.size()
-		if un[k] != lo[1 - slot]:
+		if un[k] != lo[1 - slot] or un.size() == 1:
 			break
 	lo[slot] = un[k]
 	GameState.meta.loadout = lo

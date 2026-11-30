@@ -27,6 +27,22 @@ const ROLES := {
 }
 const ROLE_ORDER := ["tank", "dps", "healer", "support"]
 
+## Mỗi nhân vật nấu món khai vị của 2 vị riêng (2 vị kề nhau trên Bánh Xe Vị nên tự ghép được fusion).
+## Món chính, đồ uống, tráng miệng thì bếp nào cũng nấu được. Ghép đội = ghép vị.
+const CHAR_FLAVORS := {
+	"tank": ["sour", "umami"],
+	"dps": ["boom", "spicy"],
+	"healer": ["sweet", "sour"],
+	"support": ["shock", "boom"],
+}
+## Dụng cụ sở trường: mỗi nhân vật chỉ cầm bộ của mình. Cái đầu có sẵn, còn lại rèn (GameState.WEAPON_TREE).
+const CHAR_WEAPONS := {
+	"tank": ["pan", "ladle"],
+	"dps": ["cleaver", "sushi", "spear"],
+	"healer": ["whisk", "rolling_pin", "blowtorch"],
+	"support": ["shaker", "pepper_mill"],
+}
+
 ## Nguyên liệu quý: mỗi cuốn menu được nấu từ một loại. Có càng nhiều, menu càng lên cấp (tối đa
 ## PRIME_MAX). Rơi từ elite/boss cho một người ngẫu nhiên, nên thường rơi vào tay người không cần:
 ## đứng gần đồng đội bấm [G] để tặng đúng loại menu của họ cần.
@@ -211,3 +227,32 @@ static func perk_text(role: String, lv: int) -> String:
 		"healer": return "crew heals 1 heart every %d kills" % (45 - 4 * lv)
 		"support": return "+%d%% speed · foes near you -%d%% speed" % [10 + 2 * lv, 15 + 3 * lv]
 	return ""
+
+
+## Nhân vật có nấu được món này không (khai vị phải thuộc 2 vị của họ)
+static func char_can_cook(role: String, dish: Dictionary) -> bool:
+	return dish.course != "appetizer" or dish.flavor in CHAR_FLAVORS.get(role, [])
+
+
+## Món khai vị riêng của nhân vật, xếp theo vị
+static func char_appetizers(role: String) -> Array:
+	var out: Array = []
+	for f in CHAR_FLAVORS.get(role, []):
+		for d in DishDB.DISHES:
+			if d.course == "appetizer" and d.flavor == f:
+				out.append(d)
+	return out
+
+
+## Món đã nếm (đã chọn ít nhất một lần trong một ván): id -> cấp cao nhất đạt được (0 Simple .. 2 Exquisite)
+static func tasted_level(id: String) -> int:
+	return int(GameState.meta.get("tasted", {}).get(id, -1))
+
+
+static func mark_tasted(id: String, level: int) -> void:
+	var t: Dictionary = GameState.meta.get("tasted", {})
+	if int(t.get(id, -1)) >= level:
+		return
+	t[id] = level
+	GameState.meta["tasted"] = t
+	GameState.save_meta()

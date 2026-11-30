@@ -242,7 +242,7 @@ window.LILCHEF = (() => {
 
   // ── 4 họ vũ khí mới (đã có trong game) ────────────────────────────────
   const weapons2 = [
-    ["rolling_pin", "Rolling Pin", "Cán Bột", "🥖", "Giữ chuột: cục bột lăn trước mặt, to dần và hút quái xung quanh vào. Thả ra: cục bột đập bẹp cả vùng (Cán Dẹt). Phím phụ: ném cán bột lăn dọc đất như bowling.", ["chop", "toss"], "flattened", ["skewered", "whipped"], "Cây Lò Rèn: ghép 1 nhánh Cleaver + 1 nhánh Pan (2 điểm)"],
+    ["rolling_pin", "Rolling Pin", "Cán Bột", "🥖", "Giữ chuột: cục bột lăn trước mặt, to dần và hút quái xung quanh vào. Thả ra: cục bột đập bẹp cả vùng (Cán Dẹt). Phím phụ: ném cán bột lăn dọc đất như bowling.", ["chop", "toss"], "flattened", ["skewered", "whipped"], "Cây Lò Rèn: nhánh Whisk của Sweet Bakery (1 điểm)"],
     ["whisk", "Whisk", "Phới Lồng", "🥚", "Giữ chuột quay phới: càng lâu càng lên nấc (3 nấc), hút quái vào quanh mình; nấc 3 nhấc quái lên không. Thả ra: vòng kem văng (Đánh Bông). Phím phụ: thả lốc kem đứng yên 4 giây làm bẫy.", ["toss", "season"], "whipped", ["soaked", "peppered"], "Cây Lò Rèn: nhánh Shaker (1 điểm, x2 nếu đã có Cối Xay Tiêu)"],
     ["blowtorch", "Blowtorch", "Đèn Khò", "🔥", "Giữ chuột phun tia lửa thẳng, nhiệt tăng dần. Thả lúc thanh nhiệt xanh (55–90) = Khò Bùng mạnh gấp đôi. Đầy 100 thì quá nhiệt, tắt 1,5 giây. Phím phụ: quét lửa nửa vòng.", ["sear", "flambe"], "caramelized", ["marinated", "flattened"], "Cây Lò Rèn: nhánh Pan (1 điểm, x2 nếu đã có Muôi Lẩu)"],
     ["pepper_mill", "Pepper Mill", "Cối Xay Tiêu", "🌶", "Giữ chuột quay cối: bắn hạt tiêu nhanh dần từ 3 lên 12 hạt/giây, mỗi hạt trúng con đầu tiên trên đường bay. Cứ 8 hạt = 1 bước Chuỗi Nấu. Phím phụ: úp cối xả mây tiêu (+3 tầng).", ["season", "slice"], "peppered", ["marked", "caramelized"], "Cây Lò Rèn: nhánh Shaker (1 điểm, x2 nếu đã có Phới Lồng)"],
@@ -405,9 +405,16 @@ window.LILCHEF = (() => {
     ["menu_healer", "Sweet Bakery", "Lò Bánh Ngọt (Healer)", "🧁", "cả đội hồi 1 tim mỗi 45 kill (có nguồn hồi máu thì nhanh hơn 20%)", "ingame", "Sugar Crash Cake: +2 tim tối đa, -20% tốc độ"],
     ["menu_support", "Tea House", "Trà Quán (Support)", "🍵", "+10% tốc độ · quái quanh bạn chậm 15%", "ingame", "Overbrewed Tea: +25% tốc độ, +10% sát thương, -1 tim tối đa"],
   ];
+  // Mỗi nhân vật: khai vị của 2 vị riêng + bộ dụng cụ sở trường riêng (loadout lưu theo nhân vật)
+  const charKit = {
+    menu_tank: ["Chua + Umami", "Pan (có sẵn) → Ladle"],
+    menu_dps: ["Nổ + Cay", "Cleaver (có sẵn) → Spear / Sushi Knife"],
+    menu_healer: ["Ngọt + Chua", "Whisk (có sẵn) → Rolling Pin / Blowtorch"],
+    menu_support: ["Điện + Nổ", "Shaker (có sẵn) → Pepper Mill"],
+  };
   for (const [id, name, vi, icon, perk, status, risky] of roles) {
-    add({ id, cat: "story", name, vi, icon, status, region: "world", desc: "Nhánh Sổ Menu. " + perk + ". Chọn ở trang đầu Sổ Menu, đổi được giữa các ván.",
-      tags: ["menu", "vai trò", "coop"], stats: { "Thưởng": perk, "Món hiểm": risky }, links: ["menu_book"] });
+    add({ id, cat: "story", name, vi, icon, status, region: "world", desc: "Nhân vật / nhánh Sổ Menu. " + perk + ". Chỉ nấu khai vị thuộc 2 vị của mình (món chính, đồ uống, tráng miệng thì ai cũng nấu) và chỉ cầm dụng cụ sở trường. Chọn ở trang đầu Sổ Menu, đổi được giữa các ván.",
+      tags: ["menu", "vai trò", "coop"], stats: { "Thưởng": perk, "Khai vị": charKit[id][0], "Dụng cụ": charKit[id][1], "Món hiểm": risky }, links: ["menu_book"] });
   }
 
   // Ghép Vị (Bánh Xe Vị) + gắn món Khai Vị vào Chuỗi Nấu — thay hệ cộng hưởng 2/4/6 cũ

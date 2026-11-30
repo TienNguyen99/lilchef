@@ -97,7 +97,7 @@ offset_right = 810.0
 offset_bottom = 656.0
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.7, 0.68, 0.62, 1)
-text = "Pick a branch: the second sibling costs x2. Rolling Pin needs a Cleaver branch + a Pan branch. Click an owned tool to pick its style."
+text = "Pick a branch: the second sibling costs x2. Each column is one chef's tools. Click an owned tool to pick its style."
 
 [node name="TreeArea" type="Control" parent="Panel"]
 unique_name_in_owner = true
@@ -117,91 +117,91 @@ mouse_filter = 2
 
 [node name="Cleaver" type="Button" parent="Panel/TreeArea"]
 layout_mode = 0
-offset_left = 100.0
+offset_left = 247.0
 offset_top = 0.0
-offset_right = 176.0
+offset_right = 323.0
 offset_bottom = 76.0
 script = ExtResource("2_cell")
 weapon_id = "cleaver"
 
 [node name="Pan" type="Button" parent="Panel/TreeArea"]
 layout_mode = 0
-offset_left = 330.0
+offset_left = 57.0
 offset_top = 0.0
-offset_right = 406.0
+offset_right = 133.0
 offset_bottom = 76.0
 script = ExtResource("2_cell")
 weapon_id = "pan"
 
 [node name="Shaker" type="Button" parent="Panel/TreeArea"]
 layout_mode = 0
-offset_left = 560.0
+offset_left = 627.0
 offset_top = 0.0
-offset_right = 636.0
+offset_right = 703.0
 offset_bottom = 76.0
 script = ExtResource("2_cell")
 weapon_id = "shaker"
 
 [node name="Spear" type="Button" parent="Panel/TreeArea"]
 layout_mode = 0
-offset_left = 40.0
+offset_left = 197.0
 offset_top = 150.0
-offset_right = 116.0
+offset_right = 273.0
 offset_bottom = 226.0
 script = ExtResource("2_cell")
 weapon_id = "spear"
 
 [node name="Sushi" type="Button" parent="Panel/TreeArea"]
 layout_mode = 0
-offset_left = 160.0
+offset_left = 297.0
 offset_top = 150.0
-offset_right = 236.0
+offset_right = 373.0
 offset_bottom = 226.0
 script = ExtResource("2_cell")
 weapon_id = "sushi"
 
 [node name="Blowtorch" type="Button" parent="Panel/TreeArea"]
 layout_mode = 0
-offset_left = 270.0
+offset_left = 487.0
 offset_top = 150.0
-offset_right = 346.0
+offset_right = 563.0
 offset_bottom = 226.0
 script = ExtResource("2_cell")
 weapon_id = "blowtorch"
 
 [node name="Ladle" type="Button" parent="Panel/TreeArea"]
 layout_mode = 0
-offset_left = 390.0
+offset_left = 57.0
 offset_top = 150.0
-offset_right = 466.0
+offset_right = 133.0
 offset_bottom = 226.0
 script = ExtResource("2_cell")
 weapon_id = "ladle"
 
 [node name="PepperMill" type="Button" parent="Panel/TreeArea"]
 layout_mode = 0
-offset_left = 500.0
+offset_left = 627.0
 offset_top = 150.0
-offset_right = 576.0
+offset_right = 703.0
 offset_bottom = 226.0
 script = ExtResource("2_cell")
 weapon_id = "pepper_mill"
 
 [node name="Whisk" type="Button" parent="Panel/TreeArea"]
 layout_mode = 0
-offset_left = 620.0
-offset_top = 150.0
-offset_right = 696.0
-offset_bottom = 226.0
+offset_left = 437.0
+offset_top = 0.0
+offset_right = 513.0
+offset_bottom = 76.0
 script = ExtResource("2_cell")
 weapon_id = "whisk"
 
 [node name="RollingPin" type="Button" parent="Panel/TreeArea"]
 layout_mode = 0
-offset_left = 215.0
-offset_top = 300.0
-offset_right = 291.0
-offset_bottom = 376.0
+offset_left = 387.0
+offset_top = 150.0
+offset_right = 463.0
+offset_bottom = 226.0
 script = ExtResource("2_cell")
 weapon_id = "rolling_pin"
 

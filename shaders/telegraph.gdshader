@@ -13,16 +13,22 @@ uniform float inner = 0.45;         // vòng khuyên: bán kính trong (0..1)
 uniform float half_angle = 0.6;     // quạt: nửa góc (radian)
 uniform vec2 size = vec2(4.0, 4.0); // kích thước thật (mét) để vạch chéo đều nhau
 /** 0 = mịn; > 0 = vẽ kiểu pixel (số pixel trên 1 mét) */
-uniform float pixel_density = 0.0;
+uniform float pixel_density = 22.2;
 
 // bước mịn (khử răng cưa) thay cho step()
 float aastep(float edge, float x) {
+	if (pixel_density > 0.0) {
+		return step(edge, x);   // kiểu pixel: mép cứng
+	}
 	float w = max(fwidth(x), 0.0001);
 	return smoothstep(edge - w, edge + w, x);
 }
 
 float stripes(vec2 w) {
 	float v = fract((w.x + w.y) * 1.4 - TIME * 0.9);
+	if (pixel_density > 0.0) {
+		return step(0.5, v);
+	}
 	float aa = max(fwidth((w.x + w.y) * 1.4), 0.0001);
 	return smoothstep(0.5 - aa, 0.5 + aa, v) * (1.0 - smoothstep(1.0 - aa, 1.0, v));
 }
@@ -64,6 +70,9 @@ void fragment() {
 		discard;
 	}
 	float rim = 1.0 - smoothstep(0.0, 0.16, max(edge_d, 0.0));
+	if (pixel_density > 0.0) {
+		rim = step(edge_d, 2.0 / pixel_density);   // viền 2 pixel, không chuyển mượt
+	}
 	float st = stripes(w);
 	vec3 base = color.rgb;
 	float a = 0.16 + 0.10 * st;                 // nền mờ có vạch chéo

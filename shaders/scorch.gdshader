@@ -24,7 +24,7 @@ uniform float rubble : hint_range(0.0, 1.0) = 0.7;
 /** Quầng sáng quanh vết nứt khi còn nóng */
 uniform float halo : hint_range(0.0, 2.0) = 0.6;
 /** 0 = mịn; > 0 = vẽ kiểu pixel (số pixel trên 1 mét) */
-uniform float pixel_density = 0.0;
+uniform float pixel_density = 22.2;
 uniform float radius_m = 2.0;
 
 const int SEGS = 6;

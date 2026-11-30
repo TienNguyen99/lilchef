@@ -9,6 +9,7 @@ uniform float puffiness : hint_range(0.0, 1.0) = 0.6;
 /** Lõi khói sáng (lửa bên trong) lúc mới nổ — nhân với độ trẻ của hạt */
 uniform vec3 ember : source_color = vec3(1.0, 0.45, 0.15);
 uniform float ember_strength : hint_range(0.0, 8.0) = 1.0;
+#include "res://shaders/pixel_fx.gdshaderinc"
 
 varying float age;
 varying float rnd;
@@ -43,14 +44,16 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 c = UV * 2.0 - 1.0;
+	vec2 uvp = px_snap(UV, VERTEX);
+	vec2 c = uvp * 2.0 - 1.0;
 	float r = length(c);
-	vec2 q = UV * 2.3 + vec2(rnd * 17.0, rnd * 31.0) + vec2(0.0, -age * 0.8);
+	vec2 q = uvp * 2.3 + vec2(rnd * 17.0, rnd * 31.0) + vec2(0.0, -age * 0.8);
 	float n = fbm(q);
-	float shape = 1.0 - smoothstep(0.35, 1.0, r + (n - 0.5) * puffiness);
+	float shape = px_step(1.0 - smoothstep(0.35, 1.0, r + (n - 0.5) * puffiness));
 	if (shape <= 0.002) { discard; }
 	// mặt trên khói sáng hơn mặt dưới (giả khối)
-	float shade = 0.75 + 0.35 * (1.0 - UV.y) + (n - 0.5) * 0.3;
+	float shade = 0.75 + 0.35 * (1.0 - uvp.y) + (n - 0.5) * 0.3;
+	if (px_m > 0.0) { shade = 0.7 + 0.15 * floor(shade * 3.0 - 1.6); }
 	ALBEDO = COLOR.rgb * shade;
 	ALPHA = shape * COLOR.a;
 	// lửa bên trong khói lúc mới nổ

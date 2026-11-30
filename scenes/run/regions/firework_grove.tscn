@@ -14,22 +14,25 @@
 [ext_resource type="PackedScene" path="res://scenes/nature/bush.tscn" id="12_78uoy"]
 [ext_resource type="Script" path="res://scripts/world/grass_field.gd" id="13_upa5l"]
 [ext_resource type="Material" path="res://assets/materials/nature/leaf_grass.tres" id="14_8gxbc"]
+[ext_resource type="Texture2D" path="res://assets/sprites/soft_dot.png" id="15_dot"]
 
 [sub_resource type="Gradient" id="Gradient_0oxer"]
 offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
-colors = PackedColorArray(1, 0.95, 0.6, 0, 1, 0.95, 0.6, 1, 1, 0.95, 0.6, 1, 1, 0.95, 0.6, 0)
+colors = PackedColorArray(1, 0.9, 0.6, 0, 1, 0.88, 0.55, 0.75, 1, 0.82, 0.5, 0.6, 1, 0.8, 0.45, 0)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_n75vu"]
 gradient = SubResource("Gradient_0oxer")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_lfbnx"]
 emission_shape = 3
-emission_box_extents = Vector3(11, 2, 8)
+emission_box_extents = Vector3(15, 2.5, 11)
 direction = Vector3(0, 1, 0)
 spread = 180.0
 initial_velocity_min = 0.05
 initial_velocity_max = 0.3
 gravity = Vector3(0.05, 0.02, 0)
+scale_min = 0.4
+scale_max = 1.8
 color_ramp = SubResource("GradientTexture1D_n75vu")
 turbulence_enabled = true
 turbulence_noise_strength = 0.6
@@ -40,7 +43,8 @@ transparency = 1
 blend_mode = 1
 shading_mode = 0
 vertex_color_use_as_albedo = true
-albedo_color = Color(2, 2, 2, 1)
+albedo_color = Color(2.4, 2.1, 1.6, 1)
+albedo_texture = ExtResource("15_dot")
 billboard_mode = 3
 particles_anim_h_frames = 1
 particles_anim_v_frames = 1
@@ -48,7 +52,7 @@ particles_anim_loop = false
 
 [sub_resource type="QuadMesh" id="QuadMesh_6ieo5"]
 material = SubResource("StandardMaterial3D_a6kdi")
-size = Vector2(0.07, 0.07)
+size = Vector2(0.14, 0.14)
 
 [node name="FireworkGrove" type="Node3D" unique_id=1669934063]
 script = ExtResource("1_pyoap")
@@ -337,9 +341,9 @@ material = ExtResource("14_8gxbc")
 
 [node name="Pollen" type="GPUParticles3D" parent="." unique_id=1249835240]
 cast_shadow = 0
-amount = 50
-lifetime = 6.0
-preprocess = 6.0
-visibility_aabb = AABB(-11, -2, -8, 22, 4, 16)
+amount = 110
+lifetime = 7.0
+preprocess = 7.0
+visibility_aabb = AABB(-16, -1, -12, 32, 6, 24)
 process_material = SubResource("ParticleProcessMaterial_lfbnx")
 draw_pass_1 = SubResource("QuadMesh_6ieo5")

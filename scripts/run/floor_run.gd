@@ -350,7 +350,7 @@ func _dress_room(idx: int, t: String, entry_d := -1) -> void:
 	var moon := hg.get_node_or_null("MoonLight") as DirectionalLight3D
 	if moon:
 		moon.light_color = region.sun_colors.get(t, region.sun_colors.get("default", Color.WHITE))
-		moon.light_energy = 1.0 if t in ["boss", "elite"] else 1.15
+		moon.light_energy = 1.15 if t in ["boss", "elite"] else 1.35
 	if _ground_mat:
 		_ground_mat.set_shader_parameter("seed", float(rooms[idx].cell.x * 37 + rooms[idx].cell.y * 91))
 	_clear_trees()

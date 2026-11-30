@@ -97,6 +97,8 @@ const SKEWER_NEED := 3
 const BROTH_NEED := 8
 const SUSHI_NEED := 3
 var _chain_ui: CanvasLayer
+## Nồi nguyên liệu (thay Chuỗi Nấu): nhặt nguyên liệu vào nồi, giữ [F] để nấu
+var _pot: CookPot
 var _portions: Dictionary = {}   # chủ phòng: peer -> số khẩu phần của chuỗi đang nấu
 
 # ---- vũ khí: vũng rượu trên đất (chủ phòng quản lý, mọi máy vẽ)
@@ -177,6 +179,9 @@ func _ready() -> void:
 	_cook.set(&"build", build)
 	add_child(_cook)
 	_cook.cooked.connect(_on_cooked)
+	_pot = CookPot.new()
+	add_child(_pot)
+	_pot.cooked.connect(_on_pot_cooked)
 	_dmg_ui = DmgNumbers.new()
 	add_child(_dmg_ui)
 	_chain_ui = CanvasLayer.new()
@@ -196,6 +201,7 @@ func _ready() -> void:
 	_chain_ui.set(&"performer_for", performer_for)
 	_chain_ui.set(&"natives", NATIVES)
 	_chain_ui.setup(chain)
+	_chain_ui.visible = false  # Chuỗi Nấu đã bỏ: chém thường không ra chiêu nấu nữa (Nồi thay thế)
 	_chain_ui.editor_toggled.connect(_on_editor_toggled)
 	GameState.player_hurt.connect(func(): chain.break_chain())
 	chain.step_done.connect(func(info: Dictionary):
@@ -512,7 +518,7 @@ func request_hit(origin: Vector2, facing: Vector2, radius: float, damage: float,
 	var moment := cleaver or _weapon_moment(lp0, origin, facing, radius, wf)
 	if moment and not cleaver and "--mech-log" in OS.get_cmdline_user_args():
 		print("MOMENT ", lp0.call(&"weapon") if lp0 else "?")
-	if lp0 and not moment:
+	if lp0:
 		var cur: String = lp0.call(&"weapon")
 		lp0.call(&"play_weapon_swing", cur, step, false, false)
 		Sfx.play(&"swing", -6.0)
@@ -586,7 +592,7 @@ func _step_feel(info: Dictionary, lp: Node) -> void:
 	var t: Dictionary = ChainCook.TECH[info.tech]
 	var col: Color = CAT_COLOR.get(t.cat, Color.WHITE)
 	var p: Vector3 = lp.global_position + Vector3.UP * 1.1
-	var label := "%d  %s" % [int(info.index) + 1, String(t.name).to_upper()]
+	var label := String(t.name).to_upper() if int(info.index) < 0 else "%d  %s" % [int(info.index) + 1, String(t.name).to_upper()]
 	if info.get("native", false):
 		label += "!"
 	FX.damage_number(self, p, label, col if info.mult >= 1.0 else Color(0.75, 0.7, 0.7), info.tech == "plate")
@@ -661,12 +667,48 @@ func performer_for(tech: String) -> String:
 	return cur
 
 
+## Đòn riêng của dụng cụ (kỹ thuật gốc đầu tiên), không còn bước Chuỗi Nấu
+func _tool_info(perf: String) -> Dictionary:
+	var nat: Array = NATIVES.get(perf, ["slice"])
+	return {"tech": nat[0] if not nat.is_empty() else "slice", "flavor": "", "mult": 1.0, "note": "",
+		"index": -1, "first": false, "complete": false, "performer": perf}
+
+
+## Nấu xong nồi: hiệu ứng trên máy mình, chủ phòng tính món nổ
+func _on_pot_cooked(flavors: Array) -> void:
+	var lp := local_player()
+	if lp == null:
+		return
+	var info := CookPot.dish_info(flavors)
+	var p: Vector3 = lp.global_position
+	FX.flip(self, "flambe", p + Vector3.UP * 0.6, 2.0 + flavors.size() * 0.5)
+	FX.sparkle(self, p + Vector3.UP, Color(1, 0.85, 0.45), 6 + flavors.size() * 3, 1.0)
+	Sfx.play(&"tech_plate", 2.0, 1.0, 0.04, 0.8)
+	if info.has("recipe"):
+		Sfx.play(&"reward", -2.0, 1.0, 0.0)
+	GameState.hitstop(0.08 + flavors.size() * 0.02)
+	GameState.shake(0.25 + flavors.size() * 0.08)
+	var name: String = info.get("recipe_name", ChainCook.DISH_NAMES.get(info.dish, "Dish"))
+	FX.damage_number(self, p + Vector3.UP * 1.4, name.to_upper() + "!", Color(1, 0.85, 0.45), true)
+	var o := Vector2(p.x, p.z)
+	var portions := flavors.size() * flavors.size() * 5
+	if multiplayer.is_server():
+		_serve_dish(o, info, portions)
+	else:
+		_req_pot.rpc_id(1, o, info, portions)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _req_pot(o: Vector2, info: Dictionary, portions: int) -> void:
+	if multiplayer.is_server():
+		_serve_dish(o, info, clampi(portions, 0, 125))
+
+
 ## Bình Lắc là dụng cụ đang cầm: mỗi chai ném ra (lắc rồi thả) là một bước nấu, nổ tại chỗ chai vỡ.
 func request_throw(pos: Vector3, facing: Vector3, level: int) -> void:
 	if _chain_ui.is_editing():
 		return
-	var info := chain.next_step()
-	info.performer = "shaker"
+	var info := _tool_info("shaker")
 	info.native = info.tech in NATIVES["shaker"]
 	info.level = level
 	_step_feel(info, local_player())
@@ -684,8 +726,7 @@ func request_throw(pos: Vector3, facing: Vector3, level: int) -> void:
 func request_custom(perf: String, pos: Vector3, facing: Vector3, power: float, radius: float) -> void:
 	if _chain_ui.is_editing():
 		return
-	var info := chain.next_step()
-	info.performer = perf
+	var info := _tool_info(perf)
 	info.native = info.tech in NATIVES[perf]
 	_step_feel(info, local_player())
 	var dmg: float = 12.0 * ChainCook.TECH[info.tech].dmg * info.mult * power
@@ -1952,7 +1993,9 @@ func _prime_taken(id: int, peer: int) -> void:
 		return
 	var cam0 := get_viewport().get_camera_3d()
 	if role_key.begins_with("ing:"):
-		GameState.add_pantry(role_key.trim_prefix("ing:"), 1)
+		var fl := role_key.trim_prefix("ing:")
+		if not (_pot and DishDB.FLAVORS.has(fl) and _pot.add(fl)):
+			GameState.add_pantry(fl, 1)
 		if _cook.visible:
 			_cook.call(&"refresh")
 		_prime_bag.pickup_fx(role_key, cam0.unproject_position(wp) if cam0 else Vector2.ZERO)
@@ -1988,7 +2031,7 @@ func _req_drop_prime(role_key: String, at: Vector3, peer: int) -> void:
 
 ## Hạt giống: CHỦ PHÒNG quyết định rơi gì rồi gửi cho cả đội -> đi chung thưởng chung, ai cũng nhận đủ.
 ## Càng đông càng nhiều: tinh anh 30% (+15% mỗi người thêm), boss 3 hạt (+2 mỗi người thêm).
-const KIND_FLAVOR := ["boom", "shock"]
+const KIND_FLAVOR := ["boom", "shock", "spicy", "umami"]
 
 
 func _seed_drop(p: Vector2, kind: int, big: float) -> void:
@@ -2033,7 +2076,7 @@ func _ing_drop(p: Vector2, kind: int, big: float) -> void:
 		keys.append("ing:star")
 	elif big >= 1.4:
 		n = 1
-	elif randf() < 0.05:
+	elif randf() < 0.14:
 		n = 1
 	for k in n:
 		keys.append("ing:" + (KIND_FLAVOR[kind % KIND_FLAVOR.size()] if randf() < 0.55 else DishDB.WHEEL[randi() % DishDB.WHEEL.size()]))

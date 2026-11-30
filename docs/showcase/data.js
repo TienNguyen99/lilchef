@@ -473,6 +473,9 @@ window.LILCHEF = (() => {
   add({ id: "world_map", cat: "flavor", name: "World Map & Anomalies", vi: "Bản Đồ Thế Giới & Anomaly", icon: "🗺", status: "ingame",
     desc: "Cổng Thám Hiểm mở Bản Đồ Thế Giới: 7 vùng (huy hiệu PixelLab), vùng khoá phủ sương trôi, đường đã mở chảy sáng. Hạ boss vùng nào thì Cột Mốc vùng đó trồi lên và sáng, lần sau dịch chuyển thẳng tới; vùng mới mở cạnh cột mốc thì đi bộ tới. Quái mạnh theo vùng (x1 → x4), không theo số chuyến. Anomaly ẩn: sau khi dọn khu có thể xuất hiện vết nứt tím gần như vô hình, lại gần mới rõ; chạm vào gây Sự Kiện (Surge / Echo), thắng thì mở vùng mới, công thức hoặc hạt giống (màn mở khoá có tia sáng xoay). Bản đồ hiện gợi ý cho từng anomaly còn ẩn.",
     tags: ["thế giới", "khám phá"], stats: { "Vùng": "7", "Anomaly": "13" }, links: ["chef_stats"] });
+  add({ id: "cook_pot", cat: "flavor", name: "Cook Pot", vi: "Nồi Nguyên Liệu", icon: "🍲", status: "ingame",
+    desc: "Thay Chuỗi Nấu 5 bước: chém thường chỉ là chém. Quái rơi nguyên liệu theo vị, nhặt vào nồi 5 ô ở đáy màn hình. Giữ [F] 0.6 giây để nấu lúc nào tuỳ ý: vị trội quyết định kiểu món nổ (Firework Feast, Storm Bowl, Hotpot, Sweet Feast, Thunderbomb Platter...), đầy nồi thì món to gấp nhiều lần. Đúng bộ vị của một công thức trong Menu Book thì ra món hiếm và mở công thức.",
+    tags: ["nấu", "chiến đấu"], stats: { "Ô nồi": "5", "Giữ nấu": "0.6s" }, links: ["world_map"] });
 
   // Món trong ván (Hộp Cơm + Bếp tự nâng khi lên cấp): mỗi món 1 cơ chế + 1 điều kiện/đánh đổi, 3 cấp Simple/Tasty/Exquisite
   const runDishes = [

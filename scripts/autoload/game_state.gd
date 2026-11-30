@@ -1004,6 +1004,7 @@ func _setup_input() -> void:
 	_bind(&"interact", [KEY_E], [], [JOY_BUTTON_Y])
 	_bind(&"recipe_book", [KEY_TAB], [], [JOY_BUTTON_BACK])
 	_bind(&"stats", [KEY_I], [], [])
+	_bind(&"cook", [KEY_F], [], [JOY_BUTTON_B])
 	_bind(&"swap_weapon", [KEY_Q], [], [JOY_BUTTON_RIGHT_SHOULDER])
 	_bind(&"guard", [KEY_SHIFT, KEY_L], [], [JOY_BUTTON_LEFT_SHOULDER])
 	_bind(&"prep_strike", [KEY_SPACE, KEY_J], [MOUSE_BUTTON_LEFT], [JOY_BUTTON_A])

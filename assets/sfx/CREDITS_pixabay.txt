@@ -49,3 +49,9 @@ hit_meat_4.mp3 <- universfield-sword-blade-slicing-flesh-352708.mp3
 hit_wood.mp3 <- lazychillzone-wood-being-chopped-1-228496.mp3
 hit_wood_2.mp3 <- yodguard-giant-axe-strike-hitting-solid-wood-2-450250.mp3
 hit_wood_3.mp3 <- yodguard-giant-axe-strike-hitting-solid-wood-3-450247.mp3
+coin.mp3 <- freesound_community-coin-pickup-98269.mp3
+coin_2.mp3 <- vadim_makes_sound-retro-arcade-coin-pickup-622953.mp3
+crit.mp3 <- universfield-combat-impact-352458.mp3
+thud.mp3 <- dragon-studio-hard-heavy-impact-515256.mp3
+sparkle.mp3 <- humordome-fairy-sparkle-451414.mp3
+reward.mp3 <- yodguard-quest-complete-1-540192.mp3

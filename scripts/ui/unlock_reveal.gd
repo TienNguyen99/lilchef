@@ -80,7 +80,8 @@ func _ready() -> void:
 		n.modulate.a = 0.0
 		tw.tween_property(n, "modulate:a", 1.0, 0.3).set_delay(0.25 + k * 0.15)
 		k += 1
-	Sfx.play(&"chain_done")
+	Sfx.play(&"reward", -2.0, 1.0, 0.0)
+	Sfx.play(&"sparkle", -8.0, 1.0, 0.0)
 	get_tree().create_timer(0.8, true, false, true).timeout.connect(func(): _can_close = true)
 	get_tree().create_timer(6.0, true, false, true).timeout.connect(_close)
 

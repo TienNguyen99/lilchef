@@ -487,8 +487,7 @@ func request_hit(origin: Vector2, facing: Vector2, radius: float, damage: float,
 		var cp := Vector3(origin.x + facing.x * radius * 0.6, 0.7, origin.y + facing.y * radius * 0.6)
 		FX.sparkle(self, cp, Color(1, 0.88, 0.45), 10, 0.5)
 		FX.impact_star(self, cp, Color(1, 0.85, 0.4), 2.2, 0.18)
-		Sfx.play(&"hit_meat", 0.0, 0.8)
-		Sfx.play(&"chain_done", -9.0, 1.9, 0.04, 0.25)
+		Sfx.play(&"crit", -2.0, 1.0, 0.06, 0.6)
 		GameState.hitstop(0.06)
 	# tính chất vũ khí đang cầm: Chảo chậm nặng hất xa, Dao Sushi nhanh nhẹ, Xiên tầm dài...
 	var wf := {"reach": 1.0, "dmg": 1.0, "knock": 1.0, "finisher": true}
@@ -3132,6 +3131,7 @@ func _hit_batch(hp_pos: PackedVector2Array, hp_dmg: PackedFloat32Array, hp_own: 
 func _hit_sounds(ev: Array) -> void:
 	var count := {}
 	var n_fx := 0
+	var heavy := false
 	for e in ev:
 		if n_fx < 6:
 			# mỗi con trúng đòn (tối đa 6 con/frame): tia lửa + nước/mảnh theo chất liệu
@@ -3142,6 +3142,7 @@ func _hit_sounds(ev: Array) -> void:
 		var k: int = int(e[3]) if e.size() > 3 else 0
 		var mat: String = HordeManager.TYPES[k % HordeManager.TYPES.size()].get("mat", "fruit")
 		count[mat] = int(count.get(mat, 0)) + 1
+		heavy = heavy or float(e[1]) >= 40.0
 	# chuỗi trúng liên tục (< 0.6s giữa các lần): cao độ tăng dần, đã tay hơn; ngắt chuỗi thì về lại
 	var now := Time.get_ticks_msec()
 	_combo_hits = _combo_hits + 1 if now - _combo_ms < 600 else 0
@@ -3149,6 +3150,8 @@ func _hit_sounds(ev: Array) -> void:
 	var cp := 1.0 + minf(_combo_hits, 12) * 0.025
 	for mat in count:
 		Sfx.play(StringName("hit_" + mat), -6.0 + minf(count[mat], 6.0), cp, 0.08, 0.45)
+	if heavy:
+		Sfx.play(&"thud", -5.0, 1.0, 0.06, 0.4)
 	if _combo_hits > 0 and _combo_hits % 8 == 0:
 		Sfx.play(&"pop", -8.0, 1.3 + minf(_combo_hits, 32) * 0.01)
 

@@ -1896,7 +1896,9 @@ func _collect(d: Dictionary) -> void:
 	_update_coins()
 	FX.sparks(hg, (d.node as Node3D).position, Color(1, 0.9, 0.5), 8, 2.0, 0.3)
 	FX.sparkle(hg, (d.node as Node3D).position + Vector3.UP * 0.3, Color(1, 0.9, 0.5), 10 if d.golden else 5, 0.35)
-	Sfx.play(&"pop", -5.0, 1.7 if d.golden else 1.45)
+	Sfx.play(&"coin", -8.0, 1.0, 0.08, 0.6)
+	if d.golden:
+		Sfx.play(&"sparkle", -8.0, 1.0, 0.05, 1.0)
 	if d.kind == "firework":
 		FX.damage_number(hg, (d.node as Node3D).position + Vector3.UP * 0.6, "DEFUSED!", Color(0.7, 1.0, 0.6))
 

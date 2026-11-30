@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+<defs>
+<linearGradient id="woodp" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#3b2719"/><stop offset="1" stop-color="#24160f"/>
+</linearGradient>
+<linearGradient id="cup" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#f0c27e"/><stop offset="0.55" stop-color="#c98a4b"/><stop offset="1" stop-color="#8a5a2c"/>
+</linearGradient>
+</defs>
+<rect x="3" y="3" width="138" height="138" rx="16" fill="url(#woodp)" fill-opacity="0.93" stroke="#140b07" stroke-width="4"/>
+<rect x="6" y="6" width="132" height="132" rx="13" fill="none" stroke="url(#cup)" stroke-width="2.4"/>
+<rect x="9.5" y="9.5" width="125" height="125" rx="10" fill="none" stroke="#140b07" stroke-width="1.2" stroke-opacity="0.8"/>
+<rect x="13" y="13" width="118" height="118" rx="7" fill="none" stroke="#f3dfb5" stroke-opacity="0.42" stroke-width="1.4" stroke-dasharray="5 4"/>
+<g><g transform="scale(1.35)">
+<path d="M6 30 C6 14 14 6 30 6" fill="none" stroke="#140b07" stroke-width="6" stroke-linecap="round"/>
+<path d="M6 30 C6 14 14 6 30 6" fill="none" stroke="url(#cup)" stroke-width="3.2" stroke-linecap="round"/>
+<circle cx="6" cy="32" r="3.2" fill="url(#cup)" stroke="#140b07" stroke-width="1.4"/>
+<circle cx="32" cy="6" r="3.2" fill="url(#cup)" stroke="#140b07" stroke-width="1.4"/>
+<path d="M12 12 C17 15 21 19 25 25" fill="none" stroke="#4f7a37" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M16 15 c-1 -6 3 -9 7 -9 c0 5 -3 8 -7 9z" fill="#86b45e" stroke="#140b07" stroke-width="1.1"/>
+<path d="M15 16 c-6 -1 -9 3 -9 7 c5 0 8 -3 9 -7z" fill="#86b45e" stroke="#140b07" stroke-width="1.1"/>
+<path d="M21 21 c1 -5 5 -6 8 -5 c-1 4 -4 6 -8 5z" fill="#4f7a37" stroke="#140b07" stroke-width="1"/>
+<circle cx="11.5" cy="11.5" r="3" fill="#d9553a" stroke="#140b07" stroke-width="1.2"/>
+<circle cx="10.6" cy="10.4" r="0.9" fill="#ffd2b8"/>
+</g></g><g transform="translate(144,0) scale(-1,1)"><g transform="scale(1.35)">
+<path d="M6 30 C6 14 14 6 30 6" fill="none" stroke="#140b07" stroke-width="6" stroke-linecap="round"/>
+<path d="M6 30 C6 14 14 6 30 6" fill="none" stroke="url(#cup)" stroke-width="3.2" stroke-linecap="round"/>
+<circle cx="6" cy="32" r="3.2" fill="url(#cup)" stroke="#140b07" stroke-width="1.4"/>
+<circle cx="32" cy="6" r="3.2" fill="url(#cup)" stroke="#140b07" stroke-width="1.4"/>
+<path d="M12 12 C17 15 21 19 25 25" fill="none" stroke="#4f7a37" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M16 15 c-1 -6 3 -9 7 -9 c0 5 -3 8 -7 9z" fill="#86b45e" stroke="#140b07" stroke-width="1.1"/>
+<path d="M15 16 c-6 -1 -9 3 -9 7 c5 0 8 -3 9 -7z" fill="#86b45e" stroke="#140b07" stroke-width="1.1"/>
+<path d="M21 21 c1 -5 5 -6 8 -5 c-1 4 -4 6 -8 5z" fill="#4f7a37" stroke="#140b07" stroke-width="1"/>
+<circle cx="11.5" cy="11.5" r="3" fill="#d9553a" stroke="#140b07" stroke-width="1.2"/>
+<circle cx="10.6" cy="10.4" r="0.9" fill="#ffd2b8"/>
+</g></g><g transform="translate(0,144) scale(1,-1)"><g transform="scale(1.35)">
+<path d="M6 30 C6 14 14 6 30 6" fill="none" stroke="#140b07" stroke-width="6" stroke-linecap="round"/>
+<path d="M6 30 C6 14 14 6 30 6" fill="none" stroke="url(#cup)" stroke-width="3.2" stroke-linecap="round"/>
+<circle cx="6" cy="32" r="3.2" fill="url(#cup)" stroke="#140b07" stroke-width="1.4"/>
+<circle cx="32" cy="6" r="3.2" fill="url(#cup)" stroke="#140b07" stroke-width="1.4"/>
+<path d="M12 12 C17 15 21 19 25 25" fill="none" stroke="#4f7a37" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M16 15 c-1 -6 3 -9 7 -9 c0 5 -3 8 -7 9z" fill="#86b45e" stroke="#140b07" stroke-width="1.1"/>
+<path d="M15 16 c-6 -1 -9 3 -9 7 c5 0 8 -3 9 -7z" fill="#86b45e" stroke="#140b07" stroke-width="1.1"/>
+<path d="M21 21 c1 -5 5 -6 8 -5 c-1 4 -4 6 -8 5z" fill="#4f7a37" stroke="#140b07" stroke-width="1"/>
+<circle cx="11.5" cy="11.5" r="3" fill="#d9553a" stroke="#140b07" stroke-width="1.2"/>
+<circle cx="10.6" cy="10.4" r="0.9" fill="#ffd2b8"/>
+</g></g><g transform="translate(144,144) scale(-1,-1)"><g transform="scale(1.35)">
+<path d="M6 30 C6 14 14 6 30 6" fill="none" stroke="#140b07" stroke-width="6" stroke-linecap="round"/>
+<path d="M6 30 C6 14 14 6 30 6" fill="none" stroke="url(#cup)" stroke-width="3.2" stroke-linecap="round"/>
+<circle cx="6" cy="32" r="3.2" fill="url(#cup)" stroke="#140b07" stroke-width="1.4"/>
+<circle cx="32" cy="6" r="3.2" fill="url(#cup)" stroke="#140b07" stroke-width="1.4"/>
+<path d="M12 12 C17 15 21 19 25 25" fill="none" stroke="#4f7a37" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M16 15 c-1 -6 3 -9 7 -9 c0 5 -3 8 -7 9z" fill="#86b45e" stroke="#140b07" stroke-width="1.1"/>
+<path d="M15 16 c-6 -1 -9 3 -9 7 c5 0 8 -3 9 -7z" fill="#86b45e" stroke="#140b07" stroke-width="1.1"/>
+<path d="M21 21 c1 -5 5 -6 8 -5 c-1 4 -4 6 -8 5z" fill="#4f7a37" stroke="#140b07" stroke-width="1"/>
+<circle cx="11.5" cy="11.5" r="3" fill="#d9553a" stroke="#140b07" stroke-width="1.2"/>
+<circle cx="10.6" cy="10.4" r="0.9" fill="#ffd2b8"/>
+</g></g>
+</svg>

@@ -16,9 +16,20 @@ static func box(name: String, margin: int, tint := Color.WHITE, pad := -1) -> St
 	return sb
 
 
-## Bảng gỗ lớn (HUD góc, bảng sửa chuỗi, Settings)
+## Khung HUD vẽ SVG (tools/gen_hud_svg.py): gỗ óc chó tối, viền đồng đôi, chỉ khâu khăn bếp,
+## góc có cành lá thơm + hạt tiêu + móc đồng. `margin` = lề 9-slice (đủ ôm hoa văn góc).
+static func frame(name: String, margin := 46, pad := -1) -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = load("res://assets/ui/svg/" + name + ".svg")
+	sb.set_texture_margin_all(margin)
+	if pad >= 0:
+		sb.set_content_margin_all(float(pad))
+	return sb
+
+
+## Bảng lớn của HUD (góc dưới phải...)
 static func panel(pad := 14) -> StyleBoxTexture:
-	return box("panel", 5, Color.WHITE, pad)
+	return frame("hud_panel", 46, maxi(pad, 20))
 
 
 ## Bảng lớn có hoa văn: góc bọc vàng + hồng ngọc, viền chấm vàng, nền lưới thoi (cạnh và nền lát lặp)

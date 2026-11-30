@@ -111,7 +111,14 @@ func _build() -> void:
 	_menu_label.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_menu_label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_menu_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	root.add_child(_menu_label)
+	# nằm dưới bản đồ tròn + biển tên khu (floor_run) để khỏi đè
+	var mm := MarginContainer.new()
+	mm.size_flags_horizontal = Control.SIZE_SHRINK_END
+	mm.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	mm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mm.add_theme_constant_override(&"margin_top", 290)
+	root.add_child(mm)
+	mm.add_child(_menu_label)
 
 	# dưới trái: túi đồ + phím
 	var bl := VBoxContainer.new()

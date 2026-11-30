@@ -1054,33 +1054,56 @@ func _build_ui() -> void:
 	_ui.layer = 7
 	add_child(_ui)
 	# bản đồ nhỏ góc trên phải
+	# góc trên phải: bản đồ tròn khung gỗ bếp, dưới là tấm biển tên khu + xu
 	_minimap = Control.new()
 	_minimap.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_minimap.offset_left = -230
-	_minimap.offset_top = 70
-	_minimap.offset_right = -20
-	_minimap.offset_bottom = 250
+	_minimap.offset_left = -212
+	_minimap.offset_top = 12
+	_minimap.offset_right = -16
+	_minimap.offset_bottom = 208
+	_minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_minimap.draw.connect(_draw_map)
 	_ui.add_child(_minimap)
+	var ring := TextureRect.new()
+	ring.texture = load("res://assets/ui/svg/hud_map.svg")
+	ring.stretch_mode = TextureRect.STRETCH_SCALE
+	ring.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.show_behind_parent = true
+	_minimap.add_child(ring)
+	var map_plaque := PanelContainer.new()
+	map_plaque.add_theme_stylebox_override(&"panel", UISkin.frame("hud_plaque", 44, 0))
+	map_plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.add_child(map_plaque)
+	map_plaque.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	map_plaque.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	map_plaque.offset_right = -16
+	map_plaque.offset_left = -300
+	map_plaque.offset_top = 210
+	var map_pm := MarginContainer.new()
+	for side in ["left", "right"]:
+		map_pm.add_theme_constant_override("margin_" + side, 34)
+	map_pm.add_theme_constant_override("margin_top", 12)
+	map_pm.add_theme_constant_override("margin_bottom", 12)
+	map_plaque.add_child(map_pm)
+	var map_pv := VBoxContainer.new()
+	map_pv.add_theme_constant_override(&"separation", 0)
+	map_pm.add_child(map_pv)
 	_room_label = RichTextLabel.new()
 	_room_label.bbcode_enabled = true
 	_room_label.fit_content = true
+	_room_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_room_label.scroll_active = false
-	_room_label.add_theme_font_size_override(&"normal_font_size", 18)
-	_room_label.add_theme_color_override(&"default_color", Color(1, 0.9, 0.7))
-	_room_label.add_theme_color_override(&"font_outline_color", Color(0.05, 0.03, 0.06))
-	_room_label.add_theme_constant_override(&"outline_size", 8)
-	_ui.add_child(_room_label)
-	_room_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_room_label.offset_left = -330
-	_room_label.offset_top = 252
-	_room_label.offset_right = -20
-	_coin_label = _mk_label(20, Color(1, 0.85, 0.3))
-	_coin_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_coin_label.offset_left = -330
-	_coin_label.offset_top = 278
-	_coin_label.offset_right = -20
+	_room_label.custom_minimum_size.x = 210
+	_room_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_room_label.add_theme_font_size_override(&"normal_font_size", UISkin.fs(18))
+	_room_label.add_theme_color_override(&"default_color", Color(0.97, 0.9, 0.76))
+	map_pv.add_child(_room_label)
+	_coin_label = Label.new()
+	_coin_label.add_theme_font_size_override(&"font_size", UISkin.fs(15))
+	_coin_label.add_theme_color_override(&"font_color", Color(1, 0.8, 0.35))
 	_coin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	map_pv.add_child(_coin_label)
 	_update_coins()
 	_banner = _mk_label(34, Color.WHITE)
 	_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -1210,7 +1233,7 @@ func _draw_map() -> void:
 	var cs := 30.0
 	var center := _minimap.size * 0.5
 	var origin: Vector2i = rooms[cur].cell
-	_minimap.draw_rect(Rect2(Vector2.ZERO, _minimap.size), Color(0, 0, 0, 0.35))
+	var inner := _minimap.size.x * 0.5 - 30.0   # trong vòng gỗ
 	for i in rooms.size():
 		var r: Dictionary = rooms[i]
 		var known: bool = r.visited
@@ -1222,13 +1245,13 @@ func _draw_map() -> void:
 		if not known:
 			continue
 		var rel: Vector2 = Vector2(r.cell - origin) * cs + center
-		if rel.x < 0 or rel.y < 0 or rel.x > _minimap.size.x or rel.y > _minimap.size.y:
+		if rel.distance_to(center) > inner:
 			continue
 		# đường nối tới các phòng kề đã đi
 		for d in DIRS:
 			for j in rooms.size():
 				if rooms[j].cell == r.cell + d and (rooms[j].visited or r.visited):
-					_minimap.draw_line(rel, rel + Vector2(d) * cs * 0.5, Color(0.6, 0.55, 0.5, 0.8), 2.0)
+					_minimap.draw_line(rel, rel + Vector2(d) * cs * 0.5, Color(0.8, 0.62, 0.4, 0.85), 2.0)
 		var info: Dictionary = ROOM_INFO[r.type]
 		var col: Color = info.color
 		if not r.visited:

@@ -1976,7 +1976,8 @@ func _apply_style(p: Node) -> void:
 
 func _on_build_changed() -> void:
 	chain.gap_mult = 1.0 - build.stat("gap_pen") / 100.0
-	GameState.max_hp = 8 + int(build.stat("max_hp"))
+	GameState.max_hp = 8 + GameState.building_level("kitchen") + int(build.stat("max_hp"))
+	GameState.hp = mini(GameState.hp, GameState.max_hp)
 	GameState.hp_changed.emit(GameState.hp, GameState.max_hp)
 	var lp := local_player()
 	if lp:

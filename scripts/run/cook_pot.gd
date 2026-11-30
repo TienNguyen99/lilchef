@@ -55,12 +55,18 @@ func add(flavor: String, prep := false) -> bool:
 	return true
 
 
+## Đặc Sản Thousand Flavors (chương 6): vùng Vừa rộng thêm 50%
 static func doneness(t: float) -> String:
+	var lo := PERFECT
+	var hi := DONE
+	if MenuBookData.specialty_on(6):
+		lo -= (DONE - PERFECT) * 0.25
+		hi += (DONE - PERFECT) * 0.25
 	if t < RAW:
 		return ""
-	if t < PERFECT:
+	if t < lo:
 		return "rare"
-	if t < DONE:
+	if t < hi:
 		return "perfect"
 	if t < BURNT:
 		return "done"
@@ -134,7 +140,8 @@ func _draw_pot() -> void:
 	# thanh độ chín dưới đáy: các vùng Tái / Vừa / Chín, kim chạy theo thời gian giữ
 	var by := y0 + SLOT + 4
 	if _hold > 0.0:
-		for z in [[RAW, PERFECT, "rare"], [PERFECT, DONE, "perfect"], [DONE, BURNT, "done"]]:
+		var w2 := (DONE - PERFECT) * (0.25 if MenuBookData.specialty_on(6) else 0.0)
+		for z in [[RAW, PERFECT - w2, "rare"], [PERFECT - w2, DONE + w2, "perfect"], [DONE + w2, BURNT, "done"]]:
 			var zc: Color = DONENESS[z[2]].color
 			_canvas.draw_rect(Rect2(x0 + w * z[0] / BURNT, by, w * (z[1] - z[0]) / BURNT, 7), Color(zc, 0.45))
 		var kx := x0 + w * clampf(_hold / BURNT, 0.0, 1.0)

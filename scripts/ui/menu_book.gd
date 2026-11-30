@@ -532,6 +532,13 @@ func _page_recipes(v: VBoxContainer, i: int) -> void:
 			h.add_child(chip)
 		card.add_child(h)
 		v.add_child(card)
+	# Đặc Sản Vùng: đủ trang thì mở vĩnh viễn
+	if c.has("spec"):
+		v.add_child(_gap(6))
+		var on := MenuBookData.specialty_on(i)
+		v.add_child(_ink("Specialty: " + (c.spec.name if on else "??? (find all pages)"), 16,
+				Color(0.75, 0.55, 0.05) if on else INK_SOFT))
+		v.add_child(_ink(c.spec.desc, 13, INK if on else INK_SOFT, true))
 
 
 # ------------------------------------------------------------------ trang món ăn

@@ -477,6 +477,10 @@ window.LILCHEF = (() => {
     desc: "Thay Chuỗi Nấu 5 bước: chém thường chỉ là chém. Quái rơi nguyên liệu theo vị, nhặt vào nồi 5 ô ở đáy màn hình. Giữ [F] rồi thả để nấu lúc nào tuỳ ý. Độ chín: thả sớm = Tái (x0.8), thả đúng vùng = Vừa (x1.5), muộn = Chín (x1), giữ quá 1.9s = Cháy (x0.35, hỏng công thức). Sơ chế: nguyên liệu cùng vị với Trường phái đang cầm vào nồi có viền vàng, tính 2 phần. vị trội quyết định kiểu món nổ (Firework Feast, Storm Bowl, Hotpot, Sweet Feast, Thunderbomb Platter...), đầy nồi thì món to gấp nhiều lần. Đúng bộ vị của một công thức trong Menu Book thì ra món hiếm và mở công thức.",
     tags: ["nấu", "chiến đấu"], stats: { "Ô nồi": "5", "Vùng Vừa": "0.95-1.3s", "Sơ chế": "x2 phần" }, links: ["world_map"] });
 
+  add({ id: "region_specialty", cat: "flavor", name: "Region Specialties", vi: "Đặc Sản Vùng", icon: "🏅", status: "ingame",
+    desc: "Tìm đủ mọi trang công thức của một vùng trong Menu Book thì mở vĩnh viễn 1 kỹ thuật đổi cách Nồi nấu: Cherry Mines (món Vừa rải 3 mìn anh đào), Whirlpool (hút quái vào trước khi nổ), Live Wire (mỗi ô sơ chế phóng 1 tia sét), Charcoal (món Cháy thành vũng lửa, không còn yếu), Flash Freeze (làm chậm 50%), Second Helping (cứ 3 món hồi 1 tim), Thousand Flavors (vùng Vừa rộng thêm 50%).",
+    tags: ["nấu", "build", "menu book"], stats: { "Đặc sản": "7", "Điều kiện": "đủ trang vùng" }, links: ["cook_pot"] });
+
   // Món trong ván (Hộp Cơm + Bếp tự nâng khi lên cấp): mỗi món 1 cơ chế + 1 điều kiện/đánh đổi, 3 cấp Simple/Tasty/Exquisite
   const runDishes = [
     ["blast_cherry", "Blast Cherry Bombs", "Bom Anh Đào", "Khai Vị", "Nổ", "Xác quái nổ; mỗi con đứng gần xác +25/40/60% sát thương và tầm nổ. Xác nằm một mình thì nổ xịt (30%)."],

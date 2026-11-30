@@ -56,6 +56,8 @@ var _umami := {}
 var _ring_t := 0.0
 ## chủ phòng: peer -> bộ đếm kill của fusion Sweet & Sour / Sugar Rush
 var _ss_pot := {}
+## Đặc Sản Second Helping: đếm món nồi đã nấu
+var _helpings := 0
 var _rush := {}
 var _aura_t := 0.0
 var _primes := {}         # id -> nguyên liệu quý nằm dưới đất
@@ -712,7 +714,17 @@ func _on_pot_cooked(flavors: Array, prepped: int, done: String) -> void:
 		name = "%s %s" % [dn.name, name]
 	FX.damage_number(self, p + Vector3.UP * 1.4, name.to_upper() + "!", dn.color, true)
 	var o := Vector2(p.x, p.z)
+	var spec := MenuBookData.specialties()
+	if 3 in spec and done == "burnt":
+		dn = {"mult": 1.0}
+		FX.damage_number(self, p + Vector3.UP * 2.0, "CHARCOAL!", Color(1, 0.5, 0.2), true)
 	var portions := int(n * n * 5 * float(dn.mult))
+	info.spec = spec
+	info.done = done
+	info.prepped = prepped
+	if 5 in spec:
+		_helpings += 1
+		info.heal = _helpings % 3 == 0
 	if multiplayer.is_server():
 		_serve_dish(o, info, portions)
 	else:
@@ -990,6 +1002,7 @@ func _serve_dish(origin: Vector2, info: Dictionary, portions: int) -> void:
 	horde.boss_poise_k = 3.0   # Món Hoàn Thành: dồn Thế rất mạnh
 	var strength := 30.0 + minf(portions, 120.0) * 2.0
 	var radius := 3.0 + minf(portions, 60.0) * 0.05
+	_serve_specialties(origin, info, strength, radius)
 	if info.has("recipe"):
 		horde.apply_hit(origin, Vector2.ZERO, 6.5, strength * 1.5, 9.0, 15.0)
 		_fx.rpc(&"ring", origin, Vector2(6.5, 0))
@@ -1028,6 +1041,37 @@ func _serve_dish(origin: Vector2, info: Dictionary, portions: int) -> void:
 		_:
 			horde.apply_hit(origin, Vector2.ZERO, radius, strength * 0.5, 8.0)
 			_fx.rpc(&"ring", origin, Vector2(radius, 0))
+
+
+## Đặc Sản Vùng (MenuBookData.CHAPTERS[i].spec) áp lên món nồi, chạy trên chủ phòng.
+func _serve_specialties(origin: Vector2, info: Dictionary, strength: float, radius: float) -> void:
+	var spec: Array = info.get("spec", [])
+	var done: String = info.get("done", "")
+	if "--pot-cook" in OS.get_cmdline_user_args():
+		print("POT done=%s prepped=%s spec=%s heal=%s" % [done, info.get("prepped", 0), spec, info.get("heal", false)])
+	if 1 in spec:   # Whirlpool: hút quái vào tâm trước khi món nổ
+		horde.pull_toward(origin, radius + 5.0, 14.0)
+		_fx.rpc(&"vortex", origin, Vector2(radius + 5.0, 0))
+	if 4 in spec:   # Flash Freeze
+		horde.apply_hit(origin, Vector2.ZERO, radius + 1.5, 0.0, 0.0, 0.0, 0.5)
+		_fx.rpc(&"guard", origin, Vector2.ZERO)
+	if 2 in spec:   # Live Wire: mỗi ô sơ chế phóng 1 tia sét
+		for j in horde.nearest_alive(origin, int(info.get("prepped", 0)), 10.0, PackedInt32Array()):
+			var tp: Vector2 = horde.pos[j]
+			horde.apply_hit(tp, Vector2.ZERO, 1.0, strength * 0.4, 2.0)
+			_fx.rpc(&"zap", origin, tp)
+	if 3 in spec and done == "burnt":   # Charcoal: món cháy thành vũng lửa
+		horde.apply_hit(origin, Vector2.ZERO, radius, strength * 0.2, 0.0, strength * 0.25, 0.0)
+		_fx.rpc(&"pool", origin, Vector2(radius, 0))
+	if 0 in spec and done == "perfect":   # Cherry Mines: 3 quả mìn nổ sau 1.2s
+		for k in 3:
+			var mp := origin + Vector2.from_angle(randf() * TAU) * randf_range(2.5, radius + 2.0)
+			_fx.rpc(&"ember", mp, Vector2.ZERO)
+			get_tree().create_timer(1.2 + k * 0.15).timeout.connect(func():
+				horde.apply_hit(mp, Vector2.ZERO, 2.2, strength * 0.5, 6.0)
+				_fx.rpc(&"blast", mp, Vector2.ZERO))
+	if info.get("heal", false):   # Second Helping
+		_heal_all.rpc(1)
 
 
 @rpc("authority", "call_local", "reliable")

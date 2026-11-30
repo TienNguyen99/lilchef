@@ -81,6 +81,7 @@ const RANKS := [
 ## nhánh vai trò, ai giữ.
 const CHAPTERS := [
 	{"region": "Firework Grove", "page": "Firework Festival", "flavor": "boom",
+		"spec": {"name": "Cherry Mines", "desc": "Perfect dishes drop 3 cherry mines"},
 		"story": "Cherry trees that bloom into fireworks. The first torn page fell here.",
 		"boss": "Molten Blast Cherry", "boss_mech": "Fuse Pits: snuff the fuse seeds spread around the arena · Molten Shell: hold both burners together to crack it.",
 			"guardian": "Rocket Gourd", "guardian_mech": "Pass the Fuse: a lit fuse sticks to one chef; touch a teammate to pass it, pass it back into the gourd to stun it.", "elites": ["Fuse Matriarch", "Thunder Corn Captain"],
@@ -90,6 +91,7 @@ const CHAPTERS := [
 			{"id": "storm_stew", "name": "Storm Stew", "icon": "savory_broth", "role": "tank", "from": "Fuse Matriarch"},
 		]},
 	{"region": "Coral Abyss", "page": "Deep Sea Soup", "flavor": "umami",
+		"spec": {"name": "Whirlpool", "desc": "Pot dishes pull foes in first"},
 		"story": "A sunken banquet hall. Something huge stirs the broth below.",
 		"boss": "Abyssal Squid", "boss_mech": "Tentacle Pin: a tentacle pins a chef in place; teammates chop it free before it squeezes.",
 			"guardian": "Brine Urchin Bloom", "guardian_mech": "Huddle: before its spine burst, chefs standing together split the damage; alone takes it all.", "elites": ["Swordfish Duelist", "Weeping Onion Siren"],
@@ -99,6 +101,7 @@ const CHAPTERS := [
 			{"id": "lullaby_tea", "name": "Lullaby Tea", "icon": "lullaby_tea", "role": "support", "from": "Weeping Onion Siren"},
 		]},
 	{"region": "Stormgrass Plains", "page": "Thunder Bread", "flavor": "shock",
+		"spec": {"name": "Live Wire", "desc": "Each prepped slot zaps a foe"},
 		"story": "Endless wheat that crackles before every storm.",
 		"boss": "Storm Bull", "boss_mech": "Matador: the bull locks onto one chef and charges; lead it into a pillar while the others ring the bell.",
 			"guardian": "Thunder Hive", "guardian_mech": "Spread Out: lightning chains between chefs standing close; keep apart.", "elites": ["Static Marshmallow", "Capacitor Hen"],
@@ -108,6 +111,7 @@ const CHAPTERS := [
 			{"id": "magnet_mochi", "name": "Magnet Mochi", "icon": "magnet_mochi", "role": "healer", "from": "Capacitor Hen"},
 		]},
 	{"region": "Forge Mountain", "page": "Volcano Roast", "flavor": "spicy",
+		"spec": {"name": "Charcoal", "desc": "Burnt dishes become a fire pool"},
 		"story": "A volcano kitchen where the lava never stops simmering.",
 		"boss": "Roaring Magma Bull", "boss_mech": "Heat Share: chefs heat up; stand by a teammate to share the heat before someone boils over.",
 			"guardian": "Bellows Golem", "guardian_mech": "Bellows: two pumps must be struck in turn by different chefs to cool its core.", "elites": ["Ember Skewer Knight", "Cinder Chili Brute"],
@@ -117,6 +121,7 @@ const CHAPTERS := [
 			{"id": "blazing_ginger_tea", "name": "Blazing Ginger Tea", "icon": "blazing_ginger_tea", "role": "healer", "from": "Cinder Chili Brute"},
 		]},
 	{"region": "White Tundra", "page": "Everfrost Gelato", "flavor": "sour",
+		"spec": {"name": "Flash Freeze", "desc": "Pot dishes slow foes 50%"},
 		"story": "A frozen pantry. Everything here is pickled, iced or both.",
 		"boss": "Ice Cream Bear", "boss_mech": "Scoop Stack: scoops pile on a chef and slow them; touch a teammate or the bowl to unload.",
 			"guardian": "Frost Flan Colossus", "guardian_mech": "Thaw Circle: a frozen chef thaws faster with more teammates around.", "elites": ["Glacier Flan Sentinel", "Rime Pickle Witch"],
@@ -126,6 +131,7 @@ const CHAPTERS := [
 			{"id": "brine_pickles", "name": "Brine Pickles", "icon": "brine_pickles", "role": "support", "from": "Rime Pickle Witch"},
 		]},
 	{"region": "Floating Isles", "page": "Cloud Tea", "flavor": "sweet",
+		"spec": {"name": "Second Helping", "desc": "Every 3rd pot dish heals 1 heart"},
 		"story": "Islands of meringue drifting on warm clouds.",
 		"boss": "Cloud Whale", "boss_mech": "Split Isles: the arena splits; ring the bells on both islands at once to break its shell.",
 			"guardian": "Meringue Wyrm", "guardian_mech": "Anchor: gusts sweep the arena; chefs close together are not blown away.", "elites": ["Cloudpuff Queen", "Honey Stinger Ace"],
@@ -135,6 +141,7 @@ const CHAPTERS := [
 			{"id": "stinger_honey", "name": "Stinger Honey", "icon": "stinger_honey", "role": "dps", "from": "Honey Stinger Ace"},
 		]},
 	{"region": "The Final Banquet", "page": "Thousand-Flavor Feast", "flavor": "",
+		"spec": {"name": "Thousand Flavors", "desc": "Perfect window 50% wider"},
 		"story": "Where the Hollow Gourmand sits, still chewing the last page.",
 		"boss": "Hollow Gourmand", "boss_mech": "Course Service: it calls a dish; drop the right prime ingredients on its plate as a team · Echo Menu: replays every mechanic you have met.",
 			"guardian": "", "guardian_mech": "", "elites": [],
@@ -142,6 +149,27 @@ const CHAPTERS := [
 			{"id": "thousand_flavor_feast", "name": "Thousand-Flavor Feast", "icon": "magma_pie", "role": "", "from": "Hollow Gourmand"},
 		]},
 ]
+
+
+## Đặc Sản Vùng: tìm đủ mọi công thức của một chương -> mở vĩnh viễn kỹ thuật đổi cách Nồi nấu.
+## Test: --spec=all hoặc --spec=0,3
+static func specialty_on(i: int) -> bool:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--spec="):
+			var v := a.trim_prefix("--spec=")
+			return v == "all" or str(i) in v.split(",")
+	for r in CHAPTERS[i].recipes:
+		if not (GameState.discovered.has(StringName(r.id)) or GameState.discovered.has(String(r.id))):
+			return false
+	return true
+
+
+static func specialties() -> Array:
+	var out: Array = []
+	for i in CHAPTERS.size():
+		if specialty_on(i):
+			out.append(i)
+	return out
 
 
 static func total_recipes() -> int:

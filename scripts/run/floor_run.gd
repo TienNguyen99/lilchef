@@ -86,7 +86,11 @@ var _sky_mat: ProceduralSkyMaterial
 var _arena: BossArena
 var _hidden: Array[Node3D] = []
 var _move_cd := 0.0
-var _hurt_in_room := false   # nhiệm vụ bí mật "Untouched": dọn khu không bị đánh trúng
+var _hurt_in_room := false
+## Anomaly ẩn trong khu hiện tại (WorldData): node, id; _anom_active = đang trong sự kiện
+var _anom: Anomaly
+var _anom_active := ""
+var _anom_count := 0   # nhiệm vụ bí mật "Untouched": dọn khu không bị đánh trúng
 # hình ảnh
 var _doors: Array = [null, null, null, null]
 var _ui: CanvasLayer
@@ -133,6 +137,25 @@ func _outdoor_setup() -> void:
 		_env = region.environment.duplicate(true)
 		we.environment = _env
 		_sky_mat = _env.sky.sky_material as ProceduralSkyMaterial if _env.sky else null
+	# vùng đang đi (bản đồ thế giới): tên, màu trời, màu cỏ
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--region="):
+			WorldData.w().cur = arg.trim_prefix("--region=").to_int()
+	var wr := WorldData.region()
+	region.region_name = wr.name
+	if _sky_mat:
+		_sky_mat.sky_top_color = wr.sky
+		_sky_mat.sky_horizon_color = wr.horizon
+	if _ground_mat:
+		_ground_mat.set_shader_parameter(&"grass_a", wr.grass[0])
+		_ground_mat.set_shader_parameter(&"grass_b", wr.grass[1])
+	if _env and WorldData.cur() > 0:
+		# nền cỏ là texture: nhuộm cả cảnh bằng ánh sáng môi trường + chỉnh màu
+		_env.ambient_light_color = Color(wr.grass[1])
+		_env.adjustment_enabled = true
+		_env.adjustment_color_correction = null
+		_env.adjustment_saturation = 0.8
+		_env.volumetric_fog_albedo = Color(wr.horizon)
 	if _sky_mat:
 		_mood = {"top": _sky_mat.sky_top_color, "horizon": _sky_mat.sky_horizon_color}
 	if _env:
@@ -351,7 +374,9 @@ func _dress_room(idx: int, t: String, entry_d := -1) -> void:
 		horde.pillars = []
 	var moon := hg.get_node_or_null("MoonLight") as DirectionalLight3D
 	if moon:
-		moon.light_color = region.sun_colors.get(t, region.sun_colors.get("default", Color.WHITE))
+		# màu nắng theo loại khu, nhuộm thêm màu chân trời của vùng (bản đồ thế giới)
+		var sc: Color = region.sun_colors.get(t, region.sun_colors.get("default", Color.WHITE))
+		moon.light_color = sc.lerp(sc * Color(WorldData.region().horizon), 0.6)
 		moon.light_energy = 1.15 if t in ["boss", "elite"] else 1.35
 	if _ground_mat:
 		_ground_mat.set_shader_parameter("seed", float(rooms[idx].cell.x * 37 + rooms[idx].cell.y * 91))
@@ -399,6 +424,10 @@ func _carve_gaps() -> void:
 
 ## Chủ phòng: quái theo loại phòng.
 func _start_room(idx: int) -> void:
+	get_tree().call_group(&"room_waypoint", &"queue_free")
+	if is_instance_valid(_anom):
+		_anom.queue_free()
+	_anom_active = ""
 	horde.clear_all()
 	hg.call(&"clear_room_fx")
 	_boss = -1
@@ -444,6 +473,7 @@ func _physics_process(delta: float) -> void:
 	if multiplayer.is_server() and state == "fighting":
 		_host_fight(delta)
 	_update_drops(delta)
+	_anomaly_tick()
 	if multiplayer.is_server() and "--chop-test" in OS.get_cmdline_user_args():
 		_chop_test_t -= delta
 		if _chop_test_t <= 0.0:
@@ -463,8 +493,8 @@ func _host_fight(delta: float) -> void:
 	# đợt tiếp theo: khi bầy hiện tại còn ít, hoặc hết giờ chờ
 	if not _waves.is_empty() and (_wave_t <= 0.0 or (horde.alive_count < 8 and _grace <= 0.0)):
 		var w: Array = _waves.pop_front()
-		var ids := horde.spawn_group(w[0], w[1], w[2], w[3])
-		if rooms[cur].type == "elite" and w[2] > 1.5:
+		var ids := horde.spawn_group(w[0], w[1], w[2], w[3] * float(WorldData.region().hp))
+		if (rooms[cur].type == "elite" or _anom_active != "") and w[2] > 1.5:
 			for i in ids:
 				_elites[i] = horde.hp[i]
 		if rooms[cur].type == "boss" and _boss < 0 and ids.size() > 0:
@@ -490,7 +520,10 @@ func _host_fight(delta: float) -> void:
 		_boss_ai(delta)
 		return
 	if _waves.is_empty() and horde.alive_count == 0 and _grace <= 0.0:
-		_room_cleared_host(cur)
+		if _anom_active != "":
+			_anomaly_done.rpc(_anom_active)
+		else:
+			_room_cleared_host(cur)
 
 
 ## Boss: cứ 3.5 giây đập xuống (báo trước bằng vòng đỏ), cứ 7 giây gọi thêm lính.
@@ -946,6 +979,8 @@ func _on_cleared(idx: int, coins: int) -> void:
 	_update_coins()
 	_set_doors_open(true, true)
 	_minimap.queue_redraw()
+	if multiplayer.is_server():
+		_maybe_anomaly(t)
 	match t:
 		"camp":
 			GameState.heal(3)
@@ -957,13 +992,131 @@ func _on_cleared(idx: int, coins: int) -> void:
 			_show_banner("Hidden Grove: a free dish + 15 coins", ROOM_INFO.pantry.color)
 		"boss":
 			state = "done"
-			_show_banner("%s HUNTED!  +%d coins" % [region.region_name.to_upper(), coins], Color(1, 0.85, 0.3))
+			var lit := WorldData.light_waypoint(WorldData.cur())
+			_raise_waypoint(Vector3(0, 0, -3.0), true)
+			_show_banner("%s HUNTED!  +%d coins%s" % [region.region_name.to_upper(), coins,
+					"  ·  WAYPOINT LIT" if lit else ""], Color(1, 0.85, 0.3))
 			get_tree().create_timer(4.0).timeout.connect(func(): hg.call(&"end_run", true))
 		"start":
+			_raise_waypoint(Vector3(-3.5, 0, -2.5), false)
 			_show_banner("%s  ·  find the Boss Clearing" % region.region_name, Color(0.9, 0.95, 1.0))
 		_:
 			if coins > 0:
 				_show_banner("Room cleared!  +%d coins" % coins, Color(0.6, 1.0, 0.6))
+
+
+# =================================================================== ANOMALY
+## Chủ phòng: sau khi dọn khu, có thể có một anomaly ẩn của vùng (tối đa 2 mỗi chuyến)
+func _maybe_anomaly(t: String) -> void:
+	var test := "--anomaly-test" in OS.get_cmdline_user_args()
+	if not (t in ["hunt", "elite"] or (test and t == "start")):
+		return
+	var hid := WorldData.hidden_in(WorldData.cur())
+	if hid.is_empty() or _anom_count >= 2 or (not test and randf() > 0.4):
+		return
+	var a: Dictionary = hid[randi() % hid.size()]
+	var ang := randf() * TAU
+	var p := Vector2.from_angle(ang) * (3.0 if test else randf_range(6.0, 9.0))
+	_spawn_anomaly.rpc(String(a.id), p)
+
+
+@rpc("authority", "call_local", "reliable")
+func _spawn_anomaly(id: String, p: Vector2) -> void:
+	if _anom:
+		_anom.queue_free()
+	_anom_count += 1
+	_anom = Anomaly.new()
+	_anom.id = id
+	hg.add_child(_anom)
+	_anom.global_position = Vector3(p.x, 0, p.y)
+	get_tree().create_timer(2.5).timeout.connect(func():
+		if is_instance_valid(_anom) and _anom_active == "":
+			_show_banner("Something strange hums nearby...", Color(0.75, 0.6, 1.0)))
+	if "--anomaly-trigger" in OS.get_cmdline_user_args() and multiplayer.is_server():
+		get_tree().create_timer(3.5).timeout.connect(func():
+			if is_instance_valid(_anom):
+				_anomaly_begin.rpc(id))
+
+
+## Mọi máy: anomaly hiện rõ dần khi người chơi của máy này lại gần; chủ phòng kích hoạt khi chạm
+func _anomaly_tick() -> void:
+	if not is_instance_valid(_anom) or _anom_active != "":
+		return
+	var best := 99.0
+	for pl in hg.call(&"_players"):
+		var d := Vector2((pl as Node3D).global_position.x - _anom.global_position.x,
+				(pl as Node3D).global_position.z - _anom.global_position.z).length()
+		best = minf(best, d)
+	_anom.reveal = lerpf(_anom.reveal, clampf(1.0 - (best - 1.5) / 7.0, 0.06, 1.0), 0.1)
+	if multiplayer.is_server() and best < 1.4 and state == "cleared":
+		_anomaly_begin.rpc(_anom.id)
+
+
+@rpc("authority", "call_local", "reliable")
+func _anomaly_begin(id: String) -> void:
+	var a := WorldData.anomaly(id)
+	_anom_active = id
+	if is_instance_valid(_anom):
+		_anom.burst()
+	GameState.shake(0.6)
+	Sfx.play(&"boom")
+	_show_banner("ANOMALY: %s!  Survive the surge" % String(a.get("name", "?")).to_upper(), Color(0.75, 0.6, 1.0))
+	_set_doors_open(false, true)
+	state = "fighting"
+	if multiplayer.is_server():
+		var n := 24 + rooms_cleared * 3
+		if a.get("kind", "") == "echo":
+			_waves = [[n, 0.3, 1.0, 1.2], [3, 0.5, 1.8, 10.0], [n, 0.4, 1.0, 1.3]]
+		else:
+			_waves = [[n, 0.4, 1.0, 1.3], [n + 10, 0.5, 1.0, 1.4], [n + 20, 0.6, 1.1, 1.5]]
+		_wave_t = 1.0
+		_grace = 0.0
+		if "--anomaly-win" in OS.get_cmdline_user_args():
+			get_tree().create_timer(2.0).timeout.connect(func():
+				_waves.clear()
+				horde.clear_all())
+
+
+@rpc("authority", "call_local", "reliable")
+func _anomaly_done(id: String) -> void:
+	_anom_active = ""
+	_anom = null
+	state = "cleared"
+	_set_doors_open(true, true)
+	var info := WorldData.claim(id)
+	if not info.is_empty():
+		UnlockReveal.show_reward(self, info)
+
+
+## Cột mốc dịch chuyển (PixelLab): tháp đá có pha lê; rise = trồi lên từ đất (vừa hạ boss)
+func _raise_waypoint(at: Vector3, rise: bool) -> void:
+	var lit := WorldData.has_waypoint(WorldData.cur())
+	var sp := Sprite3D.new()
+	sp.texture = preload("res://assets/icons/px/world/waypoint.png")
+	sp.pixel_size = 0.05
+	sp.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sp.modulate = Color.WHITE if lit else Color(0.55, 0.6, 0.7)
+	hg.add_child(sp)
+	sp.global_position = at + Vector3(0, 1.6, 0)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(1, 0.82, 0.4)
+	glow.omni_range = 4.0
+	glow.light_energy = 1.4 if lit else 0.0
+	sp.add_child(glow)
+	glow.position = Vector3(0, 1.3, 0)
+	# pha lê nhấp nháy
+	var tw := sp.create_tween().set_loops()
+	tw.tween_property(glow, "light_energy", 2.2 if lit else 0.0, 0.8).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(glow, "light_energy", 1.0 if lit else 0.0, 0.8).set_trans(Tween.TRANS_SINE)
+	if rise:
+		sp.global_position.y = -2.0
+		var r := sp.create_tween()
+		r.tween_property(sp, "global_position:y", 1.6, 1.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		GameState.shake(0.4)
+	# khu mới vào: xoá cột mốc cũ khi rời phòng
+	sp.add_to_group(&"room_waypoint")
 
 
 # =================================================================== CỬA

@@ -9,6 +9,7 @@ extends Node3D
 @onready var player: Player = $Player
 @onready var _rig: Node3D = $CameraRig
 @onready var _gate: Node3D = $Gate
+var _world: WorldMap
 @onready var _rack: Node3D = $ToolRack
 @onready var _coins: Label = %Coins
 @onready var _info: Label = %Info
@@ -41,6 +42,15 @@ func _ready() -> void:
 	_garden.set_script(load("res://scripts/ui/garden_ui.gd"))
 	add_child(_garden)
 	_garden.closed.connect(_refresh_prompt)
+	# bản đồ thế giới (Cổng Thám Hiểm): chọn vùng / cột mốc rồi dịch chuyển
+	_world = WorldMap.new()
+	add_child(_world)
+	_world.travel.connect(func(i: int):
+		WorldData.set_cur(i)
+		GameState.begin_run()
+		get_tree().change_scene_to_file(_gate.hunt_scene))
+	if "--world-map" in OS.get_cmdline_user_args():
+		get_tree().create_timer(1.0).timeout.connect(_world.open)
 	# chuồng nuôi cạnh Bếp
 	for b in buildings():
 		if b.id == "kitchen":
@@ -97,8 +107,7 @@ func _interact() -> void:
 	if _near == null:
 		return
 	if _near == _gate:
-		GameState.begin_run()
-		get_tree().change_scene_to_file(_gate.hunt_scene)
+		_world.open()
 	elif _near == _rack:
 		_cycle_tool(0)
 	elif _near is VillageBuilding:
@@ -165,7 +174,7 @@ func _refresh_prompt() -> void:
 	if _near == null:
 		_prompt.text = ""
 	elif _near == _gate:
-		_prompt.text = _gate.prompt
+		_prompt.text = "[E] World Map"
 	elif _near == _rack:
 		_prompt.text = "[E] / [R]  %s + %s" % [_tool_text(GameState.meta.loadout[0]), _tool_text(GameState.meta.loadout[1])]
 	elif _near is VillageBuilding:

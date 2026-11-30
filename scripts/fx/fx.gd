@@ -4,6 +4,9 @@ extends RefCounted
 ## Tất cả đều là node Godot thật (MeshInstance3D + shader, GPUParticles3D, OmniLight3D, Label3D).
 
 const SLASH_SHADER := preload("res://shaders/slash.gdshader")
+const GLOW_TEX := preload("res://assets/sprites/fx_glow.png")
+const STAR_TEX := preload("res://assets/sprites/fx_star.png")
+const STAR_SHADER := preload("res://assets/shaders/impact_star.gdshader")
 const SHOCK_SHADER := preload("res://shaders/shockwave.gdshader")
 const BOLT_SHADER := preload("res://shaders/lightning.gdshader")
 
@@ -164,9 +167,19 @@ static func sparks(parent: Node, pos: Vector3, color: Color, amount := 16, speed
 		gt.gradient = g
 		pm.color_ramp = gt
 	else:
-		m.emission_enabled = true
-		m.emission = color
-		m.emission_energy_multiplier = 4.0
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.albedo_texture = GLOW_TEX
+		quad.size *= 2.2
+		pm.color = Color.WHITE
+		var g2 := Gradient.new()
+		g2.offsets = PackedFloat32Array([0.0, 0.25, 1.0])
+		g2.colors = PackedColorArray([Color(1, 1, 0.95, 1), Color(color, 1), Color(color.darkened(0.5), 0)])
+		var gt2 := GradientTexture1D.new()
+		gt2.gradient = g2
+		pm.color_ramp = gt2
+		pm.hue_variation_min = -0.03
+		pm.hue_variation_max = 0.03
 	quad.material = m
 	p.draw_pass_1 = quad
 	_spark_cache[key] = [pm, quad]
@@ -184,12 +197,147 @@ const MAT_COL := {"fruit": Color(0.95, 0.12, 0.18), "veg": Color(1.0, 0.85, 0.3)
 	"meat": Color(0.8, 0.12, 0.1), "wood": Color(0.62, 0.44, 0.26)}
 
 
+## Tia sao loé tại chỗ trúng đòn (0.14 giây): các tia nhọn bung ra rồi tắt, cộng màu
+static func impact_star(parent: Node, pos: Vector3, color := Color(1, 0.95, 0.75), size := 1.1, life := 0.14) -> void:
+	var mi := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2.ONE * size
+	mi.mesh = qm
+	var mat := ShaderMaterial.new()
+	mat.shader = STAR_SHADER
+	mat.set_shader_parameter(&"tint", color)
+	mat.set_shader_parameter(&"rot", randf() * TAU)
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	mi.global_position = pos + Vector3.UP * 0.2
+	var tw := mi.create_tween()
+	tw.tween_method(func(x): mat.set_shader_parameter(&"t", x), 0.0, 1.0, life)
+	tw.tween_callback(mi.queue_free)
+
+
+## Lấp lánh: vài ngôi sao 4 cánh loé lên quanh một điểm (nhặt đồ, chí mạng, phần thưởng)
+static func sparkle(parent: Node, pos: Vector3, color := Color(1, 0.9, 0.5), amount := 8, radius := 0.6) -> void:
+	var p := GPUParticles3D.new()
+	p.amount = amount
+	p.lifetime = 0.6
+	p.one_shot = true
+	p.explosiveness = 0.7
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	pm.emission_sphere_radius = radius
+	pm.direction = Vector3.UP
+	pm.spread = 40.0
+	pm.initial_velocity_min = 0.3
+	pm.initial_velocity_max = 1.2
+	pm.gravity = Vector3.ZERO
+	pm.scale_min = 0.5
+	pm.scale_max = 1.3
+	pm.angle_min = -45.0
+	pm.angle_max = 45.0
+	var c := Curve.new()
+	c.add_point(Vector2(0, 0))
+	c.add_point(Vector2(0.25, 1))
+	c.add_point(Vector2(1, 0))
+	var ct := CurveTexture.new()
+	ct.curve = c
+	pm.scale_curve = ct
+	pm.color = color
+	p.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE * 0.45
+	var m := StandardMaterial3D.new()
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_texture = STAR_TEX
+	q.material = m
+	p.draw_pass_1 = q
+	parent.add_child(p)
+	p.global_position = pos
+	p.emitting = true
+	p.get_tree().create_timer(1.4).timeout.connect(p.queue_free)
+
+
+## Hạt bay lơ lửng khắp sân theo vùng (than hồng, tuyết, bong bóng, phấn sáng). Trả về node để xoá.
+## kind: "ember" (bay lên, lập loè), "snow" (rơi chậm, lắc), "bubble" (nổi lên), "mote" (trôi + sao)
+static func ambient(parent: Node, kind: String, color: Color, half := Vector2(16, 12)) -> GPUParticles3D:
+	var p := GPUParticles3D.new()
+	p.amount = 90 if kind != "snow" else 160
+	p.lifetime = 5.0
+	p.preprocess = 5.0
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.visibility_aabb = AABB(Vector3(-half.x, -2, -half.y), Vector3(half.x * 2, 12, half.y * 2))
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(half.x, 0.3 if kind != "snow" else 0.5, half.y)
+	pm.turbulence_enabled = true
+	pm.turbulence_noise_strength = 1.2
+	pm.turbulence_noise_scale = 3.0
+	pm.turbulence_noise_speed = Vector3(0.2, 0.1, 0.2)
+	match kind:
+		"snow":
+			pm.direction = Vector3.DOWN
+			pm.initial_velocity_min = 0.4
+			pm.initial_velocity_max = 0.9
+			pm.gravity = Vector3(0, -0.3, 0)
+			p.position.y = 7.0
+		"bubble":
+			pm.direction = Vector3.UP
+			pm.initial_velocity_min = 0.5
+			pm.initial_velocity_max = 1.1
+			pm.gravity = Vector3(0, 0.15, 0)
+		_:
+			pm.direction = Vector3.UP
+			pm.initial_velocity_min = 0.3
+			pm.initial_velocity_max = 0.9
+			pm.gravity = Vector3(0, 0.25, 0)
+	pm.scale_min = 0.4
+	pm.scale_max = 1.2
+	var c := Curve.new()
+	c.add_point(Vector2(0, 0))
+	c.add_point(Vector2(0.15, 1))
+	c.add_point(Vector2(0.8, 0.8))
+	c.add_point(Vector2(1, 0))
+	var ct := CurveTexture.new()
+	ct.curve = c
+	pm.scale_curve = ct
+	# lập loè: màu dao động theo đời hạt
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.3, 0.5, 0.7, 1.0])
+	var hot := color.lightened(0.15) if kind != "snow" else Color(0.75, 0.82, 0.95)
+	g.colors = PackedColorArray([Color(hot, 0), Color(hot, 1), Color(color, 0.55), Color(hot, 1), Color(color, 0)])
+	var gt := GradientTexture1D.new()
+	gt.gradient = g
+	pm.color_ramp = gt
+	p.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE * (0.16 if kind == "ember" else (0.2 if kind == "snow" else 0.24))
+	var m := StandardMaterial3D.new()
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if kind != "snow" else BaseMaterial3D.BLEND_MODE_MIX
+	m.albedo_texture = STAR_TEX if kind == "mote" else GLOW_TEX
+	q.material = m
+	p.draw_pass_1 = q
+	parent.add_child(p)
+	p.emitting = true
+	return p
+
+
 static func material_hit(parent: Node, pos: Vector3, mat: String, heavy := false) -> void:
+	impact_star(parent, pos, Color(1, 0.95, 0.8), 1.5 if heavy else 1.0)
 	sparks(parent, pos, Color(1.0, 0.95, 0.7), 12 if heavy else 7, 8.0, 0.18, false, 0.13)
 	sparks(parent, pos, MAT_COL.get(mat, Color.WHITE), 14 if heavy else 8, 4.5, 0.45, false, 0.16)
 
 
 static func hit_burst(parent: Node, pos: Vector3, fire := 0.4, light := false) -> void:
+	impact_star(parent, pos, Color(1, 0.85, 0.55) if fire > 0.05 else Color(1, 0.95, 0.8), 1.2)
 	sparks(parent, pos, Color(1.0, 0.95, 0.75), 10, 7.0, 0.22)
 	if fire > 0.05:
 		sparks(parent, pos, Color(1.0, 0.5, 0.12), int(6.0 + 16.0 * fire), 4.0, 0.6)

@@ -150,6 +150,7 @@ func _outdoor_setup() -> void:
 		_ground_mat.set_shader_parameter(&"grass_a", wr.grass[0])
 		_ground_mat.set_shader_parameter(&"grass_b", wr.grass[1])
 	_dress_region.call_deferred()
+	_region_ambient.call_deferred()
 	if _env and WorldData.cur() > 0:
 		# nền cỏ là texture: nhuộm cả cảnh bằng ánh sáng môi trường + chỉnh màu
 		_env.ambient_light_color = Color(wr.grass[1])
@@ -214,6 +215,38 @@ func _dress_region() -> void:
 			tw.tween_property(sp, "rotation:z", -amp, 1.4 + randf() * 0.6).set_trans(Tween.TRANS_SINE)
 			t3.visible = false
 			j += 1
+
+
+## Vài cụm trang trí của vùng nằm sát mép sân (cố định theo ô bản đồ), đung đưa nhẹ
+func _room_decor(idx: int) -> void:
+	var c := WorldData.cur()
+	if c <= 0:
+		return
+	var texs: Array[Texture2D] = []
+	for k in ["a", "b"]:
+		var pp := "res://assets/sprites/regions/%s_prop_%s.png" % [WorldData.region().get("props", "r%d" % c), k]
+		if ResourceLoader.exists(pp):
+			texs.append(load(pp))
+	if texs.is_empty():
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = rooms[idx].cell.x * 7919 + rooms[idx].cell.y * 104729 + c
+	for n in rng.randi_range(3, 5):
+		var ang := rng.randf() * TAU
+		var p := Vector2(cos(ang) * 11.5 * ROOM_SCALE, sin(ang) * 8.0 * ROOM_SCALE)
+		var sp := Sprite3D.new()
+		sp.texture = texs[rng.randi() % texs.size()]
+		sp.pixel_size = 0.04
+		sp.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		sp.offset = Vector2(0, 32)
+		sp.add_to_group(&"room_decor")
+		hg.add_child(sp)
+		sp.global_position = Vector3(p.x, 0, p.y)
+		var tw := sp.create_tween().set_loops()
+		tw.tween_property(sp, "rotation:z", 0.04, 1.5 + rng.randf()).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(sp, "rotation:z", -0.04, 1.5 + rng.randf()).set_trans(Tween.TRANS_SINE)
 
 
 # =================================================================== BẢN ĐỒ
@@ -411,14 +444,11 @@ func _dress_room(idx: int, t: String, entry_d := -1) -> void:
 	if _layout:
 		_layout.queue_free()
 		_layout = null
-	# sân boss để trống cho rộng rãi: không cột, không bụi cỏ của bố cục phòng thường
-	if not region.layouts.is_empty() and t != "boss":
-		var k: int = (rooms[idx].cell.x * 7 + rooms[idx].cell.y * 13 + 100) % region.layouts.size()
-		_layout = region.layouts[k].instantiate()
-		hg.add_child(_layout)
-		horde.pillars = _layout.pillar_points()
-	else:
-		horde.pillars = []
+	# sân thoáng: bỏ 4 cột đá giữa sân; thay bằng vài cụm trang trí của vùng sát mép (không chắn đường)
+	horde.pillars = []
+	get_tree().call_group(&"room_decor", &"queue_free")
+	if t != "boss":
+		_room_decor(idx)
 	var moon := hg.get_node_or_null("MoonLight") as DirectionalLight3D
 	if moon:
 		# màu nắng theo loại khu, nhuộm thêm màu chân trời của vùng (bản đồ thế giới)
@@ -1050,6 +1080,16 @@ func _on_cleared(idx: int, coins: int) -> void:
 		_:
 			if coins > 0:
 				_show_banner("Room cleared!  +%d coins" % coins, Color(0.6, 1.0, 0.6))
+
+
+## Hạt bay lơ lửng theo vùng: than hồng, bong bóng, tuyết, phấn sáng
+const AMBIENT := [["ember", Color(1.0, 0.55, 0.35)], ["bubble", Color(0.5, 0.95, 1.0)], ["mote", Color(1.0, 0.95, 0.5)],
+	["ember", Color(1.0, 0.45, 0.15)], ["snow", Color(0.95, 0.97, 1.0)], ["mote", Color(1.0, 0.7, 0.9)], ["mote", Color(1.0, 0.85, 0.4)]]
+
+func _region_ambient() -> void:
+	var a: Array = AMBIENT[clampi(WorldData.cur(), 0, AMBIENT.size() - 1)]
+	var half: Vector2 = horde.arena_half
+	FX.ambient(hg, a[0], a[1], half)
 
 
 # =================================================================== ANOMALY
@@ -1855,6 +1895,8 @@ func _collect(d: Dictionary) -> void:
 	GameState.run_coins += 4 if d.golden else 1
 	_update_coins()
 	FX.sparks(hg, (d.node as Node3D).position, Color(1, 0.9, 0.5), 8, 2.0, 0.3)
+	FX.sparkle(hg, (d.node as Node3D).position + Vector3.UP * 0.3, Color(1, 0.9, 0.5), 10 if d.golden else 5, 0.35)
+	Sfx.play(&"pop", -5.0, 1.7 if d.golden else 1.45)
 	if d.kind == "firework":
 		FX.damage_number(hg, (d.node as Node3D).position + Vector3.UP * 0.6, "DEFUSED!", Color(0.7, 1.0, 0.6))
 

@@ -82,11 +82,13 @@ func _copy(s: Sprite3D, c: Sprite3D) -> void:
 func _process(_d: float) -> void:
 	var i := _pairs.size() - 1
 	while i >= 0:
-		var s: Sprite3D = _pairs[i][0]
-		var c: Sprite3D = _pairs[i][1]
-		if not is_instance_valid(s) or not is_instance_valid(c):
+		var so = _pairs[i][0]
+		var co = _pairs[i][1]
+		if not is_instance_valid(so) or not is_instance_valid(co):
 			_pairs.remove_at(i)
 		else:
+			var s: Sprite3D = so
+			var c: Sprite3D = co
 			if c.texture != s.texture or c.frame != s.frame or c.flip_h != s.flip_h or c.region_rect != s.region_rect:
 				_copy(s, c)
 			# tấm bóng luôn đứng thẳng (bỏ xoay của cha) để nắng xiên kéo bóng ra đúng hướng

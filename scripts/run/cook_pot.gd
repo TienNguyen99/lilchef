@@ -3,14 +3,27 @@ extends CanvasLayer
 ## Nồi nguyên liệu: quái rơi nguyên liệu, nhặt vào nồi (tối đa 5 ô). Giữ [F] để nấu khi muốn:
 ## món ra theo vị trong nồi (vị trội quyết định kiểu món, khớp công thức trong Menu Book = món hiếm).
 ## Chém thường chỉ là chém; nấu là quyết định của người chơi: nấu sớm ít vị, chờ đầy nồi thì món to.
+## Sơ chế: nguyên liệu cùng vị với Trường phái đang cầm vào nồi đã sơ chế (viền vàng, tính 2 phần).
+## Độ chín: giữ [F] rồi thả. Thả trong vùng Vừa = món mạnh nhất; thả sớm = Tái; giữ quá lâu = Cháy.
 
-signal cooked(flavors: Array)
+signal cooked(flavors: Array, prepped: int, done: String)
 
 const SIZE := 5
-const HOLD := 0.6
 const SLOT := 64.0
+## Mốc độ chín (giây giữ F): dưới RAW thả ra = huỷ, RAW..PERFECT = Tái, PERFECT..DONE = Vừa, DONE..BURNT = Chín, tới BURNT = Cháy
+const RAW := 0.5
+const PERFECT := 0.95
+const DONE := 1.3
+const BURNT := 1.9
+const DONENESS := {
+	"rare": {"name": "Rare", "mult": 0.8, "color": Color(0.95, 0.45, 0.45)},
+	"perfect": {"name": "Perfect", "mult": 1.5, "color": Color(1, 0.85, 0.35)},
+	"done": {"name": "Well-done", "mult": 1.0, "color": Color(0.85, 0.9, 0.97)},
+	"burnt": {"name": "Burnt", "mult": 0.35, "color": Color(0.5, 0.5, 0.55)},
+}
 
 var items: Array[String] = []
+var prepped: Array[bool] = []
 var _hold := 0.0
 var _pop: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0]
 var _t := 0.0
@@ -27,35 +40,68 @@ func _ready() -> void:
 	add_child(_canvas)
 	if "--pot-fill" in OS.get_cmdline_user_args():
 		items.assign(["boom", "boom", "spicy", "sweet", "shock"])
+		prepped.assign([true, true, false, false, false])
 
 
-func add(flavor: String) -> bool:
+func add(flavor: String, prep := false) -> bool:
 	if items.size() >= SIZE:
 		return false
 	items.append(flavor)
+	prepped.append(prep)
 	_pop[items.size() - 1] = 1.0
 	Sfx.play(&"pop", -6.0, 1.2 + items.size() * 0.08)
+	if prep:
+		Sfx.play(&"sparkle", -10.0, 1.4)
 	return true
+
+
+static func doneness(t: float) -> String:
+	if t < RAW:
+		return ""
+	if t < PERFECT:
+		return "rare"
+	if t < DONE:
+		return "perfect"
+	if t < BURNT:
+		return "done"
+	return "burnt"
+
+
+func _serve(done: String) -> void:
+	var f := items.duplicate()
+	var n := prepped.count(true)
+	items.clear()
+	prepped.clear()
+	_hold = 0.0
+	_sizzle = false
+	cooked.emit(f, n, done)
 
 
 func _process(delta: float) -> void:
 	_t += delta
 	for i in SIZE:
 		_pop[i] = maxf(_pop[i] - delta * 3.0, 0.0)
-	var held := (Input.is_action_pressed(&"cook") or ("--pot-cook" in OS.get_cmdline_user_args() and _t > 8.0)) and not items.is_empty()
+	# --pot-cook: tự giữ rồi thả đúng vùng Vừa (test)
+	var auto := "--pot-cook" in OS.get_cmdline_user_args() and _t > 8.0 and _hold < (PERFECT + DONE) * 0.5
+	var held := (Input.is_action_pressed(&"cook") or auto) and not items.is_empty()
 	if held:
 		if not _sizzle:
 			_sizzle = true
-			Sfx.play(&"tech_sizzle", -6.0, 1.0, 0.05, HOLD + 0.2)
+			Sfx.play(&"tech_sizzle", -6.0, 1.0, 0.05, BURNT)
+		var was := doneness(_hold)
 		_hold += delta
-		if _hold >= HOLD:
-			var f := items.duplicate()
-			items.clear()
+		var now := doneness(_hold)
+		if now == "perfect" and was != now:
+			Sfx.play(&"sparkle", -6.0, 1.6)
+		if now == "burnt":
+			_serve("burnt")
+	elif _hold > 0.0:
+		var d := doneness(_hold)
+		if d != "" and not items.is_empty():
+			_serve(d)
+		else:
 			_hold = 0.0
-			cooked.emit(f)
-	else:
-		_hold = maxf(_hold - delta * 3.0, 0.0)
-		_sizzle = false
+			_sizzle = false
 	_canvas.queue_redraw()
 
 
@@ -79,21 +125,30 @@ func _draw_pot() -> void:
 		if i < items.size():
 			var col: Color = DishDB.FLAVORS[items[i]].color
 			_canvas.draw_rect(r.grow(-3), Color(col, 0.22 + 0.3 * _pop[i]))
+			if prepped[i]:
+				_canvas.draw_rect(r.grow(-1), Color(1, 0.82, 0.4, 0.75 + 0.25 * sin(_t * 5.0 + i)), false, 3.0)
 			var tex := Icons.flavor(items[i])
 			if tex:
 				var b := sin(_t * 4.0 + i) * 2.0
 				_canvas.draw_texture_rect(tex, Rect2(r.position + Vector2(8, 8 + b), r.size - Vector2(16, 16)), false)
-	# thanh giữ nấu chạy dọc dưới đáy
+	# thanh độ chín dưới đáy: các vùng Tái / Vừa / Chín, kim chạy theo thời gian giữ
+	var by := y0 + SLOT + 4
 	if _hold > 0.0:
-		var k := clampf(_hold / HOLD, 0.0, 1.0)
-		_canvas.draw_rect(Rect2(x0, y0 + SLOT + 4, w * k, 5), Color(1, 0.6, 0.25))
+		for z in [[RAW, PERFECT, "rare"], [PERFECT, DONE, "perfect"], [DONE, BURNT, "done"]]:
+			var zc: Color = DONENESS[z[2]].color
+			_canvas.draw_rect(Rect2(x0 + w * z[0] / BURNT, by, w * (z[1] - z[0]) / BURNT, 7), Color(zc, 0.45))
+		var kx := x0 + w * clampf(_hold / BURNT, 0.0, 1.0)
+		_canvas.draw_rect(Rect2(kx - 2, by - 3, 4, 13), Color.WHITE)
 	var font := ThemeDB.fallback_font
 	var hint := "[F] Cook" if not items.is_empty() else "Pot empty"
+	var dn := doneness(_hold)
+	if dn != "":
+		hint = DONENESS[dn].name.to_upper() + " - release!"
 	var fs := UISkin.fs(22)
 	var tw := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	_canvas.draw_string_outline(font, Vector2((sz.x - tw) * 0.5, y0 - 18), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 6, Color(0.03, 0.04, 0.07))
 	_canvas.draw_string(font, Vector2((sz.x - tw) * 0.5, y0 - 18), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, fs,
-			Color(1, 0.85, 0.45) if full else Color(0.85, 0.9, 0.97))
+			DONENESS[dn].color if dn != "" else (Color(1, 0.85, 0.45) if full else Color(0.85, 0.9, 0.97)))
 
 
 ## Tên + thông tin món từ các vị trong nồi. Khớp công thức (đúng bộ vị) -> món hiếm.

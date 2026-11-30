@@ -675,23 +675,32 @@ func _tool_info(perf: String) -> Dictionary:
 
 
 ## Nấu xong nồi: hiệu ứng trên máy mình, chủ phòng tính món nổ
-func _on_pot_cooked(flavors: Array) -> void:
+## Nồi ra món: phần = (số ô + ô sơ chế)^2 x 5 x hệ số độ chín. Cháy làm hỏng công thức (ra món thường yếu).
+func _on_pot_cooked(flavors: Array, prepped: int, done: String) -> void:
 	var lp := local_player()
 	if lp == null:
 		return
-	var info := CookPot.dish_info(flavors)
+	var info := CookPot.dish_info(flavors) if done != "burnt" else {"dish": "shockwave", "flavors": {}}
+	var dn: Dictionary = CookPot.DONENESS[done]
 	var p: Vector3 = lp.global_position
-	FX.flip(self, "flambe", p + Vector3.UP * 0.6, 2.0 + flavors.size() * 0.5)
-	FX.sparkle(self, p + Vector3.UP, Color(1, 0.85, 0.45), 6 + flavors.size() * 3, 1.0)
-	Sfx.play(&"tech_plate", 2.0, 1.0, 0.04, 0.8)
+	var n := flavors.size() + prepped
+	if done == "burnt":
+		FX.sparks(self, p + Vector3.UP * 0.6, Color(0.35, 0.35, 0.38), 18, 2.0, 0.8)
+		Sfx.play(&"tech_sizzle", -4.0, 0.6)
+	else:
+		FX.flip(self, "flambe", p + Vector3.UP * 0.6, (2.0 + n * 0.5) * (1.2 if done == "perfect" else 1.0))
+		FX.sparkle(self, p + Vector3.UP, dn.color, 6 + n * 3, 1.0)
+		Sfx.play(&"tech_plate", 2.0, 1.0, 0.04, 0.8)
+		GameState.hitstop(0.08 + n * 0.02)
+		GameState.shake(0.25 + n * 0.08)
 	if info.has("recipe"):
 		Sfx.play(&"reward", -2.0, 1.0, 0.0)
-	GameState.hitstop(0.08 + flavors.size() * 0.02)
-	GameState.shake(0.25 + flavors.size() * 0.08)
 	var name: String = info.get("recipe_name", ChainCook.DISH_NAMES.get(info.dish, "Dish"))
-	FX.damage_number(self, p + Vector3.UP * 1.4, name.to_upper() + "!", Color(1, 0.85, 0.45), true)
+	if done != "done":
+		name = "%s %s" % [dn.name, name]
+	FX.damage_number(self, p + Vector3.UP * 1.4, name.to_upper() + "!", dn.color, true)
 	var o := Vector2(p.x, p.z)
-	var portions := flavors.size() * flavors.size() * 5
+	var portions := int(n * n * 5 * float(dn.mult))
 	if multiplayer.is_server():
 		_serve_dish(o, info, portions)
 	else:
@@ -701,7 +710,7 @@ func _on_pot_cooked(flavors: Array) -> void:
 @rpc("any_peer", "call_remote", "reliable")
 func _req_pot(o: Vector2, info: Dictionary, portions: int) -> void:
 	if multiplayer.is_server():
-		_serve_dish(o, info, clampi(portions, 0, 125))
+		_serve_dish(o, info, clampi(portions, 0, 400))
 
 
 ## Bình Lắc là dụng cụ đang cầm: mỗi chai ném ra (lắc rồi thả) là một bước nấu, nổ tại chỗ chai vỡ.
@@ -1994,7 +2003,8 @@ func _prime_taken(id: int, peer: int) -> void:
 	var cam0 := get_viewport().get_camera_3d()
 	if role_key.begins_with("ing:"):
 		var fl := role_key.trim_prefix("ing:")
-		if not (_pot and DishDB.FLAVORS.has(fl) and _pot.add(fl)):
+		var prep: bool = fl == String(build.style.get("flavor", ""))
+		if not (_pot and DishDB.FLAVORS.has(fl) and _pot.add(fl, prep)):
 			GameState.add_pantry(fl, 1)
 		if _cook.visible:
 			_cook.call(&"refresh")

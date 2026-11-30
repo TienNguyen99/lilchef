@@ -127,17 +127,36 @@ const ATTACK_STATES := [&"attack_1", &"attack_2", &"attack_3"]
 
 ## --- vũ khí (dụng cụ bếp): mang 2 cái, Q để đổi tay
 signal weapon_changed
+## Hệ sát thương: đòn thường của dụng cụ mang hệ này (cộng chỉ số nhỏ khi đang cầm, RunBuild.set_element).
+const ELEMENTS := {
+	"cut": {"name": "Cut", "color": Color(0.9, 0.9, 0.95), "stats": {"crit": 10}, "text": "+10% crit"},
+	"fire": {"name": "Fire", "color": Color(1.0, 0.45, 0.2), "stats": {"burn_dps": 4}, "text": "hits burn 4/s"},
+	"ice": {"name": "Ice", "color": Color(0.55, 0.85, 1.0), "stats": {"slow_on_hit": 15}, "text": "hits chill 15%"},
+	"shock": {"name": "Lightning", "color": Color(1.0, 0.9, 0.3), "stats": {"shock_chain": 1}, "text": "hits zap +1"},
+	"blast": {"name": "Blast", "color": Color(1.0, 0.6, 0.3), "stats": {"boom_chance": 10}, "text": "10% hits explode"},
+}
+## attack: cách đánh, ngắn (đòn chính · phím phụ)
 const WEAPON_INFO := {
-	"cleaver": {"name": "Cleaver", "icon": ""},
-	"pan": {"name": "Iron Pan", "icon": ""},
-	"shaker": {"name": "Cocktail Shaker", "icon": ""},
-	"spear": {"name": "Grill Spear", "icon": ""},
-	"ladle": {"name": "Hotpot Ladle", "icon": ""},
-	"sushi": {"name": "Sushi Blade", "icon": ""},
-	"rolling_pin": {"name": "Rolling Pin", "icon": ""},
-	"whisk": {"name": "Whisk", "icon": ""},
-	"blowtorch": {"name": "Blowtorch", "icon": ""},
-	"pepper_mill": {"name": "Pepper Mill", "icon": ""},
+	"cleaver": {"name": "Cleaver", "icon": "", "element": "cut",
+		"attack": "Hold: chops speed up to x2 · full rhythm: Mince"},
+	"pan": {"name": "Iron Pan", "icon": "", "element": "fire",
+		"attack": "Hits heat the pan · full heat: Slam · Alt: guard + reflect"},
+	"shaker": {"name": "Cocktail Shaker", "icon": "", "element": "shock",
+		"attack": "Hold to shake, release to throw · leaves a puddle"},
+	"spear": {"name": "Grill Spear", "icon": "", "element": "shock",
+		"attack": "Thrust pierces a line, skewers 8 · Alt: long throw, weak point x2, pins to walls"},
+	"ladle": {"name": "Hotpot Ladle", "icon": "", "element": "blast",
+		"attack": "Ladles broth pools (heal, speed) · Alt: boil them"},
+	"sushi": {"name": "Sushi Blade", "icon": "", "element": "ice",
+		"attack": "Slash on the beat: PERFECT x2.2 · Alt: dash slice"},
+	"rolling_pin": {"name": "Rolling Pin", "icon": "", "element": "blast",
+		"attack": "Hold: dough ball grows and pulls · release: flatten · Alt: bowl"},
+	"whisk": {"name": "Whisk", "icon": "", "element": "ice",
+		"attack": "Hold to spin, pulls and lifts · release: cream ring · Alt: trap"},
+	"blowtorch": {"name": "Blowtorch", "icon": "", "element": "fire",
+		"attack": "Hold: flame beam · release in green: x2 · Alt: sweep"},
+	"pepper_mill": {"name": "Pepper Mill", "icon": "", "element": "fire",
+		"attack": "Hold: pepper shots speed up to 12/s · Alt: pepper cloud"},
 }
 ## 4 dụng cụ giữ-chuột: không chém theo hoạt ảnh, mỗi cái một kiểu giữ riêng
 const HOLD_TOOLS := ["rolling_pin", "whisk", "blowtorch", "pepper_mill"]

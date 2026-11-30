@@ -309,9 +309,10 @@ func _show_tip(id: String) -> void:
 	var techs := []
 	for k in NATIVES.get(id, []):
 		techs.append(TECH[k].name)
-	t += "\nTechniques: " + "  ·  ".join(techs)
-	if ALT.has(id):
-		t += "\nAlt skill: " + ALT[id]
+	var el: Dictionary = Player.ELEMENTS.get(info.get("element", ""), {})
+	if not el.is_empty():
+		t += "\n[color=#%s]%s[/color]  ·  %s" % [(el.color as Color).to_html(false), el.name, el.text]
+	t += "\n" + String(info.get("attack", ""))
 	if GameState.WEAPON_TREE.has(id):
 		var tr: Dictionary = GameState.WEAPON_TREE[id]
 		if GameState.has_weapon(id):

@@ -121,6 +121,16 @@ var _vortices: Array = []
 
 
 func _ready() -> void:
+	if "--spear-test" in OS.get_cmdline_user_args():
+		# thử ném xiên: cứ 1.5s ném sang phải về phía tường
+		var tm := Timer.new()
+		tm.wait_time = 1.5
+		tm.autostart = true
+		tm.timeout.connect(func():
+			var lp := local_player() as Node3D
+			if lp:
+				_spear_throw(multiplayer.get_unique_id(), Vector2(lp.global_position.x, lp.global_position.z), Vector2(1, 0), 1.0))
+		add_child(tm)
 	GameState.net_mode = true
 	add_to_group(&"horde_game")
 	spawner.spawn_function = _spawn_player
@@ -1377,6 +1387,26 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 			FX.slash(self, pa, f3, 2.6, false, Color(1, 1, 1))
 			FX.slash(self, pa + f3 * 0.3, f3, 2.2, true, Color(0.7, 0.95, 1.0))
 			FX.sparks(self, pa + f3 * 1.6 + Vector3.UP * 0.5, Color(0.9, 1.0, 1.0), 20, 8.0, 0.25)
+		&"spear_fly":
+			# cây xiên bay thật: sprite dụng cụ bay thẳng tới đích, cắm lại 2 giây rồi mờ đi
+			var spr := Sprite3D.new()
+			spr.texture = Icons.weapon("spear")
+			spr.pixel_size = 0.045
+			spr.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+			spr.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+			spr.axis = Vector3.AXIS_Y
+			var dir := (pb - pa).normalized()
+			spr.rotation.y = -atan2(dir.z, dir.x) + PI * 0.25   # icon vẽ chéo 45°
+			add_child(spr)
+			spr.global_position = pa + Vector3.UP * 0.6
+			var fly := spr.create_tween()
+			fly.tween_property(spr, "global_position", pb + Vector3.UP * 0.6, maxf(pa.distance_to(pb) / 32.0, 0.08))
+			fly.tween_callback(func(): FX.sparks(self, pb + Vector3.UP * 0.6, Color(1.0, 0.9, 0.7), 10, 4.0, 0.25))
+			fly.tween_interval(2.0)
+			fly.tween_property(spr, "modulate:a", 0.0, 0.3)
+			fly.tween_callback(spr.queue_free)
+			for d in range(1, int(pa.distance_to(pb)), 2):
+				FX.sparks(self, pa + dir * d + Vector3.UP * 0.5, Color(1.0, 0.9, 0.7), 4, 3.0, 0.2)
 		&"skewer":
 			var f3 := Vector3(b.x, 0, b.y)
 			FX.lightning(self, pa + Vector3.UP * 0.5, pa + f3 * 5.5 + Vector3.UP * 0.5, 0.25, 0.9)
@@ -1972,6 +2002,7 @@ func _apply_style(p: Node) -> void:
 	if ws == null or ws.is_empty():
 		return
 	build.set_style(GameState.active_style(ws[p.get(&"weapon_idx")]))
+	build.set_element(String(Player.WEAPON_INFO.get(ws[p.get(&"weapon_idx")], {}).get("element", "")))
 	_build_hud.call(&"set_weapons", ws, p.get(&"weapon_idx"))
 
 
@@ -3313,28 +3344,66 @@ func _tick_skewers() -> void:
 
 
 ## Ném cả xâu như một quả lao: kéo theo quái trên que đập vào bầy phía trước.
+## Ném xiên: đạn bay xa theo đường thẳng tới tường (tối đa 16m), xuyên mọi con trên đường.
+## Con trâu nhất bị trúng điểm yếu (thêm một đòn = x2). Chạm tường: xiên cắm vào vách, cả xâu
+## (quái đang xiên + quái sát tường trên đường bay) bị ghim vào tường, đứng im 2 giây.
 func _spear_throw(peer: int, o: Vector2, f: Vector2, m: float) -> void:
 	var mem: Array = _skewers.get(peer, [])
 	var n := mem.size()
-	horde.apply_line(o, f, 8.0, 0.7, (14.0 + 5.0 * n) * m)
+	# khoảng cách tới tường theo hướng ném
+	var ah: Vector2 = horde.arena_half
+	var reach := 16.0
+	if absf(f.x) > 0.001:
+		reach = minf(reach, ((ah.x if f.x > 0.0 else -ah.x) - o.x) / f.x)
+	if absf(f.y) > 0.001:
+		reach = minf(reach, ((ah.y if f.y > 0.0 else -ah.y) - o.y) / f.y)
+	reach = maxf(reach, 1.0)
+	var hit_wall := reach < 16.0
+	var dmg := (14.0 + 5.0 * n) * m
+	horde.apply_line(o, f, reach, 0.7, dmg)
 	var line_ids := horde.last_hits.duplicate()
 	for i in mem:
 		horde.skew_owner[i] = 0
 	_skewers[peer] = []
+	# điểm yếu: con còn nhiều máu nhất trên đường bay
+	var weak := -1
+	for i in line_ids:
+		if horde.state[i] == 1 and (weak < 0 or horde.hp[i] > horde.hp[weak]):
+			weak = i
+	if weak >= 0:
+		horde.hit_one(weak, dmg)
+		_fx.rpc(&"lance", horde.pos[weak], Vector2.ZERO)
+	var end := o + f * (reach - 0.3)
+	var pinned: Array = []
 	for i in mem:
 		horde.hit_one(i, 15.0 + 3.0 * n)
-		horde.vel[i] = f * 30.0 + Vector2(randf_range(-3, 3), randf_range(-3, 3))
+		pinned.append(i)
+	if hit_wall:
+		for i in line_ids:
+			if not mem.has(i) and horde.state[i] == 1 and (horde.pos[i] - o).dot(f) > reach - 1.6:
+				pinned.append(i)
+	for i in pinned:
+		if horde.state[i] != 1:
+			continue
+		if hit_wall:
+			# ghim vào vách: xếp dọc theo xiên sát tường, đứng im
+			horde.pos[i] = end - f * (0.35 * pinned.find(i)) + Vector2(randf_range(-0.15, 0.15), randf_range(-0.15, 0.15))
+			horde.vel[i] = Vector2.ZERO
+			horde.frozen_t[i] = maxf(horde.frozen_t[i], 2.0)
+		else:
+			horde.vel[i] = f * 30.0 + Vector2(randf_range(-3, 3), randf_range(-3, 3))
 		horde.tender_t[i] = 0.6
 	for i in line_ids:
-		if not mem.has(i):
+		if not pinned.has(i) and horde.state[i] == 1:
 			horde.vel[i] = f * 12.0
-	if n > 0:
-		var end := o + f * 6.5
-		horde.apply_hit(end, Vector2.ZERO, 2.2, (10.0 + 6.0 * n) * m, 6.0)
+	_fx.rpc(&"spear_fly", o, end if hit_wall else o + f * reach)
+	if hit_wall:
+		horde.apply_hit(end, Vector2.ZERO, 1.6, (10.0 + 6.0 * n) * m, 4.0)
 		_fx.rpc(&"lance", end, Vector2.ZERO)
-		if n >= 4:
-			_say_all.rpc("KEBAB LANCE x%d!" % n, Color(1.0, 0.7, 0.35))
-	_fx.rpc(&"skewer", o, f)
+		if pinned.size() >= 2:
+			_say_all.rpc("PINNED x%d!" % pinned.size(), Color(1.0, 0.7, 0.35))
+	elif n >= 4:
+		_say_all.rpc("KEBAB LANCE x%d!" % n, Color(1.0, 0.7, 0.35))
 
 
 # =================================================================== MUÔI LẨU: khuấy nồi

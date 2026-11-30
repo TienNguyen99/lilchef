@@ -20,6 +20,8 @@ var stats: Dictionary = {}
 var mech: Dictionary = {}
 ## Trường phái của dụng cụ đang cầm (GameState.STYLES): cộng chỉ số + 1 vị
 var style: Dictionary = {}
+## Hệ sát thương của dụng cụ đang cầm (Player.ELEMENTS)
+var element := ""
 ## Chuỗi Nấu của người chơi (để biết món nào đang gắn vào bước nào)
 var chain: ChainCook
 
@@ -28,6 +30,13 @@ func set_style(s: Dictionary) -> void:
 	if s == style:
 		return
 	style = s
+	recompute()
+
+
+func set_element(e: String) -> void:
+	if e == element:
+		return
+	element = e
 	recompute()
 
 
@@ -268,6 +277,10 @@ func recompute() -> void:
 			stats["power"] = stats.get("power", 0.0) - 5.0 * v
 		elif d.id == "corn_churros":
 			stats["dash_slow"] = stats.get("dash_slow", 0.0) + 10.0 * (int(tray[id].level) + 1)
+	if Player.ELEMENTS.has(element):
+		var es: Dictionary = Player.ELEMENTS[element].stats
+		for k in es:
+			stats[k] = stats.get(k, 0.0) + float(es[k])
 	for k in style.get("stats", {}):
 		var v := float(style.stats[k])
 		if k in ["fire_ring_cd", "storm_cd", "heal_every"]:

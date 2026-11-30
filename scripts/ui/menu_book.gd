@@ -561,8 +561,10 @@ func _page_dish_list(v: VBoxContainer, i: int) -> void:
 			if not GameState.has_weapon(w):
 				ic.modulate = Color(0.25, 0.18, 0.14, 0.55)
 			h.add_child(ic)
-			h.add_child(_ink(Player.WEAPON_INFO[w].name if Player.WEAPON_INFO.has(w) else w, 13,
-					INK if GameState.has_weapon(w) else Color(INK_SOFT, 0.6)))
+			var el: Dictionary = Player.ELEMENTS.get(Player.WEAPON_INFO[w].get("element", ""), {})
+			h.add_child(_ink(Player.WEAPON_INFO[w].name, 13, INK if GameState.has_weapon(w) else Color(INK_SOFT, 0.6)))
+			if not el.is_empty():
+				h.add_child(_ink(el.name, 12, (el.color as Color).darkened(0.45)))
 		v.add_child(h)
 	else:
 		v.add_child(_center(UISkin.title(sp.title, 17)))

@@ -71,7 +71,9 @@ static func title(text: String, size := 20) -> PanelContainer:
 
 ## Ô vuông (dụng cụ, bước chuỗi, món)
 static func slot(tint := Color(0.75, 0.7, 0.65), pad := 6) -> StyleBoxTexture:
-	return box("slot", 4, tint, pad)
+	var sb := frame("hud_slot", 10, pad)
+	sb.modulate_color = tint.lerp(Color.WHITE, 0.25)
+	return sb
 
 
 static func tip(tint := Color.WHITE) -> StyleBoxTexture:

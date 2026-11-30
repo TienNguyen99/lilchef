@@ -40,6 +40,14 @@ def panel(w: int, h: int, r: int) -> str:
 </svg>"""
 
 
+def slot(w: int, r: int) -> str:
+    """Ô vuông trơn (dụng cụ, bước chuỗi, nguyên liệu): nền tối + viền kem, không hoa văn; tô màu bằng modulate."""
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{w}" viewBox="0 0 {w} {w}">
+<rect x="1.5" y="1.5" width="{w-3}" height="{w-3}" rx="{r}" fill="{FILL}" fill-opacity="{FILL_ALPHA}"/>
+<rect x="3.5" y="3.5" width="{w-7}" height="{w-7}" rx="{r-2}" fill="none" stroke="{LINE}" stroke-width="1.6"/>
+</svg>"""
+
+
 def ring(d: int) -> str:
     c = d / 2
     hat = (f'<g transform="translate({c},{10})" fill="{FILL}" stroke="{LINE}" stroke-width="1.6" stroke-linejoin="round">'
@@ -59,6 +67,7 @@ def main() -> None:
         "hud_panel.svg": panel(144, 144, 16),
         "hud_plaque.svg": panel(144, 92, 14),
         "hud_map.svg": ring(196),
+        "hud_slot.svg": slot(48, 7),
     }
     for name, svg in files.items():
         with open(os.path.join(OUT, name), "w", encoding="utf-8", newline="\n") as f:

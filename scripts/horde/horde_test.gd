@@ -2606,23 +2606,36 @@ func _build_weapon_hud() -> void:
 	v.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	v.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	v.offset_left = 16
-	v.offset_bottom = -64  # trên hàng túi nguyên liệu của hud.gd
+	v.offset_bottom = -70  # trên hàng túi nguyên liệu của hud.gd
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var wp := PanelContainer.new()
+	wp.add_theme_stylebox_override(&"panel", UISkin.frame("hud_plaque", 44, 0))
+	wp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(v)
+	v.add_child(wp)
+	var wm := MarginContainer.new()
+	for side in ["left", "right"]:
+		wm.add_theme_constant_override("margin_" + side, 44)
+	for side in ["top", "bottom"]:
+		wm.add_theme_constant_override("margin_" + side, 22)
+	wp.add_child(wm)
+	var wv := VBoxContainer.new()
+	wm.add_child(wv)
 	_weapon_label = RichTextLabel.new()
 	_weapon_label.bbcode_enabled = true
 	_weapon_label.fit_content = true
 	_weapon_label.scroll_active = false
 	_weapon_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_weapon_label.custom_minimum_size.x = 420
+	_weapon_label.custom_minimum_size.x = 380
 	_weapon_label.add_theme_font_size_override(&"normal_font_size", UISkin.fs(15))
 	_weapon_label.add_theme_color_override(&"font_outline_color", Color(0.05, 0.03, 0.06))
 	_weapon_label.add_theme_constant_override(&"outline_size", 6)
-	v.add_child(_weapon_label)
+	wv.add_child(_weapon_label)
 	_heat_bar = ProgressBar.new()
 	_heat_bar.custom_minimum_size = Vector2(180, 15)
 	_heat_bar.show_percentage = false
 	_heat_bar.add_theme_stylebox_override(&"fill", UISkin.bar_fill(Color(1.0, 0.45, 0.15)))
-	v.add_child(_heat_bar)
+	wv.add_child(_heat_bar)
 
 
 func _update_weapon_hud() -> void:

@@ -16,9 +16,9 @@ func _ready() -> void:
 	box.anchor_left = 0.0
 	box.anchor_top = 1.0
 	box.anchor_bottom = 1.0
-	box.offset_left = 16
-	box.offset_top = -132
-	box.offset_bottom = -84
+	box.offset_left = 250   # cùng hàng với túi nguyên liệu (hud.gd), bên phải
+	box.offset_top = -62
+	box.offset_bottom = -18
 	box.add_theme_constant_override(&"separation", 6)
 	add_child(box)
 	for r in MenuBookData.ROLE_ORDER:
@@ -27,11 +27,7 @@ func _ready() -> void:
 		s.bag = self
 		s.custom_minimum_size = Vector2(44, 44)
 		s.tooltip_text = "%s (%s)\nDrag out to drop it for a teammate" % [MenuBookData.PRIMES[r].name, MenuBookData.ROLES[r].name]
-		var bg := StyleBoxFlat.new()
-		bg.bg_color = Color(0.08, 0.06, 0.05, 0.6)
-		bg.border_color = Color(MenuBookData.ROLES[r].color, 0.8)
-		bg.set_border_width_all(2)
-		s.add_theme_stylebox_override(&"panel", bg)
+		s.add_theme_stylebox_override(&"panel", UISkin.slot(MenuBookData.ROLES[r].color, 0))
 		var ic := Icons.rect(MenuBookData.prime_tex(r), 32)
 		ic.set_anchors_preset(Control.PRESET_CENTER)
 		ic.position = Vector2(6, 6)

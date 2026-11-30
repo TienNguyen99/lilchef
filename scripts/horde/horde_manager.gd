@@ -26,9 +26,9 @@ const TYPES := [
 		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "fruit", "wind": [8, 9, 10, 11]},
 	# Molten Blast Cherry (boss vùng 1, sprite PixelLab không mặt; BossArena.boss_kind = 5)
 	{"tex": "res://assets/sprites/boss/molten_blast_cherry.png", "hp": 30.0, "speed": 2.0, "radius": 0.42,
-		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "fruit", "wind": [8, 9, 10, 11]},	# Rocket Gourd (boss gác cổng vùng 1, cơ chế Pass the Fuse; BossArena.boss_kind = 6)
+		"walk": [0, 1, 2, 3, 4, 5, 6, 7], "hurt": 12, "mat": "fruit", "wind": [8, 9, 10, 11]},	# Rocket Gourd (boss gác cổng vùng 1, cơ chế Pass the Fuse; BossArena.boss_kind = 6)
 	{"tex": "res://assets/sprites/boss/rocket_gourd.png", "hp": 30.0, "speed": 2.2, "radius": 0.42,
-		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "veg", "wind": [8, 9, 10, 11]},
+		"walk": [0, 1, 2, 3, 4, 5, 6, 7], "hurt": 12, "mat": "veg", "wind": [8, 9, 10, 11]},
 ]
 ## tỉ lệ ớt / nấm khi sinh quái (phần còn lại chia anh đào / bắp)
 const CHILI_RATIO := 0.14

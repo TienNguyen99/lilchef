@@ -173,8 +173,7 @@ func _ready() -> void:
 		var lp := local_player()
 		if lp:
 			lp.set(&"input_locked", on))
-	_cook = CanvasLayer.new()
-	_cook.set_script(load("res://scripts/ui/cook_panel.gd"))
+	_cook = (load("res://scenes/ui/cook_panel.tscn") as PackedScene).instantiate()
 	_cook.set(&"build", build)
 	add_child(_cook)
 	_cook.cooked.connect(_on_cooked)

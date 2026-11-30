@@ -58,30 +58,16 @@ func _lbl(text: String, size := 16, col := Color(0.95, 0.9, 0.82)) -> Label:
 
 
 ## Ô icon bấm được, viền màu `tint`; badge = chữ nhỏ góc dưới phải (x3, 1/2, ★...)
+## Ô icon: scenes/ui/icon_slot.tscn (icon giữa ô, có lề, số ở góc, phóng nhẹ khi rê chuột)
 func _tile(tex: Texture2D, sz: int, tint: Color, cb: Callable, badge := "", dim := false) -> Button:
-	var b := Button.new()
-	b.custom_minimum_size = Vector2(sz, sz)
-	b.icon = tex
-	b.expand_icon = true
-	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_stylebox_override(&"normal", UISkin.slot(tint, 10))
-	b.add_theme_stylebox_override(&"hover", UISkin.slot(tint.lerp(Color.WHITE, 0.45), 10))
-	b.add_theme_stylebox_override(&"pressed", UISkin.slot(tint.lerp(Color.WHITE, 0.7), 10))
-	b.add_theme_stylebox_override(&"disabled", UISkin.slot(tint.darkened(0.5), 10))
-	b.pressed.connect(cb)
-	if dim:
-		b.modulate = Color(1, 1, 1, 0.45)
-	if badge != "":
-		var l := _lbl(badge, 14, Color.WHITE)
-		l.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-		l.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		l.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		l.offset_right = -5
-		l.offset_bottom = -2
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(l)
-	return b
+	var s: IconSlot = preload("res://scenes/ui/icon_slot.tscn").instantiate()
+	s.slot_size = sz
+	s.tex = tex
+	s.tint = tint
+	s.badge = badge
+	s.dim = dim
+	s.pressed.connect(cb)
+	return s
 
 
 ## Nút hạng đĩa: ô màu đĩa + số nông sản cần
@@ -223,15 +209,15 @@ func _refresh_plots() -> void:
 			b = _tile(_ftex(p.f), 96, Color(1, 0.85, 0.3) if hy else Color(0.6, 1.0, 0.5), _on_plot.bind(i), "★" if hy else "✓")
 			if hy:
 				var fu := DishDB.fusion(p.h)
-				var t2 := Icons.rect(Icons.flavor(fu.b if fu.a == p.f else fu.a), 34)
-				t2.position = Vector2(6, 6)
+				var t2 := Icons.rect(Icons.flavor(fu.b if fu.a == p.f else fu.a), 22)
+				t2.position = Vector2(10, 10)
 				b.add_child(t2)
 			tip = {"title": ("%s HYBRID" % DishDB.fusion(p.h).name) if hy else _fname(p.f),
 					"rarity": 3 if hy else 1, "body": "Ripe. Click to harvest."}
 		else:
 			# đang lớn: icon nhỏ hơn + tiến độ
 			b = _tile(_ftex(p.f), 96, _fcol(p.f).darkened(0.35), _on_plot.bind(i), "%d/%d" % [int(p.g), GameState.RIPE])
-			b.expand_icon = false
+			b.icon_ratio = 0.42
 			tip = {"title": _fname(p.f), "body": "Grows one stage per expedition (ripe at %d).\nPairing neighbours may cross-breed into a HYBRID." % GameState.RIPE}
 		var tt: Dictionary = tip
 		RichTip.attach(b, func(): return tt)

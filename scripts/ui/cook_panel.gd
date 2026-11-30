@@ -1,46 +1,21 @@
 extends CanvasLayer
-## Bảng nấu trong ván (phím C, chỉ khi phòng đã sạch quái): nấu món từ nguyên liệu quái rơi
-## (GameState.pantry) rồi ăn ngay. Cùng luật giá với Hộp Cơm: 2 nguyên liệu cùng vị (+ thêm cho đĩa xịn,
-## Đĩa Vàng cần 1 Sao). Món không vị dùng vị đang có nhiều nhất.
+## Bảng nấu trong ván (phím C, chỉ khi phòng đã sạch quái). Bố cục ở scenes/ui/cook_panel.tscn,
+## mỗi dòng món là scenes/ui/cook_row.tscn, mỗi ô là scenes/ui/icon_slot.tscn: chỉnh trong editor.
+## Cùng luật giá với Hộp Cơm: 2 nguyên liệu cùng vị (+ thêm cho đĩa xịn, Đĩa Vàng cần 1 Sao).
 
 signal cooked(dish: Dictionary, plate: int)
 
+const ROW := preload("res://scenes/ui/cook_row.tscn")
+const SLOT := preload("res://scenes/ui/icon_slot.tscn")
+
 var build: RunBuild
-var _root: PanelContainer
-var _list: VBoxContainer
 
 
 func _ready() -> void:
-	layer = 20
-	visible = false
-	_root = PanelContainer.new()
-	_root.add_theme_stylebox_override(&"panel", UISkin.ornate(18))
-	_root.set_anchors_preset(Control.PRESET_CENTER)
-	_root.custom_minimum_size = Vector2(620, 0)
-	_root.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_root.grow_vertical = Control.GROW_DIRECTION_BOTH
-	add_child(_root)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override(&"separation", 8)
-	_root.add_child(v)
-	var head := HBoxContainer.new()
-	head.add_child(UISkin.title("Camp Stove", 20))
-	var sp := Control.new()
-	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(sp)
-	var close := Button.new()
-	close.text = "Close [C]"
-	close.pressed.connect(close_panel)
-	head.add_child(close)
-	v.add_child(head)
-	var sc := ScrollContainer.new()
-	sc.custom_minimum_size = Vector2(600, 380)
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	v.add_child(sc)
-	_list = VBoxContainer.new()
-	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_list.add_theme_constant_override(&"separation", 6)
-	sc.add_child(_list)
+	%Panel.add_theme_stylebox_override(&"panel", UISkin.ornate(18))
+	%Header.add_child(UISkin.title("Camp Stove", 20))
+	%Header.move_child(%Header.get_child(%Header.get_child_count() - 1), 0)
+	%Close.pressed.connect(close_panel)
 
 
 func toggle() -> void:
@@ -53,6 +28,14 @@ func toggle() -> void:
 func open() -> void:
 	visible = true
 	refresh()
+	# mở ra: bảng nảy nhẹ từ 0.92
+	var p: Control = %Panel
+	p.pivot_offset = p.size * 0.5
+	p.scale = Vector2.ONE * 0.92
+	p.modulate.a = 0.0
+	var tw := p.create_tween().set_parallel()
+	tw.tween_property(p, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(p, "modulate:a", 1.0, 0.12)
 
 
 func close_panel() -> void:
@@ -60,62 +43,53 @@ func close_panel() -> void:
 
 
 func refresh() -> void:
-	for c in _list.get_children():
+	for c in %List.get_children():
 		c.queue_free()
 	var rows := 0
 	for d in DishDB.DISHES:
 		if build and not build.can_offer(d):
 			continue
-		var best := -1
+		var any := false
 		for pl in 4:
 			if not GameState.cook_cost(d, pl, GameState.pantry).is_empty():
-				best = pl
-		if best < 0 and d.flavor != "" and int(GameState.pantry.get(d.flavor, 0)) == 0:
+				any = true
+		if not any and d.flavor != "" and int(GameState.pantry.get(d.flavor, 0)) == 0:
 			continue   # chưa có nguyên liệu vị này: ẩn cho gọn
-		_list.add_child(_row(d, best))
+		%List.add_child(_row(d))
 		rows += 1
 	if rows == 0:
 		var l := Label.new()
 		l.text = "No ingredients. Monsters drop them."
-		_list.add_child(l)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		%List.add_child(l)
 
 
-func _row(d: Dictionary, best: int) -> Control:
-	var p := PanelContainer.new()
-	p.add_theme_stylebox_override(&"panel", UISkin.slot(Color(0.4, 0.46, 0.58), 6))
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override(&"separation", 8)
-	p.add_child(h)
-	h.add_child(Icons.rect(Icons.dish(d.id), 36))
-	var col := VBoxContainer.new()
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+func _row(d: Dictionary) -> Control:
+	var r: PanelContainer = ROW.instantiate()
+	r.add_theme_stylebox_override(&"panel", UISkin.slot(Color(0.4, 0.46, 0.58), 8))
 	var lv := build.level_of(d.id) if build else -1
-	var name := Label.new()
-	name.text = d.name + ("  " + "★".repeat(lv + 1) if lv >= 0 else "")
-	name.add_theme_font_size_override(&"font_size", 16)
-	col.add_child(name)
-	var ds := Label.new()
-	ds.text = String(DishDB.text(d, mini(lv + 1, 2), float(d.lv[mini(lv + 1, 2)]))).get_slice("\n", 0)
-	ds.add_theme_font_size_override(&"font_size", 12)
-	ds.add_theme_color_override(&"font_color", Color(0.8, 0.8, 0.75))
-	ds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	ds.custom_minimum_size = Vector2(260, 0)
-	col.add_child(ds)
-	h.add_child(col)
-	# một nút mỗi hạng đĩa: giá ghi bằng icon vị
+	var nx := mini(lv + 1, 2)
+	var dish: IconSlot = r.get_node("%Dish")
+	dish.tex = Icons.dish(d.id)
+	dish.disabled = true
+	dish.tint = DishDB.FLAVORS[d.flavor].color if d.flavor != "" else Color(0.62, 0.7, 0.8)
+	(r.get_node("%Name") as Label).text = d.name + ("  " + "★".repeat(lv + 1) if lv >= 0 else "")
+	(r.get_node("%Desc") as Label).text = String(DishDB.text(d, nx, float(d.lv[nx]))).get_slice("\n", 0)
+	var plates: HBoxContainer = r.get_node("%Plates")
 	for pl in 4:
 		var cost := GameState.cook_cost(d, pl, GameState.pantry)
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(52, 44)
-		b.tooltip_text = "%s\n%s" % [DishDB.PLATES[pl].name, _cost_text(d, pl)]
-		b.disabled = cost.is_empty()
-		b.icon = Icons.flavor(d.flavor) if d.flavor != "" else Icons.ui("plus")
-		b.text = str(2 + int(GameState.PLATE_EXTRA[pl])) + ("+★" if pl == 3 else "")
-		b.add_theme_font_size_override(&"font_size", 12)
-		b.modulate = DishDB.PLATES[pl].color.lerp(Color.WHITE, 0.5) if not b.disabled else Color(0.5, 0.5, 0.5)
-		b.pressed.connect(func(): cooked.emit(d, pl))
-		h.add_child(b)
-	return p
+		var s: IconSlot = SLOT.instantiate()
+		s.slot_size = 48
+		s.icon_ratio = 0.5
+		s.tex = Icons.flavor(d.flavor) if d.flavor != "" else Icons.ui("plus")
+		s.tint = DishDB.PLATES[pl].color
+		s.badge = str(2 + int(GameState.PLATE_EXTRA[pl])) + ("★" if pl == 3 else "")
+		s.disabled = cost.is_empty()
+		s.dim = cost.is_empty()
+		s.tooltip_text = "%s · %s" % [DishDB.PLATES[pl].name, _cost_text(d, pl)]
+		s.pressed.connect(func(): cooked.emit(d, pl))
+		plates.add_child(s)
+	return r
 
 
 func _cost_text(d: Dictionary, pl: int) -> String:

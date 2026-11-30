@@ -1,7 +1,7 @@
 @tool
 class_name ForgeCell
 extends Button
-## Một ô vuông trên Cây Lò Rèn. Kéo thả ô trong scenes/ui/forge_tree.tscn để đổi vị trí,
+## Một huy hiệu bánh răng tròn trên Cây Lò Rèn. Kéo thả ô trong scenes/ui/forge_tree.tscn để đổi vị trí,
 ## đặt weapon_id ở Inspector. Ô tự vẽ khung + icon theo trạng thái (đã có / mở được / khoá).
 
 enum State { OWNED, AVAILABLE, LOCKED, BLOCKED }
@@ -103,36 +103,39 @@ func _draw() -> void:
 	var c: Color = COL[state]
 	if accent.a > 0.0 and state in [State.OWNED, State.AVAILABLE]:
 		c = accent if state == State.OWNED else accent.lerp(Color(0.6, 0.6, 0.6), 0.35)
-	var r := Rect2(Vector2.ZERO, size)
 	var lift := sin(_bob) * 2.0 if state == State.AVAILABLE else 0.0
-	r.position.y += lift
-	# khung ô kiểu Thẻ công thức (hud_slot: đĩa bo góc có vành), ăn màu theo trạng thái
+	var ctr := size * 0.5 + Vector2(0, lift)
+	var R := minf(size.x, size.y) * 0.5 - 2.0
 	var line := c.lerp(Color.WHITE, 0.3 * _hover) if state != State.LOCKED else Color(c, 0.7)
-	var plate := _plate_poly(r, 9.0)
-	draw_colored_polygon(plate, Color(0.07, 0.09, 0.14, 0.96).lerp(Color(0.12, 0.15, 0.22, 0.98), _hover))
-	draw_polyline(plate + PackedVector2Array([plate[0]]), line, 3.0 if state == State.OWNED else 2.0)
-	var rim := _plate_poly(r.grow(-7.0), 6.0)
-	draw_polyline(rim + PackedVector2Array([rim[0]]), Color(line, 0.35), 1.0)
-	if selected:
-		var sel := _plate_poly(r.grow(6.0), 12.0)
-		draw_polyline(sel + PackedVector2Array([sel[0]]), Color(1, 0.82, 0.4, 0.9), 2.0)
-	# viền + phát sáng
+	# phát sáng (rê chuột / nháy ô cha)
 	var glow := maxf(_hover, _glow)
 	if glow > 0.0:
 		for i in 3:
-			var g := r.grow(2.0 + i * 3.0)
-			draw_rect(g, Color(c, 0.18 * glow * (1.0 - i * 0.3)), false, 3.0)
-	var k := 10.0
-	# icon: giữa ô, 56% cạnh, không chạm viền
-	# mở được: quầng lửa than "thở" sau icon, mời bấm
+			draw_arc(ctr, R + 3.0 + i * 3.0, 0, TAU, 40, Color(c, 0.2 * glow * (1.0 - i * 0.3)), 3.0)
+	# mở được: quầng lửa than "thở"
 	if state == State.AVAILABLE:
 		var pulse := 0.5 + 0.5 * sin(_bob * 1.5)
-		draw_circle(r.get_center(), r.size.x * 0.36, Color(1.0, 0.55, 0.2, 0.10 + 0.12 * pulse))
-		draw_circle(r.get_center(), r.size.x * 0.24, Color(1.0, 0.7, 0.3, 0.10 + 0.10 * pulse))
+		draw_circle(ctr, R + 4.0, Color(1.0, 0.55, 0.2, 0.08 + 0.12 * pulse))
+	# huy hiệu bánh răng: răng quay chậm khi rê chuột / đã có
+	var spin := _t * (0.6 if state == State.OWNED else 0.0) + _hover * 0.4
+	var gear := _gear_poly(ctr, R, R - 6.0, 12, spin)
+	draw_colored_polygon(gear, Color(0.07, 0.09, 0.14, 0.97).lerp(Color(0.12, 0.15, 0.22, 0.98), _hover))
+	draw_polyline(gear + PackedVector2Array([gear[0]]), line, 2.5 if state == State.OWNED else 1.5)
+	# đĩa trong + vành mảnh
+	var inner := R - 11.0
+	draw_circle(ctr, inner, Color(0.1, 0.13, 0.2, 1.0) if state == State.OWNED else Color(0.06, 0.08, 0.12, 1.0))
+	draw_arc(ctr, inner, 0, TAU, 36, Color(line, 0.55), 1.5)
+	draw_arc(ctr + Vector2(-1, -1), inner - 4.0, PI * 1.05, PI * 1.55, 10, Color(1, 1, 1, 0.18), 2.0)
+	if selected:
+		# vòng nét đứt quay quanh ô đang chọn
+		var n := 16
+		for q in n:
+			var a0 := _t * 1.2 + q * TAU / n
+			draw_arc(ctr, R + 6.0, a0, a0 + TAU / n * 0.55, 4, Color(1, 0.82, 0.4, 0.9), 2.0)
 	if _icon:
-		var isz := r.size * 0.56
-		var ir := Rect2(r.position + (r.size - isz) * 0.5, isz)
-		# đã có: icon trôi nhẹ lên xuống; khoá: chỉ còn bóng đen (chưa biết mặt mũi)
+		var isz := Vector2.ONE * inner * 1.55
+		var ir := Rect2(ctr - isz * 0.5, isz)
+		# đã có: icon trôi nhẹ; khoá: chỉ còn bóng đen
 		if state == State.OWNED:
 			ir.position.y += sin(_t * 2.2 + get_index()) * 1.5
 		var mod := Color.WHITE
@@ -143,28 +146,40 @@ func _draw() -> void:
 			draw_texture_rect(_icon, Rect2(ir.position + Vector2(1, 1), ir.size), false, Color(c, 0.35))
 		draw_texture_rect(_icon, ir, false, mod)
 	if mastered and state == State.OWNED:
-		var ms := _plate_poly(r.grow(4.0), 11.0)
-		draw_polyline(ms + PackedVector2Array([ms[0]]), Color(1, 0.85, 0.45), 2.0)
-		var sc := r.position + Vector2(r.size.x - 14, 14)
-		var pts := PackedVector2Array()
-		for q in 10:
-			pts.append(sc + Vector2.from_angle(-PI / 2 + q * PI / 5) * (8.0 if q % 2 == 0 else 3.5))
-		draw_colored_polygon(pts, Color(1, 0.85, 0.45))
+		draw_arc(ctr, R + 3.0, 0, TAU, 40, Color(1, 0.85, 0.45), 2.0)
+		_star(ctr + Vector2.from_angle(-PI / 4) * R, 9.0, Color(1, 0.85, 0.45))
 	if badge.a > 0.0:
-		var br := Rect2(r.position + Vector2(10, 10), Vector2(12, 12))
-		draw_rect(br, badge)
-		draw_rect(br, Color(0.05, 0.03, 0.06), false, 2.0)
+		var bp := ctr + Vector2.from_angle(-PI * 0.75) * (R - 2.0)
+		draw_circle(bp, 7.0, Color(0.05, 0.06, 0.1))
+		draw_circle(bp, 5.0, badge)
 	if state == State.LOCKED or state == State.BLOCKED:
-		_draw_lock(r.position + Vector2(r.size.x - k - 10, r.size.y - k - 10), c)
+		var lp := ctr + Vector2.from_angle(PI * 0.25) * (R - 4.0)
+		draw_circle(lp, 10.0, Color(0.05, 0.06, 0.1))
+		_draw_lock(lp - Vector2(6, 2), c)
 
 
-## Khung "đĩa" kiểu Thẻ công thức: hình chữ nhật vát 4 góc (bát giác)
-func _plate_poly(r: Rect2, cut: float) -> PackedVector2Array:
-	var a := r.position
-	var b := r.end
-	return PackedVector2Array([
-		Vector2(a.x + cut, a.y), Vector2(b.x - cut, a.y), Vector2(b.x, a.y + cut), Vector2(b.x, b.y - cut),
-		Vector2(b.x - cut, b.y), Vector2(a.x + cut, b.y), Vector2(a.x, b.y - cut), Vector2(a.x, a.y + cut)])
+## Vành bánh răng: n răng hình thang quanh tâm
+func _gear_poly(ctr: Vector2, r_out: float, r_in: float, n: int, rot: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	var step := TAU / n
+	for i in n:
+		var a := rot + i * step
+		pts.append(ctr + Vector2.from_angle(a - step * 0.30) * r_in)
+		pts.append(ctr + Vector2.from_angle(a - step * 0.18) * r_out)
+		pts.append(ctr + Vector2.from_angle(a + step * 0.18) * r_out)
+		pts.append(ctr + Vector2.from_angle(a + step * 0.30) * r_in)
+	return pts
+
+
+func _star(sc: Vector2, r: float, col: Color) -> void:
+	var pts := PackedVector2Array()
+	for q in 10:
+		pts.append(sc + Vector2.from_angle(-PI / 2 + q * PI / 5) * (r if q % 2 == 0 else r * 0.45))
+	draw_colored_polygon(pts, Color(0.05, 0.06, 0.1))
+	var p2 := PackedVector2Array()
+	for v in pts:
+		p2.append(sc + (v - sc) * 0.75)
+	draw_colored_polygon(p2, col)
 
 
 func _draw_lock(p: Vector2, c: Color) -> void:

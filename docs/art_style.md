@@ -20,6 +20,5 @@ Cozy pixel world: 2D pixel sprites standing in a 3D world. 3D is only there for 
    - Text uses the pixel font, sized through `UISkin.fs()`.
 
 ## Still off-style (to fix)
-- Trailhead wooden gate is a 3D mesh.
 - Boss arena cliffs (`scenes/run/props/rock_cliff.tscn`) are 3D boxes.
 - The village is still a dark 3D night scene.

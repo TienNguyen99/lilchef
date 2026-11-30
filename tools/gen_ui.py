@@ -14,12 +14,12 @@ os.makedirs(OUT, exist_ok=True)
 S = 3
 
 K = (24, 16, 28, 255)
-WOOD_D = (92, 54, 34, 255)
-WOOD = (150, 92, 52, 255)
-WOOD_L = (206, 142, 82, 255)
-NAIL = (250, 222, 160, 255)
-FILL = (34, 24, 32, 238)
-FILL_D = (22, 16, 22, 240)
+WOOD_D = (38, 50, 70, 255)     # khung thép xanh xám (không dùng gam gỗ)
+WOOD = (70, 92, 122, 255)
+WOOD_L = (128, 160, 196, 255)
+NAIL = (205, 232, 252, 255)
+FILL = (18, 23, 36, 238)
+FILL_D = (12, 15, 25, 240)
 
 
 def canvas(w, h):
@@ -106,10 +106,10 @@ save(im, "bar_fill")
 print("ok")
 
 # ---------------------------------------------------------------- Khung thanh máu boss
-GOLD = (236, 184, 72, 255)
-GOLD_D = (150, 98, 34, 255)
-RED_D = (96, 22, 30, 255)
-RED = (140, 34, 40, 255)
+GOLD = (176, 214, 240, 255)
+GOLD_D = (78, 108, 148, 255)
+RED_D = (30, 60, 96, 255)
+RED = (46, 96, 150, 255)
 STEEL = (196, 204, 214, 255)
 STEEL_D = (120, 128, 142, 255)
 
@@ -220,12 +220,12 @@ print("boss ok")
 # ------------------------------------------------------------------ KHUNG HOA VĂN
 # Bảng lớn có hoa văn (40x40, margin 12): khung gỗ, góc bọc vàng chạm hoa văn + đá hồng ngọc,
 # cạnh có dải vàng chấm đều (tile), nền tối chạm lưới hình thoi nhẹ (tile, chu kỳ 8px).
-ORN_GOLD = (236, 184, 72, 255)
-ORN_GOLD_L = (255, 236, 150, 255)
-ORN_GOLD_D = (150, 96, 36, 255)
-RUBY = (220, 52, 70, 255)
-RUBY_L = (255, 150, 160, 255)
-LATTICE = (44, 31, 40, 238)
+ORN_GOLD = (176, 214, 240, 255)
+ORN_GOLD_L = (236, 248, 255, 255)
+ORN_GOLD_D = (78, 108, 148, 255)
+RUBY = (70, 190, 230, 255)
+RUBY_L = (170, 236, 255, 255)
+LATTICE = (26, 33, 50, 238)
 
 
 def ornate_panel():

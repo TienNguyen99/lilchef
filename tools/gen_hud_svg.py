@@ -7,8 +7,8 @@ import os
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "ui", "svg")
 
-FILL = "#1c1512"     # nền tối
-LINE = "#efdcb8"     # một màu duy nhất cho viền + hoa văn
+FILL = "#111826"     # nền tối
+LINE = "#cfe3f5"     # một màu duy nhất cho viền + hoa văn
 FILL_ALPHA = 0.82
 
 

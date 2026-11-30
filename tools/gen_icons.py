@@ -533,8 +533,9 @@ kyyyyyyYyyyyyyyk
 }
 for k, g in UI.items():
     draw(g, {}, "ui_" + k)
-for k, g in FLAVORS.items():
-    draw(g, {}, "flavor_" + k)
+# Icon vị giờ là PixelLab (32px, assets/icons/px/flavor_*.png): không vẽ đè
+# for k, g in FLAVORS.items():
+#     draw(g, {}, "flavor_" + k)
 for k, g in TECHS.items():
     draw(g, {}, "tech_" + k)
 

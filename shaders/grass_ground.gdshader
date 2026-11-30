@@ -14,7 +14,11 @@ uniform float cloud_shadow = 0.25;
 uniform sampler2D tiles : source_color, filter_nearest;
 uniform bool use_tiles = false;
 uniform float tile_m = 1.44;          // 32px x 0.045 m/px = mật độ điểm ảnh của đầu bếp
-uniform float path_amount = 0.42;     // tỉ lệ đường đất
+uniform float path_amount = 0.42;     // (cũ) tỉ lệ đường đất ngẫu nhiên, chỉ dùng khi không có lối ra
+// Đường mòn: từ giữa sân chạy tới khe của từng lối ra (x=N, y=E, z=S, w=W; 1 = có lối)
+uniform vec4 exits = vec4(0.0);
+uniform vec2 gap = vec2(16.5, 12.6);  // khoảng cách từ tâm tới khe vách E/W (x) và N/S (y)
+uniform float trail_width = 1.25;     // nửa bề rộng đường (mét)
 const vec2 ATLAS[16] = vec2[16](vec2(2.0, 1.0), vec2(3.0, 1.0), vec2(2.0, 2.0), vec2(1.0, 2.0), vec2(2.0, 0.0), vec2(3.0, 2.0), vec2(0.0, 1.0), vec2(3.0, 3.0), vec2(1.0, 1.0), vec2(2.0, 3.0), vec2(1.0, 0.0), vec2(0.0, 2.0), vec2(3.0, 0.0), vec2(0.0, 0.0), vec2(1.0, 3.0), vec2(0.0, 3.0));
 
 varying vec3 wpos;
@@ -46,9 +50,30 @@ void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
+float trail_d(vec2 w, vec2 e, float salt) {
+	// khoảng cách tới đường mòn uốn lượn từ tâm tới khe e (đi quá khe một chút để chui qua vách)
+	float L = length(e);
+	vec2 dir = e / L;
+	float t = clamp(dot(w, dir), 0.0, L + 3.0);
+	float s = t / L;
+	float wob = (vnoise(vec2(s * 3.0 + salt, seed * 0.37)) - 0.5) * 3.2 * sin(clamp(s, 0.0, 1.0) * 3.14159);
+	vec2 c = dir * t + vec2(-dir.y, dir.x) * wob;
+	return distance(w, c) - trail_width * (0.85 + 0.3 * vnoise(vec2(s * 6.0, salt)));
+}
+
 float upper_at(vec2 c) {
-	// 1 = cỏ, 0 = đường đất; nhiễu thấp tần -> lối đất uốn lượn
-	return fbm(c * 0.21 + seed + 11.0) > 1.0 - path_amount * 0.9 ? 0.0 : 1.0;
+	// 1 = cỏ, 0 = đường đất
+	if (dot(exits, vec4(1.0)) < 0.5) {
+		return fbm(c * 0.21 + seed + 11.0) > 1.0 - path_amount * 0.9 ? 0.0 : 1.0;
+	}
+	vec2 w = c * tile_m;
+	// khoảng đất nhỏ giữa sân (chỗ các đường gặp nhau)
+	float d = length(w) - 2.2 - 1.2 * vnoise(w * 0.4 + seed);
+	if (exits.x > 0.5) d = min(d, trail_d(w, vec2(0.0, -gap.y), 1.0));
+	if (exits.y > 0.5) d = min(d, trail_d(w, vec2(gap.x, 0.0), 7.0));
+	if (exits.z > 0.5) d = min(d, trail_d(w, vec2(0.0, gap.y), 13.0));
+	if (exits.w > 0.5) d = min(d, trail_d(w, vec2(-gap.x, 0.0), 19.0));
+	return d < 0.0 ? 0.0 : 1.0;
 }
 
 void fragment() {

@@ -23,15 +23,14 @@ const ROOM_INFO := {
 const DIRS := [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 ## Phòng rộng hơn sân gốc bao nhiêu lần (tường, cửa, rừng, vùng quái đều giãn theo)
 const ROOM_SCALE := 1.3
-const DOOR_POS := [Vector2(0, -7.0 * ROOM_SCALE), Vector2(10.0 * ROOM_SCALE, 0), Vector2(0, 7.0 * ROOM_SCALE), Vector2(-10.0 * ROOM_SCALE, 0)]
 const ROOM_COUNT := 10
 ## Vùng săn hiện tại (đổi scene này để sang vùng khác)
 const REGION_SCENE := preload("res://scenes/run/regions/firework_grove.tscn")
-const GATE_SCENE := preload("res://scenes/run/props/room_gate.tscn")
+const EXIT_SCENE := preload("res://scenes/run/props/room_exit.tscn")
+## Giữa khe hở mỗi vách (N, E, S, W): đường mòn chạy tới đây, đá lấp khe đứng ở đây
+const GAP := [Vector2(0, -9.7 * ROOM_SCALE), Vector2(12.7 * ROOM_SCALE, 0), Vector2(0, 9.7 * ROOM_SCALE), Vector2(-12.7 * ROOM_SCALE, 0)]
 ## Quả anh đào bom boss ném (chiêu Mưa Bom)
 const LOB_SCENE := preload("res://scenes/fx/lobbed_bomb.tscn")
-## Cổng phía camera (nam) là hàng rào thấp để không che nhân vật
-const GATE_LOW_SCENE := preload("res://scenes/run/props/room_gate_low.tscn")
 const ICONS := {"firework": preload("res://assets/sprites/icon_blast_cherry.png"),
 		"thunder": preload("res://assets/sprites/icon_lightning_corn.png")}
 const ITEM_IDS := {"firework": &"blast_cherry", "thunder": &"lightning_corn"}
@@ -241,21 +240,29 @@ func _on_peer_joined(id: int) -> void:
 func _enter_room(map: Array, idx: int, from_dir: int) -> void:
 	_load_map(map)
 	state = "moving"
-	await _fade_to(1.0, 0.25)
+	var slide := from_dir >= 0 and cam_rig_bounds_ok()
+	var shot: ImageTexture = null
+	if slide:
+		shot = await _grab_frame()
+	else:
+		await _fade_to(1.0, 0.25)
 	cur = idx
 	rooms[idx].visited = true
 	var t: String = rooms[idx].type
 	var info: Dictionary = ROOM_INFO[t]
-	_dress_room(idx, t)
-	# đặt người chơi của máy mình ở cửa vừa bước vào (phía đối diện)
+	var entry_d := (from_dir + 2) % 4 if from_dir >= 0 else -1
+	_dress_room(idx, t, entry_d)
+	# đặt người chơi của máy mình ở khe vừa bước vào (phía đối diện), rồi bước vào sân
 	var lp: Node3D = hg.local_player()
+	var walk_from := Vector3.ZERO
+	var walk_to := Vector3.ZERO
+	if entry_d >= 0:
+		var g: Vector2 = GAP[entry_d]
+		walk_from = Vector3(g.x, 0, g.y) * 0.86
+		walk_to = Vector3(g.x, 0, g.y) * 0.7
 	if lp:
-		var at := Vector3.ZERO
-		if from_dir >= 0:
-			var entry: Vector2 = DOOR_POS[(from_dir + 2) % 4]
-			at = Vector3(entry.x, 0, entry.y) * 0.78
-		lp.global_position = at
-		lp.set(&"net_pos", at)
+		lp.global_position = walk_from
+		lp.set(&"net_pos", walk_from)
 		lp.set(&"velocity", Vector3.ZERO)
 	_room_label.text = "[right]%s  %s[/right]" % [Icons.bb(Icons.room(t), 24), info.name]
 	if "--perf-log" in OS.get_cmdline_user_args():
@@ -263,12 +270,70 @@ func _enter_room(map: Array, idx: int, from_dir: int) -> void:
 	_minimap.queue_redraw()
 	if multiplayer.is_server():
 		_start_room(idx)
-	await _fade_to(0.0, 0.3)
+	if slide:
+		await _slide_in(shot, from_dir, lp, walk_from, walk_to)
+	else:
+		await _fade_to(0.0, 0.3)
+	# lối vừa đi qua: đá trồi lên lấp lại sau lưng (trừ khi khu này là ngõ cụt đã dọn)
+	if entry_d >= 0 and _doors[entry_d] and cur == idx:
+		_doors[entry_d].set_blocked(not _exit_open(idx, entry_d), true)
 	_show_banner(info.name, info.color)
 
 
+## Chụp khung hình hiện tại (không có HUD) để trượt ra khỏi màn hình khi sang khu mới.
+func _grab_frame() -> ImageTexture:
+	var hidden: Array[CanvasLayer] = []
+	for n in get_tree().root.find_children("*", "CanvasLayer", true, false):
+		var cl := n as CanvasLayer
+		if cl.visible:
+			cl.visible = false
+			hidden.append(cl)
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	for cl in hidden:
+		cl.visible = true
+	return ImageTexture.create_from_image(img)
+
+
+## Camera đi theo người chơi sang màn hình mới: khung cũ trượt đi, khu mới trượt vào cùng tốc độ.
+func _slide_in(shot: ImageTexture, dir: int, lp: Node3D, walk_from: Vector3, walk_to: Vector3) -> void:
+	var rig := hg.get(&"cam_rig") as Node3D
+	var cam := rig.get_node(^"Camera3D") as Camera3D
+	var r: Rect2 = rig.get(&"bounds")
+	var final := Vector3(clampf(walk_to.x, r.position.x, r.end.x), 0.0, clampf(walk_to.z, r.position.y, r.end.y))
+	var d3 := Vector3(DIRS[dir].x, 0, DIRS[dir].y)
+	var vp := get_viewport().get_visible_rect().size
+	# bao nhiêu pixel màn hình cho 1 mét theo hướng đi
+	var sd := cam.unproject_position(rig.global_position + d3) - cam.unproject_position(rig.global_position)
+	var screen_len := vp.y if dir % 2 == 0 else vp.x
+	var world_len := screen_len / maxf(sd.length(), 1.0)
+	var u := sd.normalized()
+	var layer := CanvasLayer.new()
+	layer.layer = -1   # trên thế giới 3D, dưới HUD
+	add_child(layer)
+	var tr := TextureRect.new()
+	tr.texture = shot
+	tr.size = vp
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(tr)
+	rig.set(&"hold", true)
+	var step := func(t: float) -> void:
+		tr.position = -u * screen_len * t
+		rig.global_position = final - d3 * world_len * (1.0 - t)
+		if is_instance_valid(lp):
+			var p := walk_from.lerp(walk_to, t)
+			lp.global_position = p
+			lp.set(&"net_pos", p)
+	var tw := create_tween()
+	tw.tween_method(step, 0.0, 1.0, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await tw.finished
+	rig.set(&"hold", false)
+	layer.queue_free()
+
+
 ## Đặt bố cục giữa sân + màu nắng theo loại khu; dựng cổng.
-func _dress_room(idx: int, t: String) -> void:
+func _dress_room(idx: int, t: String, entry_d := -1) -> void:
 	if region == null:
 		_outdoor_setup()
 	if _layout:
@@ -297,7 +362,37 @@ func _dress_room(idx: int, t: String) -> void:
 		var n := _neighbor(idx, d)
 		if n >= 0:
 			_doors[d] = _make_door(d, rooms[n].type)
-	_set_doors_open(rooms[idx].cleared)
+			_doors[d].show_info = not rooms[n].visited
+	_set_doors_open(false)
+	# khe vừa bước vào để trống lúc đi vào; đá lấp sau lưng khi camera tới nơi
+	if entry_d >= 0 and _doors[entry_d]:
+		_doors[entry_d].set_blocked(false)
+	_carve_gaps()
+	if _ground_mat:
+		var ex := Vector4.ZERO
+		for d in 4:
+			if _doors[d]:
+				ex[d] = 1.0
+		_ground_mat.set_shader_parameter("exits", ex)
+		_ground_mat.set_shader_parameter("gap", Vector2(GAP[1].x, GAP[2].y))
+
+
+## Ẩn đá của vách ở chỗ có lối ra để đường mòn chạy qua khe; chỗ không có lối thì vách liền.
+func _carve_gaps() -> void:
+	var walls := hg.get_node_or_null("Walls")
+	if walls == null:
+		return
+	for s in walls.find_children("*", "Sprite3D", true, false):
+		var p := Vector2((s as Node3D).global_position.x, (s as Node3D).global_position.z)
+		var show := true
+		for d in 4:
+			if _doors[d] == null:
+				continue
+			var n := Vector2(DIRS[d])
+			var g: Vector2 = GAP[d]
+			if p.dot(n) > g.dot(n) - 2.5 and absf(p.dot(n.orthogonal())) < 2.4:
+				show = false
+		(s as Node3D).visible = show
 
 
 ## Chủ phòng: quái theo loại phòng.
@@ -864,24 +959,40 @@ func _on_cleared(idx: int, coins: int) -> void:
 
 
 # =================================================================== CỬA
-## Cổng gỗ có dây leo ở mép khu. Khoá: hai cánh đóng + màn gai đỏ. Mở: hai cánh bật ra ngoài.
-func _make_door(dir: int, t: String) -> RoomGate:
+## Lối ra: khe trong vách đá, đá lấp khi bị chặn.
+func _make_door(dir: int, t: String) -> RoomExit:
 	var info: Dictionary = ROOM_INFO[t]
-	var door: RoomGate = (GATE_LOW_SCENE if dir == 2 else GATE_SCENE).instantiate()
+	var door: RoomExit = EXIT_SCENE.instantiate()
 	hg.add_child(door)
-	var dp: Vector2 = DOOR_POS[dir]
-	door.position = Vector3(dp.x, 0, dp.y)
-	# trục -Z của cổng luôn hướng ra ngoài khu (cánh cổng bật ra phía đó)
+	var g: Vector2 = GAP[dir]
+	door.position = Vector3(g.x, 0, g.y)
 	door.rotation.y = [0.0, -PI * 0.5, PI, PI * 0.5][dir]
 	door.setup(Icons.room(t), info.name, info.color)
 	return door
 
 
-## Mở / đóng mọi cổng của khu. animate = true: cánh bật ra có nảy.
+## Mở / chặn lối của khu. open = false: chặn hết (đang đánh). open = true: mở theo _exit_open.
 func _set_doors_open(open: bool, animate := false) -> void:
-	for d in _doors:
-		if d:
-			d.set_open(open, animate)
+	for d in 4:
+		if _doors[d]:
+			_doors[d].set_blocked(not (open and _exit_open(cur, d)), animate)
+
+
+## Đi được qua lối này không: chỉ đi tới, không quay lại khu đã qua.
+## Ngoại lệ: khu không còn lối nào tới khu mới (ngõ cụt) thì mở lại đường cũ.
+func _exit_open(idx: int, d: int) -> bool:
+	if idx < 0 or not rooms[idx].cleared:
+		return false
+	var n := _neighbor(idx, d)
+	if n < 0:
+		return false
+	if not rooms[n].visited:
+		return true
+	for k in 4:
+		var m := _neighbor(idx, k)
+		if m >= 0 and not rooms[m].visited:
+			return false
+	return true
 
 
 ## Người chơi trên máy mình bước vào cửa đang mở -> xin chủ phòng chuyển phòng.
@@ -891,10 +1002,11 @@ func _check_doors() -> void:
 		return
 	var p := Vector2(lp.global_position.x, lp.global_position.z)
 	for d in 4:
-		if _doors[d] == null:
+		if _doors[d] == null or not _exit_open(cur, d):
 			continue
-		var dp: Vector2 = DOOR_POS[d]
-		if p.distance_to(dp) < 1.3:
+		var n := Vector2(DIRS[d])
+		var g: Vector2 = GAP[d]
+		if p.dot(n) > g.dot(n) - 2.1 and absf(p.dot(n.orthogonal())) < 1.8:
 			_move_cd = 1.5
 			if multiplayer.is_server():
 				_go(d)
@@ -949,13 +1061,13 @@ func _auto_door(delta: float) -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _req_go(dir: int) -> void:
-	if multiplayer.is_server() and state == "cleared":
+	if multiplayer.is_server() and state == "cleared" and _exit_open(cur, dir):
 		_go(dir)
 
 
 func _go(dir: int) -> void:
 	var n := _neighbor(cur, dir)
-	if n < 0 or state != "cleared":
+	if n < 0 or state != "cleared" or not _exit_open(cur, dir):
 		return
 	state = "moving"
 	_enter_room.rpc(_map_data(), n, dir)

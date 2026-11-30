@@ -10,6 +10,8 @@ extends Node3D
 @onready var cam: Camera3D = $Camera3D
 
 var _target: Node3D
+## true = có code khác điều khiển vị trí (vd trượt màn hình khi sang khu mới): bỏ bám theo
+var hold := false
 var _trauma := 0.0
 var _base_cam_pos: Vector3
 var _noise := FastNoiseLite.new()
@@ -36,7 +38,7 @@ func shake(amount: float) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if is_instance_valid(_target):
+	if is_instance_valid(_target) and not hold:
 		var goal := _target.global_position
 		if _target is Player:
 			goal += (_target as Player).velocity * 0.12 * look_ahead

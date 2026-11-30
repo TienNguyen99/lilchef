@@ -10,6 +10,12 @@ uniform float pixel_density = 16.0;
 uniform float seed = 0.0;
 uniform float dirt_amount = 0.35;
 uniform float cloud_shadow = 0.25;
+// Ô lát pixel PixelLab (Wang 4x4, 32px): có thì vẽ nền bằng ô lát, ghép theo 4 góc (cỏ / đường đất)
+uniform sampler2D tiles : source_color, filter_nearest;
+uniform bool use_tiles = false;
+uniform float tile_m = 1.44;          // 32px x 0.045 m/px = mật độ điểm ảnh của đầu bếp
+uniform float path_amount = 0.42;     // tỉ lệ đường đất
+const vec2 ATLAS[16] = vec2[16](vec2(2.0, 1.0), vec2(3.0, 1.0), vec2(2.0, 2.0), vec2(1.0, 2.0), vec2(2.0, 0.0), vec2(3.0, 2.0), vec2(0.0, 1.0), vec2(3.0, 3.0), vec2(1.0, 1.0), vec2(2.0, 3.0), vec2(1.0, 0.0), vec2(0.0, 2.0), vec2(3.0, 0.0), vec2(0.0, 0.0), vec2(1.0, 3.0), vec2(0.0, 3.0));
 
 varying vec3 wpos;
 
@@ -40,7 +46,33 @@ void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
+float upper_at(vec2 c) {
+	// 1 = cỏ, 0 = đường đất; nhiễu thấp tần -> lối đất uốn lượn
+	return fbm(c * 0.21 + seed + 11.0) > 1.0 - path_amount * 0.9 ? 0.0 : 1.0;
+}
+
 void fragment() {
+	if (use_tiles) {
+		vec2 g = wpos.xz / tile_m;
+		vec2 ci = floor(g);
+		vec2 f = fract(g);
+		int idx = int(upper_at(ci)) * 8 + int(upper_at(ci + vec2(1.0, 0.0))) * 4
+				+ int(upper_at(ci + vec2(0.0, 1.0))) * 2 + int(upper_at(ci + vec2(1.0, 1.0)));
+		// ô thuần (toàn cỏ / toàn đất): xoay + lật ngẫu nhiên để khỏi lặp
+		if (idx == 15 || idx == 0) {
+			float r = hash(ci + seed);
+			if (r > 0.5) f = vec2(f.y, f.x);
+			if (fract(r * 7.0) > 0.5) f.x = 1.0 - f.x;
+			if (fract(r * 13.0) > 0.5) f.y = 1.0 - f.y;
+		}
+		f = clamp(f, 0.5 / 32.0, 1.0 - 0.5 / 32.0);
+		vec3 tc = texture(tiles, (ATLAS[idx] + f) / 4.0).rgb;
+		// biến sắc theo vùng lớn: mảng cỏ đậm/nhạt
+		tc *= 0.9 + 0.16 * fbm(wpos.xz * 0.05 + seed);
+		float cl0 = fbm(wpos.xz * 0.06 + vec2(TIME * 0.03, TIME * 0.015));
+		ALBEDO = tc * (1.0 - cloud_shadow * smoothstep(0.5, 0.75, cl0));
+		ROUGHNESS = 1.0;
+	} else {
 	vec2 p = floor(wpos.xz * pixel_density) / pixel_density + seed;
 	float big = fbm(p * 0.18);
 	float fine = hash(floor(p * pixel_density));
@@ -62,4 +94,5 @@ void fragment() {
 	col *= 1.0 - cloud_shadow * smoothstep(0.5, 0.75, cl);
 	ALBEDO = col;
 	ROUGHNESS = 1.0;
+}
 }

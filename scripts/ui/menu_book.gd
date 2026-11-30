@@ -621,7 +621,14 @@ func _dish_cell(i: int, d: Dictionary, sel: bool) -> Control:
 	h.set_anchors_preset(Control.PRESET_FULL_RECT)
 	h.add_theme_constant_override(&"separation", 6)
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.add_child(_plate(d, 60, sel, lv < 0))
+	var plate := _plate(d, 60, sel, lv < 0)
+	h.add_child(plate)
+	# rê chuột: đĩa phóng nhẹ quanh tâm
+	b.mouse_entered.connect(func():
+		plate.pivot_offset = plate.size * 0.5
+		plate.create_tween().tween_property(plate, "scale", Vector2.ONE * 1.12, 0.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
+	b.mouse_exited.connect(func():
+		plate.create_tween().tween_property(plate, "scale", Vector2.ONE, 0.1))
 	var tx := VBoxContainer.new()
 	tx.alignment = BoxContainer.ALIGNMENT_CENTER
 	tx.size_flags_horizontal = Control.SIZE_EXPAND_FILL

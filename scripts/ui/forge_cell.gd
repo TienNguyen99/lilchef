@@ -61,6 +61,8 @@ func _ready() -> void:
 	size = custom_minimum_size
 	pivot_offset = size * 0.5
 	flat = true
+	for st in [&"normal", &"hover", &"pressed", &"disabled", &"focus"]:
+		add_theme_stylebox_override(st, StyleBoxEmpty.new())
 	focus_mode = Control.FOCUS_ALL
 	_icon = Icons.weapon(weapon_id)
 	if Engine.is_editor_hint():
@@ -99,43 +101,54 @@ func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
 	var lift := sin(_bob) * 2.0 if state == State.AVAILABLE else 0.0
 	r.position.y += lift
-	# nền ô vuông
-	var bg := Color(0.09, 0.07, 0.1, 0.95).lerp(Color(0.2, 0.15, 0.12, 0.98), _hover)
-	draw_rect(r, bg)
+	# khung ô kiểu Thẻ công thức (hud_slot: đĩa bo góc có vành), ăn màu theo trạng thái
+	var line := c.lerp(Color.WHITE, 0.3 * _hover) if state != State.LOCKED else Color(c, 0.7)
+	var plate := _plate_poly(r, 9.0)
+	draw_colored_polygon(plate, Color(0.07, 0.09, 0.14, 0.96).lerp(Color(0.12, 0.15, 0.22, 0.98), _hover))
+	draw_polyline(plate + PackedVector2Array([plate[0]]), line, 3.0 if state == State.OWNED else 2.0)
+	var rim := _plate_poly(r.grow(-7.0), 6.0)
+	draw_polyline(rim + PackedVector2Array([rim[0]]), Color(line, 0.35), 1.0)
 	if selected:
-		draw_rect(r.grow(7.0), Color(1, 0.82, 0.3, 0.9), false, 2.0)
+		var sel := _plate_poly(r.grow(6.0), 12.0)
+		draw_polyline(sel + PackedVector2Array([sel[0]]), Color(1, 0.82, 0.4, 0.9), 2.0)
 	# viền + phát sáng
 	var glow := maxf(_hover, _glow)
 	if glow > 0.0:
 		for i in 3:
 			var g := r.grow(2.0 + i * 3.0)
 			draw_rect(g, Color(c, 0.18 * glow * (1.0 - i * 0.3)), false, 3.0)
-	draw_rect(r, c if state != State.LOCKED else Color(c, 0.7), false, 3.0 if state == State.OWNED else 2.0)
-	# góc bo kiểu khung bếp
 	var k := 10.0
-	for p in [r.position, r.position + Vector2(r.size.x, 0), r.end, r.position + Vector2(0, r.size.y)]:
-		draw_circle(p, 3.0, c)
-	# icon
+	# icon: giữa ô, 56% cạnh, không chạm viền
 	if _icon:
-		var isz := r.size * 0.62
+		var isz := r.size * 0.56
 		var ir := Rect2(r.position + (r.size - isz) * 0.5, isz)
 		var mod := Color.WHITE if state == State.OWNED else (c if state == State.AVAILABLE else Color(0.4, 0.4, 0.45))
 		if accent.a > 0.0 and state == State.OWNED:
 			mod = accent
 		draw_texture_rect(_icon, ir, false, mod)
 	if mastered and state == State.OWNED:
-		draw_rect(r.grow(4.0), Color(1, 0.85, 0.45), false, 2.0)
-		var sc := r.position + Vector2(r.size.x - 12, 12)
+		var ms := _plate_poly(r.grow(4.0), 11.0)
+		draw_polyline(ms + PackedVector2Array([ms[0]]), Color(1, 0.85, 0.45), 2.0)
+		var sc := r.position + Vector2(r.size.x - 14, 14)
 		var pts := PackedVector2Array()
 		for q in 10:
 			pts.append(sc + Vector2.from_angle(-PI / 2 + q * PI / 5) * (8.0 if q % 2 == 0 else 3.5))
 		draw_colored_polygon(pts, Color(1, 0.85, 0.45))
 	if badge.a > 0.0:
-		var br := Rect2(r.position + Vector2(6, 6), Vector2(14, 14))
+		var br := Rect2(r.position + Vector2(10, 10), Vector2(12, 12))
 		draw_rect(br, badge)
 		draw_rect(br, Color(0.05, 0.03, 0.06), false, 2.0)
 	if state == State.LOCKED or state == State.BLOCKED:
-		_draw_lock(r.position + Vector2(r.size.x - k - 6, r.size.y - k - 6), c)
+		_draw_lock(r.position + Vector2(r.size.x - k - 10, r.size.y - k - 10), c)
+
+
+## Khung "đĩa" kiểu Thẻ công thức: hình chữ nhật vát 4 góc (bát giác)
+func _plate_poly(r: Rect2, cut: float) -> PackedVector2Array:
+	var a := r.position
+	var b := r.end
+	return PackedVector2Array([
+		Vector2(a.x + cut, a.y), Vector2(b.x - cut, a.y), Vector2(b.x, a.y + cut), Vector2(b.x, b.y - cut),
+		Vector2(b.x - cut, b.y), Vector2(a.x + cut, b.y), Vector2(a.x, b.y - cut), Vector2(a.x, a.y + cut)])
 
 
 func _draw_lock(p: Vector2, c: Color) -> void:

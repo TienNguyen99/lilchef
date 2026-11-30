@@ -7,9 +7,12 @@ extends Node3D
 @onready var _light: OmniLight3D = $Light
 var _phase := 0.0
 var _t := 0.0
+## DayNight đặt: 0.35 ban ngày (le lói) -> 1 ban đêm
+var night := 1.0
 
 
 func _ready() -> void:
+	add_to_group(&"night_light")
 	_phase = randf() * TAU
 	var art := get_node_or_null(^"Art") as Sprite3D
 	if art:
@@ -18,4 +21,4 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	_light.light_energy = base_energy + flicker * sin(_t * 9.0 + _phase) + flicker * 0.6 * sin(_t * 23.0 + _phase)
+	_light.light_energy = night * (base_energy + flicker * sin(_t * 9.0 + _phase) + flicker * 0.6 * sin(_t * 23.0 + _phase))

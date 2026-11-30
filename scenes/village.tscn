@@ -24,6 +24,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/forge_tree.tscn" id="90_forgetree"]
 [ext_resource type="Texture2D" path="res://assets/sprites/soft_dot.png" id="ff_dot"]
 [ext_resource type="Script" path="res://scripts/village/snow_field.gd" id="snow_sc"]
+[ext_resource type="Script" path="res://scripts/world/day_night.gd" id="daynight_sc"]
+[ext_resource type="Script" path="res://scripts/world/sprite_shadows.gd" id="sprshadow_sc"]
 [sub_resource type="PlaneMesh" id="PlaneMesh_j3t0u"]
 size = Vector2(70, 50)
 
@@ -137,11 +139,14 @@ environment = ExtResource("2_jhek2")
 transform = Transform3D(0.81915206, 0.35312894, -0.45198444, 0, 0.7880108, 0.6156615, 0.57357645, -0.5043204, 0.64550066, 0, 0, 0)
 light_color = Color(1, 0.88, 0.7, 1)
 light_energy = 1.35
-light_angular_distance = 0.8
+light_angular_distance = 0.25
 shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.2
 shadow_opacity = 0.82
-shadow_blur = 1.6
-directional_shadow_max_distance = 45.0
+shadow_blur = 0.8
+directional_shadow_mode = 1
+directional_shadow_max_distance = 32.0
 
 [node name="Ground" type="MeshInstance3D" parent="." unique_id=1741313636]
 material_override = ExtResource("3_lvn8r")
@@ -521,3 +526,12 @@ draw_pass_1 = SubResource("QuadMesh_ff")
 
 [node name="SnowField" type="Node3D" parent="."]
 script = ExtResource("snow_sc")
+
+[node name="DayNight" type="Node" parent="."]
+script = ExtResource("daynight_sc")
+sun_path = NodePath("../Sun")
+env_path = NodePath("../WorldEnvironment")
+night_only = Array[NodePath]([NodePath("../Fireflies")])
+
+[node name="SpriteShadows" type="Node" parent="."]
+script = ExtResource("sprshadow_sc")

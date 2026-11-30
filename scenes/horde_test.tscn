@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/world/sprite_shadows.gd" id="sprshadow_sc"]
+
 [ext_resource type="Script" path="res://scripts/horde/horde_test.gd" id="1_lq0vn"]
 [ext_resource type="Shader" path="res://shaders/stone_floor.gdshader" id="2_oqil5"]
 [ext_resource type="PackedScene" path="res://scenes/world/torch.tscn" id="3_lsy7b"]
@@ -510,11 +512,14 @@ environment = SubResource("Environment_1tvp3")
 transform = Transform3D(0.81915206, 0.48642042, -0.3039492, 0, 0.52991927, 0.8480481, 0.57357645, -0.69468033, 0.43408445, 0, 0, 0)
 light_color = Color(0.55, 0.65, 1, 1)
 light_energy = 0.25
-light_angular_distance = 0.8
+light_angular_distance = 0.25
 shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.2
 shadow_opacity = 0.82
-shadow_blur = 1.6
-directional_shadow_max_distance = 40.0
+shadow_blur = 0.8
+directional_shadow_mode = 1
+directional_shadow_max_distance = 32.0
 
 [node name="Floor" type="MeshInstance3D" parent="." unique_id=1253538896]
 material_override = SubResource("ShaderMaterial_3dqlv")
@@ -1106,3 +1111,6 @@ fov = 32.0
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1164820020]
 script = ExtResource("7_7hr3k")
+
+[node name="SpriteShadows" type="Node" parent="."]
+script = ExtResource("sprshadow_sc")

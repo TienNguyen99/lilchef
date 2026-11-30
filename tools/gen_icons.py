@@ -686,6 +686,8 @@ for m in re.finditer(r'\{"id": "(\w+)"[^}]*?"course": "(\w+)"(?:, "flavor": "(\w
     did, course, flavor = m.group(1), m.group(2), m.group(3) or ""
     base = FLAVOR_RGB.get(flavor, FLAVOR_RGB[""])
     pal = {"F": base, "G": shade(base, 0.65), "H": shade(base, 1.0) if False else tuple(min(255, v + 70) for v in base)}
-    draw(DISH_ART.get(did, COURSES.get(course, COURSES["main"])), pal, "dish_" + did)
+    # icon món đã vẽ bằng PixelLab (32px): chỉ vẽ món mới chưa có icon
+    if not os.path.exists(os.path.join(OUT, "dish_%s.png" % did)):
+        draw(DISH_ART.get(did, COURSES.get(course, COURSES["main"])), pal, "dish_" + did)
     n += 1
 print("flavors", len(FLAVORS), "techs", len(TECHS), "dishes", n)

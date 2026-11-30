@@ -58,6 +58,8 @@ var _ring_t := 0.0
 var _ss_pot := {}
 ## Đặc Sản Second Helping: đếm món nồi đã nấu
 var _helpings := 0
+## Tẩm: peer -> số nhát trúng
+var _inf_n := {}
 var _rush := {}
 var _aura_t := 0.0
 var _primes := {}         # id -> nguyên liệu quý nằm dưới đất
@@ -1100,6 +1102,16 @@ func _on_editor_toggled(open: bool) -> void:
 		lp.set(&"_invuln", 99.0 if open else 1.0)
 
 
+func _cur_weapon() -> String:
+	var lp := local_player()
+	return String(lp.call(&"weapon")) if lp else ""
+
+
+func _cur_infuse() -> String:
+	var f := GameState.infuse_of(_cur_weapon())
+	return f if GameState.INFUSE.has(f) else ""
+
+
 func _mods(step: int) -> Dictionary:
 	return {
 		"burn": build.stat("burn_dps"), "slow": build.stat("slow_on_hit") / 100.0,
@@ -1107,6 +1119,7 @@ func _mods(step: int) -> Dictionary:
 		"shock_chain": int(build.stat("shock_chain")), "shock_power": build.stat("shock_power"),
 		"sig": String(build.style.get("sig", "")),
 		"m3": bool(build.style.get("mastered", false)),
+		"inf": _cur_infuse(), "inf_kind": GameState.infuse_kind(_cur_weapon()), "peer": multiplayer.get_unique_id(),
 		"fus": build.fusions(), "dom": build.dominant(), "critc": BASE_CRIT + build.stat("crit"),
 		"dm": build.mech.duplicate(true),
 	}
@@ -1145,8 +1158,95 @@ func _apply_hit(origin: Vector2, facing: Vector2, radius: float, damage: float, 
 		_fx.rpc(&"blade", origin, origin + dir * 5.5)
 	kills = _dish_fx(1, mods, origin, facing, damage, hit_ids, kills)
 	kills = _signature(mods, origin, facing, kills)
+	if hit_ids.size() > 0:
+		kills = _infuse(mods, origin, facing, radius, damage, hit_ids, kills)
+		# đòn đang cháy chạm vũng dầu/rượu thì bắt lửa
+		if float(mods.get("burn", 0.0)) > 0.0:
+			_ignite_near(origin + facing * radius * 0.5, radius * 0.6)
 	# xác quái phát nổ (nổ dây chuyền tối đa 3 lớp)
 	_booms(kills, mods.get("boom_chance", 0.0), mods.get("boom_power", 0.0), 0)
+
+
+## Tẩm (GameState.INFUSE): mỗi N nhát trúng ra hiệu ứng vị theo kiểu dụng cụ. Chủ phòng gọi.
+func _infuse(mods: Dictionary, origin: Vector2, facing: Vector2, radius: float, damage: float,
+		hit_ids: PackedInt32Array, kills: PackedVector2Array) -> PackedVector2Array:
+	var fl: String = mods.get("inf", "")
+	if fl == "":
+		return kills
+	var kind: String = mods.get("inf_kind", "blade")
+	var peer: int = mods.get("peer", 1)
+	var n: int = int(_inf_n.get(peer, 0)) + 1
+	_inf_n[peer] = n
+	if n % int(GameState.INFUSE[fl][kind].every) != 0:
+		return kills
+	if "--inf-log" in OS.get_cmdline_user_args():
+		print("INFUSE ", fl, " ", kind)
+	var tgt: Vector2 = horde.pos[hit_ids[0]]
+	var tip := origin + facing * radius
+	match fl:
+		"boom":
+			match kind:
+				"heavy":
+					for k in mini(hit_ids.size(), 3):
+						var bp: Vector2 = horde.pos[hit_ids[k]]
+						horde.apply_hit(bp, Vector2.ZERO, 1.8, damage * 0.8, 5.0)
+						kills.append_array(horde.last_kills)
+						_fx.rpc(&"blast", bp, Vector2.ZERO)
+						_ignite_near(bp, 1.8)
+				"pierce":
+					_fx.rpc(&"ember", tip, Vector2.ZERO)
+					get_tree().create_timer(1.0).timeout.connect(func():
+						horde.apply_hit(tip, Vector2.ZERO, 2.4, damage * 1.5, 7.0)
+						_fx.rpc(&"blast", tip, Vector2.ZERO)
+						_ignite_near(tip, 2.4))
+				_:
+					horde.apply_hit(tgt, Vector2.ZERO, 2.0, damage * 1.2, 6.0)
+					kills.append_array(horde.last_kills)
+					_fx.rpc(&"blast", tgt, Vector2.ZERO)
+					_ignite_near(tgt, 2.0)
+		"spicy", "sour":
+			var pk := 2 if fl == "spicy" else 1
+			match kind:
+				"heavy":
+					if pk == 2:
+						for k in 3:
+							_add_puddle(origin + Vector2.from_angle(facing.angle() + (k - 1) * 0.9) * radius * 0.8, 1.3, 2)
+					else:
+						_add_puddle(origin + facing * radius * 0.5, 2.2, 1)
+				"pierce":
+					_add_puddle(tip, 1.6, pk)
+				_:
+					_add_puddle(tgt, 1.3, pk)
+		"shock":
+			var cnt := 4 if kind == "heavy" else (3 if kind == "pierce" else 2)
+			var from := tip if kind == "pierce" else origin
+			for j in horde.nearest_alive(from, cnt, 6.0, PackedInt32Array()):
+				var tp: Vector2 = horde.pos[j]
+				horde.apply_hit(tp, Vector2.ZERO, 0.6, damage * 0.7, 1.0)
+				kills.append_array(horde.last_kills)
+				_fx.rpc(&"zap", from, tp)
+	return kills
+
+
+## Sét đánh trúng vũng nước (nước dùng / nước chanh): giật cả vũng và lan sang các vũng nước chạm nhau.
+func _electrify(p: Vector2) -> void:
+	var now := Time.get_ticks_msec()
+	var queue: Array = []
+	for pd in _puddles:
+		if pd.kind == 1 and (pd.pos as Vector2).distance_to(p) <= float(pd.r) + 0.6:
+			queue.append(pd)
+	while not queue.is_empty():
+		var pd: Dictionary = queue.pop_back()
+		if now - int(pd.get("zap_ms", -1000)) < 600:
+			continue
+		pd.zap_ms = now
+		if "--inf-log" in OS.get_cmdline_user_args():
+			print("ELECTRIFY puddle ", pd.id)
+		horde.apply_hit(pd.pos, Vector2.ZERO, pd.r, 16.0, 0.0, 0.0, 0.3)
+		_fx.rpc(&"storm", pd.pos, Vector2.ZERO)
+		for q in _puddles:
+			if q.kind == 1 and q != pd and (q.pos as Vector2).distance_to(pd.pos) <= float(q.r) + float(pd.r):
+				queue.append(q)
 
 
 ## Cơ chế riêng của trường phái dụng cụ đang cầm (GameState.STYLES[..].sig). Chủ phòng gọi.
@@ -1175,6 +1275,7 @@ func _signature(mods: Dictionary, origin: Vector2, facing: Vector2, kills: Packe
 				horde.apply_hit(kills[k], Vector2.ZERO, 2.2 if m3 else 1.6, 3.0, 0.5,
 						(8.0 + mods.get("burn", 0.0) * 0.5) * (1.5 if m3 else 1.0))
 				_fx.rpc(&"ember", kills[k], Vector2.ZERO)
+				_ignite_near(kills[k], 1.6)
 		"kill_brine":
 			for k in mini(n0, 4 if m3 else 2):
 				horde.apply_hit(kills[k], Vector2.ZERO, 2.4 if m3 else 1.8, 4.0, 2.0, 0.0, 0.7 if m3 else 0.5)
@@ -1193,6 +1294,7 @@ func _booms(kills: PackedVector2Array, chance: float, power: float, depth: int, 
 			horde.apply_hit(kp, Vector2.ZERO, 1.7, 20.0 * (1.0 + power / 100.0), 5.0, float(opts.get("burn", 0.0)))
 			next.append_array(horde.last_kills)
 			_fx.rpc(&"boom", kp, Vector2.ZERO)
+			_ignite_near(kp, 1.7)
 			if zn > 0:
 				for j in horde.nearest_alive(kp, zn, 5.0, PackedInt32Array()):
 					var tp: Vector2 = horde.pos[j]
@@ -1485,6 +1587,8 @@ func _fusion_kills(peer: int, mods: Dictionary, fus: Dictionary, origin: Vector2
 func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 	var pa := Vector3(a.x, 0, a.y)
 	var pb := Vector3(b.x, 0, b.y)
+	if kind == &"zap" and multiplayer.is_server() and not _puddles.is_empty():
+		_electrify(b)
 	match kind:
 		&"boom":
 			FX.bomb(self, pa, 1.7)
@@ -2705,7 +2809,7 @@ func _react_cleaver(ids: PackedInt32Array) -> int:
 # ------------------------------------------------------------------ vũng rượu
 func _add_puddle(o: Vector2, r: float, kind := 0) -> void:
 	_puddle_id += 1
-	# nước dùng: nằm 6 giây, tối đa 3 vũng; rượu: 9 giây, tối đa 8 vũng
+	# nước dùng/nước chanh (1): 6 giây, tối đa 3 vũng; rượu (0) / dầu ớt (2): 9 giây, tối đa 8 vũng
 	_puddles.append({"id": _puddle_id, "pos": o, "r": r, "t": 6.0 if kind == 1 else 9.0,
 			"burning": false, "tick": 0.0, "kind": kind})
 	_puddle_fx.rpc(_puddle_id, o, r, 0, kind)
@@ -2730,6 +2834,8 @@ func _ignite_near(o: Vector2, r: float) -> void:
 			if (pd.pos as Vector2).distance_to(src[0]) <= float(src[1]) + float(pd.r):
 				pd.burning = true
 				pd.t = minf(pd.t, 3.0)
+				if "--inf-log" in OS.get_cmdline_user_args():
+					print("IGNITE puddle ", pd.id, " kind ", pd.kind)
 				_puddle_fx.rpc(pd.id, pd.pos, pd.r, 1)
 				queue.append([pd.pos, pd.r])
 
@@ -2744,6 +2850,16 @@ func _tick_puddles(delta: float) -> void:
 			if pd.tick <= 0.0:
 				pd.tick = 0.3
 				horde.affect_area(pd.pos, pd.r, 0.4, 6.0)
+		elif not pd.burning:
+			# quái đang cháy bước vào vũng dầu/rượu thì vũng bắt lửa
+			pd.tick -= delta
+			if pd.tick <= 0.0:
+				pd.tick = 0.3
+				var r2: float = pd.r * pd.r
+				for i in horde.high:
+					if horde.state[i] == 1 and horde.burn_t[i] > 0.0 and horde.pos[i].distance_squared_to(pd.pos) <= r2:
+						_ignite_near(pd.pos, 0.1)
+						break
 		elif pd.burning:
 			pd.tick -= delta
 			if pd.tick <= 0.0:
@@ -2771,6 +2887,8 @@ func _puddle_fx(id: int, o: Vector2, r: float, state: int, kind := 0) -> void:
 			if kind == 1:
 				mat.set_shader_parameter("liquid_color", Color(0.95, 0.62, 0.22))
 				mi.set_meta(&"broth", r)
+			elif kind == 2:
+				mat.set_shader_parameter("liquid_color", Color(0.85, 0.3, 0.12))
 			mi.material_override = mat
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(mi)
@@ -3269,6 +3387,8 @@ var _auto_step := 0
 
 ## Thử cảm giác đánh (--auto-swing): tự chém con gần nhất mỗi 0.3s, crit cao để xem hiệu ứng
 func _auto_swing(delta: float) -> void:
+	if "--inf-test" in OS.get_cmdline_user_args():
+		_inf_test(delta)
 	if not "--auto-swing" in OS.get_cmdline_user_args():
 		return
 	_auto_t -= delta
@@ -3285,6 +3405,22 @@ func _auto_swing(delta: float) -> void:
 	_auto_step = (_auto_step + 1) % 4
 	request_hit(o, f, 2.2, 25.0, 4.0, _auto_step)
 var _combo_ms := 0
+var _inf_t := 0.0
+
+
+## Thử Tẩm (--inf-test --inf-log): chủ phòng tự gọi _apply_hit vào con gần nhất mỗi 0.25s (không qua chém/khựng)
+func _inf_test(delta: float) -> void:
+	_inf_t -= delta
+	var lp := local_player()
+	if lp == null or _inf_t > 0.0:
+		return
+	_inf_t = 0.25
+	var o := Vector2(lp.global_position.x, lp.global_position.z)
+	var n := horde.nearest_alive(o, 1, 8.0, PackedInt32Array())
+	if n.is_empty():
+		return
+	var f := (horde.pos[n[0]] - o).normalized()
+	_apply_hit(o, f, 2.5, 6.0, 0.5, _mods(0))
 
 
 func _death_fx(p: Vector2, kind: int, big: float) -> void:

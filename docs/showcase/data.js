@@ -477,6 +477,10 @@ window.LILCHEF = (() => {
     desc: "Thay Chuỗi Nấu 5 bước: chém thường chỉ là chém. Quái rơi nguyên liệu theo vị, nhặt vào nồi 5 ô ở đáy màn hình. Giữ [F] rồi thả để nấu lúc nào tuỳ ý. Độ chín: thả sớm = Tái (x0.8), thả đúng vùng = Vừa (x1.5), muộn = Chín (x1), giữ quá 1.9s = Cháy (x0.35, hỏng công thức). Sơ chế: nguyên liệu cùng vị với Trường phái đang cầm vào nồi có viền vàng, tính 2 phần. vị trội quyết định kiểu món nổ (Firework Feast, Storm Bowl, Hotpot, Sweet Feast, Thunderbomb Platter...), đầy nồi thì món to gấp nhiều lần. Đúng bộ vị của một công thức trong Menu Book thì ra món hiếm và mở công thức.",
     tags: ["nấu", "chiến đấu"], stats: { "Ô nồi": "5", "Vùng Vừa": "0.95-1.3s", "Sơ chế": "x2 phần" }, links: ["world_map"] });
 
+  add({ id: "infuse", cat: "flavor", name: "Infuse", vi: "Tẩm Vị", icon: "🧂", status: "ingame",
+    desc: "Mỗi dụng cụ cận chiến có 1 khe Tẩm (chọn ở Cây Lò Rèn, không thêm nút). Cùng một vị, mỗi kiểu dụng cụ ra hành vi khác: Cherry Powder (dao: nổ mỗi nhát 4, chảo: nổ 3 con trúng, xiên: cắm bom 1s), Chili Oil (đổ vũng dầu), Lemon Brine (vũng nước chanh làm chậm), Static Salt (phóng sét). Tương tác môi trường: lửa, vụ nổ, quái đang cháy chạm dầu/rượu thì bắt lửa và cháy lan; sét đánh vào vũng nước thì giật cả vũng và lan sang vũng nước chạm nhau. Vị mở khi tìm được trang đầu của vùng vị đó.",
+    tags: ["build", "dụng cụ", "nguyên tố"], stats: { "Vị tẩm": "4", "Kiểu dụng cụ": "dao / chảo / xiên" }, links: ["region_specialty", "cook_pot"] });
+
   add({ id: "region_specialty", cat: "flavor", name: "Region Specialties", vi: "Đặc Sản Vùng", icon: "🏅", status: "ingame",
     desc: "Tìm đủ mọi trang công thức của một vùng trong Menu Book thì mở vĩnh viễn 1 kỹ thuật đổi cách Nồi nấu: Cherry Mines (món Vừa rải 3 mìn anh đào), Whirlpool (hút quái vào trước khi nổ), Live Wire (mỗi ô sơ chế phóng 1 tia sét), Charcoal (món Cháy thành vũng lửa, không còn yếu), Flash Freeze (làm chậm 50%), Second Helping (cứ 3 món hồi 1 tim), Thousand Flavors (vùng Vừa rộng thêm 50%).",
     tags: ["nấu", "build", "menu book"], stats: { "Đặc sản": "7", "Điều kiện": "đủ trang vùng" }, links: ["cook_pot"] });

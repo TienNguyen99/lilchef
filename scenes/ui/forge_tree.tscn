@@ -256,6 +256,15 @@ offset_bottom = 760.0
 mouse_filter = 2
 bbcode_enabled = true
 
+[node name="InfuseRow" type="HBoxContainer" parent="Panel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 60.0
+offset_top = 772.0
+offset_right = 1440.0
+offset_bottom = 852.0
+theme_override_constants/separation = 14
+
 [node name="Tip" type="PanelContainer" parent="."]
 unique_name_in_owner = true
 layout_mode = 0

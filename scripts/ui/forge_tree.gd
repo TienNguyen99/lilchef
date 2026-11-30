@@ -26,6 +26,10 @@ var _selected := "cleaver"   # dụng cụ đang xem trường phái
 @onready var _style_title: Label = %StyleTitle
 @onready var _style_cells: Array[ForgeCell] = [%Style0, %Style1]
 @onready var _style_texts: Array[RichTextLabel] = [%StyleText0, %StyleText1]
+## Hàng Tẩm (GameState.INFUSE): nút vị dựng bằng code trong %InfuseRow
+@onready var _infuse_row: HBoxContainer = %InfuseRow
+var _infuse_label: RichTextLabel
+var _infuse_btns := {}
 
 
 func _ready() -> void:
@@ -56,6 +60,7 @@ func _ready() -> void:
 		l.size = Vector2(345, 30)
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_tree.add_child(l)
+	_build_infuse_row()
 	%Close.pressed.connect(close)
 	_tip.visible = false
 	hide()
@@ -102,6 +107,7 @@ func refresh() -> void:
 
 # ---------------------------------------------------------------- trường phái
 func _refresh_styles() -> void:
+	_refresh_infuse()
 	var owned := GameState.has_weapon(_selected)
 	_style_title.text = "%s styles%s" % [Player.WEAPON_INFO[_selected].name,
 			"" if owned else "  (forge it first)"]
@@ -129,6 +135,68 @@ func _refresh_styles() -> void:
 			"%s · %s" % [s.name, f.name],
 			"  [color=#ffffff]+ active[/color]" if cur == i else "",
 			Tips.colorize(s.desc) + ("  [color=#ffd27a]★ %s[/color]" % s.sig_desc if s.has("sig_desc") else "")]
+
+
+func _build_infuse_row() -> void:
+	var t := Label.new()
+	t.text = "Infuse"
+	t.add_theme_font_size_override(&"font_size", UISkin.fs(20))
+	t.add_theme_color_override(&"font_color", Color(0.85, 0.9, 0.97))
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_infuse_row.add_child(t)
+	for fl in GameState.INFUSE:
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(72, 72)
+		b.icon = Icons.flavor(fl)
+		b.expand_icon = true
+		b.toggle_mode = true
+		b.focus_mode = Control.FOCUS_ALL
+		b.pressed.connect(_on_infuse.bind(fl))
+		b.mouse_entered.connect(_show_infuse_desc.bind(fl))
+		b.focus_entered.connect(_show_infuse_desc.bind(fl))
+		b.mouse_exited.connect(_show_infuse_desc.bind(""))
+		_infuse_row.add_child(b)
+		_infuse_btns[fl] = b
+	_infuse_label = RichTextLabel.new()
+	_infuse_label.bbcode_enabled = true
+	_infuse_label.fit_content = true
+	_infuse_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_infuse_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_infuse_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_infuse_label.add_theme_font_size_override(&"normal_font_size", UISkin.fs(17))
+	_infuse_row.add_child(_infuse_label)
+
+
+func _refresh_infuse() -> void:
+	var owned := GameState.has_weapon(_selected)
+	var cur := GameState.infuse_of(_selected)
+	for fl in _infuse_btns:
+		var b: Button = _infuse_btns[fl]
+		var ok := owned and GameState.infuse_unlocked(fl)
+		b.disabled = not ok
+		b.button_pressed = cur == fl
+		b.modulate = Color.WHITE if ok else Color(0.35, 0.4, 0.5, 0.7)
+	_show_infuse_desc("")
+
+
+func _show_infuse_desc(fl: String) -> void:
+	if fl == "":
+		fl = GameState.infuse_of(_selected)
+	if not GameState.INFUSE.has(fl):
+		_infuse_label.text = "[color=#8a96a8]Pick a flavor to infuse this tool. Oil burns, brine conducts shock.[/color]"
+		return
+	var d: Dictionary = GameState.INFUSE[fl]
+	var c: Color = DishDB.FLAVORS[fl].color
+	var line: String = d[GameState.infuse_kind(_selected)].desc
+	if not GameState.infuse_unlocked(fl):
+		line = "Find a page in %s to unlock" % MenuBookData.CHAPTERS[d.chapter].region
+	_infuse_label.text = "[b][color=#%s]%s[/color][/b]  %s" % [c.to_html(false), d.name, line]
+
+
+func _on_infuse(fl: String) -> void:
+	GameState.set_infuse(_selected, fl)
+	Sfx.play(&"pop", -4.0, 1.1)
+	_refresh_infuse()
 
 
 func _on_style_hover(i: int) -> void:

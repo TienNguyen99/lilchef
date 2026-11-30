@@ -511,6 +511,61 @@ func forge_points() -> int:
 
 
 ## -1 = chưa chọn
+## Tẩm (Infuse): mỗi dụng cụ cận chiến có 1 khe tẩm vị, chọn ở Cây Lò Rèn. Cùng một vị, mỗi kiểu dụng cụ
+## ra hành vi khác: blade (dao) / heavy (chảo, muôi, cán bột) / pierce (xiên). every = mỗi N nhát trúng.
+## Vị mở khi tìm được trang đầu của chương vị đó (boom có sẵn). Tương tác: dầu bắt lửa, nước dẫn điện.
+const INFUSE := {
+	"boom": {"name": "Cherry Powder", "chapter": 0,
+		"blade": {"every": 4, "desc": "Every 4th hit blasts the target"},
+		"heavy": {"every": 3, "desc": "Every 3rd slam blasts up to 3 foes hit"},
+		"pierce": {"every": 2, "desc": "Every 2nd thrust plants a bomb (1s)"}},
+	"spicy": {"name": "Chili Oil", "chapter": 3,
+		"blade": {"every": 4, "desc": "Every 4th hit spills oil. Fire ignites it"},
+		"heavy": {"every": 3, "desc": "Every 3rd slam splashes 3 oil pools"},
+		"pierce": {"every": 3, "desc": "Every 3rd thrust leaves oil at the tip"}},
+	"sour": {"name": "Lemon Brine", "chapter": 4,
+		"blade": {"every": 4, "desc": "Every 4th hit spills brine. Slows, conducts shock"},
+		"heavy": {"every": 3, "desc": "Every 3rd slam splashes a big brine pool"},
+		"pierce": {"every": 3, "desc": "Every 3rd thrust leaves brine at the tip"}},
+	"shock": {"name": "Static Salt", "chapter": 2,
+		"blade": {"every": 3, "desc": "Every 3rd hit zaps 2 foes"},
+		"heavy": {"every": 3, "desc": "Every 3rd slam zaps 4 foes"},
+		"pierce": {"every": 2, "desc": "Every 2nd thrust zaps 3 foes ahead"}},
+}
+const INFUSE_KIND := {"pan": "heavy", "ladle": "heavy", "rolling_pin": "heavy", "spear": "pierce"}
+
+
+static func infuse_kind(w: String) -> String:
+	return INFUSE_KIND.get(w, "blade")
+
+
+func infuse_unlocked(flavor: String) -> bool:
+	var ch: int = INFUSE[flavor].chapter
+	if ch == 0 or "--infuse-all" in OS.get_cmdline_user_args():
+		return true
+	for r in MenuBookData.CHAPTERS[ch].recipes:
+		if discovered.has(StringName(r.id)) or discovered.has(String(r.id)):
+			return true
+	return false
+
+
+func infuse_of(w: String) -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--infuse="):
+			return a.trim_prefix("--infuse=")
+	return String(meta.get("infuse", {}).get(w, ""))
+
+
+func set_infuse(w: String, flavor: String) -> void:
+	if not meta.has("infuse"):
+		meta.infuse = {}
+	if flavor == "" or meta.infuse.get(w, "") == flavor:
+		meta.infuse.erase(w)
+	else:
+		meta.infuse[w] = flavor
+	save_meta()
+
+
 func style_of(w: String) -> int:
 	return int(meta.get("styles", {}).get(w, -1))
 

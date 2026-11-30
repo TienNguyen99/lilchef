@@ -631,6 +631,27 @@ func _gdn() -> Array:
 	return g
 
 
+## Hạt giống có phẩm: khoá "boom" (thường), "boom@1" (Fine), "boom@2" (Premium).
+## Phẩm cao thu nhiều hơn và ra Sao (cho Đĩa Vàng). Tinh anh 25% rơi Fine, boss rơi 1 Premium.
+const SEED_Q := [
+	{"name": "", "color": Color(0.8, 0.85, 0.9)},
+	{"name": "Fine", "color": Color(0.45, 0.75, 1.0)},
+	{"name": "Premium", "color": Color(1.0, 0.8, 0.3)},
+]
+
+
+static func seed_key(f: String, q: int) -> String:
+	return f if q <= 0 else "%s@%d" % [f, q]
+
+
+static func seed_flavor(k: String) -> String:
+	return k.get_slice("@", 0)
+
+
+static func seed_q(k: String) -> int:
+	return int(k.get_slice("@", 1)) if "@" in k else 0
+
+
 func add_seed(flavor: String, n := 1) -> void:
 	var s: Dictionary = meta.get("seeds", {})
 	s[flavor] = int(s.get(flavor, 0)) + n
@@ -645,7 +666,9 @@ func plant(plot: int, flavor: String) -> bool:
 	if not g[plot].is_empty() or int(s.get(flavor, 0)) <= 0:
 		return false
 	s[flavor] = int(s[flavor]) - 1
-	g[plot] = {"f": flavor, "g": 0, "h": ""}
+	if int(s[flavor]) <= 0:
+		s.erase(flavor)
+	g[plot] = {"f": seed_flavor(flavor), "g": 0, "h": "", "q": seed_q(flavor)}
 	save_meta()
 	garden_changed.emit()
 	return true
@@ -696,13 +719,16 @@ func harvest(plot: int) -> Dictionary:
 	if p.is_empty() or int(p.g) < RIPE:
 		return {}
 	var got := {}
-	got[p.f] = 3
+	var q := int(p.get("q", 0))
+	got[p.f] = 3 + q
+	if q >= 2 or (q == 1 and randf() < 0.5):
+		got["star"] = 1
 	if p.h != "":
 		var fu := DishDB.fusion(p.h)
 		var other: String = fu.b if fu.a == p.f else fu.a
-		got[p.f] = 5
+		got[p.f] = 5 + q
 		got[other] = int(got.get(other, 0)) + 3
-		got["star"] = 1
+		got["star"] = int(got.get("star", 0)) + 1
 	var pr: Dictionary = meta.get("produce", {})
 	for k in got:
 		pr[k] = int(pr.get(k, 0)) + int(got[k])
@@ -710,6 +736,53 @@ func harvest(plot: int) -> Dictionary:
 	g[plot] = {}
 	save_meta()
 	garden_changed.emit()
+	return got
+
+
+## Chuồng nuôi (bảng Vườn ở Bếp): mua con vật bằng xu, mỗi chuyến thám hiểm nó cho 2 nông sản
+## theo vị (15% thêm 1 Sao). Tối đa RANCH_MAX con.
+const ANIMALS := {
+	"ember_hen": {"name": "Ember Hen", "flavor": "boom", "cost": 40, "item": "Ember Eggs"},
+	"thunder_pig": {"name": "Thunder Pig", "flavor": "shock", "cost": 60, "item": "Static Bacon"},
+	"fluff_sheep": {"name": "Candy Sheep", "flavor": "sweet", "cost": 60, "item": "Sweet Cream"},
+	"moo_cow": {"name": "Shroom Cow", "flavor": "umami", "cost": 80, "item": "Umami Beef"},
+}
+const RANCH_MAX := 4
+
+
+static func animal_tex(id: String) -> Texture2D:
+	return load("res://assets/sprites/animals/%s.png" % id)
+
+
+func ranch() -> Array:
+	return meta.get("ranch", [])
+
+
+func buy_animal(id: String) -> bool:
+	var r := ranch()
+	var cost := int(ANIMALS[id].cost)
+	if r.size() >= RANCH_MAX or int(meta.coins) < cost:
+		return false
+	meta.coins = int(meta.coins) - cost
+	r.append(id)
+	meta.ranch = r
+	save_meta()
+	garden_changed.emit()
+	return true
+
+
+## Hết chuyến: mỗi con cho nông sản
+func ranch_yield() -> Dictionary:
+	var got := {}
+	for id in ranch():
+		var f: String = ANIMALS[id].flavor
+		got[f] = int(got.get(f, 0)) + 2
+		if randf() < 0.15:
+			got["star"] = int(got.get("star", 0)) + 1
+	var pr: Dictionary = meta.get("produce", {})
+	for k in got:
+		pr[k] = int(pr.get(k, 0)) + int(got[k])
+	meta.produce = pr
 	return got
 
 
@@ -823,6 +896,7 @@ func end_run(rooms_cleared: int) -> int:
 	meta.produce = pr
 	pantry = {}
 	grow_garden()
+	ranch_yield()
 	check_quests()
 	run_active = false
 	max_hp = 8

@@ -459,6 +459,12 @@ window.LILCHEF = (() => {
   add({ id: "bento", cat: "flavor", name: "Bento", vi: "Hộp Cơm", icon: "🍱", status: "ingame",
     desc: "Dùng nông sản nấu tối đa 3 món (4 khi Bếp Lv2) mang vào chuyến sau, mở ra ngay đầu trận. Giá 2 nông sản cùng vị món; Đĩa Sứ +2, Bạc +4, Vàng +4 và 1 Sao. Trong trận không còn bảng chọn món: lên cấp Bếp (đầy Cảm Hứng) thì bếp tự nâng một món đang có hoặc tặng món mới hợp vị, không che màn hình.",
     tags: ["làng", "build", "coop"], stats: { "Ô hộp": "3 (+1 Bếp Lv2)", "Đĩa Vàng": "6 nông sản + 1 Sao" }, links: ["seed_garden"] });
+  add({ id: "camp_stove", cat: "flavor", name: "Camp Stove", vi: "Bếp Dã Chiến", icon: "🔥", status: "ingame",
+    desc: "Quái rơi nguyên liệu theo vị xuống đất (thường 5%, tinh anh 1, boss 3 + 1 Sao). Ai đi qua thì nhặt vào túi (hàng ô trên khung vũ khí); kéo ô ra ngoài để vứt xuống đất cho đồng đội. Phòng sạch quái thì bấm C mở Bếp Dã Chiến: nấu món nhân vật mình nấu được, ăn ngay. Cùng giá Hộp Cơm (2 cùng vị, đĩa xịn tốn thêm, Đĩa Vàng cần Sao). Hết chuyến, nguyên liệu thừa thành nông sản.",
+    tags: ["trận", "build", "coop"], stats: { "Phím": "C (phòng sạch)", "Rơi": "5% / tinh anh 1 / boss 3+Sao" }, links: ["bento", "seed_garden"] });
+  add({ id: "ranch", cat: "flavor", name: "Ranch", vi: "Chuồng Nuôi", icon: "🐖", status: "ingame",
+    desc: "Trong bảng Vườn: mua con vật bằng xu (tối đa 4), chúng đi lang thang cạnh Bếp. Mỗi chuyến thám hiểm mỗi con cho 2 nông sản theo vị, 15% thêm 1 Sao. Gà Lửa (Boom, 40), Heo Sấm Sét (Shock, 60), Cừu Kẹo (Sweet, 60), Bò Nấm (Umami, 80). Hạt giống có phẩm: Fine (+1 nông sản, 50% Sao), Premium (+2, chắc Sao); tinh anh 25% rơi Fine, boss rơi 1 Premium.",
+    tags: ["làng", "build"], stats: { "Tối đa": "4 con", "Mỗi chuyến": "2 nông sản/con" }, links: ["seed_garden", "bento"] });
 
   // Món trong ván (Hộp Cơm + Bếp tự nâng khi lên cấp): mỗi món 1 cơ chế + 1 điều kiện/đánh đổi, 3 cấp Simple/Tasty/Exquisite
   const runDishes = [

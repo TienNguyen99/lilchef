@@ -1993,21 +1993,24 @@ func _seed_drop(p: Vector2, kind: int, big: float) -> void:
 		return
 	var fl := PackedStringArray()
 	for k in n:
-		fl.append(KIND_FLAVOR[kind % KIND_FLAVOR.size()] if randf() < 0.55 else DishDB.WHEEL[randi() % DishDB.WHEEL.size()])
+		var f: String = KIND_FLAVOR[kind % KIND_FLAVOR.size()] if randf() < 0.55 else DishDB.WHEEL[randi() % DishDB.WHEEL.size()]
+		# phẩm hạt: boss 1 Premium, còn lại 25% Fine
+		var q := 2 if (big >= 2.4 and k == 0) else (1 if randf() < 0.25 else 0)
+		fl.append(GameState.seed_key(f, q))
 	_give_seeds.rpc(p, fl)
 
 
 @rpc("authority", "call_local", "reliable")
 func _give_seeds(p: Vector2, fl: PackedStringArray) -> void:
 	for k in fl.size():
-		var f: String = fl[k]
-		GameState.add_seed(f)
+		GameState.add_seed(fl[k])
+		var f: String = GameState.seed_flavor(fl[k])
 		if _orbs:
 			_orbs.burst(Vector3(p.x, 0.0, p.y), 1, DishDB.FLAVORS[f].color, 0.3, 2.2, 0.8)
 		var col: Color = DishDB.FLAVORS[f].color
 	var icons: Array = []
 	for f in fl:
-		icons.append(Icons.flavor(f))
+		icons.append(Icons.flavor(GameState.seed_flavor(f)))
 	GameState.say_icons(icons, "+%d" % fl.size(), Color(0.7, 1.0, 0.5))
 
 

@@ -41,6 +41,13 @@ func _ready() -> void:
 	_garden.set_script(load("res://scripts/ui/garden_ui.gd"))
 	add_child(_garden)
 	_garden.closed.connect(_refresh_prompt)
+	# chuồng nuôi cạnh Bếp
+	for b in buildings():
+		if b.id == "kitchen":
+			var pen := Node3D.new()
+			pen.set_script(load("res://scripts/village/ranch_pen.gd"))
+			add_child(pen)
+			pen.global_position = b.global_position + Vector3(3.5, 0, 2.5)
 	_refresh_ui()
 	_refresh_prompt()
 	GameState.hp = GameState.max_hp
@@ -181,15 +188,19 @@ func _refresh_prompt() -> void:
 func _maybe_autotest() -> void:
 	if "--garden-test" in OS.get_cmdline_user_args():
 		# kiểm thử Vườn: vài hạt, trồng 3 ô, cho lớn 2 chuyến, có nông sản sẵn rồi mở bảng (CHÚ Ý: ghi đè save)
-		GameState.meta.seeds = {"boom": 3, "spicy": 2, "sweet": 1}
+		GameState.meta.seeds = {"boom": 1, "spicy": 1, "sweet@2": 1}
 		GameState.meta.garden = []
 		GameState.meta.produce = {"boom": 6, "spicy": 4, "star": 1}
 		GameState.meta.bento = []
+		GameState.meta.coins = 120
 		GameState.plant(0, "boom")
 		GameState.plant(1, "spicy")
-		GameState.plant(4, "sweet")
+		GameState.plant(4, "sweet@2")
 		GameState.grow_garden()
 		GameState.grow_garden()
+		GameState.meta.ranch = ["thunder_pig", "ember_hen"]
+		GameState.meta.seeds = {"boom@2": 1, "spicy@1": 2, "sweet": 1}
+		GameState.garden_changed.emit()
 		await get_tree().create_timer(0.8).timeout
 		_garden.call(&"open")
 		return

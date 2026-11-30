@@ -9,6 +9,7 @@ signal closed
 var _sel_seed := ""
 var _plots: GridContainer
 var _seeds: HBoxContainer
+var _ranch: HBoxContainer
 var _produce_row: HBoxContainer
 var _bento: VBoxContainer
 var _menu: VBoxContainer
@@ -104,7 +105,7 @@ func _plate_btn(d: Dictionary, pl: int, disabled: bool) -> Button:
 
 
 func _ftex(f: String) -> Texture2D:
-	return Icons.ui("star") if f == "star" else Icons.flavor(f)
+	return Icons.ui("star") if f == "star" else Icons.flavor(GameState.seed_flavor(f))
 
 
 func _build() -> void:
@@ -137,6 +138,10 @@ func _build() -> void:
 	_seeds = HBoxContainer.new()
 	_seeds.add_theme_constant_override(&"separation", 6)
 	left.add_child(_seeds)
+	left.add_child(_lbl("RANCH", 14, Color(0.7, 0.8, 0.95)))
+	_ranch = HBoxContainer.new()
+	_ranch.add_theme_constant_override(&"separation", 6)
+	left.add_child(_ranch)
 	# --- phải: nông sản, hộp cơm, thực đơn
 	var right := VBoxContainer.new()
 	right.add_theme_constant_override(&"separation", 10)
@@ -177,6 +182,7 @@ func _fname(f: String) -> String:
 
 
 func _fcol(f: String) -> Color:
+	f = GameState.seed_flavor(f)
 	if f == "star":
 		return Color(1, 0.85, 0.3)
 	return DishDB.FLAVORS[f].color if DishDB.FLAVORS.has(f) else Color.WHITE
@@ -192,6 +198,7 @@ func _refresh() -> void:
 		return
 	_refresh_plots()
 	_refresh_seeds()
+	_refresh_ranch()
 	_refresh_produce()
 	var bt: Array = GameState.meta.get("bento", [])
 	_refresh_bento(bt)
@@ -234,21 +241,58 @@ func _refresh_plots() -> void:
 func _refresh_seeds() -> void:
 	_clear(_seeds)
 	var s: Dictionary = GameState.meta.get("seeds", {})
-	for f in DishDB.WHEEL:
-		var n := int(s.get(f, 0))
-		if n <= 0:
-			continue
-		var sel: bool = f == _sel_seed
-		var b := _tile(_ftex(f), 56 if sel else 50, Color.WHITE if sel else _fcol(f).darkened(0.35), _on_seed.bind(f), "x%d" % n)
-		var fn := _fname(f)
-		RichTip.attach(b, func(): return {"title": "%s seed" % fn, "body": "Click, then click an empty plot."})
-		_seeds.add_child(b)
+	for q in [2, 1, 0]:
+		for fl in DishDB.WHEEL:
+			var f := GameState.seed_key(fl, q)
+			var n := int(s.get(f, 0))
+			if n <= 0:
+				continue
+			var sel: bool = f == _sel_seed
+			var tint: Color = GameState.SEED_Q[q].color if q > 0 else _fcol(f).darkened(0.35)
+			var b := _tile(_ftex(f), 56 if sel else 50, Color.WHITE if sel else tint, _on_seed.bind(f), "x%d" % n)
+			var fn := ("%s %s" % [GameState.SEED_Q[q].name, _fname(fl)]).strip_edges()
+			var body := "Click, then click an empty plot."
+			if q > 0:
+				body = "Harvest +%d%s.\n" % [q, " and a Star" if q == 2 else ", 50% Star"] + body
+			RichTip.attach(b, func(): return {"title": "%s seed" % fn, "rarity": q + 1, "body": body})
+			_seeds.add_child(b)
 	if _seeds.get_child_count() == 0:
 		var q := Icons.rect(Icons.ui("question"), 40)
 		q.modulate.a = 0.5
 		q.mouse_filter = Control.MOUSE_FILTER_STOP
 		RichTip.attach(q, func(): return {"title": "No seeds", "body": "Elites and bosses drop seeds on expeditions."})
 		_seeds.add_child(q)
+
+
+## Chuồng nuôi: con đang nuôi + ô mua (giá xu)
+func _refresh_ranch() -> void:
+	_clear(_ranch)
+	var r := GameState.ranch()
+	for id in r:
+		var a: Dictionary = GameState.ANIMALS[id]
+		var b := _tile(GameState.animal_tex(id), 56, _fcol(a.flavor).darkened(0.3), func(): pass)
+		var tt := {"title": a.name, "body": "Every expedition: +2 %s (%s), sometimes a Star." % [_fname(a.flavor), a.item]}
+		RichTip.attach(b, func(): return tt)
+		_ranch.add_child(b)
+	if r.size() >= GameState.RANCH_MAX:
+		return
+	for id in GameState.ANIMALS:
+		var a: Dictionary = GameState.ANIMALS[id]
+		var can := int(GameState.meta.coins) >= int(a.cost)
+		var b := _tile(GameState.animal_tex(id), 48, Color(0.4, 0.46, 0.58), _on_buy.bind(id), str(a.cost), true)
+		if not can:
+			b.disabled = true
+		var tt := {"title": "Buy %s · %d coins" % [a.name, a.cost], "body": "Every expedition: +2 %s (%s), sometimes a Star." % [_fname(a.flavor), a.item]}
+		RichTip.attach(b, func(): return tt)
+		_ranch.add_child(b)
+
+
+func _on_buy(id: String) -> void:
+	if GameState.buy_animal(id):
+		Sfx.play(&"chain_done", -6.0, 1.2, 0.0, 1.0)
+		_hint([GameState.animal_tex(id)], "+1", Color(0.7, 1, 0.55))
+	else:
+		_hint([Icons.ui("coin")], "x", Color(1, 0.5, 0.4))
 
 
 func _refresh_produce() -> void:
@@ -332,13 +376,14 @@ func _on_plot(i: int) -> void:
 		var f := _sel_seed
 		if GameState.plant(i, f):
 			Sfx.play(&"tech_season", -4.0, 0.9, 0.05, 0.5)
+			var fv := GameState.seed_flavor(f)
 			if int(GameState.meta.seeds.get(f, 0)) <= 0:
 				_sel_seed = ""
 			# cây kề nhau ghép được -> hiện icon hai vị có thể lai
 			var icons: Array = [_ftex(f)]
 			for j in GameState.garden_neighbors(i):
 				var q: Dictionary = GameState._gdn()[j]
-				if not q.is_empty() and GameState.fusion_of(f, q.f) != "":
+				if not q.is_empty() and GameState.fusion_of(fv, q.f) != "":
 					icons.append(Icons.ui("plus"))
 					icons.append(_ftex(q.f))
 			_hint(icons)

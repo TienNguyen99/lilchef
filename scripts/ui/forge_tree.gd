@@ -48,12 +48,12 @@ func _ready() -> void:
 		var l := Label.new()
 		l.text = r.name
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.add_theme_font_size_override(&"font_size", UISkin.fs(15))
+		l.add_theme_font_size_override(&"font_size", UISkin.fs(20))
 		l.add_theme_color_override(&"font_color", r.color)
-		l.add_theme_color_override(&"font_outline_color", Color(0.08, 0.05, 0.04))
+		l.add_theme_color_override(&"font_outline_color", Color(0.04, 0.05, 0.08))
 		l.add_theme_constant_override(&"outline_size", 5)
-		l.position = Vector2(i * 190, 230)
-		l.size = Vector2(190, 24)
+		l.position = Vector2(i * 345, 312)
+		l.size = Vector2(345, 30)
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_tree.add_child(l)
 	%Close.pressed.connect(close)
@@ -124,7 +124,7 @@ func _refresh_styles() -> void:
 		else:
 			sc.state = ForgeCell.State.BLOCKED
 		_style_texts[i].text = "[b][color=#%s]%s[/color][/b]  [color=#%s]%s[/color]%s
-[font_size=13]%s[/font_size]" % [
+[font_size=16]%s[/font_size]" % [
 			f.color.to_html(false), _gear_name(i), f.color.lerp(Color.WHITE, 0.4).to_html(false),
 			"%s · %s" % [s.name, f.name],
 			"  [color=#ffffff]+ active[/color]" if cur == i else "",

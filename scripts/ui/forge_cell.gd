@@ -58,7 +58,7 @@ var _t := 0.0
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(76, 76)
+	custom_minimum_size = Vector2(104, 104)
 	size = custom_minimum_size
 	pivot_offset = size * 0.5
 	flat = true

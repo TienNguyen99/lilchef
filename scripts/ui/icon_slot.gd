@@ -74,6 +74,7 @@ func _ready() -> void:
 	_apply()
 	if Engine.is_editor_hint():
 		return
+	Selector.follow(self)
 	mouse_entered.connect(_hover.bind(true))
 	mouse_exited.connect(_hover.bind(false))
 	button_down.connect(func(): _pop(0.92, 0.05))

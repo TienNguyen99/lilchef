@@ -20,6 +20,7 @@ const TECH: Dictionary = ChainCook.TECH
 
 var _cells := {}          # id -> ForgeCell
 var _hovered := ""
+var _flow := 0.0   # chạy dòng kim loại nóng trên dây đã rèn
 var _hover_style := -1    # ô trường phái đang rê (-1 = không)
 var _selected := "cleaver"   # dụng cụ đang xem trường phái
 @onready var _style_title: Label = %StyleTitle
@@ -250,15 +251,44 @@ func _draw_lines() -> void:
 			var a := _center(p)
 			var b := _center(id)
 			var owned := GameState.has_weapon(p) and GameState.has_weapon(id)
-			var col := Color(1, 1, 1, 0.75) if owned else Color(0.5, 0.48, 0.55, 0.45)
-			var w := 3.0
-			if lit.has(id) and lit.has(p):
-				col = Color(1, 0.82, 0.3)
-				w = 5.0
+			var hot := lit.has(id) and lit.has(p)
 			# dây gấp khúc vuông góc: xuống - ngang - xuống
 			var mid := (a.y + b.y) * 0.5
 			var pts := PackedVector2Array([a, Vector2(a.x, mid), Vector2(b.x, mid), b])
-			_lines.draw_polyline(pts, col, w, true)
+			if owned or hot:
+				# ống kim loại nóng: viền tối + lõi cam, giọt sáng chạy từ cha xuống con
+				var core := Color(1, 0.82, 0.4) if hot else Color(1.0, 0.5, 0.18)
+				_lines.draw_polyline(pts, Color(0.1, 0.06, 0.05, 0.9), 7.0)
+				_lines.draw_polyline(pts, core, 3.0)
+				_flow_dots(pts, core.lerp(Color.WHITE, 0.6))
+			else:
+				# chưa rèn: nét đứt mờ
+				for k in pts.size() - 1:
+					_lines.draw_dashed_line(pts[k], pts[k + 1], Color(0.55, 0.6, 0.7, 0.4), 2.0, 6.0)
+
+
+func _flow_dots(pts: PackedVector2Array, col: Color) -> void:
+	var total := 0.0
+	for k in pts.size() - 1:
+		total += pts[k].distance_to(pts[k + 1])
+	var gap := 22.0
+	var d := fmod(_flow * 40.0, gap)
+	while d < total:
+		var rem := d
+		for k in pts.size() - 1:
+			var seg := pts[k].distance_to(pts[k + 1])
+			if rem <= seg:
+				var q := pts[k].lerp(pts[k + 1], rem / maxf(seg, 0.001))
+				_lines.draw_rect(Rect2(q - Vector2(2, 2), Vector2(4, 4)), col)
+				break
+			rem -= seg
+		d += gap
+
+
+func _process(delta: float) -> void:
+	if visible:
+		_flow += delta
+		_lines.queue_redraw()
 
 
 # ---------------------------------------------------------------- rê chuột / bấm

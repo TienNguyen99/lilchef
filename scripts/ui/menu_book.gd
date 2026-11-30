@@ -57,6 +57,14 @@ func _ready() -> void:
 			get_tree().create_timer(1.0).timeout.connect(func():
 				_spread = n
 				open())
+			# --book-flip=S: lật sang trang sau ở giây S (chụp giữa lúc lật)
+			for a2 in OS.get_cmdline_user_args():
+				if a2.begins_with("--book-flip="):
+					var tm := Timer.new()
+					tm.wait_time = float(a2.trim_prefix("--book-flip="))
+					tm.autostart = true
+					tm.timeout.connect(func(): flip_to(_spread + 1 if _spread < 3 else 1))
+					add_child(tm)
 
 
 func toggle() -> void:
@@ -243,40 +251,51 @@ func flip_to(to: int) -> void:
 		return
 	_busy = true
 	var fwd := to > _spread
-	# trang đang lật đi (mang nội dung cũ) và trang lật tới (nội dung mới), đè lên trên
-	var leaving := _page_panel(fwd)
-	var arriving := _page_panel(not fwd)
-	leaving.position = _right.position if fwd else _left.position
-	arriving.position = _left.position if fwd else _right.position
-	leaving.pivot_offset = Vector2(0, 0) if fwd else Vector2(PAGE.x, 0)
-	arriving.pivot_offset = Vector2(PAGE.x, 0) if fwd else Vector2(0, 0)
-	var src := _right if fwd else _left
+	# Lật thật: trang cũ cuộn lên từ mép ngoài vào gáy (shader page_curl), rồi trang mới hạ xuống từ gáy ra.
+	# Mỗi trang bọc trong CanvasGroup để shader đọc được ảnh của cả trang.
+	var src := _right if fwd else _left      # trang bị lật đi
+	var dst := _left if fwd else _right      # trang nhận nội dung mới ở mặt kia
+	var leaving := _curl_group(_page_panel(fwd), src.position, not fwd)
 	for c in src.get_children():
-		c.reparent(leaving, false)
-	_book.add_child(leaving)
-	arriving.add_child(_content(to, not fwd))
-	arriving.scale.x = 0.0
-	arriving.modulate = Color(0.45, 0.42, 0.4)
-	_book.add_child(arriving)
-	# trang dưới cùng phía bên kia đổi ngay sang nội dung mới
-	_put(src, _content(to, fwd))
+		c.reparent(leaving.get_child(0), false)
+	_put(src, _content(to, fwd))             # dưới tờ đang lật đã là trang mới
+	var arriving := _curl_group(_page_panel(not fwd), dst.position, fwd)
+	arriving.get_child(0).add_child(_content(to, not fwd))
+	(arriving.material as ShaderMaterial).set_shader_parameter(&"fold", 0.0)
+	arriving.visible = false
+	Sfx.play(&"page_flip", -6.0, randf_range(0.95, 1.08))
+	var lm := leaving.material as ShaderMaterial
+	var am := arriving.material as ShaderMaterial
 	var tw := create_tween()
-	tw.tween_property(leaving, "scale:x", 0.0, FLIP_T).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(leaving, "scale:y", 1.025, FLIP_T)
-	tw.parallel().tween_property(leaving, "modulate", Color(0.45, 0.42, 0.4), FLIP_T)
-	tw.tween_property(arriving, "scale:x", 1.0, FLIP_T).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tw.parallel().tween_property(arriving, "modulate", Color.WHITE, FLIP_T)
+	tw.tween_method(func(v: float): lm.set_shader_parameter(&"fold", v), 1.0, -0.15, FLIP_T * 1.4) 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func(): arriving.visible = true)
+	tw.tween_method(func(v: float): am.set_shader_parameter(&"fold", v), -0.15, 1.2, FLIP_T * 1.4) 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(func():
-		var dst := _left if fwd else _right
 		for c in dst.get_children():
 			c.queue_free()
-		for c in arriving.get_children():
+		for c in arriving.get_child(0).get_children():
 			c.reparent(dst, false)
 		leaving.queue_free()
 		arriving.queue_free()
 		_spread = to
 		_mark_ribbons()
 		_busy = false)
+
+
+## Bọc một trang trong CanvasGroup có shader lật trang. spine_right: gáy nằm bên phải trang này.
+func _curl_group(page: Panel, at: Vector2, spine_right: bool) -> CanvasGroup:
+	var g := CanvasGroup.new()
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://assets/shaders/page_curl.gdshader")
+	m.set_shader_parameter(&"page_size", PAGE)
+	m.set_shader_parameter(&"spine_right", spine_right)
+	m.set_shader_parameter(&"fold", 1.0)
+	g.material = m
+	g.position = at
+	page.position = Vector2.ZERO
+	g.add_child(page)
+	_book.add_child(g)
+	return g
 
 
 # ------------------------------------------------------------------ nội dung trang
@@ -623,6 +642,7 @@ func _dish_cell(i: int, d: Dictionary, sel: bool) -> Control:
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var plate := _plate(d, 60, sel, lv < 0)
 	h.add_child(plate)
+	Selector.follow(b)
 	# rê chuột: đĩa phóng nhẹ quanh tâm
 	b.mouse_entered.connect(func():
 		plate.pivot_offset = plate.size * 0.5

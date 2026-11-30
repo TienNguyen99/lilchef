@@ -54,6 +54,7 @@ func set_icon(t: Texture2D) -> void:
 var _hover := 0.0     # 0..1, tween khi rê chuột
 var _glow := 0.0      # nháy khi là ô cha cần có (Rolling Pin)
 var _bob := 0.0
+var _t := 0.0
 
 
 func _ready() -> void:
@@ -67,6 +68,7 @@ func _ready() -> void:
 	_icon = Icons.weapon(weapon_id)
 	if Engine.is_editor_hint():
 		return
+	Selector.follow(self)
 	mouse_entered.connect(_set_hover.bind(true))
 	mouse_exited.connect(_set_hover.bind(false))
 	focus_entered.connect(_set_hover.bind(true))
@@ -88,9 +90,12 @@ func flash() -> void:
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
-	# ô mở được thì nảy nhẹ để mời bấm
+	# ô mở được thì nảy nhẹ để mời bấm; ô đã có thì icon trôi nhẹ
+	_t += delta
 	if state == State.AVAILABLE:
 		_bob += delta * 4.0
+		queue_redraw()
+	elif state == State.OWNED and is_visible_in_tree():
 		queue_redraw()
 
 
@@ -119,12 +124,23 @@ func _draw() -> void:
 			draw_rect(g, Color(c, 0.18 * glow * (1.0 - i * 0.3)), false, 3.0)
 	var k := 10.0
 	# icon: giữa ô, 56% cạnh, không chạm viền
+	# mở được: quầng lửa than "thở" sau icon, mời bấm
+	if state == State.AVAILABLE:
+		var pulse := 0.5 + 0.5 * sin(_bob * 1.5)
+		draw_circle(r.get_center(), r.size.x * 0.36, Color(1.0, 0.55, 0.2, 0.10 + 0.12 * pulse))
+		draw_circle(r.get_center(), r.size.x * 0.24, Color(1.0, 0.7, 0.3, 0.10 + 0.10 * pulse))
 	if _icon:
 		var isz := r.size * 0.56
 		var ir := Rect2(r.position + (r.size - isz) * 0.5, isz)
-		var mod := Color.WHITE if state == State.OWNED else (c if state == State.AVAILABLE else Color(0.4, 0.4, 0.45))
-		if accent.a > 0.0 and state == State.OWNED:
-			mod = accent
+		# đã có: icon trôi nhẹ lên xuống; khoá: chỉ còn bóng đen (chưa biết mặt mũi)
+		if state == State.OWNED:
+			ir.position.y += sin(_t * 2.2 + get_index()) * 1.5
+		var mod := Color.WHITE
+		if state == State.AVAILABLE:
+			mod = Color(1, 0.92, 0.8)
+		elif state != State.OWNED:
+			mod = Color(0.12, 0.14, 0.2)
+			draw_texture_rect(_icon, Rect2(ir.position + Vector2(1, 1), ir.size), false, Color(c, 0.35))
 		draw_texture_rect(_icon, ir, false, mod)
 	if mastered and state == State.OWNED:
 		var ms := _plate_poly(r.grow(4.0), 11.0)

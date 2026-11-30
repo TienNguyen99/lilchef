@@ -7,6 +7,10 @@
 [ext_resource type="Script" path="res://scripts/horde/horde_manager.gd" id="5_tndsm"]
 [ext_resource type="Script" path="res://scripts/world/camera_rig.gd" id="6_vlvnj"]
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="7_7hr3k"]
+[ext_resource type="Script" path="res://scripts/world/pixel_swap.gd" id="ps_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/boulder_a.png" id="ps_boulder_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/boulder_b.png" id="ps_boulder_b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/pebble.png" id="ps_pebble"]
 
 [sub_resource type="Environment" id="Environment_1tvp3"]
 background_mode = 1
@@ -514,6 +518,8 @@ material_override = SubResource("ShaderMaterial_3dqlv")
 mesh = SubResource("PlaneMesh_wc631")
 
 [node name="Walls" type="Node3D" parent="." unique_id=455483601]
+script = ExtResource("ps_script")
+textures = Array[Texture2D]([ExtResource("ps_boulder_a"), ExtResource("ps_boulder_b")])
 
 [node name="WallBody0" type="StaticBody3D" parent="Walls" unique_id=1205444289]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9.7)
@@ -859,6 +865,8 @@ material_override = SubResource("StandardMaterial3D_c3q4h")
 mesh = SubResource("BoxMesh_tljs8")
 
 [node name="Rubble" type="Node3D" parent="." unique_id=155883744]
+script = ExtResource("ps_script")
+textures = Array[Texture2D]([ExtResource("ps_pebble")])
 
 [node name="Stone0" type="MeshInstance3D" parent="Rubble" unique_id=833881717]
 transform = Transform3D(-0.794087, 0.2417969, -0.09377842, 0.30711854, 0.6420555, -0.1355183, 0.039383873, -0.13150994, -0.834048, 10.735114, 0, -4.7595077)

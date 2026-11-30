@@ -3,6 +3,9 @@
 [ext_resource type="Material" path="res://assets/materials/nature/leaf_bush_0.tres" id="1_0jlfm"]
 [ext_resource type="Material" path="res://assets/materials/nature/leaf_bush_1.tres" id="2_hyanc"]
 [ext_resource type="Material" path="res://assets/materials/nature/leaf_bush_2.tres" id="3_jb01c"]
+[ext_resource type="Script" path="res://scripts/world/pixel_swap.gd" id="ps_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/bush_a.png" id="ps_bush_a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/bush_b.png" id="ps_bush_b"]
 
 [sub_resource type="SphereMesh" id="SphereMesh_1jtik"]
 radius = 0.45
@@ -23,6 +26,9 @@ radial_segments = 8
 rings = 5
 
 [node name="Bush" type="Node3D" unique_id=2051377954]
+script = ExtResource("ps_script")
+textures = Array[Texture2D]([ExtResource("ps_bush_a"), ExtResource("ps_bush_b")])
+keep_every = 3
 
 [node name="Leaves1" type="MeshInstance3D" parent="." unique_id=1918953114]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19017789, 0.3, 0.15776213)

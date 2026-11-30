@@ -11,9 +11,10 @@ import random
 OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "ui", "svg")
 PAGE_W, PAGE_H = 500, 600
 EDGE = 26
-INK = "#5a3a24"
-GOLD = "#d4ab52"
-GOLD_D = "#8a6526"
+INK = "#26324a"     # mực xanh đêm
+GOLD = "#ffd166"    # vàng bơ (điểm nhấn)
+GOLD_D = "#9fb3cc"  # bạc xanh (viền)
+NIGHT = "#10141f"
 
 
 def svg(w, h, body, defs=""):
@@ -47,51 +48,35 @@ def four_corners(g, x0, y0, x1, y1):
             f'<g transform="translate({x1},{y1}) scale(-1,-1)">{g}</g>')
 
 
+def chamfer(x, y, w, h, c):
+    return (f"M{x + c} {y} L{x + w - c} {y} L{x + w} {y + c} L{x + w} {y + h - c} L{x + w - c} {y + h} "
+            f"L{x + c} {y + h} L{x} {y + h - c} L{x} {y + c} Z")
+
+
 # ---------------------------------------------------------------- trang giấy
 def page(right: bool) -> str:
     rng = random.Random(7 if right else 11)
     w, h = PAGE_W, PAGE_H
     defs = (
-        '<radialGradient id="pp" cx="0.55" cy="0.42" r="0.75">'
-        '<stop offset="0" stop-color="#f4e8ca"/><stop offset="0.7" stop-color="#ead8b0"/>'
-        '<stop offset="1" stop-color="#d9c08e"/></radialGradient>'
+        '<linearGradient id="pp" x1="0" y1="0" x2="0" y2="1">'
+        '<stop offset="0" stop-color="#f3f5f8"/><stop offset="1" stop-color="#e2e7ee"/></linearGradient>'
         '<linearGradient id="gut" x1="0" y1="0" x2="1" y2="0">'
-        '<stop offset="0" stop-color="#5a3518" stop-opacity="0.42"/>'
-        '<stop offset="0.35" stop-color="#5a3518" stop-opacity="0.12"/>'
-        '<stop offset="1" stop-color="#5a3518" stop-opacity="0"/></linearGradient>'
-        '<linearGradient id="out" x1="1" y1="0" x2="0" y2="0">'
-        '<stop offset="0" stop-color="#6b4420" stop-opacity="0.22"/>'
-        '<stop offset="1" stop-color="#6b4420" stop-opacity="0"/></linearGradient>'
+        '<stop offset="0" stop-color="#1c2638" stop-opacity="0.30"/>'
+        '<stop offset="0.35" stop-color="#1c2638" stop-opacity="0.08"/>'
+        '<stop offset="1" stop-color="#1c2638" stop-opacity="0"/></linearGradient>'
     )
     b = [f'<rect width="{w}" height="{h}" fill="url(#pp)"/>']
-    # thớ giấy: vệt ngang rất mờ
-    for _ in range(46):
-        y = rng.uniform(4, h - 4)
-        x = rng.uniform(0, w * 0.6)
-        b.append(f'<line x1="{x:.0f}" y1="{y:.1f}" x2="{x + rng.uniform(60, 220):.0f}" y2="{y + rng.uniform(-1, 1):.1f}" '
-                 f'stroke="#a8875a" stroke-opacity="{rng.uniform(0.04, 0.09):.2f}" stroke-width="0.8"/>')
-    b.append(speckles(rng, 0, 0, w, h, 320, "#7a5634", 0.06, 0.22))
-    b.append(speckles(rng, 0, 0, w, h, 60, "#fff8e6", 0.25, 0.5, 0.6, 1.4))
-    # vết ố tròn (đáy cốc trà) + một mảng ố loang
-    for _ in range(2):
-        cx, cy, r = rng.uniform(120, 400), rng.uniform(120, 500), rng.uniform(26, 42)
-        a0 = rng.uniform(0, 6.28)
-        a1 = a0 + rng.uniform(3.6, 5.6)
-        x0, y0 = cx + r * math.cos(a0), cy + r * math.sin(a0)
-        x1, y1 = cx + r * math.cos(a1), cy + r * math.sin(a1)
-        b.append(f'<path d="M{x0:.1f} {y0:.1f} A{r:.1f} {r:.1f} 0 1 1 {x1:.1f} {y1:.1f}" fill="none" '
-                 f'stroke="#9a7442" stroke-opacity="0.13" stroke-width="2.6"/>')
-    b.append(f'<ellipse cx="{rng.uniform(80, 420):.0f}" cy="{rng.uniform(420, 560):.0f}" rx="60" ry="34" '
-             f'fill="#b08a52" fill-opacity="0.07"/>')
-    # gáy tối dần (trang phải: gáy bên trái) + mép ngoài sẫm nhẹ
-    b.append(f'<rect width="70" height="{h}" fill="url(#gut)"/>')
-    b.append(f'<rect x="{w - 26}" width="26" height="{h}" fill="url(#out)"/>')
-    b.append(f'<rect y="0" width="{w}" height="10" fill="#6b4420" fill-opacity="0.08"/>')
-    b.append(f'<rect y="{h - 10}" width="{w}" height="10" fill="#6b4420" fill-opacity="0.1"/>')
+    # kẻ dòng xanh nhạt như thẻ công thức + lề đầu đậm hơn
+    for y in range(92, h - 40, 28):
+        b.append(f'<line x1="34" y1="{y}" x2="{w - 34}" y2="{y}" stroke="#9fb3cc" stroke-opacity="0.28" stroke-width="1"/>')
+    b.append(f'<line x1="34" y1="64" x2="{w - 34}" y2="64" stroke="#9fb3cc" stroke-opacity="0.55" stroke-width="1.5"/>')
+    b.append(speckles(rng, 0, 0, w, h, 90, "#5d6f88", 0.04, 0.10))
+    # gáy tối dần
+    b.append(f'<rect width="60" height="{h}" fill="url(#gut)"/>')
     # khung mực đôi + hoa văn góc
-    b.append(f'<rect x="20" y="20" width="{w - 40}" height="{h - 40}" fill="none" stroke="{INK}" stroke-opacity="0.55" stroke-width="1.5"/>')
-    b.append(f'<rect x="26" y="26" width="{w - 52}" height="{h - 52}" fill="none" stroke="{INK}" stroke-opacity="0.3" stroke-width="0.9"/>')
-    b.append(f'<g opacity="0.6">{four_corners(curl(INK), 14, 14, w - 14, h - 14)}</g>')
+    b.append(f'<path d="{chamfer(20, 20, w - 40, h - 40, 10)}" fill="none" stroke="{INK}" stroke-opacity="0.35" stroke-width="1.5"/>')
+    for x, y in ((24, 24), (w - 24, 24), (24, h - 24), (w - 24, h - 24)):
+        b.append(f'<rect x="{x - 3}" y="{y - 3}" width="6" height="6" fill="{GOLD}" stroke="{INK}" stroke-opacity="0.5" stroke-width="1"/>')
     body = "".join(b)
     if not right:
         body = f'<g transform="translate({w},0) scale(-1,1)">{body}</g>'
@@ -101,17 +86,17 @@ def page(right: bool) -> str:
 # ---------------------------------------------------------------- bìa
 def leather_defs():
     return ('<linearGradient id="lea" x1="0" y1="0" x2="0.3" y2="1">'
-            '<stop offset="0" stop-color="#6a3020"/><stop offset="0.5" stop-color="#55231a"/>'
-            '<stop offset="1" stop-color="#3c1711"/></linearGradient>'
+            '<stop offset="0" stop-color="#26324a"/><stop offset="0.5" stop-color="#1a2236"/>'
+            '<stop offset="1" stop-color="#10141f"/></linearGradient>'
             f'<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">'
-            f'<stop offset="0" stop-color="#f0d27a"/><stop offset="0.5" stop-color="{GOLD}"/>'
-            f'<stop offset="1" stop-color="{GOLD_D}"/></linearGradient>')
+            f'<stop offset="0" stop-color="#e6eef7"/><stop offset="0.5" stop-color="#9fb3cc"/>'
+            f'<stop offset="1" stop-color="#5d6f88"/></linearGradient>')
 
 
 def brass_corner():
-    return ('<g><path d="M0 0 L46 0 L46 7 L7 7 L7 46 L0 46 Z" fill="url(#gold)" stroke="#4a3010" stroke-width="1.2"/>'
-            '<path d="M7 7 L30 7 C18 11 11 18 7 30 Z" fill="url(#gold)" stroke="#4a3010" stroke-width="1"/>'
-            '<circle cx="13" cy="13" r="2.6" fill="#fff0b8" stroke="#4a3010" stroke-width="0.9"/></g>')
+    return ('<g><path d="M0 0 L46 0 L46 7 L7 7 L7 46 L0 46 Z" fill="url(#gold)" stroke="#10141f" stroke-width="1.2"/>'
+            '<path d="M7 7 L30 7 C18 11 11 18 7 30 Z" fill="url(#gold)" stroke="#10141f" stroke-width="1"/>'
+            '<rect x="10" y="10" width="7" height="7" fill="#ffd166" stroke="#10141f" stroke-width="1"/></g>')
 
 
 def back_cover() -> str:
@@ -119,19 +104,19 @@ def back_cover() -> str:
     rng = random.Random(3)
     w, h = PAGE_W * 2 + EDGE * 2, PAGE_H + EDGE * 2
     b = [f'<rect width="{w}" height="{h}" rx="14" fill="url(#lea)"/>']
-    b.append(speckles(rng, 0, 0, w, h, 900, "#1e0a06", 0.15, 0.4, 0.5, 1.8))
-    b.append(speckles(rng, 0, 0, w, h, 260, "#a8644a", 0.12, 0.3, 0.5, 1.4))
+    b.append(speckles(rng, 0, 0, w, h, 500, "#05070c", 0.12, 0.3, 0.5, 1.4))
+    b.append(speckles(rng, 0, 0, w, h, 160, "#5d6f88", 0.08, 0.2, 0.5, 1.2))
     b.append(f'<rect x="5" y="5" width="{w - 10}" height="{h - 10}" rx="10" fill="none" stroke="url(#gold)" stroke-width="2"/>')
-    b.append(f'<rect x="10" y="10" width="{w - 20}" height="{h - 20}" rx="7" fill="none" stroke="{GOLD}" '
-             f'stroke-opacity="0.6" stroke-width="1" stroke-dasharray="5 4"/>')
+    b.append(f'<rect x="10" y="10" width="{w - 20}" height="{h - 20}" rx="7" fill="none" stroke="#9fb3cc" '
+             f'stroke-opacity="0.45" stroke-width="1" stroke-dasharray="5 4"/>')
     # xấp giấy lộ ra quanh trang (dày 6px), kẻ vài lớp
     for i in range(4):
         o = EDGE - 6 + i * 1.6
         b.append(f'<rect x="{o:.1f}" y="{o:.1f}" width="{w - 2 * o:.1f}" height="{h - 2 * o:.1f}" rx="2" '
-                 f'fill="{"#e6d3a8" if i % 2 == 0 else "#c9b07e"}"/>')
+                 f'fill="{"#e6ebf1" if i % 2 == 0 else "#b9c4d2"}"/>')
     # gáy
     cx = w / 2
-    b.append(f'<rect x="{cx - 12}" y="0" width="24" height="{h}" fill="#2c100b" fill-opacity="0.75"/>')
+    b.append(f'<rect x="{cx - 12}" y="0" width="24" height="{h}" fill="#05070c" fill-opacity="0.7"/>')
     for y in (EDGE * 0.5, h - EDGE * 0.5):
         b.append(f'<line x1="{cx - 12}" y1="{y}" x2="{cx + 12}" y2="{y}" stroke="url(#gold)" stroke-width="3"/>')
     b.append(four_corners(brass_corner(), 0, 0, w, h))
@@ -143,9 +128,9 @@ def front_cover() -> str:
     rng = random.Random(5)
     w, h = PAGE_W + EDGE, PAGE_H + EDGE * 2
     b = [f'<rect width="{w}" height="{h}" rx="12" fill="url(#lea)"/>']
-    b.append(speckles(rng, 0, 0, w, h, 520, "#1e0a06", 0.15, 0.4, 0.5, 1.8))
-    b.append(speckles(rng, 0, 0, w, h, 150, "#a8644a", 0.12, 0.3, 0.5, 1.4))
-    b.append(f'<rect x="0" y="0" width="22" height="{h}" fill="#2c100b" fill-opacity="0.7"/>')
+    b.append(speckles(rng, 0, 0, w, h, 520, "#05070c", 0.15, 0.4, 0.5, 1.8))
+    b.append(speckles(rng, 0, 0, w, h, 150, "#5d6f88", 0.12, 0.3, 0.5, 1.4))
+    b.append(f'<rect x="0" y="0" width="22" height="{h}" fill="#05070c" fill-opacity="0.7"/>')
     for i in range(5):
         y = 70 + i * (h - 140) / 4
         b.append(f'<rect x="2" y="{y - 4:.0f}" width="18" height="8" rx="2" fill="url(#gold)" opacity="0.85"/>')
@@ -155,19 +140,19 @@ def front_cover() -> str:
     b.append(f'<g opacity="0.9">{four_corners(curl(GOLD, 1.8), 40, 22, w - 10, h - 22)}</g>')
     cx, cy = (w + 22) / 2, h * 0.47
     # dao + thìa bắt chéo sau chuông
-    b.append(f'<g transform="translate({cx},{cy})" stroke="#4a3010" stroke-width="1.4" fill="url(#gold)">'
+    b.append(f'<g transform="translate({cx},{cy})" stroke="#10141f" stroke-width="1.4" fill="url(#gold)">'
              f'<g transform="rotate(-38)"><rect x="-5" y="-150" width="10" height="70" rx="3"/>'
              f'<path d="M-9 -80 L9 -80 L6 70 C6 82 -6 82 -6 70 Z"/></g>'
              f'<g transform="rotate(38)"><ellipse cx="0" cy="-118" rx="18" ry="28"/>'
              f'<path d="M-5 -92 L5 -92 L4 80 C4 88 -4 88 -4 80 Z"/></g></g>')
     # chuông (cloche) + đĩa
-    b.append(f'<g transform="translate({cx},{cy + 20})" stroke="#4a3010" stroke-width="1.6">'
+    b.append(f'<g transform="translate({cx},{cy + 20})" stroke="#10141f" stroke-width="1.6">'
              f'<ellipse cx="0" cy="34" rx="112" ry="16" fill="url(#gold)"/>'
              f'<path d="M-92 30 C-92 -50 92 -50 92 30 Z" fill="url(#gold)"/>'
              f'<path d="M-66 8 C-58 -28 -24 -42 6 -42" fill="none" stroke="#fff3c4" stroke-opacity="0.8" stroke-width="5" stroke-linecap="round"/>'
              f'<circle cx="0" cy="-48" r="11" fill="url(#gold)"/></g>')
     # khung nhãn tên sách (chữ do game vẽ đè lên)
-    b.append(f'<rect x="{cx - 150}" y="{h * 0.74:.0f}" width="300" height="58" rx="6" fill="#2c100b" fill-opacity="0.55" '
+    b.append(f'<rect x="{cx - 150}" y="{h * 0.74:.0f}" width="300" height="58" rx="6" fill="#05070c" fill-opacity="0.55" '
              f'stroke="url(#gold)" stroke-width="2"/>')
     for s in (-1, 1):
         x = cx + s * 168
@@ -178,11 +163,11 @@ def front_cover() -> str:
 # ---------------------------------------------------------------- đĩa, dấu sáp, mũi tên
 def plate(d: int, selected: bool) -> str:
     c = d / 2
-    rim = GOLD if selected else "#8a6a48"
+    rim = GOLD if selected else "#7d8ea6"
     return svg(d, d,
-               f'<ellipse cx="{c}" cy="{c + d * 0.05:.1f}" rx="{c - 2}" ry="{c - 3}" fill="#3a2414" fill-opacity="0.18"/>'
-               f'<circle cx="{c}" cy="{c}" r="{c - 4}" fill="#fbf4e2" stroke="{rim}" stroke-width="{3 if selected else 2}"/>'
-               f'<circle cx="{c}" cy="{c}" r="{c * 0.68:.1f}" fill="#f1e6cc" stroke="#b49a72" stroke-opacity="0.7" stroke-width="1.2"/>'
+               f'<ellipse cx="{c}" cy="{c + d * 0.05:.1f}" rx="{c - 2}" ry="{c - 3}" fill="#10141f" fill-opacity="0.18"/>'
+               f'<circle cx="{c}" cy="{c}" r="{c - 4}" fill="#fbfcfe" stroke="{rim}" stroke-width="{3 if selected else 2}"/>'
+               f'<circle cx="{c}" cy="{c}" r="{c * 0.68:.1f}" fill="#eef2f7" stroke="#9fb3cc" stroke-opacity="0.7" stroke-width="1.2"/>'
                f'<path d="M{c * 0.42:.1f} {c * 0.62:.1f} A{c * 0.8:.1f} {c * 0.8:.1f} 0 0 1 {c * 0.9:.1f} {c * 0.28:.1f}" '
                f'fill="none" stroke="#ffffff" stroke-opacity="0.8" stroke-width="{max(2, d / 30):.1f}" stroke-linecap="round"/>'
                + (f'<circle cx="{c}" cy="{c}" r="{c - 1.5}" fill="none" stroke="{GOLD}" stroke-opacity="0.5" stroke-width="1.5" '
@@ -211,7 +196,7 @@ def seal() -> str:
 def arrow(up: bool) -> str:
     col = "#4b7a2c" if up else "#a33224"
     path = "M12 3 L21 15 L15 15 L15 21 L9 21 L9 15 L3 15 Z" if up else "M12 21 L21 9 L15 9 L15 3 L9 3 L9 9 L3 9 Z"
-    return svg(24, 24, f'<path d="{path}" fill="{col}" stroke="#2c1a10" stroke-width="1.2" stroke-linejoin="round"/>')
+    return svg(24, 24, f'<path d="{path}" fill="{col}" stroke="#10141f" stroke-width="1.2" stroke-linejoin="round"/>')
 
 
 def rule() -> str:

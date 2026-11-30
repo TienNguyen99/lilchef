@@ -7,7 +7,7 @@ uniform sampler2D screen_tex : hint_screen_texture, filter_nearest;
 uniform vec2 page_size = vec2(500.0, 600.0);
 uniform float fold : hint_range(-0.2, 1.2) = 1.0;
 uniform bool spine_right = false;
-uniform vec4 paper_back : source_color = vec4(0.86, 0.80, 0.68, 1.0);
+uniform vec4 paper_back : source_color = vec4(0.84, 0.87, 0.92, 1.0);
 
 varying vec2 lp;
 

@@ -149,6 +149,7 @@ func _outdoor_setup() -> void:
 	if _ground_mat:
 		_ground_mat.set_shader_parameter(&"grass_a", wr.grass[0])
 		_ground_mat.set_shader_parameter(&"grass_b", wr.grass[1])
+	_dress_region.call_deferred()
 	if _env and WorldData.cur() > 0:
 		# nền cỏ là texture: nhuộm cả cảnh bằng ánh sáng môi trường + chỉnh màu
 		_env.ambient_light_color = Color(wr.grass[1])
@@ -167,6 +168,52 @@ func _outdoor_setup() -> void:
 	var sun := hg.get_node_or_null("MoonLight") as DirectionalLight3D
 	if sun:
 		sun.rotation_degrees = region.sun_rotation
+
+
+## Vùng khác Firework Grove: nền đất Wang riêng (PixelLab) + cây rừng thay bằng vật trang trí của vùng
+## (Sprite3D đung đưa nhẹ theo gió). Firework Grove giữ nguyên scene gốc.
+func _dress_region() -> void:
+	var c := WorldData.cur()
+	if c <= 0:
+		return
+	if _ground_mat:
+		var g := "res://assets/textures/regions/ground_%d.png" % c
+		if ResourceLoader.exists(g):
+			_ground_mat.set_shader_parameter(&"tiles", load(g))
+			_ground_mat.set_shader_parameter(&"use_tiles", true)
+	var props: Array[Texture2D] = []
+	for k in ["a", "b"]:
+		var pp: String = WorldData.region().get("props", "r%d" % c) + "_prop_%s.png" % k
+		pp = "res://assets/sprites/regions/" + pp
+		if ResourceLoader.exists(pp):
+			props.append(load(pp))
+	if props.is_empty():
+		return
+	var j := 0
+	for n in ["Forest", "Bushes"]:
+		var nd := region.get_node_or_null(n)
+		if nd == null:
+			continue
+		for t in nd.get_children():
+			var t3 := t as Node3D
+			if t3 == null:
+				continue
+			var sp := Sprite3D.new()
+			sp.texture = props[j % props.size()]
+			sp.pixel_size = 0.06 if n == "Forest" else 0.035
+			sp.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+			sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+			sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+			sp.offset = Vector2(0, 32)
+			nd.add_child(sp)
+			sp.position = t3.position
+			# đung đưa theo gió, mỗi cây lệch pha
+			var tw := sp.create_tween().set_loops()
+			var amp := deg_to_rad(2.5)
+			tw.tween_property(sp, "rotation:z", amp, 1.4 + randf() * 0.6).set_trans(Tween.TRANS_SINE)
+			tw.tween_property(sp, "rotation:z", -amp, 1.4 + randf() * 0.6).set_trans(Tween.TRANS_SINE)
+			t3.visible = false
+			j += 1
 
 
 # =================================================================== BẢN ĐỒ

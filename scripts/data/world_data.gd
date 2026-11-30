@@ -20,7 +20,7 @@ const REGIONS := [
 		"sky": Color(0.6, 0.72, 0.85), "horizon": Color(0.92, 0.96, 1.0), "grass": [Color(0.75, 0.82, 0.85), Color(0.88, 0.92, 0.95)]},
 	{"name": "Floating Isles", "flavor": "sweet", "hp": 3.0, "pos": Vector2(0.535, 0.25), "links": [3, 4, 6],
 		"sky": Color(0.55, 0.5, 0.85), "horizon": Color(1.0, 0.8, 0.9), "grass": [Color(0.5, 0.7, 0.45), Color(0.75, 0.85, 0.55)]},
-	{"name": "The Final Banquet", "flavor": "", "hp": 4.0, "pos": Vector2(0.75, 0.66), "links": [5],
+	{"name": "The Final Banquet", "flavor": "", "props": "r3", "hp": 4.0, "pos": Vector2(0.75, 0.66), "links": [5],
 		"sky": Color(0.15, 0.1, 0.25), "horizon": Color(1.0, 0.82, 0.4), "grass": [Color(0.35, 0.3, 0.4), Color(0.5, 0.4, 0.5)]},
 ]
 

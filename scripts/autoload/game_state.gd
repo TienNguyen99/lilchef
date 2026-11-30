@@ -158,6 +158,8 @@ func _ready() -> void:
 		recipes.append(load(p))
 	_maybe_capture()
 	add_child(QuestToast.new())
+	# bảng Chỉ Số nhân vật (phím I) dùng chung mọi màn
+	add_child(load("res://scenes/ui/stats_panel.tscn").instantiate())
 
 
 ## Kiểm thử: chạy với  -- --capture=D:/shot.png --capture-delay=5 [--demo]
@@ -1001,6 +1003,7 @@ func _setup_input() -> void:
 	_bind(&"dodge", [KEY_SPACE, KEY_K], [MOUSE_BUTTON_RIGHT], [JOY_BUTTON_A])
 	_bind(&"interact", [KEY_E], [], [JOY_BUTTON_Y])
 	_bind(&"recipe_book", [KEY_TAB], [], [JOY_BUTTON_BACK])
+	_bind(&"stats", [KEY_I], [], [])
 	_bind(&"swap_weapon", [KEY_Q], [], [JOY_BUTTON_RIGHT_SHOULDER])
 	_bind(&"guard", [KEY_SHIFT, KEY_L], [], [JOY_BUTTON_LEFT_SHOULDER])
 	_bind(&"prep_strike", [KEY_SPACE, KEY_J], [MOUSE_BUTTON_LEFT], [JOY_BUTTON_A])

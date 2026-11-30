@@ -26,6 +26,7 @@
 [ext_resource type="Script" path="res://scripts/village/snow_field.gd" id="snow_sc"]
 [ext_resource type="Script" path="res://scripts/world/day_night.gd" id="daynight_sc"]
 [ext_resource type="Script" path="res://scripts/world/sprite_shadows.gd" id="sprshadow_sc"]
+[ext_resource type="PackedScene" path="res://scenes/ui/coin_counter.tscn" id="coin_counter"]
 [sub_resource type="PlaneMesh" id="PlaneMesh_j3t0u"]
 size = Vector2(70, 50)
 
@@ -482,13 +483,20 @@ theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 theme_override_colors/font_outline_color = Color(0.05, 0.03, 0.06, 1)
 theme_override_constants/outline_size = 8
 text = "0 coins"
+visible = false
+
+[node name="CoinCounter" parent="VillageUI" instance=ExtResource("coin_counter")]
+offset_left = 20.0
+offset_top = 126.0
+offset_right = 220.0
+offset_bottom = 170.0
 
 [node name="Info" type="Label" parent="VillageUI" unique_id=1220450278]
 unique_name_in_owner = true
 offset_left = 24.0
-offset_top = 108.0
+offset_top = 176.0
 offset_right = 24.0
-offset_bottom = 108.0
+offset_bottom = 176.0
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.9, 0.88, 0.8, 1)
 theme_override_colors/font_outline_color = Color(0.05, 0.03, 0.06, 1)

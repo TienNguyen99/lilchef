@@ -466,6 +466,10 @@ window.LILCHEF = (() => {
     desc: "Trong bảng Vườn: mua con vật bằng xu (tối đa 4), chúng đi lang thang cạnh Bếp. Mỗi chuyến thám hiểm mỗi con cho 2 nông sản theo vị, 15% thêm 1 Sao. Gà Lửa (Boom, 40), Heo Sấm Sét (Shock, 60), Cừu Kẹo (Sweet, 60), Bò Nấm (Umami, 80). Hạt giống có phẩm: Fine (+1 nông sản, 50% Sao), Premium (+2, chắc Sao); tinh anh 25% rơi Fine, boss rơi 1 Premium.",
     tags: ["làng", "build"], stats: { "Tối đa": "4 con", "Mỗi chuyến": "2 nông sản/con" }, links: ["seed_garden", "bento"] });
 
+  add({ id: "chef_stats", cat: "flavor", name: "Chef Stats", vi: "Chỉ Số Đầu Bếp", icon: "📊", status: "ingame",
+    desc: "Phím I (làng và trong ván): mọi chỉ số đang có chia 3 cột Đầu bếp · Tấn công · Hẹn giờ & rủi ro, kèm tim, dụng cụ, hệ, trường phái, món đang bật và vị trội. Chỉ số 0 hiện mờ, có lợi xanh, bất lợi đỏ. HUD làng: đồng vàng PixelLab lấp lánh + số xu đếm nhảy.",
+    tags: ["ui"], stats: { "Phím": "I" }, links: ["ranch"] });
+
   // Món trong ván (Hộp Cơm + Bếp tự nâng khi lên cấp): mỗi món 1 cơ chế + 1 điều kiện/đánh đổi, 3 cấp Simple/Tasty/Exquisite
   const runDishes = [
     ["blast_cherry", "Blast Cherry Bombs", "Bom Anh Đào", "Khai Vị", "Nổ", "Xác quái nổ; mỗi con đứng gần xác +25/40/60% sát thương và tầm nổ. Xác nằm một mình thì nổ xịt (30%)."],

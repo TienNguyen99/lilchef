@@ -23,6 +23,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/ui/forge_tree.tscn" id="90_forgetree"]
 [ext_resource type="Texture2D" path="res://assets/sprites/soft_dot.png" id="ff_dot"]
+[ext_resource type="Script" path="res://scripts/village/snow_field.gd" id="snow_sc"]
 [sub_resource type="PlaneMesh" id="PlaneMesh_j3t0u"]
 size = Vector2(70, 50)
 
@@ -517,3 +518,6 @@ preprocess = 8.0
 visibility_aabb = AABB(-17, -2, -13, 34, 5, 26)
 process_material = SubResource("ParticleProcessMaterial_ff")
 draw_pass_1 = SubResource("QuadMesh_ff")
+
+[node name="SnowField" type="Node3D" parent="."]
+script = ExtResource("snow_sc")

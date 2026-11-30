@@ -140,6 +140,9 @@ const SEASONS := ["spring", "summer", "autumn", "winter"]
 
 ## Mùa của làng (lều, cây, đom đóm...): sang mùa mới sau mỗi chuyến săn
 func season() -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--season="):
+			return a.substr(9)
 	return SEASONS[int(meta.get("runs", 0)) % SEASONS.size()]
 
 

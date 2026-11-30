@@ -487,6 +487,7 @@ func request_hit(origin: Vector2, facing: Vector2, radius: float, damage: float,
 		var cp := Vector3(origin.x + facing.x * radius * 0.6, 0.7, origin.y + facing.y * radius * 0.6)
 		FX.sparkle(self, cp, Color(1, 0.88, 0.45), 10, 0.5)
 		FX.impact_star(self, cp, Color(1, 0.85, 0.4), 2.2, 0.18)
+		FX.flip(self, "crit", cp, 2.4)
 		Sfx.play(&"crit", -2.0, 1.0, 0.06, 0.6)
 		GameState.hitstop(0.06)
 	# tính chất vũ khí đang cầm: Chảo chậm nặng hất xa, Dao Sushi nhanh nhẹ, Xiên tầm dài...
@@ -612,6 +613,7 @@ func _step_feel(info: Dictionary, lp: Node) -> void:
 			GameState.shake(0.3)
 		"flambe":
 			Sfx.play(&"tech_fire", 0.0, 1.0, 0.05, 1.2)
+			FX.flip(self, "flambe", p - Vector3.UP * 0.4 + f * 1.4, 2.8)
 			Sfx.play(&"pop", -6.0)
 			GameState.hitstop(0.06)
 			GameState.shake(0.3)

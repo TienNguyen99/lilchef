@@ -7,6 +7,22 @@ const SLASH_SHADER := preload("res://shaders/slash.gdshader")
 const GLOW_TEX := preload("res://assets/sprites/fx_glow.png")
 const STAR_TEX := preload("res://assets/sprites/fx_star.png")
 const STAR_SHADER := preload("res://assets/shaders/impact_star.gdshader")
+const FLIP_SHADER := preload("res://assets/shaders/vfx_flip.gdshader")
+## Hiệu ứng pixel vẽ bằng PixelLab vfx_workbench (assets/sprites/vfx): [rộng, cao, số khung, fps, tâm]
+const VFX := {
+	"boom": [96, 96, 10, 14, Vector2(0.5, 0.5)],
+	"hit": [64, 64, 5, 16, Vector2(0.5, 0.5)],
+	"crit": [66, 69, 7, 16, Vector2(0.53, 0.435)],
+	"slam": [63, 94, 14, 16, Vector2(0.127, 0.84)],
+	"flambe": [80, 78, 11, 14, Vector2(0.487, 0.5)],
+}
+const VFX_TEX := {
+	"boom": preload("res://assets/sprites/vfx/boom.png"),
+	"hit": preload("res://assets/sprites/vfx/hit.png"),
+	"crit": preload("res://assets/sprites/vfx/crit.png"),
+	"slam": preload("res://assets/sprites/vfx/slam.png"),
+	"flambe": preload("res://assets/sprites/vfx/flambe.png"),
+}
 const SHOCK_SHADER := preload("res://shaders/shockwave.gdshader")
 const BOLT_SHADER := preload("res://shaders/lightning.gdshader")
 
@@ -39,16 +55,59 @@ static func _flash_light(parent: Node, pos: Vector3, color: Color, energy: float
 	tw.tween_callback(l.queue_free)
 
 
+## Chạy một hiệu ứng pixel PixelLab. size: chiều rộng (m). ground = nằm trên mặt đất theo hướng facing
+## (thay vì luôn quay về camera). tint_amount > 0 nhuộm theo vị. speed > 1 chạy nhanh hơn.
+static func flip(parent: Node, name: String, pos: Vector3, size := 2.0, tint := Color.WHITE, tint_amount := 0.0,
+		facing := Vector3.ZERO, speed := 1.0, flip_v := false, glow := 1.3) -> MeshInstance3D:
+	var d: Array = VFX[name]
+	var w := float(d[0])
+	var h := float(d[1])
+	var pv: Vector2 = d[4]
+	var mi := MeshInstance3D.new()
+	var mat := ShaderMaterial.new()
+	mat.shader = FLIP_SHADER
+	mat.set_shader_parameter(&"sheet", VFX_TEX[name])
+	mat.set_shader_parameter(&"frames", float(d[2]))
+	mat.set_shader_parameter(&"texels", Vector2(w, h))
+	mat.set_shader_parameter(&"tint", tint)
+	mat.set_shader_parameter(&"tint_amount", tint_amount)
+	mat.set_shader_parameter(&"glow", glow)
+	mat.set_shader_parameter(&"flip_v", 1.0 if flip_v else 0.0)
+	var sz := Vector2(size, size * h / w)
+	if facing != Vector3.ZERO:
+		var pm := PlaneMesh.new()
+		pm.size = sz
+		pm.center_offset = Vector3((0.5 - pv.x) * sz.x, 0, (0.5 - pv.y) * sz.y)
+		mi.mesh = pm
+		mat.set_shader_parameter(&"billboard", 0.0)
+	else:
+		var qm := QuadMesh.new()
+		qm.size = sz
+		qm.center_offset = Vector3((0.5 - pv.x) * sz.x, (pv.y - 0.5) * sz.y, 0)
+		mi.mesh = qm
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	mi.global_position = pos
+	if facing != Vector3.ZERO:
+		mi.rotation.y = atan2(-facing.z, facing.x)
+	var tw := mi.create_tween()
+	tw.tween_method(func(x): mat.set_shader_parameter(&"t", x), 0.0, 1.0, float(d[2]) / float(d[3]) / speed)
+	tw.tween_callback(mi.queue_free)
+	return mi
+
+
 ## Vệt chém hình cung. facing: hướng trên mặt phẳng XZ.
 static func slash(parent: Node, pos: Vector3, facing: Vector3, radius := 1.6, reverse := false,
 		color := Color(0.75, 0.92, 1.0)) -> void:
+	# vệt chém luôn trắng tinh (màu đòn không nhuộm vệt chém)
 	var mi := _plane(Vector2(radius * 2.0, radius * 2.0), SLASH_SHADER)
 	parent.add_child(mi)
 	mi.global_position = pos + Vector3.UP * 0.35
 	mi.rotation.y = atan2(-facing.z, facing.x)
 	var mat: ShaderMaterial = mi.material_override
 	mat.set_shader_parameter("reverse", 1.0 if reverse else 0.0)
-	mat.set_shader_parameter("color", color)
+	mat.set_shader_parameter("color", Color(1, 1, 1))
 	var tw := mi.create_tween()
 	tw.tween_method(func(v: float): mat.set_shader_parameter("progress", v), 0.0, 1.0, 0.22)
 	tw.tween_callback(mi.queue_free)
@@ -67,6 +126,7 @@ static func explosion(parent: Node, pos: Vector3, radius := 2.2,
 	tw.tween_method(func(v: float): mat.set_shader_parameter("progress", v), 0.0, 1.0, 0.45) \
 			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tw.tween_callback(mi.queue_free)
+	flip(parent, "boom", pos + Vector3.UP * 0.6, radius * 2.4, outer, 0.0 if outer.r > 0.8 and outer.g < 0.5 else 0.6)
 	sparks(parent, pos + Vector3.UP * 0.5, outer.lerp(Color.WHITE, 0.3), 24, 7.0, 0.5)
 	if radius >= 2.4:
 		sparks(parent, pos + Vector3.UP * 0.6, Color(0.25, 0.22, 0.22), 10, 2.0, 0.8, true)
@@ -338,6 +398,7 @@ static func material_hit(parent: Node, pos: Vector3, mat: String, heavy := false
 
 static func hit_burst(parent: Node, pos: Vector3, fire := 0.4, light := false) -> void:
 	impact_star(parent, pos, Color(1, 0.85, 0.55) if fire > 0.05 else Color(1, 0.95, 0.8), 1.2)
+	flip(parent, "hit", pos + Vector3.UP * 0.3, 1.3, Color.WHITE, 0.0, Vector3.ZERO, 1.4)
 	sparks(parent, pos, Color(1.0, 0.95, 0.75), 10, 7.0, 0.22)
 	if fire > 0.05:
 		sparks(parent, pos, Color(1.0, 0.5, 0.12), int(6.0 + 16.0 * fire), 4.0, 0.6)
@@ -522,6 +583,7 @@ static func debris(parent: Node, pos: Vector3, count := 8, spread := 2.5, col :=
 static func ground_impact(parent: Node, pos: Vector3, radius := 2.2, glow := Color(1.0, 0.45, 0.12),
 		shake := 0.4) -> void:
 	scorch(parent, pos, radius * 0.95, glow, 5.5)
+	flip(parent, "slam", pos + Vector3(-radius * 0.3, 0.1, 0), radius * 1.4, Color(0.8, 0.95, 1.0), 0.0, Vector3.ZERO, 1.3)
 	debris(parent, pos, int(clamp(radius * 4.0, 5.0, 14.0)), radius * 1.1)
 	sparks(parent, pos + Vector3.UP * 0.3, Color(0.42, 0.33, 0.24), 14, 3.0, 1.0, true)
 	if shake > 0.0 and parent.is_inside_tree():

@@ -8,8 +8,8 @@ extends Node3D
 
 ## Hiện 2 dụng cụ đang mang (mã dụng cụ, vd. "cleaver", "pan").
 func show_loadout(main_id: String, sub_id: String) -> void:
-	_main_icon.texture = Icons.weapon(main_id)
-	_sub_icon.texture = Icons.weapon(sub_id)
+	_main_icon.texture = Icons.weapon_cur(main_id)
+	_sub_icon.texture = Icons.weapon_cur(sub_id)
 	_label.text = "Tool Rack\n%s + %s" % [Player.WEAPON_INFO[main_id].name, Player.WEAPON_INFO[sub_id].name]
 
 

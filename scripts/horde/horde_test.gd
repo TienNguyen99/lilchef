@@ -2683,8 +2683,8 @@ func _update_weapon_hud() -> void:
 	var alt: String = {"pan": "Guard", "spear": "Throw skewer", "ladle": "Stir", "sushi": "Dash slice",
 			"rolling_pin": "Pin bowl", "whisk": "Whipped vortex", "blowtorch": "Flame sweep",
 			"pepper_mill": "Pepper cloud"}.get(main, "")
-	_weapon_label.text = "%s %s  <> [lb]Q] %s%s" % [Icons.bb(Icons.weapon(main), 26), info[main].name,
-			Icons.bb(Icons.weapon(sub), 18), ("  [color=#aaaaaa][lb]Shift] " + alt + "[/color]") if alt != "" else ""]
+	_weapon_label.text = "%s %s  <> [lb]Q] %s%s" % [Icons.bb(Icons.weapon_cur(main), 26), info[main].name,
+			Icons.bb(Icons.weapon_cur(sub), 18), ("  [color=#aaaaaa][lb]Shift] " + alt + "[/color]") if alt != "" else ""]
 	var sty := GameState.active_style(main)
 	if not sty.is_empty():
 		var fc: Color = DishDB.FLAVORS[sty.flavor].color

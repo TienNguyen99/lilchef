@@ -1147,7 +1147,7 @@ func _fit_held_icon() -> void:
 
 func _update_weapon_label() -> void:
 	if _weapon_label:
-		_weapon_label.texture = Icons.weapon_held(weapon())
+		_weapon_label.texture = Icons.weapon_cur_held(weapon())
 		_fit_held_icon()
 
 
@@ -1279,7 +1279,7 @@ func quick_throw(level: int, on_land: Callable) -> void:
 func _flash_auto_swap(performer: String) -> void:
 	if not _weapon_label:
 		return
-	_weapon_label.texture = Icons.weapon_held(performer)
+	_weapon_label.texture = Icons.weapon_cur_held(performer)
 	_fit_held_icon()
 	FX.sparks(_fx_root(), global_position + Vector3.UP * 0.9, Color(1, 1, 0.8), 6, 2.0, 0.25)
 	get_tree().create_timer(0.35).timeout.connect(_update_weapon_label)

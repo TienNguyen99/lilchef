@@ -45,6 +45,12 @@ var state := State.LOCKED:
 		state = v
 		queue_redraw()
 var _icon: Texture2D
+
+
+## Đổi icon ô (đồ rèn của trường phái); null = icon dụng cụ gốc
+func set_icon(t: Texture2D) -> void:
+	_icon = t if t else Icons.weapon(weapon_id)
+	queue_redraw()
 var _hover := 0.0     # 0..1, tween khi rê chuột
 var _glow := 0.0      # nháy khi là ô cha cần có (Rolling Pin)
 var _bob := 0.0

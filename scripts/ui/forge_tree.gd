@@ -88,6 +88,7 @@ func refresh() -> void:
 		c.selected = id == _selected
 		var sty := GameState.active_style(id)
 		c.badge = DishDB.FLAVORS[sty.flavor].color if not sty.is_empty() else Color(0, 0, 0, 0)
+		c.set_icon(Icons.weapon_cur(id))
 	_refresh_styles()
 	_points.text = "Forge points: %d   (Forge Lv%d · +1 point per level)" % [
 		GameState.forge_points(), GameState.building_level("forge")]
@@ -111,6 +112,7 @@ func _refresh_styles() -> void:
 		sc.weapon_id = _selected
 		sc.style_idx = i
 		sc.accent = f.color
+		sc.set_icon(Icons.gear(_gear_name(i)))
 		if not owned:
 			sc.state = ForgeCell.State.LOCKED
 		elif cur == i:
@@ -301,7 +303,7 @@ func _on_press(id: String) -> void:
 
 func _show_tip(id: String) -> void:
 	var info: Dictionary = Player.WEAPON_INFO[id]
-	var t := "%s [b]%s[/b]" % [Icons.bb(Icons.weapon(id), 28), info.name]
+	var t := "%s [b]%s[/b]" % [Icons.bb(Icons.weapon_cur(id), 28), info.name]
 	if GameState.WEAPON_TREE.has(id):
 		t += "   [color=#bbaa88]%s branch[/color]" % GameState.WEAPON_TREE[id].branch
 	else:

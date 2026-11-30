@@ -103,7 +103,7 @@ func _refresh_weapons() -> void:
 		var rc: Color = Tips.rarity_color(Tips.weapon_rarity(w))
 		cell.add_theme_stylebox_override(&"panel", UISkin.slot(rc if held else rc.darkened(0.45), 7))
 		var t := TextureRect.new()
-		t.texture = Icons.weapon(w)
+		t.texture = Icons.weapon_cur(w)
 		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		t.custom_minimum_size = Vector2(44, 44) if held else Vector2(34, 34)

@@ -21,6 +21,39 @@ static func weapon_held(id: String) -> Texture2D:
 	return px if px else weapon(id)
 
 
+## Đồ rèn theo trường phái (assets/icons/px/gear_<tên>.png, vẽ bằng PixelLab kiểu item chéo)
+static func gear(name: String) -> Texture2D:
+	return _px("gear_" + gear_slug(name))
+
+
+static func gear_slug(name: String) -> String:
+	var s := name.to_lower().replace("û", "u").replace("é", "e").replace("è", "e")
+	var out := ""
+	for ch in s:
+		out += ch if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9") else "_"
+	return out
+
+
+## Dụng cụ theo trường phái đang chọn: T2 = gear, đã tinh thông = gear3; chưa chọn thì icon gốc
+static func weapon_cur(id: String) -> Texture2D:
+	var t := _cur_gear(id)
+	return t if t else weapon(id)
+
+
+static func weapon_cur_held(id: String) -> Texture2D:
+	var t := _cur_gear(id)
+	return t if t else weapon_held(id)
+
+
+static func _cur_gear(id: String) -> Texture2D:
+	if Engine.is_editor_hint():
+		return null
+	var s: Dictionary = GameState.active_style(id)
+	if s.is_empty():
+		return null
+	return gear(String(s.gear3 if s.get("mastered", false) else s.gear))
+
+
 static func building(id: String) -> Texture2D:
 	return _load("buildings", id)
 

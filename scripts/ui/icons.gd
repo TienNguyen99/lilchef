@@ -9,8 +9,16 @@ extends RefCounted
 const ROOT := "res://assets/icons/%s/%s.svg"
 
 
+## Vũ khí: ưu tiên bản pixel art 32x32 (tools/gen_weapons.py), không có thì dùng SVG cũ
 static func weapon(id: String) -> Texture2D:
-	return _load("weapons", id)
+	var px := _px("weapon_" + id)
+	return px if px else _load("weapons", id)
+
+
+## Vũ khí cầm trên tay chef (cùng mật độ pixel): món dựng đứng (hũ, đèn khò, cối tiêu) có bản 16px
+static func weapon_held(id: String) -> Texture2D:
+	var px := _px("weapon_" + id + "_held")
+	return px if px else weapon(id)
 
 
 static func building(id: String) -> Texture2D:

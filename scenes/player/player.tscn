@@ -355,9 +355,11 @@ advance_expression_base_node = NodePath("..")
 anim_player = NodePath("../AnimationPlayer")
 
 [node name="WeaponIcon" type="Sprite3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.75, 0.05)
-pixel_size = 0.0015
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.05, 0.05)
+pixel_size = 0.045
 billboard = 1
+alpha_cut = 1
+texture_filter = 0
 texture = ExtResource("ic_cleaver")
 
 [node name="Lantern" type="OmniLight3D" parent="."]

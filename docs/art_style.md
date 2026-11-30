@@ -8,6 +8,7 @@ Cozy pixel world: 2D pixel sprites standing in a 3D world. 3D is only there for 
    - Bosses: 96 px art.
    - Sprites: Sprite3D, billboard, nearest filter, alpha-cut discard, unshaded.
    - To swap leftover 3D meshes for sprites, attach `scripts/world/pixel_swap.gd` (trees use `pixel_tree.gd`).
+   - Weapons: 32 px pixel art from `tools/gen_weapons.py` (held at chef density; upright tools also get a 16 px `_held` version).
 2. **Look**: soft warm muted colours, clean dark-brown outline, straight front-facing high top-down view, matching the cozy market reference.
    - PixelLab prompt pattern: pixflux with `view="high top-down"`, `direction="south"`, `outline="single color outline"`, "cozy RPG ..., soft warm muted colors, clean dark brown outline".
 3. **Faces**: only plant/ingredient monsters are faceless. Animal monsters keep their eyes. Ask before changing any face.

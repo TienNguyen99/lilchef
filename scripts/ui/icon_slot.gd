@@ -32,6 +32,43 @@ extends Button
 		_apply()
 
 
+## Kéo thả: ô có `drag_payload` (khác rỗng) thì kéo được; ô có `on_drop` thì nhận thả
+## (`accept(data) -> bool` lọc dữ liệu nhận). Xem garden_ui: kéo hạt giống vào ô đất.
+var drag_payload: Dictionary = {}
+var accept: Callable
+var on_drop: Callable
+
+
+func _get_drag_data(_at: Vector2) -> Variant:
+	if drag_payload.is_empty() or disabled:
+		return null
+	var pv := TextureRect.new()
+	pv.texture = tex
+	pv.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pv.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pv.size = Vector2(slot_size, slot_size) * 0.8
+	pv.modulate = Color(1.2, 1.2, 1.2, 0.9)
+	set_drag_preview(pv)
+	return drag_payload
+
+
+func _can_drop_data(_at: Vector2, data: Variant) -> bool:
+	var ok: bool = on_drop.is_valid() and data is Dictionary and (not accept.is_valid() or bool(accept.call(data)))
+	if ok and scale.x < 1.05:
+		_pop(1.12, 0.08)
+	return ok
+
+
+func _drop_data(_at: Vector2, data: Variant) -> void:
+	_pop(1.0, 0.12)
+	on_drop.call(data)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_END and not Engine.is_editor_hint():
+		_pop(1.0, 0.1)
+
+
 func _ready() -> void:
 	focus_mode = Control.FOCUS_NONE
 	_apply()

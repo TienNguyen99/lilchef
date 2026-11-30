@@ -9,19 +9,27 @@ signal dragging(on: bool)
 
 var _slots := {}   # role -> Label số lượng
 var _icons := {}   # role -> TextureRect trong ô
+var _ibox: HBoxContainer
 
 
 func _ready() -> void:
 	layer = 12
+	# một khung Túi ở góc dưới trái: hàng trên nguyên liệu quý (Sổ Menu), hàng dưới nguyên liệu nấu
+	var frame := PanelContainer.new()
+	frame.add_theme_stylebox_override(&"panel", UISkin.frame("hud_plaque", 44, 18))
+	frame.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	frame.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	frame.offset_left = 16
+	frame.offset_bottom = -16
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(frame)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override(&"separation", 6)
+	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(rows)
 	var box := HBoxContainer.new()
-	box.anchor_left = 0.0
-	box.anchor_top = 1.0
-	box.anchor_bottom = 1.0
-	box.offset_left = 250   # cùng hàng với túi nguyên liệu (hud.gd), bên phải
-	box.offset_top = -62
-	box.offset_bottom = -18
 	box.add_theme_constant_override(&"separation", 6)
-	add_child(box)
+	rows.add_child(box)
 	for r in MenuBookData.ROLE_ORDER:
 		var s := _Slot.new()
 		s.role_key = r
@@ -29,9 +37,12 @@ func _ready() -> void:
 		s.custom_minimum_size = Vector2(44, 44)
 		s.tooltip_text = "%s (%s)\nDrag out to drop it for a teammate" % [MenuBookData.PRIMES[r].name, MenuBookData.ROLES[r].name]
 		s.add_theme_stylebox_override(&"panel", UISkin.slot(MenuBookData.ROLES[r].color, 0))
-		var ic := Icons.rect(MenuBookData.prime_tex(r), 32)
-		ic.set_anchors_preset(Control.PRESET_CENTER)
-		ic.position = Vector2(6, 6)
+		var ic := Icons.rect(MenuBookData.prime_tex(r), 28)
+		ic.set_anchors_preset(Control.PRESET_FULL_RECT)
+		ic.offset_left = 8
+		ic.offset_top = 8
+		ic.offset_right = -8
+		ic.offset_bottom = -8
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		s.add_child(ic)
 		_icons[r] = ic
@@ -39,30 +50,35 @@ func _ready() -> void:
 		l.add_theme_font_size_override(&"font_size", 14)
 		l.add_theme_constant_override(&"outline_size", 4)
 		l.add_theme_color_override(&"font_outline_color", Color.BLACK)
-		l.position = Vector2(28, 24)
+		l.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		l.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		l.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		l.offset_right = -4
+		l.offset_bottom = -1
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		s.add_child(l)
 		box.add_child(s)
 		_slots[r] = l
 	# hàng trên: nguyên liệu quái rơi (GameState.pantry), chỉ hiện vị đang có
 	var ibox := HBoxContainer.new()
-	ibox.anchor_top = 1.0
-	ibox.anchor_bottom = 1.0
-	ibox.offset_left = 20
-	ibox.offset_top = -182
-	ibox.offset_bottom = -142
 	ibox.add_theme_constant_override(&"separation", 6)
-	add_child(ibox)
+	rows.add_child(ibox)
+	_ibox = ibox
 	for f in DishDB.WHEEL + ["star"]:
 		var k: String = "ing:" + f
 		var s := _Slot.new()
 		s.role_key = k
 		s.bag = self
-		s.custom_minimum_size = Vector2(40, 40)
+		s.custom_minimum_size = Vector2(44, 44)
 		s.tooltip_text = "%s ingredient\nDrag out to drop it for a teammate · C: cook" % (DishDB.FLAVORS[f].name if f != "star" else "Star")
 		s.add_theme_stylebox_override(&"panel", UISkin.slot(DishDB.FLAVORS[f].color if f != "star" else Color(1, 0.85, 0.3), 0))
-		var ic := Icons.rect(tex(k), 28)
-		ic.position = Vector2(6, 6)
+		var ic := Icons.rect(tex(k), 24)
+		ic.set_anchors_preset(Control.PRESET_FULL_RECT)
+		ic.offset_left = 9
+		ic.offset_top = 9
+		ic.offset_right = -9
+		ic.offset_bottom = -9
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		s.add_child(ic)
 		_icons[k] = ic
@@ -70,7 +86,12 @@ func _ready() -> void:
 		l.add_theme_font_size_override(&"font_size", 14)
 		l.add_theme_constant_override(&"outline_size", 4)
 		l.add_theme_color_override(&"font_outline_color", Color.BLACK)
-		l.position = Vector2(24, 20)
+		l.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		l.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		l.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		l.offset_right = -4
+		l.offset_bottom = -1
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		s.add_child(l)
 		ibox.add_child(s)
@@ -101,6 +122,11 @@ func refresh() -> void:
 		slot.modulate.a = 1.0 if n > 0 else 0.4
 		if String(r).begins_with("ing:"):
 			slot.visible = n > 0
+	if _ibox:
+		var any := false
+		for c in _ibox.get_children():
+			any = any or (c as Control).visible
+		_ibox.visible = any
 
 
 ## Nhặt được: hình bay từ `from` (toạ độ màn hình) vào ô, ô nảy lên và nháy sáng. level_up: nháy vàng lâu hơn.
@@ -159,6 +185,14 @@ class _Slot:
 	var bag: Node
 
 	var _dragging := false
+
+	func _ready() -> void:
+		mouse_entered.connect(func(): _pop(1.1))
+		mouse_exited.connect(func(): _pop(1.0))
+
+	func _pop(k: float) -> void:
+		pivot_offset = size * 0.5
+		create_tween().tween_property(self, "scale", Vector2.ONE * k, 0.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 	func _get_drag_data(_at: Vector2) -> Variant:
 		if bag.count(role_key) <= 0:

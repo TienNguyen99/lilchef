@@ -203,7 +203,12 @@ func _refresh_plots() -> void:
 				b = _tile(_ftex(_sel_seed), 96, _fcol(_sel_seed), _on_plot.bind(i), "", true)
 			else:
 				b = _tile(Icons.ui("plus"), 96, Color(0.45, 0.4, 0.35), _on_plot.bind(i), "", true)
-			tip = {"title": "Empty plot", "body": "Pick a seed, then click here."}
+			tip = {"title": "Empty plot", "body": "Drag a seed here (or pick a seed, then click)."}
+			var plot := i
+			(b as IconSlot).accept = func(d: Dictionary): return d.has("seed")
+			(b as IconSlot).on_drop = func(d: Dictionary):
+				_sel_seed = String(d.seed)
+				_on_plot(plot)
 		elif int(p.g) >= GameState.RIPE:
 			var hy: bool = p.h != ""
 			b = _tile(_ftex(p.f), 96, Color(1, 0.85, 0.3) if hy else Color(0.6, 1.0, 0.5), _on_plot.bind(i), "★" if hy else "✓")
@@ -236,6 +241,7 @@ func _refresh_seeds() -> void:
 			var sel: bool = f == _sel_seed
 			var tint: Color = GameState.SEED_Q[q].color if q > 0 else _fcol(f).darkened(0.35)
 			var b := _tile(_ftex(f), 56 if sel else 50, Color.WHITE if sel else tint, _on_seed.bind(f), "x%d" % n)
+			(b as IconSlot).drag_payload = {"seed": f}
 			var fn := ("%s %s" % [GameState.SEED_Q[q].name, _fname(fl)]).strip_edges()
 			var body := "Click, then click an empty plot."
 			if q > 0:

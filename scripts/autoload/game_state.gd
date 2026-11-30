@@ -605,6 +605,8 @@ func forge(id: String) -> bool:
 ## Bắt đầu lượt thám hiểm: áp thưởng của các nhà đã xây.
 func begin_run() -> void:
 	run_active = true
+	pantry = {}
+	pantry_changed.emit()
 	run_coins = 0
 	max_hp = 8 + building_level("kitchen")
 	hp = max_hp
@@ -718,9 +720,34 @@ func bento_slots() -> int:
 	return BENTO_BASE + (1 if building_level("kitchen") >= 2 else 0)
 
 
+## Túi nguyên liệu trong ván (quái rơi): {vị: số, "star": số}. Hết ván thì thành nông sản.
+var pantry: Dictionary = {}
+signal pantry_changed
+
+
+func add_pantry(k: String, n: int) -> void:
+	pantry[k] = maxi(int(pantry.get(k, 0)) + n, 0)
+	if int(pantry[k]) == 0:
+		pantry.erase(k)
+	pantry_changed.emit()
+
+
+## Nấu trong ván: trừ nguyên liệu, false nếu thiếu
+func cook_from_pantry(dish: Dictionary, plate: int) -> bool:
+	var cost := cook_cost(dish, plate, pantry)
+	if cost.is_empty():
+		return false
+	for k in cost:
+		add_pantry(k, -int(cost[k]))
+	return true
+
+
 ## Giá nấu một món: {vị: số} (món không vị lấy nông sản nhiều nhất), null nếu không đủ
 func bento_cost(dish: Dictionary, plate: int) -> Dictionary:
-	var pr: Dictionary = meta.get("produce", {})
+	return cook_cost(dish, plate, meta.get("produce", {}))
+
+
+func cook_cost(dish: Dictionary, plate: int, pr: Dictionary) -> Dictionary:
 	var need := 2 + int(PLATE_EXTRA[plate])
 	var f: String = dish.flavor
 	if f == "":
@@ -789,6 +816,12 @@ func end_run(rooms_cleared: int) -> int:
 	meta.runs = int(meta.runs) + 1
 	meta.qstat["runs"] = float(meta.runs)
 	meta.best_rooms = maxi(int(meta.best_rooms), rooms_cleared)
+	# nguyên liệu còn thừa trong túi mang về làng thành nông sản (nấu Hộp Cơm)
+	var pr: Dictionary = meta.get("produce", {})
+	for k in pantry:
+		pr[k] = int(pr.get(k, 0)) + int(pantry[k])
+	meta.produce = pr
+	pantry = {}
 	grow_garden()
 	check_quests()
 	run_active = false

@@ -1,3 +1,4 @@
+class_name PrimeBagTex
 extends CanvasLayer
 ## Túi nguyên liệu quý (Sổ Menu) trong ván. Kéo một viên ra ngoài túi rồi thả: nó rơi xuống đất
 ## chỗ con trỏ (trong tầm 3m quanh nhân vật), đồng đội đi qua sẽ nhặt. horde_test lo phần mạng.
@@ -43,20 +44,69 @@ func _ready() -> void:
 		s.add_child(l)
 		box.add_child(s)
 		_slots[r] = l
+	# hàng trên: nguyên liệu quái rơi (GameState.pantry), chỉ hiện vị đang có
+	var ibox := HBoxContainer.new()
+	ibox.anchor_top = 1.0
+	ibox.anchor_bottom = 1.0
+	ibox.offset_left = 20
+	ibox.offset_top = -182
+	ibox.offset_bottom = -142
+	ibox.add_theme_constant_override(&"separation", 6)
+	add_child(ibox)
+	for f in DishDB.WHEEL + ["star"]:
+		var k: String = "ing:" + f
+		var s := _Slot.new()
+		s.role_key = k
+		s.bag = self
+		s.custom_minimum_size = Vector2(40, 40)
+		s.tooltip_text = "%s ingredient\nDrag out to drop it for a teammate · C: cook" % (DishDB.FLAVORS[f].name if f != "star" else "Star")
+		s.add_theme_stylebox_override(&"panel", UISkin.slot(DishDB.FLAVORS[f].color if f != "star" else Color(1, 0.85, 0.3), 0))
+		var ic := Icons.rect(tex(k), 28)
+		ic.position = Vector2(6, 6)
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		s.add_child(ic)
+		_icons[k] = ic
+		var l := Label.new()
+		l.add_theme_font_size_override(&"font_size", 14)
+		l.add_theme_constant_override(&"outline_size", 4)
+		l.add_theme_color_override(&"font_outline_color", Color.BLACK)
+		l.position = Vector2(24, 20)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		s.add_child(l)
+		ibox.add_child(s)
+		_slots[k] = l
+	GameState.pantry_changed.connect(refresh)
 	refresh()
+
+
+## Số lượng / hình của một ô: vai trò (nguyên liệu quý) hoặc "ing:<vị>" (nguyên liệu quái rơi)
+static func count(k: String) -> int:
+	if k.begins_with("ing:"):
+		return int(GameState.pantry.get(k.trim_prefix("ing:"), 0))
+	return MenuBookData.prime_count(k)
+
+
+static func tex(k: String) -> Texture2D:
+	if k.begins_with("ing:"):
+		var f := k.trim_prefix("ing:")
+		return Icons.ui("star") if f == "star" else Icons.flavor(f)
+	return MenuBookData.prime_tex(k)
 
 
 func refresh() -> void:
 	for r in _slots:
-		var n := MenuBookData.prime_count(r)
+		var n := count(r)
 		_slots[r].text = str(n)
-		(_slots[r].get_parent() as Control).modulate.a = 1.0 if n > 0 else 0.4
+		var slot := _slots[r].get_parent() as Control
+		slot.modulate.a = 1.0 if n > 0 else 0.4
+		if String(r).begins_with("ing:"):
+			slot.visible = n > 0
 
 
 ## Nhặt được: hình bay từ `from` (toạ độ màn hình) vào ô, ô nảy lên và nháy sáng. level_up: nháy vàng lâu hơn.
 func pickup_fx(role_key: String, from: Vector2, level_up := false) -> void:
 	var slot: Control = _icons[role_key].get_parent()
-	var fly := Icons.rect(MenuBookData.prime_tex(role_key), 40)
+	var fly := Icons.rect(tex(role_key), 40)
 	fly.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fly)
 	fly.position = from - Vector2(20, 20)
@@ -111,9 +161,9 @@ class _Slot:
 	var _dragging := false
 
 	func _get_drag_data(_at: Vector2) -> Variant:
-		if MenuBookData.prime_count(role_key) <= 0:
+		if bag.count(role_key) <= 0:
 			return null
-		var pv := Icons.rect(MenuBookData.prime_tex(role_key), 40)
+		var pv := Icons.rect(bag.tex(role_key), 40)
 		pv.modulate = Color(1.4, 1.2, 0.6)
 		set_drag_preview(pv)
 		_dragging = true

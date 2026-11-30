@@ -189,6 +189,8 @@ func _refresh_inventory() -> void:
 		c.queue_free()
 	for id in GameState.ingredients:
 		var data: IngredientData = GameState.ingredients[id]
+		if GameState.count(id) <= 0:
+			continue
 		var h := HBoxContainer.new()
 		var t := TextureRect.new()
 		t.texture = data.icon

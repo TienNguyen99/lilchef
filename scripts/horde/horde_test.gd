@@ -61,6 +61,7 @@ var _aura_t := 0.0
 var _primes := {}         # id -> nguyên liệu quý nằm dưới đất
 var _prime_seq := 0
 var _prime_bag: CanvasLayer
+var _cook: CanvasLayer      # bảng nấu trong ván (phím C)
 var _selfburn_t := 0.0
 ## Số sát thương + bộ đếm tổng (chỉ máy chủ phòng / chơi đơn có dữ liệu đòn trúng)
 var _dmg_ui: DmgNumbers
@@ -121,6 +122,17 @@ var _vortices: Array = []
 
 
 func _ready() -> void:
+	if "--cook-test" in OS.get_cmdline_user_args():
+		# thử nấu: túi có sẵn nguyên liệu, rải vài viên quanh người rồi mở bếp
+		get_tree().create_timer(3.0).timeout.connect(func():
+			GameState.pantry = {"boom": 7, "shock": 3, "spicy": 2, "star": 1}
+			GameState.pantry_changed.emit()
+			var lp := local_player() as Node3D
+			if lp:
+				for k in 4:
+					_host_spawn_prime("ing:" + DishDB.WHEEL[k], lp.global_position + Vector3(1.5 + k * 0.6, 0, 1.0), 0)
+			if "--cook-open" in OS.get_cmdline_user_args():
+				_cook.call(&"open"))
 	if "--spear-test" in OS.get_cmdline_user_args():
 		# thử ném xiên: cứ 1.5s ném sang phải về phía tường
 		var tm := Timer.new()
@@ -161,6 +173,11 @@ func _ready() -> void:
 		var lp := local_player()
 		if lp:
 			lp.set(&"input_locked", on))
+	_cook = CanvasLayer.new()
+	_cook.set_script(load("res://scripts/ui/cook_panel.gd"))
+	_cook.set(&"build", build)
+	add_child(_cook)
+	_cook.cooked.connect(_on_cooked)
 	_dmg_ui = DmgNumbers.new()
 	add_child(_dmg_ui)
 	_chain_ui = CanvasLayer.new()
@@ -1872,8 +1889,8 @@ func _host_spawn_prime(role_key: String, at: Vector3, no_pick: int) -> void:
 @rpc("authority", "call_local", "reliable")
 func _spawn_prime(id: int, role_key: String, at: Vector3, no_pick: int) -> void:
 	var sp := Sprite3D.new()
-	sp.texture = MenuBookData.prime_tex(role_key)
-	sp.pixel_size = 0.014
+	sp.texture = PrimeBagTex.tex(role_key)
+	sp.pixel_size = 0.03 if role_key.begins_with("ing:") else 0.014
 	sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sp.shaded = false
@@ -1924,6 +1941,13 @@ func _prime_taken(id: int, peer: int) -> void:
 	(d.node as Node).queue_free()
 	if peer != multiplayer.get_unique_id():
 		return
+	var cam0 := get_viewport().get_camera_3d()
+	if role_key.begins_with("ing:"):
+		GameState.add_pantry(role_key.trim_prefix("ing:"), 1)
+		if _cook.visible:
+			_cook.call(&"refresh")
+		_prime_bag.pickup_fx(role_key, cam0.unproject_position(wp) if cam0 else Vector2.ZERO)
+		return
 	var lv0 := MenuBookData.menu_level(role_key)
 	MenuBookData.add_prime(role_key, 1)
 	_on_build_changed()
@@ -1936,17 +1960,20 @@ func _prime_taken(id: int, peer: int) -> void:
 ## Kéo một viên ra khỏi túi: bớt trong túi rồi nhờ chủ phòng thả xuống đất.
 func _on_prime_dropped(role_key: String, _at: Vector3) -> void:
 	var lp := local_player()
-	if lp == null or MenuBookData.prime_count(role_key) <= 0:
+	if lp == null or PrimeBagTex.count(role_key) <= 0:
 		return
 	var at: Vector3 = _prime_bag.ground_under_mouse((lp as Node3D).global_position)
-	MenuBookData.add_prime(role_key, -1)
+	if role_key.begins_with("ing:"):
+		GameState.add_pantry(role_key.trim_prefix("ing:"), -1)
+	else:
+		MenuBookData.add_prime(role_key, -1)
 	_on_build_changed()
 	_req_drop_prime.rpc_id(1, role_key, at, multiplayer.get_unique_id())
 
 
 @rpc("any_peer", "call_local", "reliable")
 func _req_drop_prime(role_key: String, at: Vector3, peer: int) -> void:
-	if multiplayer.is_server() and MenuBookData.PRIMES.has(role_key):
+	if multiplayer.is_server() and (MenuBookData.PRIMES.has(role_key) or role_key.begins_with("ing:")):
 		_host_spawn_prime(role_key, at, peer)
 
 
@@ -1982,6 +2009,44 @@ func _give_seeds(p: Vector2, fl: PackedStringArray) -> void:
 	for f in fl:
 		icons.append(Icons.flavor(f))
 	GameState.say_icons(icons, "+%d" % fl.size(), Color(0.7, 1.0, 0.5))
+
+
+## Nguyên liệu nấu ăn quái rơi xuống đất (ai đi qua nhặt, vứt ra cho bạn được): quái thường 5%,
+## tinh anh 1 viên, boss 3 viên + 1 Sao. Vị theo loại quái (55%) hoặc ngẫu nhiên.
+func _ing_drop(p: Vector2, kind: int, big: float) -> void:
+	var keys: Array[String] = []
+	var n := 0
+	if big >= 2.4:
+		n = 3
+		keys.append("ing:star")
+	elif big >= 1.4:
+		n = 1
+	elif randf() < 0.05:
+		n = 1
+	for k in n:
+		keys.append("ing:" + (KIND_FLAVOR[kind % KIND_FLAVOR.size()] if randf() < 0.55 else DishDB.WHEEL[randi() % DishDB.WHEEL.size()]))
+	for key in keys:
+		var at := p + Vector2.from_angle(randf() * TAU) * randf_range(0.5, 1.6)
+		_host_spawn_prime(key, Vector3(at.x, 0, at.y), 0)
+
+
+## Bấm C: chỉ nấu được khi phòng đã sạch quái
+func _toggle_cook() -> void:
+	if _cook.visible:
+		_cook.call(&"close_panel")
+		return
+	if floor_run and floor_run.state == "fighting":
+		GameState.say("Too hot! Clear the room first", Color(1, 0.6, 0.4))
+		return
+	_cook.call(&"open")
+
+
+func _on_cooked(dish: Dictionary, plate: int) -> void:
+	if not GameState.cook_from_pantry(dish, plate):
+		return
+	Sfx.play(&"pickup", -2.0)
+	_on_dish_picked(dish, plate)
+	_cook.call(&"refresh")
 
 
 func _on_dish_picked(dish: Dictionary, plate: int) -> void:
@@ -3082,6 +3147,7 @@ func _death_fx(p: Vector2, kind: int, big: float) -> void:
 	if run_mode and multiplayer.is_server():
 		_seed_drop(p, kind, big)
 		_prime_drop(p, big)
+		_ing_drop(p, kind, big)
 	var mat: String = HordeManager.TYPES[kind % HordeManager.TYPES.size()].get("mat", "fruit")
 	Sfx.play(StringName("death_" + mat), -4.0 + minf(big, 2.0) * 2.0, 1.0 / maxf(big, 1.0), 0.1, 0.6)
 	var col: Color = DEATH_COL[kind % DEATH_COL.size()]
@@ -3457,6 +3523,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	var pk := (event as InputEventKey).physical_keycode
 	if pk == KEY_F3 and _overlay:
 		_overlay.visible = not _overlay.visible
+		return
+	if pk == KEY_C and run_mode:
+		_toggle_cook()
 		return
 	var k: int = 9 if pk == KEY_0 else pk - KEY_1
 	if k < 0 or k >= WEAPON_ORDER.size():

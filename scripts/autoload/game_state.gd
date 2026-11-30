@@ -68,7 +68,7 @@ const STYLES := {
 			"stats": {"shock_chain": 1, "radius": 15}}],
 	"pan": [
 		{"name": "Iron Wall", "flavor": "umami", "desc": "+12% crit, +10% damage",
-			"gear": "Cast-Iron Wok", "gear3": "Gravity Wok", "sig": "umami_stack", "sig_desc": "Back-to-back steps stack +6% dmg (max +30%)",
+			"gear": "Cast-Iron Wok", "gear3": "Gravity Wok", "sig": "umami_stack", "sig_desc": "Nonstop swings stack +3% dmg (max +30%)",
 			"stats": {"crit": 12, "power": 10}},
 		{"name": "Wok Hei", "flavor": "spicy", "desc": "Hits ignite for +8 dmg/s",
 			"gear": "Firework Wok", "gear3": "Supernova Wok", "sig": "kill_burn", "sig_desc": "Kills spread fire to nearby enemies",
@@ -82,14 +82,14 @@ const STYLES := {
 			"stats": {"heal_every": 60, "speed": 10}}],
 	"spear": [
 		{"name": "Kebab", "flavor": "umami", "desc": "+15% crit, +5% damage",
-			"gear": "Harpoon Skewer", "gear3": "Leviathan Harpoon", "sig": "umami_stack", "sig_desc": "Back-to-back steps stack +6% dmg (max +30%)",
+			"gear": "Harpoon Skewer", "gear3": "Leviathan Harpoon", "sig": "umami_stack", "sig_desc": "Nonstop swings stack +3% dmg (max +30%)",
 			"stats": {"crit": 15, "power": 5}},
 		{"name": "Torch Skewer", "flavor": "spicy", "desc": "+6 burn dmg/s, dodging leaves fire (10 dmg)",
 			"gear": "Dragon Spit", "gear3": "Phoenix Spit", "sig": "kill_burn", "sig_desc": "Kills spread fire to nearby enemies",
 			"stats": {"burn_dps": 6, "fire_trail": 10}}],
 	"sushi": [
 		{"name": "Omakase", "flavor": "umami", "desc": "+20% damage",
-			"gear": "Abyss Fillet Knife", "gear3": "Master Chef's Blade", "sig": "umami_stack", "sig_desc": "Back-to-back steps stack +6% dmg (max +30%)",
+			"gear": "Abyss Fillet Knife", "gear3": "Master Chef's Blade", "sig": "umami_stack", "sig_desc": "Nonstop swings stack +3% dmg (max +30%)",
 			"stats": {"power": 20}},
 		{"name": "Flash Cut", "flavor": "shock", "desc": "Hits zap +1 enemy, +40% lightning damage",
 			"gear": "Moonlight Yanagiba", "gear3": "Eclipse Blade", "sig": "kill_zap", "sig_desc": "Kills arc lightning to a nearby enemy",
@@ -127,7 +127,7 @@ const STYLES := {
 			"gear": "Strike Pin", "gear3": "Perfect Game Pin", "sig": "crit_blast", "sig_desc": "Crits detonate a blast in front",
 			"stats": {"boom_chance": 20, "boom_power": 40}},
 		{"name": "Dough Wall", "flavor": "umami", "desc": "+10% crit, +15% damage",
-			"gear": "Marble Pin", "gear3": "Fortress Pin", "sig": "umami_stack", "sig_desc": "Back-to-back steps stack +6% dmg (max +30%)",
+			"gear": "Marble Pin", "gear3": "Fortress Pin", "sig": "umami_stack", "sig_desc": "Nonstop swings stack +3% dmg (max +30%)",
 			"stats": {"crit": 10, "power": 15}}],
 }
 var meta := {"coins": 150, "buildings": {}, "loadout": ["cleaver", "pan"], "runs": 0, "best_rooms": 0,

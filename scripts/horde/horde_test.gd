@@ -51,7 +51,7 @@ var _insp_need := 12.0
 var _chef_level := 1
 var _last_kills := 0
 var _heal_acc := 0.0
-## peer -> [số bước liên tiếp, ms lần cuối] cho trường phái umami_stack
+## peer -> [số nhát liên tiếp, ms lần cuối] cho trường phái umami_stack
 var _umami := {}
 var _ring_t := 0.0
 ## chủ phòng: peer -> bộ đếm kill của fusion Sweet & Sour / Sugar Rush
@@ -488,6 +488,7 @@ func request_hit(origin: Vector2, facing: Vector2, radius: float, damage: float,
 		damage *= 2.0
 	var mods := _mods(step)
 	mods.crit = crit
+	damage *= _umami_mult(multiplayer.get_unique_id(), mods)
 	if crit:
 		# chí mạng: sao lấp lánh vàng + tia sao lớn trước mặt, khựng hình lâu hơn
 		var cp := Vector3(origin.x + facing.x * radius * 0.6, 0.7, origin.y + facing.y * radius * 0.6)
@@ -529,6 +530,17 @@ func request_hit(origin: Vector2, facing: Vector2, radius: float, damage: float,
 			_send_later(func(): _req_hit.rpc_id(1, origin, facing, radius, damage, knock, mods))
 		return
 	_chain_strike(origin, facing, radius, damage, step, mods, wf)
+
+
+## Trường phái umami_stack: nhát chém liên tục (cách nhau < 1s) cộng dồn +3%/nhát, tối đa +30% (T3: +45%).
+func _umami_mult(peer: int, mods: Dictionary) -> float:
+	if mods.get("sig", "") != "umami_stack":
+		return 1.0
+	var now := Time.get_ticks_msec()
+	var st: Array = _umami.get(peer, [0, 0])
+	st = [mini(st[0] + 1, 15 if mods.get("m3", false) else 10) if now - int(st[1]) < 1000 else 1, now]
+	_umami[peer] = st
+	return 1.0 + 0.03 * st[0]
 
 
 ## Một bước Chuỗi Nấu ra chiêu tại origin (nhát kết combo, hoặc lúc Dao Phay thái hạt lựu).
@@ -804,12 +816,7 @@ func _tech_hit(peer: int, origin: Vector2, facing: Vector2, dmg: float, info: Di
 		_portions[peer] = 0
 	if info.get("native", false):
 		dmg *= 1.25
-	if mods.get("sig", "") == "umami_stack":
-		var now := Time.get_ticks_msec()
-		var st: Array = _umami.get(peer, [0, 0])
-		st = [mini(st[0] + 1, 8 if mods.get("m3", false) else 5) if now - int(st[1]) < 2000 else 1, now]
-		_umami[peer] = st
-		dmg *= 1.0 + 0.06 * st[0]
+	dmg *= _umami_mult(peer, mods)
 	var burn: float = mods.get("burn", 0.0)
 	var slow: float = mods.get("slow", 0.0)
 	match info.flavor:

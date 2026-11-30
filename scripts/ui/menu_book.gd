@@ -24,10 +24,10 @@ const GOOD := Color(0.24, 0.42, 0.14)
 const BAD := Color(0.6, 0.16, 0.1)
 const COURSE_NAME := {"appetizer": "Appetizer", "main": "Main course", "drink": "Drink", "dessert": "Dessert"}
 const COURSE_RULE := {
-	"appetizer": "Appetizer: works on its own. Attach it to a Cooking Chain step of its technique for x1.5. 4 slots.",
-	"main": "Main course: changes how your chop works. 2 slots.",
-	"drink": "Drink: a skill that fires on its own timer. 1 slot.",
-	"dessert": "Dessert: a stat boost. No slot limit.",
+	"appetizer": "4 slots · x1.5 on its technique step",
+	"main": "2 slots · changes your chop",
+	"drink": "1 slot · fires on a timer",
+	"dessert": "No slot limit",
 }
 const TECH_NAME := {"cook": "Cook", "prep": "Prep", "season": "Season", "plate": "Plate"}
 
@@ -689,91 +689,33 @@ func _page_dish_detail(v: VBoxContainer, i: int) -> void:
 		kind += "  ·  " + DishDB.FLAVORS[d.flavor].name
 	col.add_child(_ink(kind, 15, (DishDB.FLAVORS[d.flavor].color as Color).darkened(0.5) if d.flavor != "" else INK_SOFT))
 	if lv >= 0:
-		col.add_child(_ink("Tasted  ·  best: %s" % DishDB.LEVEL_NAMES[lv], 14, GOOD))
+		col.add_child(_ink("Tasted · %s" % DishDB.LEVEL_NAMES[lv], 14, GOOD))
 	else:
-		col.add_child(_ink("Not tasted yet. Find it under a cloche.", 14, BAD, true))
+		col.add_child(_ink("Not tasted yet", 14, BAD, true))
 	var who: Array = []
 	for r in MenuBookData.ROLE_ORDER:
 		if MenuBookData.char_can_cook(r, d):
 			who.append(MenuBookData.ROLES[r].role)
-	col.add_child(_ink("Cooked by: " + ("every chef" if who.size() == 4 else ", ".join(who)), 13, INK_SOFT, true))
+	col.add_child(_ink(("Every chef" if who.size() == 4 else ", ".join(who)), 13, INK_SOFT, true))
 	head.add_child(col)
 	v.add_child(head)
 	v.add_child(_rule())
-	# hiệu ứng: lợi ích (mũi tên xanh) và cái giá phải trả (mũi tên đỏ)
-	for part in _effect_parts(d, show_lv):
-		v.add_child(_effect_row(part.text, part.good))
+	# một dòng lợi (xanh) + một dòng hại (đỏ)
+	var good: String = String(d.desc) % ([d.lv[show_lv], d.x[show_lv]] if d.has("x") else d.lv[show_lv])
+	v.add_child(_effect_row(good.replace("%%", "%"), true))
+	if d.has("con"):
+		v.add_child(_effect_row(d.con, false))
 	# giá trị theo cấp
 	var lvt := HBoxContainer.new()
 	lvt.add_theme_constant_override(&"separation", 14)
 	for k in 3:
-		var val := str(d.lv[k])
-		if d.has("x") and not String(d.desc).contains("%d"):
-			val = String(d.x[k])
-		var l := _ink("%s %s" % [DishDB.LEVEL_NAMES[k], val], 14, INK if k <= lv else Color(INK_SOFT, 0.6))
+		var l := _ink("%s %s" % [DishDB.LEVEL_NAMES[k], str(d.lv[k])], 14, INK if k <= lv else Color(INK_SOFT, 0.6))
 		if k == lv:
 			l.add_theme_color_override(&"font_color", GOOD)
 		lvt.add_child(l)
 	v.add_child(lvt)
 	v.add_child(_rule())
 	v.add_child(_ink(COURSE_RULE[d.course], 13, INK_SOFT, true))
-	if d.course == "appetizer":
-		var f: String = d.flavor
-		v.add_child(_ink("Technique: %s steps (x1.5)" % TECH_NAME.get(DishDB.AFFINITY.get(f, ""), "-"), 13, INK_SOFT, true))
-		var pairs: Array = []
-		for fu in DishDB.FUSIONS:
-			if fu.a == f or fu.b == f:
-				var other: String = fu.b if fu.a == f else fu.a
-				pairs.append("%s%s (+%s)" % ["Clash: " if fu.clash else "", fu.name, DishDB.FLAVORS[other].name])
-		v.add_child(_ink("Fuses into: " + ", ".join(pairs), 13, INK_SOFT, true))
-		var dom: Dictionary = DishDB.DOMINANT[f]
-		v.add_child(_ink("If %s overpowers your menu (%s):" % [DishDB.FLAVORS[f].name, dom.name], 13, INK_SOFT, true))
-		v.add_child(_effect_row(dom.good, true, 13))
-		v.add_child(_effect_row(dom.bad, false, 13))
-	else:
-		v.add_child(_ink("Better plates make it stronger: Porcelain x1.5 · Silver x2.2 · Golden x3", 13, INK_SOFT, true))
-
-
-## Tách mô tả món thành các ý: câu hỏi điều kiện gộp với câu sau, "..., but ..." tách đôi.
-## Ý nào có dấu hiệu bất lợi là cái giá (đỏ), còn lại là lợi ích (xanh).
-func _effect_parts(d: Dictionary, lv: int) -> Array:
-	var t: String = String(d.desc).replace("%%", "\u0001")
-	t = t.replace("%d", str(d.lv[lv]))
-	if d.has("x"):
-		t = t.replace("%s", String(d.x[lv]))
-	t = t.replace("\u0001", "%")
-	var re := RegEx.new()
-	re.compile("[^.?!]+[.?!]+")
-	var units: Array[String] = []
-	var carry := ""
-	for m in re.search_all(t):
-		var sentence := m.get_string().strip_edges()
-		if sentence.ends_with("?"):
-			carry += sentence + " "
-			continue
-		units.append(carry + sentence)
-		carry = ""
-	if carry != "":
-		units.append(carry.strip_edges())
-	var out: Array = []
-	for u in units:
-		var k := u.find(", but ")
-		if k > 0:
-			out.append({"text": u.substr(0, k) + ".", "good": true})
-			var rest := u.substr(k + 6)
-			out.append({"text": rest.substr(0, 1).to_upper() + rest.substr(1), "good": false})
-		else:
-			out.append({"text": u, "good": not _is_catch(u)})
-	return out
-
-
-func _is_catch(u: String) -> bool:
-	var l := u.to_lower()
-	for w in [" but ", "nothing", "no whip", "none", "fizzle", "less", "slower", "loses", "lose ", "cracks", "bleeds",
-			"half power", " -", "wakes it", "breaks", "holds"]:
-		if l.contains(w):
-			return true
-	return false
 
 
 func _effect_row(text: String, good: bool, size := 15) -> HBoxContainer:

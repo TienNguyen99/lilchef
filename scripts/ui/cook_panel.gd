@@ -93,6 +93,9 @@ func refresh() -> void:
 	for d in DishDB.DISHES:
 		if build and not build.can_offer(d):
 			continue
+		# menu riêng của nhân vật: chỉ món thuộc 2 vị của họ (món không vị vẫn hiện)
+		if d.flavor != "" and not d.flavor in MenuBookData.CHAR_FLAVORS.get(GameState.menu_role(), []):
+			continue
 		var any := false
 		for pl in 4:
 			if not GameState.cook_cost(d, pl, GameState.pantry).is_empty():

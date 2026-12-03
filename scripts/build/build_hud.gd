@@ -66,10 +66,11 @@ func _ready() -> void:
 	v.add_child(_wheel)
 	_tray_box = VBoxContainer.new()
 	_tray_box.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_tray_box.visible = false   # HUD gọn: món đang có xem trong Sổ Menu (B)
 	v.add_child(_tray_box)
 	# cụm kim cương: ô to = dụng cụ đang cầm (LMB), ô vừa bên trái = dụng cụ phụ (Q)
 	_wpn_box = Control.new()
-	_wpn_box.custom_minimum_size = Vector2(160, 92)
+	_wpn_box.custom_minimum_size = Vector2(110, 92)
 	_wpn_box.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_wpn_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(_wpn_box)
@@ -104,10 +105,12 @@ func _refresh_weapons() -> void:
 	for c in _wpn_box.get_children():
 		c.queue_free()
 	for i in _weapons.size():
+		if i != _held:
+			continue   # mỗi nhân vật chỉ cầm 1 vũ khí
 		var w: String = _weapons[i]
-		var held := i == _held
+		var held := true
 		var cell := UISkin.diamond("xl" if held else "big", Icons.weapon_cur(w), 32)
-		cell.position = Vector2(80, 6) if held else Vector2(4, 20)
+		cell.position = Vector2(30, 6)
 		if not held:
 			(cell.get_node(^"Icon") as CanvasItem).modulate = Color(0.75, 0.75, 0.8)
 		var kc := UISkin.keycap("LMB" if held else "Q")

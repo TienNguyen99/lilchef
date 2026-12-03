@@ -428,8 +428,7 @@ func _handle_combat(state: StringName, dir: Vector3, delta := 0.016) -> void:
 	if peaceful:
 		_dodge_input(state, dir)
 		return
-	if Input.is_action_just_pressed(&"swap_weapon"):
-		_swap_weapon()
+	# mỗi nhân vật chỉ cầm 1 vũ khí: không còn phím đổi (Q)
 	var w := weapon()
 	guarding = w == "pan" and Input.is_action_pressed(&"guard") and (state == &"idle" or state == &"run")
 	if Input.is_action_just_pressed(&"guard") and w != "pan" and _alt_cd <= 0.0 and state != &"hurt":

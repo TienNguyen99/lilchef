@@ -56,6 +56,7 @@ func _attach(s: Sprite3D) -> void:
 		var m := ShaderMaterial.new()
 		m.shader = WORLD_SPRITE
 		m.set_shader_parameter(&"sprite_texture", s.texture)
+		m.set_shader_parameter(&"sway", float(s.get_meta(&"sway", 0.0)))
 		s.material_override = m
 		s.set_meta(&"world_sprite", true)
 	var c := Sprite3D.new()

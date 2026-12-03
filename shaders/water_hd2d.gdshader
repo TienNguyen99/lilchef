@@ -15,6 +15,8 @@ uniform float size_m = 8.0;
 uniform float texel_m = 0.036;
 uniform float refraction = 0.006;
 uniform float clarity = 0.75;      // gần bờ trong cỡ nào (1 = thấy rõ đáy)
+// mùa đông: 1 = mặt băng (đứng yên, trắng xanh, vết nứt pixel)
+uniform float frozen : hint_range(0.0, 1.0) = 0.0;
 
 float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n2(vec2 p) {
@@ -29,7 +31,7 @@ void fragment() {
 	vec2 px = pc * texel_m / size_m;
 	float r = length(px - 0.5) * 2.0;
 	if (r > 1.0) discard;
-	float t = TIME;
+	float t = TIME * (1.0 - frozen);
 	vec2 wp = pc * texel_m;
 	// sóng: 2 lớp nhiễu trôi ngược chiều -> pháp tuyến (theo ô pixel)
 	float e = 0.6;
@@ -62,6 +64,15 @@ void fragment() {
 	float band2 = step(wave, r) * step(r, wave + 0.016);
 	float f = max(band1, band2 * 0.8);
 	col = mix(col, foam, f);
+	if (frozen > 0.0) {
+		vec3 ice = mix(vec3(0.42, 0.66, 0.86), vec3(0.66, 0.84, 0.96), step(0.55, n2(wp * 0.9)));
+		ice = mix(ice, under, 0.18);
+		float crack = step(abs(n2(wp * 1.7 + 3.0) - 0.5), 0.025) * step(r, 0.9);
+		ice = mix(ice, vec3(0.86, 0.95, 1.0), crack);
+		ice = mix(ice, vec3(1.0), step(0.985, h21(pc)) * 0.9);   // lấp lánh tĩnh
+		ice = mix(ice, vec3(1.0), step(0.9, r));                 // tuyết đọng mép
+		col = mix(col, ice, frozen);
+	}
 	col *= 1.0 - 0.25 * cloud_cover((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz);
 	ALBEDO = col;
 	ALPHA = 1.0;

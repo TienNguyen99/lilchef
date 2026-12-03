@@ -1,5 +1,7 @@
 class_name DayNight
 extends Node
+## giá trị đêm hiện tại (0 ngày .. 1 đêm) cho node khác đọc (hồ, hiệu ứng mùa)
+static var current_night := 0.0
 ## Chu kỳ ngày đêm: lái DirectionalLight3D (mặt trời ban ngày, mặt trăng ban đêm) + môi trường + đèn.
 ## Mặt trời mọc ở đông, lên cao nhất buổi trưa, lặn ở tây: hướng bóng xoay theo giờ, bóng dài lúc sáng/chiều,
 ## ngắn lúc trưa. Gần chân trời ánh sáng tắt dần rồi đổi sang trăng (đổi hướng lúc tối nhất nên không thấy giật).
@@ -107,6 +109,7 @@ func _apply() -> void:
 	_sun.shadow_opacity = lerpf(0.55, 0.85, clampf(energy / sun_energy, 0.0, 1.0)) if day else 0.5
 	var n := night_amount()
 	RenderingServer.global_shader_parameter_set(&"night_amount", n)
+	current_night = n
 	if _env:
 		_env.ambient_light_energy = lerpf(_amb0, _amb0 * 0.45, n)
 		# sáng sớm / chiều tà: ánh trời ngả cam; đêm: xanh lạnh

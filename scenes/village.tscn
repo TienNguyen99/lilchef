@@ -65,6 +65,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/village/deco/water_bucket.png" id="deco_water_bucket"]
 [ext_resource type="Texture2D" path="res://assets/sprites/village/deco/wheelbarrow.png" id="deco_wheelbarrow"]
 [ext_resource type="Texture2D" path="res://assets/sprites/village/deco/yellow_flowers.png" id="deco_yellow_flowers"]
+[ext_resource type="PackedScene" path="res://scenes/life/pond.tscn" id="life_pond"]
+[ext_resource type="PackedScene" path="res://scenes/life/season_fx.tscn" id="life_season"]
 [sub_resource type="PlaneMesh" id="PlaneMesh_j3t0u"]
 size = Vector2(70, 50)
 
@@ -402,10 +404,10 @@ transform = Transform3D(-1.1539036, 0, 0.39220864, 0, 1.2187375, 0, -0.39220864,
 transform = Transform3D(1.2368432, 0, -0.14761122, 0, 1.2456205, 0, 0.14761122, 0, 1.2368432, 12.5, 0, 8)
 
 [node name="Tree39" type="Node3D" parent="Trees" unique_id=186249327 instance=ExtResource("18_csdd4")]
-transform = Transform3D(1.047987, 0, 0.53464615, 0, 1.1764877, 0, -0.53464615, 0, 1.047987, -4, 0, 9)
+transform = Transform3D(1.047987, 0, 0.53464615, 0, 1.1764877, 0, -0.53464615, 0, 1.047987, -6.6, 0, 9.8)
 
 [node name="Tree40" type="Node3D" parent="Trees" unique_id=906006111 instance=ExtResource("18_csdd4")]
-transform = Transform3D(1.1467072, 0, 0.53697586, 0, 1.2662071, 0, -0.53697586, 0, 1.1467072, 5, 0, 9.5)
+transform = Transform3D(1.1467072, 0, 0.53697586, 0, 1.2662071, 0, -0.53697586, 0, 1.1467072, 6.8, 0, 9.9)
 
 [node name="Bushes" type="Node3D" parent="." unique_id=2042352396]
 
@@ -480,7 +482,7 @@ material_override = SubResource("grass_blade_mat")
 script = ExtResource("20_ci1yp")
 area = Vector2(32, 24)
 count = 9000
-holes = Array[Vector4]([Vector4(0, 0, 6.3, 6.3), Vector4(0, -8.75, 1.5, 3.3), Vector4(-7, -3.9, 2.6, 2.3), Vector4(7, -3.9, 2.6, 2.3), Vector4(-8.5, 3.7, 2.6, 2.3), Vector4(8.5, 3.7, 2.6, 2.3), Vector4(-6.0, -2.9, 0.9, 0), Vector4(6.0, -2.9, 0.9, 0), Vector4(-6.8, 1.9, 0.9, 0), Vector4(6.8, 1.9, 0.9, 0)])
+holes = Array[Vector4]([Vector4(0, 0, 6.3, 6.3), Vector4(0, 8.4, 2.75, 0), Vector4(0, -8.75, 1.5, 3.3), Vector4(-7, -3.9, 2.6, 2.3), Vector4(7, -3.9, 2.6, 2.3), Vector4(-8.5, 3.7, 2.6, 2.3), Vector4(8.5, 3.7, 2.6, 2.3), Vector4(-6.0, -2.9, 0.9, 0), Vector4(6.0, -2.9, 0.9, 0), Vector4(-6.8, 1.9, 0.9, 0), Vector4(6.8, 1.9, 0.9, 0)])
 
 [node name="Fireflies" type="GPUParticles3D" parent="." unique_id=1338365109]
 cast_shadow = 0
@@ -834,3 +836,8 @@ art = ExtResource("deco_grass_tuft")
 [node name="yellow_flowers3" parent="Decor/Edge" instance=ExtResource("deco_prop")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.80, 0, -7.80)
 art = ExtResource("deco_yellow_flowers")
+
+[node name="Pond" parent="." instance=ExtResource("life_pond")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8.4)
+
+[node name="SeasonFX" parent="." instance=ExtResource("life_season")]

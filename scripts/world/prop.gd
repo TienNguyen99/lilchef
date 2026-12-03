@@ -8,6 +8,8 @@ extends Node3D
 	set(v):
 		art = v
 		_apply()
+## đung đưa theo gió (0 = đứng yên; sậy, hoa ~0.5)
+@export var sway := 0.0
 @export var flip := false:
 	set(v):
 		flip = v
@@ -25,6 +27,7 @@ func _apply() -> void:
 	if s == null:
 		s = Sprite3D.new()
 		s.name = "Art"
+		s.set_meta(&"sway", sway)
 		add_child(s)
 	if art:
 		GroundSprite.apply(s, art, flip)

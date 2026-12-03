@@ -32,6 +32,9 @@ global uniform float night_amount;
 // pixel lửa/đèn (vàng cam sáng) tự phát sáng về đêm
 uniform float night_glow = 2.2;
 uniform float cloud_strength = 0.35;
+// đung đưa theo gió (0 = đứng yên; cây 1, bụi 0.5): ngọn lệch nhiều, gốc đứng yên
+uniform float sway = 0.0;
+uniform float sway_speed = 1.3;
 varying vec3 v_light_world;
 varying float v_height;
 
@@ -41,6 +44,14 @@ void vertex() {
 	vec3 t = vec3(-sun_dir_h.z, 0.0, sun_dir_h.x);
 	v_light_world = MODEL_MATRIX[3].xyz + t * VERTEX.x * sc.x + vec3(0.0, VERTEX.y * sc.y, 0.0) - sun_dir_h * self_shadow_nudge;
 	v_height = VERTEX.y * sc.y;
+	if (sway > 0.0) {
+		vec3 o = MODEL_MATRIX[3].xyz;
+		float ph = o.x * 0.37 + o.z * 0.23;
+		float h = max(VERTEX.y * sc.y, 0.0) / 3.0;
+		float gust = 0.6 + 0.4 * sin(TIME * 0.31 + o.x * 0.05);
+		float w = sin(TIME * sway_speed + ph) + 0.35 * sin(TIME * sway_speed * 2.7 + ph * 1.7);
+		VERTEX.x += sway * 0.07 * gust * w * h * h / sc.x;
+	}
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
 			INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
 	MODELVIEW_MATRIX = MODELVIEW_MATRIX * mat4(

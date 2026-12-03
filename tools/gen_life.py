@@ -1,0 +1,327 @@
+"""Sinh cảnh sự sống (toàn node Godot, kéo thả / chỉnh tiếp trong editor được):
+  scenes/life/pond.tscn       hồ: nước HD-2D, cá bơi dưới nước (Path3D + AnimationPlayer), lá sen, ếch nhảy xuống nước
+                              (splash GPUParticles3D + gợn sóng), chuồn chuồn, vịt + vịt con, rùa trên đá, sậy/hoa đung đưa.
+  scenes/life/season_fx.tscn  theo mùa: lá rơi (thu), cánh hoa (xuân), bướm (xuân/hè), bụi nắng (ngày), sương mù sát đất (FogVolume).
+Hình đều từ PixelLab (assets/sprites/life). python -I tools/gen_life.py
+"""
+import math, os
+
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+OUT = os.path.join(ROOT, "scenes", "life")
+os.makedirs(OUT, exist_ok=True)
+PX = 0.036
+LIFE = "res://assets/sprites/life/%s.png"
+
+
+class Scene:
+    def __init__(self):
+        self.ext, self.sub, self.nodes, self._ids = [], [], [], set()
+
+    def tex(self, name, path=None):
+        rid = "t_" + name
+        if rid not in self._ids:
+            self._ids.add(rid)
+            self.ext.append('[ext_resource type="Texture2D" path="%s" id="%s"]' % (path or LIFE % name, rid))
+        return 'ExtResource("%s")' % rid
+
+    def res(self, typ, path, rid):
+        if rid not in self._ids:
+            self._ids.add(rid)
+            self.ext.append('[ext_resource type="%s" path="%s" id="%s"]' % (typ, path, rid))
+        return 'ExtResource("%s")' % rid
+
+    def add_sub(self, typ, rid, body):
+        self.sub.append('[sub_resource type="%s" id="%s"]\n%s\n' % (typ, rid, body.strip()))
+        return 'SubResource("%s")' % rid
+
+    def node(self, name, typ, parent=".", body="", instance=None):
+        head = '[node name="%s"' % name
+        if typ:
+            head += ' type="%s"' % typ
+        if parent is not None:
+            head += ' parent="%s"' % parent
+        if instance:
+            head += ' instance=%s' % instance
+        self.nodes.append(head + "]\n" + body.strip())
+
+    def save(self, fn):
+        open(os.path.join(OUT, fn), "w", encoding="utf-8").write(
+            "[gd_scene format=3]\n\n" + "\n".join(self.ext) + "\n\n" + "\n".join(self.sub) + "\n" + "\n\n".join(self.nodes) + "\n")
+        print("saved", fn)
+
+
+def pos(x, y, z):
+    return "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %.3f, %.3f, %.3f)" % (x, y, z)
+
+
+def v3(v):
+    return "Vector3(%.3f, %.3f, %.3f)" % v
+
+
+def loop_curve(sc, rid, pts):
+    """Curve3D khép kín, mượt (tay nắm Catmull-Rom)."""
+    n = len(pts)
+    data = []
+    for i in range(n + 1):
+        p = pts[i % n]
+        a, b = pts[(i - 1) % n], pts[(i + 1) % n]
+        t = tuple((b[k] - a[k]) / 6.0 for k in range(3))
+        data += [tuple(-c for c in t), t, p]
+    flat = ", ".join("%.3f, %.3f, %.3f" % v for v in data)
+    return sc.add_sub("Curve3D", rid, '_data = {\n"points": PackedVector3Array(%s),\n"tilts": PackedFloat32Array(%s)\n}\npoint_count = %d'
+                      % (flat, ", ".join("0" for _ in range(n + 1)), n + 1))
+
+
+def ellipse(cx, cz, rx, rz, y, n=8, wob=0.0, seed=0):
+    out = []
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        r = 1 + wob * math.sin(a * 3 + seed)
+        out.append((cx + rx * r * math.cos(a), y, cz + rz * r * math.sin(a)))
+    return out
+
+
+def anim(sc, rid, length, tracks, loop=True):
+    body = ['resource_name = "%s"' % rid.split("_", 1)[1], "length = %.3f" % length]
+    if loop:
+        body.append("loop_mode = 1")
+    for i, tr in enumerate(tracks):
+        kind, path, keys = tr[0], tr[1], tr[2]
+        upd = tr[3] if len(tr) > 3 else 0
+        body.append('tracks/%d/type = "%s"\ntracks/%d/imported = false\ntracks/%d/enabled = true\ntracks/%d/path = NodePath("%s")'
+                    % (i, kind, i, i, i, path))
+        body.append("tracks/%d/interp = 1\ntracks/%d/loop_wrap = true" % (i, i))
+        times = ", ".join("%.3f" % k[0] for k in keys)
+        if kind == "method":
+            vals = ", ".join('{"args": [], "method": &"%s"}' % k[1] for k in keys)
+            body.append('tracks/%d/keys = {\n"times": PackedFloat32Array(%s),\n"transitions": PackedFloat32Array(%s),\n"values": [%s]\n}'
+                        % (i, times, ", ".join("1" for _ in keys), vals))
+        else:
+            vals = ", ".join(k[1] for k in keys)
+            body.append('tracks/%d/keys = {\n"times": PackedFloat32Array(%s),\n"transitions": PackedFloat32Array(%s),\n"update": %d,\n"values": [%s]\n}'
+                        % (i, times, ", ".join("1" for _ in keys), upd, vals))
+    return sc.add_sub("Animation", rid, "\n".join(body))
+
+
+def anim_player(sc, name, parent, anims, autoplay):
+    lib = sc.add_sub("AnimationLibrary", "lib_" + name, '_data = {\n%s\n}' % ",\n".join('&"%s": %s' % (k, v) for k, v in anims.items()))
+    sc.node(name, "AnimationPlayer", parent, 'libraries = {\n&"": %s\n}\nautoplay = &"%s"' % (lib, autoplay))
+
+
+def flat_sprite(sc, name, parent, tex, y, extra=""):
+    """Sprite nằm ngang (nhìn từ trên xuống): cá dưới nước, lá sen, chuồn chuồn."""
+    sc.node(name, "Sprite3D", parent, "transform = %s\naxis = 1\npixel_size = %.3f\ntexture_filter = 0\nalpha_cut = 1\nshaded = true\n"
+            "cast_shadow = 0\ntexture = %s\n%s" % (pos(0, y, 0), PX, sc.tex(tex), extra))
+
+
+def prop(sc, name, parent, tex, x, z, sway=0.0, flip=False, y=0.0):
+    p = sc.res("PackedScene", "res://scenes/village/prop.tscn", "prop")
+    body = "transform = %s\nart = %s" % (pos(x, y, z), sc.tex(tex))
+    if sway:
+        body += "\nsway = %.2f" % sway
+    if flip:
+        body += "\nflip = true"
+    sc.node(name, None, parent, body, instance=p)
+
+
+def particle_mat_quad(sc, rid, tex, hframes=1, billboard=3, unshaded=False, alpha_blend=False, size=16):
+    mat = sc.add_sub("StandardMaterial3D", rid + "_m",
+                     "transparency = %d\nalpha_scissor_threshold = 0.5\n%sshading_mode = %d\nvertex_color_use_as_albedo = true\n"
+                     "albedo_texture = %s\ntexture_filter = 0\nbillboard_mode = %d\nbillboard_keep_scale = true\n"
+                     "particles_anim_h_frames = %d\nparticles_anim_v_frames = 1\nparticles_anim_loop = false"
+                     % (1 if alpha_blend else 2, "", 0 if unshaded else 1, tex, billboard, hframes))
+    return sc.add_sub("QuadMesh", rid, "material = %s\nsize = Vector2(%.3f, %.3f)" % (mat, size * PX, size * PX))
+
+
+# =============================== POND ===============================
+R = 2.3
+sc = Scene()
+water_sh = sc.res("Shader", "res://shaders/water_hd2d.gdshader", "water")
+ground_sh = sc.res("Shader", "res://shaders/pixel_ground.gdshader", "ground")
+sc.res("Script", "res://scripts/life/pond.gd", "pond_sc")
+water_mat = sc.add_sub("ShaderMaterial", "water_mat", "shader = %s\nshader_parameter/size_m = %.2f" % (water_sh, 2 * R))
+bed_mat = sc.add_sub("ShaderMaterial", "bed_mat", "shader = %s\nshader_parameter/tex_a = %s\nshader_parameter/tex_b = %s\nshader_parameter/b_amount = 0.4\nshader_parameter/vary_tiles = true"
+                     % (ground_sh, sc.tex("sand", "res://assets/textures/hd2d/sand.png"), sc.tex("pebbles", "res://assets/textures/hd2d/tiles/pebbles.png")))
+sc.node("Pond", "Node3D", None, 'script = ExtResource("pond_sc")')
+bed = sc.add_sub("CylinderMesh", "bed_mesh", "top_radius = %.2f\nbottom_radius = %.2f\nheight = 0.01\nradial_segments = 48\nrings = 1" % (R + 0.35, R + 0.35))
+sc.node("Bed", "MeshInstance3D", ".", "transform = %s\nmaterial_override = %s\nmesh = %s" % (pos(0, 0.006, 0), bed_mat, bed))
+wmesh = sc.add_sub("PlaneMesh", "water_mesh", "size = Vector2(%.2f, %.2f)" % (2 * R, 2 * R))
+sc.node("Water", "MeshInstance3D", ".", "transform = %s\nmaterial_override = %s\nmesh = %s\ncast_shadow = 0" % (pos(0, 0.03, 0), water_mat, wmesh))
+shape = sc.add_sub("CylinderShape3D", "pond_shape", "height = 2.0\nradius = %.2f" % (R - 0.25))
+sc.node("Collider", "StaticBody3D", ".")
+sc.node("Shape", "CollisionShape3D", "Collider", "transform = %s\nshape = %s" % (pos(0, 1, 0), shape))
+sc.node("Life", "Node3D", ".")
+
+# --- cá bơi dưới nước: mỗi con một vòng Path3D, AnimationPlayer chạy progress_ratio ---
+FISH = [("koi", 1.5, 1.0, 14.0, 0), ("koi_white", 1.1, 1.4, 18.0, 1.3), ("carp", 0.8, 0.6, 11.0, 2.1), ("fish_grey", 1.6, 1.2, 22.0, 4.0)]
+for i, (tex, rx, rz, period, seed) in enumerate(FISH):
+    cname = "Fish%d" % i
+    curve = loop_curve(sc, "fish_curve%d" % i, ellipse(0.1 * i, -0.1 * i, rx, rz, 0.012, 9, 0.18, seed))
+    sc.node(cname, "Path3D", "Life", "curve = %s" % curve)
+    sc.node("Follow", "PathFollow3D", "Life/" + cname, "rotation_mode = 1\nloop = true")
+    flat_sprite(sc, "Body", "Life/%s/Follow" % cname, tex, 0.0)
+    a = anim(sc, "a_swim%d" % i, period, [("value", "Follow:progress_ratio", [(0, "0.0"), (period, "1.0")])])
+    anim_player(sc, "Anim", "Life/" + cname, {"swim": a}, "swim")
+
+# --- lá sen (nổi, lắc nhẹ) ---
+PADS = [(-1.2, 0.6, "lilypad"), (-0.7, 1.1, "lily_lotus"), (1.3, -0.9, "lilypad"), (0.9, 1.2, "lilypad"), (-1.4, -0.5, "lily_lotus"), (1.6, 0.3, "lilypad")]
+for i, (x, z, tex) in enumerate(PADS):
+    sc.node("Pad%d" % i, "Node3D", "Life", "transform = %s" % pos(x, 0, z))
+    flat_sprite(sc, "Leaf", "Life/Pad%d" % i, tex, 0.036)
+    rot = lambda d: "Vector3(0, %.4f, 0)" % math.radians(d)
+    a = anim(sc, "a_bob%d" % i, 6.0 + i, [("value", "Leaf:rotation", [(0, rot(-4)), ((6.0 + i) / 2, rot(5)), (6.0 + i, rot(-4))])])
+    anim_player(sc, "Anim", "Life/Pad%d" % i, {"bob": a}, "bob")
+
+# --- FX dùng chung: splash (giọt nước) + gợn sóng ---
+drop_mat = sc.add_sub("StandardMaterial3D", "drop_m", "shading_mode = 0\nalbedo_color = Color(0.92, 1, 1, 1)\nbillboard_mode = 3\nvertex_color_use_as_albedo = true")
+drop_mesh = sc.add_sub("QuadMesh", "drop_mesh", "material = %s\nsize = Vector2(0.072, 0.072)" % drop_mat)
+drop_pm = sc.add_sub("ParticleProcessMaterial", "drop_pm",
+                     "direction = Vector3(0, 1, 0)\nspread = 35.0\ninitial_velocity_min = 1.6\ninitial_velocity_max = 2.8\ngravity = Vector3(0, -9, 0)\n"
+                     "emission_shape = 1\nemission_sphere_radius = 0.12")
+ring_grad = sc.add_sub("Gradient", "ring_grad", "offsets = PackedFloat32Array(0, 0.2, 1)\ncolors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.9, 1, 1, 1, 0)")
+ring_gt = sc.add_sub("GradientTexture1D", "ring_gt", "gradient = %s" % ring_grad)
+ring_curve = sc.add_sub("Curve", "ring_scale", "_data = [Vector2(0, 0.35), 0.0, 1.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]\npoint_count = 2")
+ring_ct = sc.add_sub("CurveTexture", "ring_ct", "curve = %s" % ring_curve)
+ring_pm = sc.add_sub("ParticleProcessMaterial", "ring_pm",
+                     "gravity = Vector3(0, 0, 0)\nscale_curve = %s\ncolor_ramp = %s" % (ring_ct, ring_gt))
+ring_m = sc.add_sub("StandardMaterial3D", "ring_m", "transparency = 1\nshading_mode = 0\nvertex_color_use_as_albedo = true\nalbedo_texture = %s\ntexture_filter = 0" % sc.tex("ripple"))
+ring_mesh = sc.add_sub("QuadMesh", "ring_mesh", "material = %s\nsize = Vector2(0.576, 0.576)\norientation = 1" % ring_m)
+VIS = "visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)"
+
+
+def splash(parent, x, z):
+    sc.node("Splash", "GPUParticles3D", parent, "transform = %s\nemitting = false\namount = 14\nlifetime = 0.7\none_shot = true\nexplosiveness = 0.95\n%s\n"
+            "process_material = %s\ndraw_pass_1 = %s\ncast_shadow = 0" % (pos(x, 0.04, z), VIS, drop_pm, drop_mesh))
+    sc.node("Ring", "GPUParticles3D", parent, "transform = %s\nemitting = false\namount = 2\nlifetime = 1.4\none_shot = true\nexplosiveness = 0.6\n%s\n"
+            "process_material = %s\ndraw_pass_1 = %s\ncast_shadow = 0" % (pos(x, 0.038, z), VIS, ring_pm, ring_mesh))
+
+
+# --- ếch: ngồi trên lá sen, thỉnh thoảng nhảy xuống nước (splash) rồi trèo lại ---
+for i, (pad, land, period, delay) in enumerate([(0, (-0.4, 0.2), 9.0, 2.0), (3, (0.3, 0.5), 12.0, 6.5)]):
+    px_, pz_ = PADS[pad][0], PADS[pad][1]
+    fname = "Frog%d" % i
+    sc.node(fname, "Node3D", "Life")
+    prop(sc, "Frog", "Life/" + fname, "frog", px_, pz_, flip=(i == 1), y=0.04)
+    splash("Life/" + fname, land[0], land[1])
+    t0 = delay
+    jump = [(0, v3((px_, 0.04, pz_))), (t0, v3((px_, 0.04, pz_))), (t0 + 0.2, v3(((px_ + land[0]) / 2, 0.45, (pz_ + land[1]) / 2))),
+            (t0 + 0.4, v3((land[0], 0.0, land[1]))), (t0 + 2.6, v3((land[0], -0.2, land[1]))), (t0 + 2.7, v3((px_, 0.04, pz_)))]
+    tracks = [("value", "Frog:position", jump),
+              ("value", "Frog:art", [(0, sc.tex("frog")), (t0, sc.tex("frog_leap")), (t0 + 0.45, sc.tex("frog"))], 1),
+              ("value", "Frog:visible", [(0, "true"), (t0 + 0.42, "false"), (t0 + 2.7, "true")], 1),
+              ("method", "Splash", [(t0 + 0.4, "restart")]),
+              ("method", "Ring", [(t0 + 0.4, "restart")])]
+    a = anim(sc, "a_hop%d" % i, period, tracks)
+    anim_player(sc, "Anim", "Life/" + fname, {"hop": a}, "hop")
+
+# --- cá nhảy khỏi mặt nước ---
+sc.node("Jumper", "Node3D", "Life")
+prop(sc, "Fish", "Life/Jumper", "koi", 0.4, -0.6)
+splash("Life/Jumper", 0.4, -0.6)
+tj = 5.0
+a = anim(sc, "a_jump", 11.0, [
+    ("value", "Fish:position", [(0, v3((0.0, -0.4, -0.6))), (tj, v3((0.0, -0.4, -0.6))), (tj + 0.25, v3((0.4, 0.55, -0.6))), (tj + 0.5, v3((0.8, -0.4, -0.6)))]),
+    ("value", "Fish:visible", [(0, "false"), (tj, "true"), (tj + 0.5, "false")], 1),
+    ("method", "Splash", [(tj + 0.02, "restart"), (tj + 0.48, "restart")]),
+    ("method", "Ring", [(tj + 0.5, "restart")])])
+anim_player(sc, "Anim", "Life/Jumper", {"jump": a}, "jump")
+
+# --- gợn sóng lăn tăn ngẫu nhiên (cá đớp mồi) ---
+amb_pm = sc.add_sub("ParticleProcessMaterial", "amb_pm", "emission_shape = 3\nemission_box_extents = Vector3(%.2f, 0, %.2f)\ngravity = Vector3(0, 0, 0)\nscale_curve = %s\ncolor_ramp = %s"
+                    % (R * 0.55, R * 0.55, ring_ct, ring_gt))
+sc.node("Ripples", "GPUParticles3D", "Life", "transform = %s\namount = 3\nlifetime = 2.2\nrandomness = 0.8\n%s\nprocess_material = %s\ndraw_pass_1 = %s\ncast_shadow = 0"
+        % (pos(0, 0.037, 0), VIS, amb_pm, ring_mesh))
+
+# --- chuồn chuồn: bay lượn, lao rồi dừng ---
+for i, (tex, rx, rz, y, period) in enumerate([("dragonfly_blue", 1.6, 1.1, 0.8, 9.0), ("dragonfly_red", 1.0, 1.5, 1.1, 12.0)]):
+    cname = "Dragonfly%d" % i
+    curve = loop_curve(sc, "fly_curve%d" % i, ellipse(0.3 - 0.6 * i, 0.2, rx, rz, y, 7, 0.35, i * 2.0))
+    sc.node(cname, "Path3D", "Life", "curve = %s" % curve)
+    sc.node("Follow", "PathFollow3D", "Life/" + cname, "rotation_mode = 1\nloop = true")
+    flat_sprite(sc, "Body", "Life/%s/Follow" % cname, tex, 0.0)
+    keys, t, p = [], 0.0, 0.0
+    step = period / 6
+    for k in range(6):   # lao nhanh 0.35 s, dừng lơ lửng phần còn lại
+        keys += [(t, "%.3f" % p), (t + 0.35, "%.3f" % (p + 1 / 6))]
+        t += step
+        p += 1 / 6
+    keys.append((period, "1.0"))
+    bob = [(0, "Vector3(0, 0, 0)"), (0.15, "Vector3(0, 0.05, 0)"), (0.3, "Vector3(0, 0, 0)")]
+    a = anim(sc, "a_fly%d" % i, period, [("value", "Follow:progress_ratio", keys)])
+    b = anim(sc, "a_hover%d" % i, 0.3, [("value", "Follow/Body:position", bob)])
+    anim_player(sc, "Anim", "Life/" + cname, {"fly": a}, "fly")
+    anim_player(sc, "Hover", "Life/" + cname, {"hover": b}, "hover")
+
+# --- vịt mẹ + 2 vịt con bơi vòng, để lại gợn ---
+wake_pm = sc.add_sub("ParticleProcessMaterial", "wake_pm", "gravity = Vector3(0, 0, 0)\nscale_curve = %s\ncolor_ramp = %s" % (ring_ct, ring_gt))
+duck_curve = loop_curve(sc, "duck_curve", ellipse(0, 0, 1.5, 1.2, 0.03, 10, 0.1, 1.0))
+sc.node("Ducks", "Path3D", "Life", "curve = %s" % duck_curve)
+for j, (tex, off) in enumerate([("duck", 0.0), ("duckling", 0.05), ("duckling", 0.09)]):
+    sc.node("Follow%d" % j, "PathFollow3D", "Life/Ducks", "rotation_mode = 0\nloop = true")
+    prop(sc, "Duck", "Life/Ducks/Follow%d" % j, tex, 0, 0)
+    sc.node("Wake", "GPUParticles3D", "Life/Ducks/Follow%d" % j, "transform = %s\namount = 4\nlifetime = 1.6\nlocal_coords = false\n%s\nprocess_material = %s\ndraw_pass_1 = %s\ncast_shadow = 0"
+            % (pos(0, 0.008, 0), VIS, wake_pm, ring_mesh))
+tracks = [("value", "Follow%d:progress_ratio" % j, [(0, "%.3f" % (-off % 1.0)), (30.0, "%.3f" % ((-off % 1.0) + 1.0))]) for j, off in enumerate([0.0, 0.05, 0.09])]
+anim_player(sc, "Anim", "Life/Ducks", {"paddle": anim(sc, "a_paddle", 30.0, tracks)}, "paddle")
+
+# --- bờ: đá + rùa, sậy, bồn bồn, hoa diên vĩ (đung đưa) ---
+prop(sc, "Rocks", "Life", "pond_rocks", R * 0.75, -R * 0.55)
+prop(sc, "Turtle", "Life", "turtle", R * 0.75, -R * 0.55 + 0.02, y=0.22)
+EDGE = [("cattail", -2.2, -0.6), ("reeds", -2.0, 0.9), ("iris", -1.5, 1.8), ("cattail", 2.1, 0.9), ("reeds", 1.4, 1.9),
+        ("iris", -1.9, -1.4), ("cattail", 0.4, 2.35), ("reeds", 2.35, -0.2), ("iris", 1.0, -2.2), ("reeds", -0.6, -2.3)]
+for i, (tex, x, z) in enumerate(EDGE):
+    prop(sc, "Edge%d" % i, "Life", tex, x, z, sway=0.6, flip=bool(i % 2))
+prop(sc, "Snail", "Life", "snail", -2.55, 0.2)
+prop(sc, "Toad", "Life", "toad", 2.5, 1.4, flip=True)
+
+# --- âm thanh: nạp file nếu có (assets/sfx/pond_ambience.* ) ---
+sc.node("Ambience", "AudioStreamPlayer3D", ".", "unit_size = 3.0\nmax_distance = 16.0\nvolume_db = -8.0")
+sc.save("pond.tscn")
+
+# =============================== SEASON FX ===============================
+sc = Scene()
+sc.res("Script", "res://scripts/life/season_fx.gd", "sfx_sc")
+sc.node("SeasonFX", "Node3D", None, 'script = ExtResource("sfx_sc")')
+BIG = "visibility_aabb = AABB(-20, -2, -16, 40, 14, 32)"
+
+
+def falling(name, tex_atlas, frames, seasons, amount, extra_meta=""):
+    mesh = particle_mat_quad(sc, name + "_q", sc.tex(tex_atlas), hframes=frames)
+    pm = sc.add_sub("ParticleProcessMaterial", name + "_pm",
+                    "emission_shape = 3\nemission_box_extents = Vector3(16, 1.2, 12)\ndirection = Vector3(1, -0.2, 0.3)\nspread = 30.0\n"
+                    "initial_velocity_min = 0.3\ninitial_velocity_max = 0.8\ngravity = Vector3(0.25, -0.55, 0)\nangle_min = -180.0\nangle_max = 180.0\n"
+                    "angular_velocity_min = -90.0\nangular_velocity_max = 90.0\nturbulence_enabled = true\nturbulence_noise_strength = 0.6\n"
+                    "turbulence_noise_scale = 3.0\nturbulence_influence_min = 0.08\nturbulence_influence_max = 0.2\nanim_offset_max = 1.0")
+    sc.node(name, "GPUParticles3D", ".", 'transform = %s\namount = %d\nlifetime = 12.0\npreprocess = 12.0\n%s\nprocess_material = %s\ndraw_pass_1 = %s\n'
+            'metadata/seasons = "%s"%s' % (pos(0, 3.2, 0), amount, BIG, pm, mesh, seasons, extra_meta))
+
+
+falling("Leaves", "atlas_leaves_autumn", 3, "autumn", 70)
+falling("Petals", "atlas_spring", 2, "spring", 50)
+
+# bướm: bay lượn thấp, ban ngày, xuân + hè
+bmesh = particle_mat_quad(sc, "bfly_q", sc.tex("atlas_butterflies"), hframes=2)
+bpm = sc.add_sub("ParticleProcessMaterial", "bfly_pm",
+                 "emission_shape = 3\nemission_box_extents = Vector3(13, 0.4, 9)\ngravity = Vector3(0, 0, 0)\ninitial_velocity_min = 0.2\ninitial_velocity_max = 0.5\n"
+                 "spread = 180.0\nturbulence_enabled = true\nturbulence_noise_strength = 1.2\nturbulence_noise_scale = 1.5\nturbulence_noise_speed = Vector3(0.3, 0.1, 0.2)\n"
+                 "turbulence_influence_min = 0.3\nturbulence_influence_max = 0.5\nanim_offset_max = 1.0")
+sc.node("Butterflies", "GPUParticles3D", ".", 'transform = %s\namount = 12\nlifetime = 16.0\npreprocess = 16.0\n%s\nprocess_material = %s\ndraw_pass_1 = %s\n'
+        'metadata/seasons = "spring,summer"\nmetadata/day_only = true' % (pos(0, 0.9, 0), BIG, bpm, bmesh))
+
+# bụi nắng lấp lánh (ngày, trừ đông)
+dmesh = particle_mat_quad(sc, "dust_q", sc.tex("sparkle", "res://assets/fx/sparkle.png"), unshaded=True, alpha_blend=True, size=8)
+dgrad = sc.add_sub("Gradient", "dust_grad", "offsets = PackedFloat32Array(0, 0.3, 0.7, 1)\ncolors = PackedColorArray(1, 0.95, 0.7, 0, 1, 0.95, 0.7, 0.8, 1, 0.95, 0.7, 0.8, 1, 0.95, 0.7, 0)")
+dgt = sc.add_sub("GradientTexture1D", "dust_gt", "gradient = %s" % dgrad)
+dpm = sc.add_sub("ParticleProcessMaterial", "dust_pm",
+                 "emission_shape = 3\nemission_box_extents = Vector3(14, 1.2, 10)\ngravity = Vector3(0.05, 0.02, 0)\ninitial_velocity_min = 0.02\ninitial_velocity_max = 0.08\n"
+                 "spread = 180.0\nturbulence_enabled = true\nturbulence_noise_strength = 0.3\ncolor_ramp = %s" % dgt)
+sc.node("Dust", "GPUParticles3D", ".", 'transform = %s\namount = 70\nlifetime = 9.0\npreprocess = 9.0\n%s\nprocess_material = %s\ndraw_pass_1 = %s\ncast_shadow = 0\n'
+        'metadata/seasons = "spring,summer,autumn"\nmetadata/day_only = true' % (pos(0, 1.4, 0), BIG, dpm, dmesh))
+
+# sương mù sát đất ở rìa làng (FogVolume, cần volumetric fog trong Environment)
+fogm = sc.add_sub("FogMaterial", "mist_mat", "density = 0.35\nalbedo = Color(0.9, 0.93, 1, 1)\nheight_falloff = 2.0\nedge_fade = 0.6")
+for i, (x, z, sx, sz) in enumerate([(-12, 6, 8, 5), (12, 7, 8, 5), (0, 10.5, 12, 3), (-13, -6, 6, 6), (13, -7, 6, 6)]):
+    sc.node("Mist%d" % i, "FogVolume", ".", 'transform = %s\nsize = Vector3(%d, 1.2, %d)\nshape = 3\nmaterial = %s\nmetadata/seasons = "autumn,winter,spring"'
+            % (pos(x, 0.3, z), sx, sz, fogm))
+sc.node("Wind", "AudioStreamPlayer", ".", 'volume_db = -14.0')
+sc.save("season_fx.tscn")

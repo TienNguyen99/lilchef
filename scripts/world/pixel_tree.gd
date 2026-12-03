@@ -26,6 +26,7 @@ func _ready() -> void:
 		var p := global_position
 		i = absi(int(p.x * 7.13 + p.z * 3.71)) % TEXTURES.size()
 	var s := Sprite3D.new()
+	s.set_meta(&"sway", 1.0)   # đung đưa theo gió (world_sprite)
 	s.texture = TEXTURES[i]
 	# theo mùa: xuân cây nào cũng ra hoa, thu lá vàng đỏ, đông chỉ còn thông
 	var gs := get_node_or_null(^"/root/GameState")

@@ -1,0 +1,1260 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/water_hd2d.gdshader" id="water"]
+[ext_resource type="Shader" path="res://shaders/pixel_ground.gdshader" id="ground"]
+[ext_resource type="Script" path="res://scripts/life/pond.gd" id="pond_sc"]
+[ext_resource type="Texture2D" path="res://assets/textures/hd2d/sand.png" id="t_sand"]
+[ext_resource type="Texture2D" path="res://assets/textures/hd2d/tiles/pebbles.png" id="t_pebbles"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/koi.png" id="t_koi"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/koi_white.png" id="t_koi_white"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/carp.png" id="t_carp"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/fish_grey.png" id="t_fish_grey"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/lilypad.png" id="t_lilypad"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/lily_lotus.png" id="t_lily_lotus"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/ripple.png" id="t_ripple"]
+[ext_resource type="PackedScene" path="res://scenes/village/prop.tscn" id="prop"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/frog.png" id="t_frog"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/frog_leap.png" id="t_frog_leap"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/dragonfly_blue.png" id="t_dragonfly_blue"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/dragonfly_red.png" id="t_dragonfly_red"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/duck.png" id="t_duck"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/duckling.png" id="t_duckling"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/pond_rocks.png" id="t_pond_rocks"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/turtle.png" id="t_turtle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/cattail.png" id="t_cattail"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/reeds.png" id="t_reeds"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/iris.png" id="t_iris"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/snail.png" id="t_snail"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/toad.png" id="t_toad"]
+
+[sub_resource type="ShaderMaterial" id="water_mat"]
+shader = ExtResource("water")
+shader_parameter/size_m = 4.60
+
+[sub_resource type="ShaderMaterial" id="bed_mat"]
+shader = ExtResource("ground")
+shader_parameter/tex_a = ExtResource("t_sand")
+shader_parameter/tex_b = ExtResource("t_pebbles")
+shader_parameter/b_amount = 0.4
+shader_parameter/vary_tiles = true
+
+[sub_resource type="CylinderMesh" id="bed_mesh"]
+top_radius = 2.65
+bottom_radius = 2.65
+height = 0.01
+radial_segments = 48
+rings = 1
+
+[sub_resource type="PlaneMesh" id="water_mesh"]
+size = Vector2(4.60, 4.60)
+
+[sub_resource type="CylinderShape3D" id="pond_shape"]
+height = 2.0
+radius = 2.05
+
+[sub_resource type="Curve3D" id="fish_curve0"]
+_data = {
+"points": PackedVector3Array(-0.060, -0.000, -0.214, 0.060, 0.000, 0.214, 1.500, 0.012, 0.000, 0.213, -0.000, -0.139, -0.213, 0.000, 0.139, 1.328, 0.012, 0.743, 0.346, -0.000, -0.021, -0.346, 0.000, 0.021, 0.220, 0.012, 0.831, 0.308, -0.000, 0.073, -0.308, 0.000, -0.073, -0.750, 0.012, 0.866, 0.073, -0.000, 0.192, -0.073, 0.000, -0.192, -1.629, 0.012, 0.395, -0.147, -0.000, 0.210, 0.147, 0.000, -0.210, -1.190, 0.012, -0.289, -0.248, -0.000, 0.142, 0.248, 0.000, -0.142, -0.750, 0.012, -0.866, -0.287, -0.000, -0.054, 0.287, 0.000, 0.054, 0.301, 0.012, -1.138, -0.200, -0.000, -0.190, 0.200, 0.000, 0.190, 0.970, 0.012, -0.543, -0.060, -0.000, -0.214, 0.060, 0.000, 0.214, 1.500, 0.012, 0.000),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 10
+
+[sub_resource type="Animation" id="a_swim0"]
+resource_name = "swim0"
+length = 14.000
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Follow:progress_ratio")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.000, 14.000),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_Anim"]
+_data = {
+&"swim": SubResource("a_swim0")
+}
+
+[sub_resource type="Curve3D" id="fish_curve1"]
+_data = {
+"points": PackedVector3Array(-0.012, -0.000, -0.274, 0.012, 0.000, 0.274, 1.391, 0.012, -0.100, 0.187, -0.000, -0.200, -0.187, 0.000, 0.200, 0.905, 0.012, 0.759, 0.242, -0.000, -0.094, -0.242, 0.000, 0.094, 0.266, 0.012, 1.102, 0.192, -0.000, 0.124, -0.192, 0.000, -0.124, -0.545, 0.012, 1.323, 0.043, -0.000, 0.307, -0.043, 0.000, -0.307, -0.887, 0.012, 0.357, -0.057, -0.000, 0.313, 0.057, 0.000, -0.313, -0.801, 0.012, -0.517, -0.181, -0.000, 0.150, 0.181, 0.000, -0.150, -0.545, 0.012, -1.523, -0.230, -0.000, -0.106, 0.230, 0.000, 0.106, 0.282, 0.012, -1.417, -0.185, -0.000, -0.219, 0.185, 0.000, 0.219, 0.834, 0.012, -0.884, -0.012, -0.000, -0.274, 0.012, 0.000, 0.274, 1.391, 0.012, -0.100),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 10
+
+[sub_resource type="Animation" id="a_swim1"]
+resource_name = "swim1"
+length = 18.000
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Follow:progress_ratio")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.000, 18.000),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_Anim"]
+_data = {
+&"swim": SubResource("a_swim1")
+}
+
+[sub_resource type="Curve3D" id="fish_curve2"]
+_data = {
+"points": PackedVector3Array(0.016, -0.000, -0.119, -0.016, 0.000, 0.119, 1.124, 0.012, -0.200, 0.131, -0.000, -0.099, -0.131, 0.000, 0.099, 0.717, 0.012, 0.125, 0.163, -0.000, -0.046, -0.163, 0.000, 0.046, 0.339, 0.012, 0.391, 0.129, -0.000, 0.070, -0.129, 0.000, -0.070, -0.262, 0.012, 0.400, 0.048, -0.000, 0.134, -0.048, 0.000, -0.134, -0.434, 0.012, -0.027, -0.029, -0.000, 0.129, 0.029, 0.000, -0.129, -0.553, 0.012, -0.405, -0.145, -0.000, 0.049, 0.145, 0.000, -0.049, -0.262, 0.012, -0.800, -0.179, -0.000, -0.036, 0.179, 0.000, 0.036, 0.317, 0.012, -0.698, -0.135, -0.000, -0.083, 0.135, 0.000, 0.083, 0.813, 0.012, -0.586, 0.016, -0.000, -0.119, -0.016, 0.000, 0.119, 1.124, 0.012, -0.200),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 10
+
+[sub_resource type="Animation" id="a_swim2"]
+resource_name = "swim2"
+length = 11.000
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Follow:progress_ratio")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.000, 11.000),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_Anim"]
+_data = {
+&"swim": SubResource("a_swim2")
+}
+
+[sub_resource type="Curve3D" id="fish_curve3"]
+_data = {
+"points": PackedVector3Array(0.042, -0.000, -0.275, -0.042, 0.000, 0.275, 1.682, 0.012, -0.300, 0.176, -0.000, -0.230, -0.176, 0.000, 0.230, 1.484, 0.012, 0.445, 0.313, -0.000, -0.025, -0.313, 0.000, 0.025, 0.625, 0.012, 1.083, 0.296, -0.000, 0.164, -0.296, 0.000, -0.164, -0.391, 0.012, 0.598, 0.178, -0.000, 0.230, -0.178, 0.000, -0.230, -1.153, 0.012, 0.097, -0.127, -0.000, 0.216, 0.127, 0.000, -0.216, -1.459, 0.012, -0.780, -0.338, -0.000, 0.110, 0.338, 0.000, -0.110, -0.391, 0.012, -1.198, -0.354, -0.000, 0.001, 0.354, 0.000, -0.001, 0.568, 0.012, -1.442, -0.186, -0.000, -0.190, 0.186, 0.000, 0.190, 1.734, 0.012, -1.202, 0.042, -0.000, -0.275, -0.042, 0.000, 0.275, 1.682, 0.012, -0.300),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 10
+
+[sub_resource type="Animation" id="a_swim3"]
+resource_name = "swim3"
+length = 22.000
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Follow:progress_ratio")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.000, 22.000),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_Anim"]
+_data = {
+&"swim": SubResource("a_swim3")
+}
+
+[sub_resource type="Animation" id="a_bob0"]
+resource_name = "bob0"
+length = 6.000
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Leaf:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.000, 3.000, 6.000),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -0.0698, 0), Vector3(0, 0.0873, 0), Vector3(0, -0.0698, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_Anim"]
+_data = {
+&"bob": SubResource("a_bob0")
+}
+
+[sub_resource type="Animation" id="a_bob1"]
+resource_name = "bob1"
+length = 7.000
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Leaf:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.000, 3.500, 7.000),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -0.0698, 0), Vector3(0, 0.0873, 0), Vector3(0, -0.0698, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_Anim"]
+_data = {
+&"bob": SubResource("a_bob1")
+}
+
+[sub_resource type="Animation" id="a_bob2"]
+resource_name = "bob2"
+length = 8.000
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Leaf:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.000, 4.000, 8.000),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -0.0698, 0), Vector3(0, 0.0873, 0), Vector3(0, -0.0698, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_Anim"]
+_data = {
+&"bob": SubResource("a_bob2")
+}
+
+[sub_resource type="Animation" id="a_bob3"]
+resource_name = "bob3"
+length = 9.000
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Leaf:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.000, 4.500, 9.000),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -0.0698, 0), Vector3(0, 0.0873, 0), Vector3(0, -0.0698, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_Anim"]
+_data = {
+&"bob": SubResource("a_bob3")
+}
+
+[sub_resource type="Animation" id="a_bob4"]
+resource_name = "bob4"
+length = 10.000
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Leaf:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.000, 5.000, 10.000),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -0.0698, 0), Vector3(0, 0.0873, 0), Vector3(0, -0.0698, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_Anim"]
+_data = {
+&"bob": SubResource("a_bob4")
+}
+
+[sub_resource type="Animation" id="a_bob5"]
+resource_name = "bob5"
+length = 11.000
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Leaf:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.000, 5.500, 11.000),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -0.0698, 0), Vector3(0, 0.0873, 0), Vector3(0, -0.0698, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_Anim"]
+_data = {
+&"bob": SubResource("a_bob5")
+}
+
+[sub_resource type="StandardMaterial3D" id="drop_m"]
+shading_mode = 0
+albedo_color = Color(0.92, 1, 1, 1)
+billboard_mode = 3
+vertex_color_use_as_albedo = true
+
+[sub_resource type="QuadMesh" id="drop_mesh"]
+material = SubResource("drop_m")
+size = Vector2(0.072, 0.072)
+
+[sub_resource type="ParticleProcessMaterial" id="drop_pm"]
+direction = Vector3(0, 1, 0)
+spread = 35.0
+initial_velocity_min = 1.6
+initial_velocity_max = 2.8
+gravity = Vector3(0, -9, 0)
+emission_shape = 1
+emission_sphere_radius = 0.12
+
+[sub_resource type="Gradient" id="ring_grad"]
+offsets = PackedFloat32Array(0, 0.2, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.9, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="ring_gt"]
+gradient = SubResource("ring_grad")
+
+[sub_resource type="Curve" id="ring_scale"]
+_data = [Vector2(0, 0.35), 0.0, 1.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="ring_ct"]
+curve = SubResource("ring_scale")
+
+[sub_resource type="ParticleProcessMaterial" id="ring_pm"]
+gravity = Vector3(0, 0, 0)
+scale_curve = SubResource("ring_ct")
+color_ramp = SubResource("ring_gt")
+
+[sub_resource type="StandardMaterial3D" id="ring_m"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("t_ripple")
+texture_filter = 0
+
+[sub_resource type="QuadMesh" id="ring_mesh"]
+material = SubResource("ring_m")
+size = Vector2(0.576, 0.576)
+orientation = 1
+
+[sub_resource type="Animation" id="a_hop0"]
+resource_name = "hop0"
+length = 9.000
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Frog:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.000, 2.000, 2.200, 2.400, 4.600, 4.700),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(-1.200, 0.040, 0.600), Vector3(-1.200, 0.040, 0.600), Vector3(-0.800, 0.450, 0.400), Vector3(-0.400, 0.000, 0.200), Vector3(-0.400, -0.200, 0.200), Vector3(-1.200, 0.040, 0.600)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Frog:art")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.000, 2.000, 2.450),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [ExtResource("t_frog"), ExtResource("t_frog_leap"), ExtResource("t_frog")]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Frog:visible")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0.000, 2.420, 4.700),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [true, false, true]
+}
+tracks/3/type = "method"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Splash")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(2.400),
+"transitions": PackedFloat32Array(1),
+"values": [{"args": [], "method": &"restart"}]
+}
+tracks/4/type = "method"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Ring")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(2.400),
+"transitions": PackedFloat32Array(1),
+"values": [{"args": [], "method": &"restart"}]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_Anim"]
+_data = {
+&"hop": SubResource("a_hop0")
+}
+
+[sub_resource type="Animation" id="a_hop1"]
+resource_name = "hop1"
+length = 12.000
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Frog:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.000, 6.500, 6.700, 6.900, 9.100, 9.200),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.900, 0.040, 1.200), Vector3(0.900, 0.040, 1.200), Vector3(0.600, 0.450, 0.850), Vector3(0.300, 0.000, 0.500), Vector3(0.300, -0.200, 0.500), Vector3(0.900, 0.040, 1.200)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Frog:art")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.000, 6.500, 6.950),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [ExtResource("t_frog"), ExtResource("t_frog_leap"), ExtResource("t_frog")]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Frog:visible")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0.000, 6.920, 9.200),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [true, false, true]
+}
+tracks/3/type = "method"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Splash")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(6.900),
+"transitions": PackedFloat32Array(1),
+"values": [{"args": [], "method": &"restart"}]
+}
+tracks/4/type = "method"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Ring")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(6.900),
+"transitions": PackedFloat32Array(1),
+"values": [{"args": [], "method": &"restart"}]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_Anim"]
+_data = {
+&"hop": SubResource("a_hop1")
+}
+
+[sub_resource type="Animation" id="a_jump"]
+resource_name = "jump"
+length = 11.000
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Fish:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.000, 5.000, 5.250, 5.500),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.000, -0.400, -0.600), Vector3(0.000, -0.400, -0.600), Vector3(0.400, 0.550, -0.600), Vector3(0.800, -0.400, -0.600)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Fish:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.000, 5.000, 5.500),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/2/type = "method"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Splash")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(5.020, 5.480),
+"transitions": PackedFloat32Array(1, 1),
+"values": [{"args": [], "method": &"restart"}, {"args": [], "method": &"restart"}]
+}
+tracks/3/type = "method"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Ring")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(5.500),
+"transitions": PackedFloat32Array(1),
+"values": [{"args": [], "method": &"restart"}]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_Anim"]
+_data = {
+&"jump": SubResource("a_jump")
+}
+
+[sub_resource type="ParticleProcessMaterial" id="amb_pm"]
+emission_shape = 3
+emission_box_extents = Vector3(1.26, 0, 1.26)
+gravity = Vector3(0, 0, 0)
+scale_curve = SubResource("ring_ct")
+color_ramp = SubResource("ring_gt")
+
+[sub_resource type="Curve3D" id="fly_curve0"]
+_data = {
+"points": PackedVector3Array(-0.050, -0.000, -0.287, 0.050, 0.000, 0.287, 1.900, 0.800, 0.200, 0.310, -0.000, -0.130, -0.310, 0.000, 0.130, 1.449, 0.800, 1.191, 0.514, -0.000, 0.058, -0.514, 0.000, -0.058, 0.041, 0.800, 0.979, 0.115, -0.000, 0.182, -0.115, 0.000, -0.182, -1.633, 0.800, 0.840, -0.247, -0.000, 0.334, 0.247, 0.000, -0.334, -0.650, 0.800, -0.114, -0.299, -0.000, 0.069, 0.299, 0.000, -0.069, -0.153, 0.800, -1.166, -0.342, -0.000, -0.228, 0.342, 0.000, 0.228, 1.146, 0.800, -0.529, -0.050, -0.000, -0.287, 0.050, 0.000, 0.287, 1.900, 0.800, 0.200),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 8
+
+[sub_resource type="Animation" id="a_fly0"]
+resource_name = "fly0"
+length = 9.000
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Follow:progress_ratio")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.000, 0.350, 1.500, 1.850, 3.000, 3.350, 4.500, 4.850, 6.000, 6.350, 7.500, 7.850, 9.000),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.000, 0.167, 0.167, 0.333, 0.333, 0.500, 0.500, 0.667, 0.667, 0.833, 0.833, 1.000, 1.0]
+}
+
+[sub_resource type="Animation" id="a_hover0"]
+resource_name = "hover0"
+length = 0.300
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Follow/Body:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.000, 0.150, 0.300),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0.05, 0), Vector3(0, 0, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_Anim"]
+_data = {
+&"fly": SubResource("a_fly0")
+}
+
+[sub_resource type="AnimationLibrary" id="lib_Hover"]
+_data = {
+&"hover": SubResource("a_hover0")
+}
+
+[sub_resource type="Curve3D" id="fly_curve1"]
+_data = {
+"points": PackedVector3Array(0.013, -0.000, -0.279, -0.013, 0.000, 0.279, 1.018, 1.100, 0.200, 0.268, -0.000, -0.320, -0.268, 0.000, 0.320, 0.105, 1.100, 0.962, 0.186, -0.000, 0.042, -0.186, 0.000, -0.042, -0.592, 1.100, 2.119, 0.112, -0.000, 0.436, -0.112, 0.000, -0.436, -1.009, 1.100, 0.712, -0.078, -0.000, 0.350, 0.078, 0.000, -0.350, -1.265, 1.100, -0.497, -0.242, -0.000, 0.036, 0.242, 0.000, -0.036, -0.541, 1.100, -1.386, -0.260, -0.000, -0.264, 0.260, 0.000, 0.264, 0.184, 1.100, -0.711, 0.013, -0.000, -0.279, -0.013, 0.000, 0.279, 1.018, 1.100, 0.200),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 8
+
+[sub_resource type="Animation" id="a_fly1"]
+resource_name = "fly1"
+length = 12.000
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Follow:progress_ratio")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.000, 0.350, 2.000, 2.350, 4.000, 4.350, 6.000, 6.350, 8.000, 8.350, 10.000, 10.350, 12.000),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.000, 0.167, 0.167, 0.333, 0.333, 0.500, 0.500, 0.667, 0.667, 0.833, 0.833, 1.000, 1.0]
+}
+
+[sub_resource type="Animation" id="a_hover1"]
+resource_name = "hover1"
+length = 0.300
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Follow/Body:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.000, 0.150, 0.300),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0.05, 0), Vector3(0, 0, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_Anim"]
+_data = {
+&"fly": SubResource("a_fly1")
+}
+
+[sub_resource type="AnimationLibrary" id="lib_Hover"]
+_data = {
+&"hover": SubResource("a_hover1")
+}
+
+[sub_resource type="ParticleProcessMaterial" id="wake_pm"]
+gravity = Vector3(0, 0, 0)
+scale_curve = SubResource("ring_ct")
+color_ramp = SubResource("ring_gt")
+
+[sub_resource type="Curve3D" id="duck_curve"]
+_data = {
+"points": PackedVector3Array(-0.021, -0.000, -0.229, 0.021, 0.000, 0.229, 1.626, 0.030, 0.000, 0.201, -0.000, -0.171, -0.201, 0.000, 0.171, 1.244, 0.030, 0.723, 0.287, -0.000, -0.077, -0.287, 0.000, 0.077, 0.417, 0.030, 1.027, 0.287, -0.000, 0.045, -0.287, 0.000, -0.045, -0.480, 0.030, 1.183, 0.149, -0.000, 0.197, -0.149, 0.000, -0.197, -1.307, 0.030, 0.760, -0.021, -0.000, 0.241, 0.021, 0.000, -0.241, -1.374, 0.030, 0.000, -0.144, -0.000, 0.209, 0.144, 0.000, -0.209, -1.183, 0.030, -0.687, -0.272, -0.000, 0.069, 0.272, 0.000, -0.069, -0.510, 0.030, -1.255, -0.272, -0.000, -0.101, 0.272, 0.000, 0.101, 0.447, 0.030, -1.100, -0.197, -0.000, -0.183, 0.197, 0.000, 0.183, 1.120, 0.030, -0.651, -0.021, -0.000, -0.229, 0.021, 0.000, 0.229, 1.626, 0.030, 0.000),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 11
+
+[sub_resource type="Animation" id="a_paddle"]
+resource_name = "paddle"
+length = 30.000
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Follow0:progress_ratio")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.000, 30.000),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.000, 1.000]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Follow1:progress_ratio")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.000, 30.000),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.950, 1.950]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Follow2:progress_ratio")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0.000, 30.000),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.910, 1.910]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_Anim"]
+_data = {
+&"paddle": SubResource("a_paddle")
+}
+
+[node name="Pond" type="Node3D"]
+script = ExtResource("pond_sc")
+
+[node name="Bed" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.006, 0.000)
+material_override = SubResource("bed_mat")
+mesh = SubResource("bed_mesh")
+
+[node name="Water" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.030, 0.000)
+material_override = SubResource("water_mat")
+mesh = SubResource("water_mesh")
+cast_shadow = 0
+
+[node name="Collider" type="StaticBody3D" parent="."]
+
+
+[node name="Shape" type="CollisionShape3D" parent="Collider"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 1.000, 0.000)
+shape = SubResource("pond_shape")
+
+[node name="Life" type="Node3D" parent="."]
+
+
+[node name="Fish0" type="Path3D" parent="Life"]
+curve = SubResource("fish_curve0")
+
+[node name="Follow" type="PathFollow3D" parent="Life/Fish0"]
+rotation_mode = 1
+loop = true
+
+[node name="Body" type="Sprite3D" parent="Life/Fish0/Follow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.000, 0.000)
+axis = 1
+pixel_size = 0.036
+texture_filter = 0
+alpha_cut = 1
+shaded = true
+cast_shadow = 0
+texture = ExtResource("t_koi")
+
+[node name="Anim" type="AnimationPlayer" parent="Life/Fish0"]
+libraries = {
+&"": SubResource("lib_Anim")
+}
+autoplay = &"swim"
+
+[node name="Fish1" type="Path3D" parent="Life"]
+curve = SubResource("fish_curve1")
+
+[node name="Follow" type="PathFollow3D" parent="Life/Fish1"]
+rotation_mode = 1
+loop = true
+
+[node name="Body" type="Sprite3D" parent="Life/Fish1/Follow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.000, 0.000)
+axis = 1
+pixel_size = 0.036
+texture_filter = 0
+alpha_cut = 1
+shaded = true
+cast_shadow = 0
+texture = ExtResource("t_koi_white")
+
+[node name="Anim" type="AnimationPlayer" parent="Life/Fish1"]
+libraries = {
+&"": SubResource("lib_Anim")
+}
+autoplay = &"swim"
+
+[node name="Fish2" type="Path3D" parent="Life"]
+curve = SubResource("fish_curve2")
+
+[node name="Follow" type="PathFollow3D" parent="Life/Fish2"]
+rotation_mode = 1
+loop = true
+
+[node name="Body" type="Sprite3D" parent="Life/Fish2/Follow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.000, 0.000)
+axis = 1
+pixel_size = 0.036
+texture_filter = 0
+alpha_cut = 1
+shaded = true
+cast_shadow = 0
+texture = ExtResource("t_carp")
+
+[node name="Anim" type="AnimationPlayer" parent="Life/Fish2"]
+libraries = {
+&"": SubResource("lib_Anim")
+}
+autoplay = &"swim"
+
+[node name="Fish3" type="Path3D" parent="Life"]
+curve = SubResource("fish_curve3")
+
+[node name="Follow" type="PathFollow3D" parent="Life/Fish3"]
+rotation_mode = 1
+loop = true
+
+[node name="Body" type="Sprite3D" parent="Life/Fish3/Follow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.000, 0.000)
+axis = 1
+pixel_size = 0.036
+texture_filter = 0
+alpha_cut = 1
+shaded = true
+cast_shadow = 0
+texture = ExtResource("t_fish_grey")
+
+[node name="Anim" type="AnimationPlayer" parent="Life/Fish3"]
+libraries = {
+&"": SubResource("lib_Anim")
+}
+autoplay = &"swim"
+
+[node name="Pad0" type="Node3D" parent="Life"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.200, 0.000, 0.600)
+
+[node name="Leaf" type="Sprite3D" parent="Life/Pad0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.036, 0.000)
+axis = 1
+pixel_size = 0.036
+texture_filter = 0
+alpha_cut = 1
+shaded = true
+cast_shadow = 0
+texture = ExtResource("t_lilypad")
+
+[node name="Anim" type="AnimationPlayer" parent="Life/Pad0"]
+libraries = {
+&"": SubResource("lib_Anim")
+}
+autoplay = &"bob"
+
+[node name="Pad1" type="Node3D" parent="Life"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.700, 0.000, 1.100)
+
+[node name="Leaf" type="Sprite3D" parent="Life/Pad1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.036, 0.000)
+axis = 1
+pixel_size = 0.036
+texture_filter = 0
+alpha_cut = 1
+shaded = true
+cast_shadow = 0
+texture = ExtResource("t_lily_lotus")
+
+[node name="Anim" type="AnimationPlayer" parent="Life/Pad1"]
+libraries = {
+&"": SubResource("lib_Anim")
+}
+autoplay = &"bob"
+
+[node name="Pad2" type="Node3D" parent="Life"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.300, 0.000, -0.900)
+
+[node name="Leaf" type="Sprite3D" parent="Life/Pad2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.036, 0.000)
+axis = 1
+pixel_size = 0.036
+texture_filter = 0
+alpha_cut = 1
+shaded = true
+cast_shadow = 0
+texture = ExtResource("t_lilypad")
+
+[node name="Anim" type="AnimationPlayer" parent="Life/Pad2"]
+libraries = {
+&"": SubResource("lib_Anim")
+}
+autoplay = &"bob"
+
+[node name="Pad3" type="Node3D" parent="Life"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.900, 0.000, 1.200)
+
+[node name="Leaf" type="Sprite3D" parent="Life/Pad3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.036, 0.000)
+axis = 1
+pixel_size = 0.036
+texture_filter = 0
+alpha_cut = 1
+shaded = true
+cast_shadow = 0
+texture = ExtResource("t_lilypad")
+
+[node name="Anim" type="AnimationPlayer" parent="Life/Pad3"]
+libraries = {
+&"": SubResource("lib_Anim")
+}
+autoplay = &"bob"
+
+[node name="Pad4" type="Node3D" parent="Life"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.400, 0.000, -0.500)
+
+[node name="Leaf" type="Sprite3D" parent="Life/Pad4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.036, 0.000)
+axis = 1
+pixel_size = 0.036
+texture_filter = 0
+alpha_cut = 1
+shaded = true
+cast_shadow = 0
+texture = ExtResource("t_lily_lotus")
+
+[node name="Anim" type="AnimationPlayer" parent="Life/Pad4"]
+libraries = {
+&"": SubResource("lib_Anim")
+}
+autoplay = &"bob"
+
+[node name="Pad5" type="Node3D" parent="Life"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.600, 0.000, 0.300)
+
+[node name="Leaf" type="Sprite3D" parent="Life/Pad5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.036, 0.000)
+axis = 1
+pixel_size = 0.036
+texture_filter = 0
+alpha_cut = 1
+shaded = true
+cast_shadow = 0
+texture = ExtResource("t_lilypad")
+
+[node name="Anim" type="AnimationPlayer" parent="Life/Pad5"]
+libraries = {
+&"": SubResource("lib_Anim")
+}
+autoplay = &"bob"
+
+[node name="Frog0" type="Node3D" parent="Life"]
+
+
+[node name="Frog" parent="Life/Frog0" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.200, 0.040, 0.600)
+art = ExtResource("t_frog")
+
+[node name="Splash" type="GPUParticles3D" parent="Life/Frog0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.400, 0.040, 0.200)
+emitting = false
+amount = 14
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.95
+visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)
+process_material = SubResource("drop_pm")
+draw_pass_1 = SubResource("drop_mesh")
+cast_shadow = 0
+
+[node name="Ring" type="GPUParticles3D" parent="Life/Frog0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.400, 0.038, 0.200)
+emitting = false
+amount = 2
+lifetime = 1.4
+one_shot = true
+explosiveness = 0.6
+visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)
+process_material = SubResource("ring_pm")
+draw_pass_1 = SubResource("ring_mesh")
+cast_shadow = 0
+
+[node name="Anim" type="AnimationPlayer" parent="Life/Frog0"]
+libraries = {
+&"": SubResource("lib_Anim")
+}
+autoplay = &"hop"
+
+[node name="Frog1" type="Node3D" parent="Life"]
+
+
+[node name="Frog" parent="Life/Frog1" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.900, 0.040, 1.200)
+art = ExtResource("t_frog")
+flip = true
+
+[node name="Splash" type="GPUParticles3D" parent="Life/Frog1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.300, 0.040, 0.500)
+emitting = false
+amount = 14
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.95
+visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)
+process_material = SubResource("drop_pm")
+draw_pass_1 = SubResource("drop_mesh")
+cast_shadow = 0
+
+[node name="Ring" type="GPUParticles3D" parent="Life/Frog1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.300, 0.038, 0.500)
+emitting = false
+amount = 2
+lifetime = 1.4
+one_shot = true
+explosiveness = 0.6
+visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)
+process_material = SubResource("ring_pm")
+draw_pass_1 = SubResource("ring_mesh")
+cast_shadow = 0
+
+[node name="Anim" type="AnimationPlayer" parent="Life/Frog1"]
+libraries = {
+&"": SubResource("lib_Anim")
+}
+autoplay = &"hop"
+
+[node name="Jumper" type="Node3D" parent="Life"]
+
+
+[node name="Fish" parent="Life/Jumper" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.400, 0.000, -0.600)
+art = ExtResource("t_koi")
+
+[node name="Splash" type="GPUParticles3D" parent="Life/Jumper"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.400, 0.040, -0.600)
+emitting = false
+amount = 14
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.95
+visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)
+process_material = SubResource("drop_pm")
+draw_pass_1 = SubResource("drop_mesh")
+cast_shadow = 0
+
+[node name="Ring" type="GPUParticles3D" parent="Life/Jumper"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.400, 0.038, -0.600)
+emitting = false
+amount = 2
+lifetime = 1.4
+one_shot = true
+explosiveness = 0.6
+visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)
+process_material = SubResource("ring_pm")
+draw_pass_1 = SubResource("ring_mesh")
+cast_shadow = 0
+
+[node name="Anim" type="AnimationPlayer" parent="Life/Jumper"]
+libraries = {
+&"": SubResource("lib_Anim")
+}
+autoplay = &"jump"
+
+[node name="Ripples" type="GPUParticles3D" parent="Life"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.037, 0.000)
+amount = 3
+lifetime = 2.2
+randomness = 0.8
+visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)
+process_material = SubResource("amb_pm")
+draw_pass_1 = SubResource("ring_mesh")
+cast_shadow = 0
+
+[node name="Dragonfly0" type="Path3D" parent="Life"]
+curve = SubResource("fly_curve0")
+
+[node name="Follow" type="PathFollow3D" parent="Life/Dragonfly0"]
+rotation_mode = 1
+loop = true
+
+[node name="Body" type="Sprite3D" parent="Life/Dragonfly0/Follow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.000, 0.000)
+axis = 1
+pixel_size = 0.036
+texture_filter = 0
+alpha_cut = 1
+shaded = true
+cast_shadow = 0
+texture = ExtResource("t_dragonfly_blue")
+
+[node name="Anim" type="AnimationPlayer" parent="Life/Dragonfly0"]
+libraries = {
+&"": SubResource("lib_Anim")
+}
+autoplay = &"fly"
+
+[node name="Hover" type="AnimationPlayer" parent="Life/Dragonfly0"]
+libraries = {
+&"": SubResource("lib_Hover")
+}
+autoplay = &"hover"
+
+[node name="Dragonfly1" type="Path3D" parent="Life"]
+curve = SubResource("fly_curve1")
+
+[node name="Follow" type="PathFollow3D" parent="Life/Dragonfly1"]
+rotation_mode = 1
+loop = true
+
+[node name="Body" type="Sprite3D" parent="Life/Dragonfly1/Follow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.000, 0.000)
+axis = 1
+pixel_size = 0.036
+texture_filter = 0
+alpha_cut = 1
+shaded = true
+cast_shadow = 0
+texture = ExtResource("t_dragonfly_red")
+
+[node name="Anim" type="AnimationPlayer" parent="Life/Dragonfly1"]
+libraries = {
+&"": SubResource("lib_Anim")
+}
+autoplay = &"fly"
+
+[node name="Hover" type="AnimationPlayer" parent="Life/Dragonfly1"]
+libraries = {
+&"": SubResource("lib_Hover")
+}
+autoplay = &"hover"
+
+[node name="Ducks" type="Path3D" parent="Life"]
+curve = SubResource("duck_curve")
+
+[node name="Follow0" type="PathFollow3D" parent="Life/Ducks"]
+rotation_mode = 0
+loop = true
+
+[node name="Duck" parent="Life/Ducks/Follow0" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.000, 0.000)
+art = ExtResource("t_duck")
+
+[node name="Wake" type="GPUParticles3D" parent="Life/Ducks/Follow0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.008, 0.000)
+amount = 4
+lifetime = 1.6
+local_coords = false
+visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)
+process_material = SubResource("wake_pm")
+draw_pass_1 = SubResource("ring_mesh")
+cast_shadow = 0
+
+[node name="Follow1" type="PathFollow3D" parent="Life/Ducks"]
+rotation_mode = 0
+loop = true
+
+[node name="Duck" parent="Life/Ducks/Follow1" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.000, 0.000)
+art = ExtResource("t_duckling")
+
+[node name="Wake" type="GPUParticles3D" parent="Life/Ducks/Follow1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.008, 0.000)
+amount = 4
+lifetime = 1.6
+local_coords = false
+visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)
+process_material = SubResource("wake_pm")
+draw_pass_1 = SubResource("ring_mesh")
+cast_shadow = 0
+
+[node name="Follow2" type="PathFollow3D" parent="Life/Ducks"]
+rotation_mode = 0
+loop = true
+
+[node name="Duck" parent="Life/Ducks/Follow2" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.000, 0.000)
+art = ExtResource("t_duckling")
+
+[node name="Wake" type="GPUParticles3D" parent="Life/Ducks/Follow2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.008, 0.000)
+amount = 4
+lifetime = 1.6
+local_coords = false
+visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)
+process_material = SubResource("wake_pm")
+draw_pass_1 = SubResource("ring_mesh")
+cast_shadow = 0
+
+[node name="Anim" type="AnimationPlayer" parent="Life/Ducks"]
+libraries = {
+&"": SubResource("lib_Anim")
+}
+autoplay = &"paddle"
+
+[node name="Rocks" parent="Life" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.725, 0.000, -1.265)
+art = ExtResource("t_pond_rocks")
+
+[node name="Turtle" parent="Life" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.725, 0.220, -1.245)
+art = ExtResource("t_turtle")
+
+[node name="Edge0" parent="Life" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.200, 0.000, -0.600)
+art = ExtResource("t_cattail")
+sway = 0.60
+
+[node name="Edge1" parent="Life" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.000, 0.000, 0.900)
+art = ExtResource("t_reeds")
+sway = 0.60
+flip = true
+
+[node name="Edge2" parent="Life" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.500, 0.000, 1.800)
+art = ExtResource("t_iris")
+sway = 0.60
+
+[node name="Edge3" parent="Life" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.100, 0.000, 0.900)
+art = ExtResource("t_cattail")
+sway = 0.60
+flip = true
+
+[node name="Edge4" parent="Life" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.400, 0.000, 1.900)
+art = ExtResource("t_reeds")
+sway = 0.60
+
+[node name="Edge5" parent="Life" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.900, 0.000, -1.400)
+art = ExtResource("t_iris")
+sway = 0.60
+flip = true
+
+[node name="Edge6" parent="Life" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.400, 0.000, 2.350)
+art = ExtResource("t_cattail")
+sway = 0.60
+
+[node name="Edge7" parent="Life" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.350, 0.000, -0.200)
+art = ExtResource("t_reeds")
+sway = 0.60
+flip = true
+
+[node name="Edge8" parent="Life" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.000, 0.000, -2.200)
+art = ExtResource("t_iris")
+sway = 0.60
+
+[node name="Edge9" parent="Life" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.600, 0.000, -2.300)
+art = ExtResource("t_reeds")
+sway = 0.60
+flip = true
+
+[node name="Snail" parent="Life" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.550, 0.000, 0.200)
+art = ExtResource("t_snail")
+
+[node name="Toad" parent="Life" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.500, 0.000, 1.400)
+art = ExtResource("t_toad")
+flip = true
+
+[node name="Ambience" type="AudioStreamPlayer3D" parent="."]
+unit_size = 3.0
+max_distance = 16.0
+volume_db = -8.0

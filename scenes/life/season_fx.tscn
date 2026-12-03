@@ -1,0 +1,236 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/life/season_fx.gd" id="sfx_sc"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/atlas_leaves_autumn.png" id="t_atlas_leaves_autumn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/atlas_spring.png" id="t_atlas_spring"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/atlas_butterflies.png" id="t_atlas_butterflies"]
+[ext_resource type="Texture2D" path="res://assets/fx/sparkle.png" id="t_sparkle"]
+
+[sub_resource type="StandardMaterial3D" id="Leaves_q_m"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+shading_mode = 1
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("t_atlas_leaves_autumn")
+texture_filter = 0
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 3
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="Leaves_q"]
+material = SubResource("Leaves_q_m")
+size = Vector2(0.576, 0.576)
+
+[sub_resource type="ParticleProcessMaterial" id="Leaves_pm"]
+emission_shape = 3
+emission_box_extents = Vector3(16, 1.2, 12)
+direction = Vector3(1, -0.2, 0.3)
+spread = 30.0
+initial_velocity_min = 0.3
+initial_velocity_max = 0.8
+gravity = Vector3(0.25, -0.55, 0)
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -90.0
+angular_velocity_max = 90.0
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+turbulence_noise_scale = 3.0
+turbulence_influence_min = 0.08
+turbulence_influence_max = 0.2
+anim_offset_max = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Petals_q_m"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+shading_mode = 1
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("t_atlas_spring")
+texture_filter = 0
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 2
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="Petals_q"]
+material = SubResource("Petals_q_m")
+size = Vector2(0.576, 0.576)
+
+[sub_resource type="ParticleProcessMaterial" id="Petals_pm"]
+emission_shape = 3
+emission_box_extents = Vector3(16, 1.2, 12)
+direction = Vector3(1, -0.2, 0.3)
+spread = 30.0
+initial_velocity_min = 0.3
+initial_velocity_max = 0.8
+gravity = Vector3(0.25, -0.55, 0)
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -90.0
+angular_velocity_max = 90.0
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+turbulence_noise_scale = 3.0
+turbulence_influence_min = 0.08
+turbulence_influence_max = 0.2
+anim_offset_max = 1.0
+
+[sub_resource type="StandardMaterial3D" id="bfly_q_m"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+shading_mode = 1
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("t_atlas_butterflies")
+texture_filter = 0
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 2
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="bfly_q"]
+material = SubResource("bfly_q_m")
+size = Vector2(0.576, 0.576)
+
+[sub_resource type="ParticleProcessMaterial" id="bfly_pm"]
+emission_shape = 3
+emission_box_extents = Vector3(13, 0.4, 9)
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.2
+initial_velocity_max = 0.5
+spread = 180.0
+turbulence_enabled = true
+turbulence_noise_strength = 1.2
+turbulence_noise_scale = 1.5
+turbulence_noise_speed = Vector3(0.3, 0.1, 0.2)
+turbulence_influence_min = 0.3
+turbulence_influence_max = 0.5
+anim_offset_max = 1.0
+
+[sub_resource type="StandardMaterial3D" id="dust_q_m"]
+transparency = 1
+alpha_scissor_threshold = 0.5
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("t_sparkle")
+texture_filter = 0
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="dust_q"]
+material = SubResource("dust_q_m")
+size = Vector2(0.288, 0.288)
+
+[sub_resource type="Gradient" id="dust_grad"]
+offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
+colors = PackedColorArray(1, 0.95, 0.7, 0, 1, 0.95, 0.7, 0.8, 1, 0.95, 0.7, 0.8, 1, 0.95, 0.7, 0)
+
+[sub_resource type="GradientTexture1D" id="dust_gt"]
+gradient = SubResource("dust_grad")
+
+[sub_resource type="ParticleProcessMaterial" id="dust_pm"]
+emission_shape = 3
+emission_box_extents = Vector3(14, 1.2, 10)
+gravity = Vector3(0.05, 0.02, 0)
+initial_velocity_min = 0.02
+initial_velocity_max = 0.08
+spread = 180.0
+turbulence_enabled = true
+turbulence_noise_strength = 0.3
+color_ramp = SubResource("dust_gt")
+
+[sub_resource type="FogMaterial" id="mist_mat"]
+density = 0.35
+albedo = Color(0.9, 0.93, 1, 1)
+height_falloff = 2.0
+edge_fade = 0.6
+
+[node name="SeasonFX" type="Node3D"]
+script = ExtResource("sfx_sc")
+
+[node name="Leaves" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 3.200, 0.000)
+amount = 70
+lifetime = 12.0
+preprocess = 12.0
+visibility_aabb = AABB(-20, -2, -16, 40, 14, 32)
+process_material = SubResource("Leaves_pm")
+draw_pass_1 = SubResource("Leaves_q")
+metadata/seasons = "autumn"
+
+[node name="Petals" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 3.200, 0.000)
+amount = 50
+lifetime = 12.0
+preprocess = 12.0
+visibility_aabb = AABB(-20, -2, -16, 40, 14, 32)
+process_material = SubResource("Petals_pm")
+draw_pass_1 = SubResource("Petals_q")
+metadata/seasons = "spring"
+
+[node name="Butterflies" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.900, 0.000)
+amount = 12
+lifetime = 16.0
+preprocess = 16.0
+visibility_aabb = AABB(-20, -2, -16, 40, 14, 32)
+process_material = SubResource("bfly_pm")
+draw_pass_1 = SubResource("bfly_q")
+metadata/seasons = "spring,summer"
+metadata/day_only = true
+
+[node name="Dust" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 1.400, 0.000)
+amount = 70
+lifetime = 9.0
+preprocess = 9.0
+visibility_aabb = AABB(-20, -2, -16, 40, 14, 32)
+process_material = SubResource("dust_pm")
+draw_pass_1 = SubResource("dust_q")
+cast_shadow = 0
+metadata/seasons = "spring,summer,autumn"
+metadata/day_only = true
+
+[node name="Mist0" type="FogVolume" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.000, 0.300, 6.000)
+size = Vector3(8, 1.2, 5)
+shape = 3
+material = SubResource("mist_mat")
+metadata/seasons = "autumn,winter,spring"
+
+[node name="Mist1" type="FogVolume" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.000, 0.300, 7.000)
+size = Vector3(8, 1.2, 5)
+shape = 3
+material = SubResource("mist_mat")
+metadata/seasons = "autumn,winter,spring"
+
+[node name="Mist2" type="FogVolume" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.300, 10.500)
+size = Vector3(12, 1.2, 3)
+shape = 3
+material = SubResource("mist_mat")
+metadata/seasons = "autumn,winter,spring"
+
+[node name="Mist3" type="FogVolume" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.000, 0.300, -6.000)
+size = Vector3(6, 1.2, 6)
+shape = 3
+material = SubResource("mist_mat")
+metadata/seasons = "autumn,winter,spring"
+
+[node name="Mist4" type="FogVolume" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.000, 0.300, -7.000)
+size = Vector3(6, 1.2, 6)
+shape = 3
+material = SubResource("mist_mat")
+metadata/seasons = "autumn,winter,spring"
+
+[node name="Wind" type="AudioStreamPlayer" parent="."]
+volume_db = -14.0

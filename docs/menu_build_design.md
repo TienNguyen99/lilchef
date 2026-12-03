@@ -79,3 +79,10 @@ Cần làm:
 6. Bảo đảm mỗi ván mang về tối thiểu nguyên liệu quý.
 
 Thứ tự đề xuất: 1 → 2 → 4 (đủ chơi thử vòng lặp và thấy công sức được giữ), rồi 3, 5, 6.
+
+## Đã làm (2026-12-03)
+
+- Bước 1, 2, 4: menu mang theo 6 món (nút MENU ở Nồi Làng), ván chỉ rút từ menu, thành thạo món (6 / 20 điểm), khay khởi đầu.
+- Bước 3: mỗi món từng nếm = +1% sát thương vĩnh viễn (đếm theo `meta.tasted`), có thông báo lần đầu.
+- Bước 5: món kề nhau trên khay theo thứ tự ăn, cặp vị kề nhau trên Bánh Xe Vị → cả hai x1.15. Người chơi quyết thứ tự bằng việc chọn ăn món nào trước.
+- Bước 6: hết ván mà nhặt chưa đủ 2 nguyên liệu quý thì được bù cho đủ 2 (của nhân vật đang chơi).

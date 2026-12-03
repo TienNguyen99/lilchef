@@ -281,6 +281,8 @@ static func mark_tasted(id: String, level: int) -> void:
 	var t: Dictionary = GameState.meta.get("tasted", {})
 	if int(t.get(id, -1)) >= level:
 		return
+	if not t.has(id):
+		GameState.say("New dish: +1% damage forever", Color(1, 0.85, 0.4))
 	t[id] = level
 	GameState.meta["tasted"] = t
 	GameState.save_meta()

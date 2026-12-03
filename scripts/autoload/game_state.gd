@@ -466,6 +466,20 @@ func fix_loadout() -> void:
 ## Làng chọn bộ bài, ván rút bài (docs/menu_build_design.md). Mỗi nhân vật mang CARRY_SLOTS món vào ván;
 ## Camp Stove và Cloche chỉ dùng các món đó. Nấu món trong ván cho điểm thành thạo vĩnh viễn.
 const CARRY_SLOTS := 6
+const RUN_MIN_PRIMES := 2
+var _run_primes0 := 0
+
+
+func _prime_total() -> int:
+	var n := 0
+	for r in MenuBookData.ROLE_ORDER:
+		n += MenuBookData.prime_count(r)
+	return n
+
+
+## Chỉ số "lần ăn đầu": mỗi món từng nếm cho +1% sát thương vĩnh viễn
+func tasted_bonus() -> int:
+	return (meta.get("tasted", {}) as Dictionary).size()
 const MASTERY_NEED := [0, 6, 20]   # điểm cần cho cấp vĩnh viễn 0 / 1 / 2
 
 
@@ -768,6 +782,7 @@ func forge(id: String) -> bool:
 ## Bắt đầu lượt thám hiểm: áp thưởng của các nhà đã xây.
 func begin_run() -> void:
 	run_active = true
+	_run_primes0 = _prime_total()
 	pantry = {}
 	run_bag = {}
 	pantry_changed.emit()
@@ -1083,6 +1098,11 @@ func end_run(rooms_cleared: int) -> int:
 	for id in run_bag:
 		larder_add(id, int(run_bag[id]))
 	run_bag = {}
+	# mỗi ván đều có lãi: tối thiểu RUN_MIN_PRIMES nguyên liệu quý mang về (của nhân vật đang chơi)
+	var got := _prime_total() - _run_primes0
+	if got < RUN_MIN_PRIMES:
+		MenuBookData.add_prime(menu_role(), RUN_MIN_PRIMES - got)
+		say("+%d %s" % [RUN_MIN_PRIMES - got, MenuBookData.PRIMES[menu_role()].name], Color(1, 0.85, 0.4))
 	grow_garden()
 	ranch_yield()
 	check_quests()

@@ -191,6 +191,8 @@ func eat(dish: Dictionary, plate: int, free := false) -> void:
 		# thành thạo vĩnh viễn: món đã luyện thì nấu lần đầu đã ở cấp đó
 		tray[dish.id] = {"level": GameState.mastery_level(dish.id), "mult": mult}
 		order.append(dish.id)
+		if paired(dish.id):
+			GameState.say("Flavor pair: +15%", Color(1, 0.85, 0.4))
 	if not free:
 		GameState.add_mastery(dish.id, plate)
 	MenuBookData.mark_tasted(dish.id, tray[dish.id].level)
@@ -199,7 +201,34 @@ func eat(dish: Dictionary, plate: int, free := false) -> void:
 
 func value(dish: Dictionary) -> float:
 	var e: Dictionary = tray[dish.id]
-	return scaled(dish, float(dish.lv[e.level]), e.mult)
+	return scaled(dish, float(dish.lv[e.level]), e.mult * (PAIR_MULT if paired(dish.id) else 1.0))
+
+
+## Xếp khay: món kề nhau trên khay (theo thứ tự ăn) mà là cặp vị kề nhau trên Bánh Xe Vị -> cả hai mạnh thêm
+const PAIR_MULT := 1.15
+
+
+func paired(id: String) -> bool:
+	var i := order.find(id)
+	if i < 0:
+		return false
+	var f: String = DishDB.get_dish(id).flavor
+	if f == "":
+		return false
+	for j in [i - 1, i + 1]:
+		if j < 0 or j >= order.size():
+			continue
+		var g: String = DishDB.get_dish(order[j]).flavor
+		if g != "" and g != f and _wheel_neighbors(f, g):
+			return true
+	return false
+
+
+static func _wheel_neighbors(a: String, b: String) -> bool:
+	var n := DishDB.WHEEL.size()
+	var ia := DishDB.WHEEL.find(a)
+	var ib := DishDB.WHEEL.find(b)
+	return ia >= 0 and ib >= 0 and (absi(ia - ib) == 1 or absi(ia - ib) == n - 1)
 
 
 ## Áp hệ số đĩa: "cd" (hồi chiêu / mỗi N kill) nhỏ đi, "n" (số đếm) tăng một nửa, còn lại nhân thẳng
@@ -255,6 +284,8 @@ func recompute() -> void:
 
 func stat(key: String, default := 0.0) -> float:
 	var v: float = stats.get(key, default)
+	if key == "power":
+		v += GameState.tasted_bonus()   # món từng nếm: +1% mỗi món, vĩnh viễn
 	# Nhánh menu (Sổ Menu), mạnh lên theo cấp nguyên liệu quý (MenuBookData.perk_text)
 	var role := GameState.menu_role()
 	var lv := MenuBookData.menu_level(role)

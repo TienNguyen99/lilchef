@@ -29,7 +29,7 @@ size = Vector3(2.4, 2, 1.6)
 script = ExtResource("1_53jd6")
 
 [node name="Art" type="Sprite3D" parent="."]
-offset = Vector2(0, 20.0)
+offset = Vector2(0, 19.0)
 pixel_size = 0.036
 billboard = 1
 shaded = false

@@ -681,7 +681,7 @@ collision_layer = 2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
 script = ExtResource("24_l8n4v")
 target_path = NodePath("../Player")
-bounds = Rect2(-9, -6.5, 18, 20.5)
+bounds = Rect2(-9, -6.5, 18, 24.5)
 
 [node name="Camera3D" type="Camera3D" parent="CameraRig" unique_id=63824472]
 transform = Transform3D(1, 0, 0, 0, 0.6156615, 0.7880107, 0, -0.7880107, 0.6156615, 0, 14.972204, 11.697568)

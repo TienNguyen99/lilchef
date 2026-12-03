@@ -448,30 +448,65 @@ for i, (tex, cx, cz, rx, rz, period) in enumerate(LFISH):
     cname = "Fish%d" % i
     sc.node(cname, "Path3D", ".", "curve = %s" % loop_curve(sc, "lf_curve%d" % i, ellipse(cx, cz, rx, rz, LW - 0.12, 9, 0.2, i * 1.7)))
     sc.node("Follow", "PathFollow3D", cname, "rotation_mode = 1\nloop = true")
-    flat_sprite(sc, "Body", cname + "/Follow", tex, 0.0)
+    flat_sprite(sc, "Body", cname + "/Follow", tex + "_swim", 0.0, "hframes = 8")
     anim_player(sc, "Anim", cname, {"swim": anim(sc, "a_lswim%d" % i, period, [("value", "Follow:progress_ratio", [(0, "0.0"), (period, "1.0")])])}, "swim")
+    # vẫy đuôi: 8 khung PixelLab (assets/sprites/life/<cá>_swim.png), 0.8 s một vòng
+    wag = 0.8 + 0.1 * (i % 3)
+    anim_player(sc, "Wag", cname, {"wag": anim(sc, "a_lwag%d" % i, wag, [("value", "Follow/Body:frame", [(wag * f / 8, str(f)) for f in range(8)], 1)])}, "wag")
 
-# --- vùng cá sôi: gợn lăn tăn liên tục + cá nhảy lên rồi rơi xuống (chỗ câu ngon) ---
+# --- vùng cá sôi: bầy cá con tí hon (6-8 px, PixelLab vẽ đúng cỡ) nhảy liên tục bằng GPUParticles3D ---
+# chuỗi hạt: Launch (vương miện nước bắn lên lúc cá rời mặt nước) -sub AT_START-> Fry (cá con bay vòng cung)
+# -sub AT_END-> SplashIn (giọt nước bắn khi cá rơi lại). Gợn sóng nhỏ dày đặc liên tục. Thỉnh thoảng một con cá lớn nhảy.
 HOT = [(2.4, 19.7), (-7.0, 17.9), (-11.6, 16.8)]
-HOT_TEX = [("ember_carp_jump", "thunder_eel_jump"), ("mist_fish_jump", "ice_perch_jump"), ("spike_puffer_jump", "thunder_eel_jump")]
+HOT_FRY = [("fry_ember_a", "fry_eel", "fry_silver_a"), ("fry_mist", "fry_ice", "fry_silver_b"), ("fry_puffer", "fry_ember_b", "fry_silver_a")]
+HOT_BIG = ["ember_carp_jump", "mist_fish_jump", "spike_puffer_jump"]
+sring_m = sc.add_sub("StandardMaterial3D", "sring_m", "transparency = 1\nshading_mode = 0\nvertex_color_use_as_albedo = true\nalbedo_texture = %s\ntexture_filter = 0" % sc.tex("ripple"))
+sring_mesh = sc.add_sub("QuadMesh", "sring_mesh", "material = %s\nsize = Vector2(0.288, 0.288)\norientation = 1" % sring_m)
+fry_curve = sc.add_sub("Curve", "fry_scale", "_data = [Vector2(0, 0.6), 0.0, 0.0, 0, 0, Vector2(0.15, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]\npoint_count = 3")
+fry_ct = sc.add_sub("CurveTexture", "fry_ct", "curve = %s" % fry_curve)
+crown_curve = sc.add_sub("Curve", "crown_scale", "_data = [Vector2(0, 0.3), 0.0, 4.0, 0, 0, Vector2(0.4, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.7), 0.0, 0.0, 0, 0]\npoint_count = 3")
+crown_ct = sc.add_sub("CurveTexture", "crown_ct", "curve = %s" % crown_curve)
+fade = sc.add_sub("Gradient", "fade_grad", "offsets = PackedFloat32Array(0, 0.7, 1)\ncolors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)")
+fade_gt = sc.add_sub("GradientTexture1D", "fade_gt", "gradient = %s" % fade)
+launch_pm = sc.add_sub("ParticleProcessMaterial", "launch_pm",
+    "emission_shape = 3\nemission_box_extents = Vector3(0.8, 0, 0.6)\ngravity = Vector3(0, 0, 0)\nscale_curve = %s\ncolor_ramp = %s\n"
+    "sub_emitter_mode = 4\nsub_emitter_amount_at_start = 1" % (crown_ct, fade_gt))
+fry_pm = sc.add_sub("ParticleProcessMaterial", "fry_pm",
+    "direction = Vector3(0, 1, 0)\nspread = 22.0\ninitial_velocity_min = 1.7\ninitial_velocity_max = 2.3\ngravity = Vector3(0, -9.0, 0)\n"
+    "scale_curve = %s\nsub_emitter_mode = 2\nsub_emitter_amount_at_end = 6" % fry_ct)
+sdrop_pm = sc.add_sub("ParticleProcessMaterial", "sdrop_pm",
+    "direction = Vector3(0, 1, 0)\nspread = 50.0\ninitial_velocity_min = 0.7\ninitial_velocity_max = 1.5\ngravity = Vector3(0, -9, 0)\ncolor_ramp = %s" % fade_gt)
+sring_pm = sc.add_sub("ParticleProcessMaterial", "sring_pm",
+    "emission_shape = 3\nemission_box_extents = Vector3(1.0, 0, 0.8)\ngravity = Vector3(0, 0, 0)\nscale_curve = %s\ncolor_ramp = %s" % (ring_ct, ring_gt))
+crown_mesh = particle_mat_quad(sc, "crown_q", sc.tex("splash_crown"), unshaded=True, size=16)
 for h, (hx, hz) in enumerate(HOT):
     hn = "Boil%d" % h
     sc.node(hn, "Node3D", ".", "transform = %s" % pos(hx, LW, hz))
-    sc.node("Ripples", "GPUParticles3D", hn, "transform = %s\namount = 9\nlifetime = 1.3\nrandomness = 0.7\n%s\nprocess_material = %s\ndraw_pass_1 = %s\ncast_shadow = 0"
-            % (pos(0, 0.038, 0), VIS, boil_pm, ring_mesh))
-    for k, (ox, oz, tex, tj, per) in enumerate([(-0.4, 0.2, "fish_jump_silver", 0.6, 3.2), (0.5, -0.3, "fish_jump_orange", 2.1, 4.1), (0.1, 0.5, "fish_jump_silver", 3.3, 5.3)]):
-        jn = "%s/Jump%d" % (hn, k)
-        sc.node("Jump%d" % k, "Node3D", hn, "")
-        prop(sc, "Fish", jn, HOT_TEX[h][k % 2], ox, oz, flip=bool(k % 2))
-        splash2(jn, ox, oz)
-        d = -0.35 if k % 2 else 0.35
-        tj = tj + h * 0.7
-        a = anim(sc, "a_hj%d_%d" % (h, k), per + h * 0.4, [
-            ("value", "Fish:position", [(0, v3((ox, -0.3, oz))), (tj, v3((ox, -0.3, oz))), (tj + 0.22, v3((ox + d / 2, 0.42, oz))), (tj + 0.44, v3((ox + d, -0.3, oz)))]),
-            ("value", "Fish:visible", [(0, "false"), (tj, "true"), (tj + 0.44, "false")], 1),
-            ("method", "Splash", [(tj + 0.02, "restart"), (tj + 0.42, "restart")]),
-            ("method", "Ring", [(tj + 0.44, "restart")])])
-        anim_player(sc, "Anim", jn, {"jump": a}, "jump")
+    sc.node("Ripples", "GPUParticles3D", hn, "transform = %s\namount = 26\nlifetime = 0.9\nrandomness = 0.8\n%s\nprocess_material = %s\ndraw_pass_1 = %s\ncast_shadow = 0"
+            % (pos(0, 0.038, 0), VIS, sring_pm, sring_mesh))
+    for k, fry in enumerate(HOT_FRY[h]):
+        fq = particle_mat_quad(sc, "fry_q%d_%d" % (h, k), sc.tex(fry), unshaded=True, size=16)
+        dq = sc.add_sub("QuadMesh", "sdrop_q%d_%d" % (h, k), "material = %s\nsize = Vector2(0.036, 0.036)" % drop_mat)
+        base = "%s/School%d" % (hn, k)
+        sc.node("School%d" % k, "Node3D", hn, "")
+        # đích phụ khai báo trước, nguồn trỏ tới bằng NodePath tương đối
+        sc.node("SplashIn", "GPUParticles3D", base, "emitting = false\namount = 36\nlifetime = 0.42\n%s\nprocess_material = %s\ndraw_pass_1 = %s\ncast_shadow = 0" % (VIS, sdrop_pm, dq))
+        sc.node("Fry", "GPUParticles3D", base, "emitting = false\namount = 8\nlifetime = 0.46\n%s\nsub_emitter = NodePath(\"../SplashIn\")\nprocess_material = %s\ndraw_pass_1 = %s\ncast_shadow = 0" % (VIS, fry_pm, fq))
+        sc.node("Launch", "GPUParticles3D", base, "transform = %s\namount = %d\nlifetime = 0.55\nrandomness = 0.9\npreprocess = 2.0\n%s\nsub_emitter = NodePath(\"../Fry\")\nprocess_material = %s\ndraw_pass_1 = %s\ncast_shadow = 0"
+                % (pos(0, 0.04, 0), 2 + (k == 0), VIS, launch_pm, crown_mesh))
+    # cá lớn: lâu lâu mới nhảy một lần (rời nước + rơi xuống đều có splash)
+    jn = "%s/BigJump" % hn
+    sc.node("BigJump", "Node3D", hn, "")
+    ox, oz = 0.2, 0.1
+    prop(sc, "Fish", jn, HOT_BIG[h], ox, oz, flip=bool(h % 2))
+    splash2(jn, ox, oz)
+    per, tj, d = 9.0 + h * 2.3, 2.0 + h * 1.4, (-0.4 if h % 2 else 0.4)
+    a = anim(sc, "a_hj%d" % h, per, [
+        ("value", "Fish:position", [(0, v3((ox, -0.3, oz))), (tj, v3((ox, -0.3, oz))), (tj + 0.25, v3((ox + d / 2, 0.5, oz))), (tj + 0.5, v3((ox + d, -0.3, oz)))]),
+        ("value", "Fish:visible", [(0, "false"), (tj, "true"), (tj + 0.5, "false")], 1),
+        ("method", "Splash", [(tj + 0.02, "restart"), (tj + 0.47, "restart")]),
+        ("method", "Ring", [(tj + 0.5, "restart")])])
+    anim_player(sc, "Anim", jn, {"jump": a}, "jump")
 
 # --- vịt + thiên nga bơi vòng ---
 for n, (tex, cx, cz, rx, rz, period, off) in enumerate([("duck", -3.5, 16.4, 2.4, 0.7, 34.0, 0.0), ("duckling", -3.5, 16.4, 2.4, 0.7, 34.0, 0.03),

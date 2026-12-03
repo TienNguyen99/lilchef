@@ -9,7 +9,7 @@ const COURSE_COLOR := {"appetizer": Color(1.0, 0.6, 0.3), "main": Color(1.0, 0.4
 	"drink": Color(0.45, 0.75, 1.0), "dessert": Color(1.0, 0.6, 0.85)}
 const WHEEL_SIZE := 150.0
 const WHEEL_R := 54.0
-var _wpn_box: HBoxContainer
+var _wpn_box: Control
 var _build: RunBuild
 var _weapons: Array = []
 var _held := 0
@@ -49,23 +49,30 @@ func _ready() -> void:
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	panel.offset_right = -16
-	panel.offset_bottom = -16
-	panel.add_theme_stylebox_override(&"panel", UISkin.panel(12))
+	panel.offset_right = -24
+	panel.offset_bottom = -24
+	panel.add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())   # HUD v3: không khung, nổi trên cảnh
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(panel)
 	var v := VBoxContainer.new()
+	v.add_theme_constant_override(&"separation", 6)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(v)
-	_wpn_box = HBoxContainer.new()
-	_wpn_box.add_theme_constant_override(&"separation", 8)
-	v.add_child(_wpn_box)
-	_tray_box = VBoxContainer.new()
-	v.add_child(_tray_box)
 	_wheel = Control.new()
 	_wheel.custom_minimum_size = Vector2(WHEEL_SIZE, WHEEL_SIZE)
-	_wheel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_wheel.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_wheel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_wheel.draw.connect(_draw_wheel)
 	v.add_child(_wheel)
+	_tray_box = VBoxContainer.new()
+	_tray_box.size_flags_horizontal = Control.SIZE_SHRINK_END
+	v.add_child(_tray_box)
+	# cụm kim cương: ô to = dụng cụ đang cầm (LMB), ô vừa bên trái = dụng cụ phụ (Q)
+	_wpn_box = Control.new()
+	_wpn_box.custom_minimum_size = Vector2(160, 92)
+	_wpn_box.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_wpn_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(_wpn_box)
 
 
 func _label(text: String, size: int, color := Color.WHITE) -> Label:
@@ -99,18 +106,13 @@ func _refresh_weapons() -> void:
 	for i in _weapons.size():
 		var w: String = _weapons[i]
 		var held := i == _held
-		var cell := PanelContainer.new()
-		var rc: Color = Tips.rarity_color(Tips.weapon_rarity(w))
-		cell.add_theme_stylebox_override(&"panel", UISkin.slot(rc if held else rc.darkened(0.45), 7))
-		var t := TextureRect.new()
-		t.texture = Icons.weapon_cur(w)
-		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		t.custom_minimum_size = Vector2(44, 44) if held else Vector2(34, 34)
-		t.modulate = Color.WHITE if held else Color(0.65, 0.65, 0.7)
-		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cell.add_child(t)
-		cell.size_flags_vertical = Control.SIZE_SHRINK_END
+		var cell := UISkin.diamond("xl" if held else "big", Icons.weapon_cur(w), 32)
+		cell.position = Vector2(80, 6) if held else Vector2(4, 20)
+		if not held:
+			(cell.get_node(^"Icon") as CanvasItem).modulate = Color(0.75, 0.75, 0.8)
+		var kc := UISkin.keycap("LMB" if held else "Q")
+		kc.position = Vector2(54, 62) if held else Vector2(-4, 12)
+		cell.add_child(kc)
 		RichTip.attach(cell, func(): return Tips.weapon_tip(w, held, _build))
 		if held and "--tip-test" in OS.get_cmdline_user_args():
 			get_tree().create_timer(4.0).timeout.connect(func():
@@ -118,6 +120,8 @@ func _refresh_weapons() -> void:
 					RichTip.get_inst().pin = cell.global_position
 					RichTip.get_inst().show_tip(cell, Tips.weapon_tip(w, true, _build)))
 		_wpn_box.add_child(cell)
+		if held:
+			_wpn_box.move_child(cell, -1)
 
 
 func refresh(build: RunBuild) -> void:
@@ -142,15 +146,15 @@ func refresh(build: RunBuild) -> void:
 			var lv: int = build.tray[id].level
 			var tip: Dictionary = Tips.dish_tip(build, id)
 			var cell := PanelContainer.new()
-			cell.add_theme_stylebox_override(&"panel", UISkin.slot(Tips.rarity_color(tip.rarity), 5))
+			cell.add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())
 			var ov := Control.new()
-			ov.custom_minimum_size = Vector2(26, 26)
+			ov.custom_minimum_size = Vector2(32, 32)
 			ov.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var ic := Icons.rect(Icons.dish(id), 26)
+			var ic := Icons.rect(Icons.dish(id), 32)
 			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			ov.add_child(ic)
 			var st := _label("★".repeat(lv + 1), 10, Color(1, 0.85, 0.3))
-			st.position = Vector2(-2, 14)
+			st.position = Vector2(-2, 18)
 			ov.add_child(st)
 			cell.add_child(ov)
 			var did: String = id

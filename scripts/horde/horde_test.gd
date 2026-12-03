@@ -2735,18 +2735,15 @@ func _build_weapon_hud() -> void:
 	# góc trên trái, ngay dưới khung máu: thông tin nhân vật gom một chỗ, góc dưới trái dành cho Túi
 	v.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	v.offset_left = 16
-	v.offset_top = 104
+	v.offset_top = 100
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var wp := PanelContainer.new()
-	wp.add_theme_stylebox_override(&"panel", UISkin.frame("hud_plaque", 44, 0))
+	wp.add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())   # HUD v3: không khung
 	wp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(v)
 	v.add_child(wp)
 	var wm := MarginContainer.new()
-	for side in ["left", "right"]:
-		wm.add_theme_constant_override("margin_" + side, 44)
-	for side in ["top", "bottom"]:
-		wm.add_theme_constant_override("margin_" + side, 22)
+	wm.add_theme_constant_override("margin_left", 8)
 	wp.add_child(wm)
 	var wv := VBoxContainer.new()
 	wm.add_child(wv)

@@ -16,11 +16,11 @@ func _ready() -> void:
 	layer = 12
 	# một khung Túi ở góc dưới trái: hàng trên nguyên liệu quý (Sổ Menu), hàng dưới nguyên liệu nấu
 	var frame := PanelContainer.new()
-	frame.add_theme_stylebox_override(&"panel", UISkin.frame("hud_plaque", 44, 18))
+	frame.add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())   # HUD v3: không khung
 	frame.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	frame.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	frame.offset_left = 16
-	frame.offset_bottom = -16
+	frame.offset_left = 24
+	frame.offset_bottom = -40   # trên dải phím
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(frame)
 	var rows := VBoxContainer.new()
@@ -36,7 +36,7 @@ func _ready() -> void:
 		s.bag = self
 		s.custom_minimum_size = Vector2(44, 44)
 		s.tooltip_text = "%s (%s)\nDrag out to drop it for a teammate" % [MenuBookData.PRIMES[r].name, MenuBookData.ROLES[r].name]
-		s.add_theme_stylebox_override(&"panel", UISkin.slot(MenuBookData.ROLES[r].color, 0))
+		s.add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())
 		var ic := Icons.rect(MenuBookData.prime_tex(r), 28)
 		ic.set_anchors_preset(Control.PRESET_FULL_RECT)
 		ic.offset_left = 8
@@ -72,7 +72,7 @@ func _ready() -> void:
 		s.bag = self
 		s.custom_minimum_size = Vector2(44, 44)
 		s.tooltip_text = "%s ingredient\nDrag out to drop it for a teammate · C: cook" % (DishDB.FLAVORS[f].name if f != "star" else "Star")
-		s.add_theme_stylebox_override(&"panel", UISkin.slot(DishDB.FLAVORS[f].color if f != "star" else Color(1, 0.85, 0.3), 0))
+		s.add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())
 		var ic := Icons.rect(tex(k), 24)
 		ic.set_anchors_preset(Control.PRESET_FULL_RECT)
 		ic.offset_left = 9

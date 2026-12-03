@@ -107,18 +107,58 @@ func _build() -> void:
 	tc.add_child(_left_label)
 
 	# trên phải: sổ thực đơn
-	_menu_label = _label("", 18, Color(1, 0.9, 0.6))
+	_menu_label = _label("", 15, UISkin.CREAM)
 	_menu_label.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_menu_label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_menu_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	# nằm dưới bản đồ tròn + biển tên khu (floor_run) để khỏi đè
+	# nằm dưới bản đồ tròn trên dải tối mờ dần (không viền)
 	var mm := MarginContainer.new()
 	mm.size_flags_horizontal = Control.SIZE_SHRINK_END
 	mm.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	mm.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mm.add_theme_constant_override(&"margin_top", 290)
+	mm.add_theme_constant_override(&"margin_top", 186)
+	mm.add_theme_constant_override(&"margin_right", -16)
 	root.add_child(mm)
-	mm.add_child(_menu_label)
+	var strip := PanelContainer.new()
+	var ssb := UISkin.fade(true)
+	ssb.content_margin_left = 120
+	ssb.content_margin_right = 30
+	ssb.content_margin_top = 6
+	ssb.content_margin_bottom = 8
+	strip.add_theme_stylebox_override(&"panel", ssb)
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mm.add_child(strip)
+	strip.add_child(_menu_label)
+
+	# đáy trái: dải phím mảnh, nền mờ dần sang phải
+	var hint := PanelContainer.new()
+	var hsb := UISkin.fade(false, 0.75)
+	hsb.content_margin_left = 30
+	hsb.content_margin_right = 120
+	hsb.content_margin_top = 7
+	hsb.content_margin_bottom = 7
+	hint.add_theme_stylebox_override(&"panel", hsb)
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	add_child(hint)
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override(&"separation", 16)
+	hint.add_child(hb)
+	var keys := [["B", "Menu"], ["Esc", "Settings"]]
+	var hg := get_tree().get_first_node_in_group(&"horde_game")
+	if hg:
+		keys.push_front(["C", "Cook"])
+	for k in keys:
+		var kh := HBoxContainer.new()
+		kh.add_theme_constant_override(&"separation", 6)
+		kh.add_child(UISkin.keycap(k[0]))
+		var kl := Label.new()
+		kl.text = k[1]
+		kl.add_theme_font_size_override(&"font_size", 15)
+		kl.add_theme_color_override(&"font_color", UISkin.MIST)
+		kh.add_child(kl)
+		hb.add_child(kh)
 
 	# dưới trái: túi đồ + phím
 	var bl := VBoxContainer.new()
@@ -220,7 +260,7 @@ func _refresh_buffs() -> void:
 
 
 func _refresh_menu() -> void:
-	_menu_label.text = "Menu %d/%d  [B]" % [MenuBookData.found_count(), MenuBookData.total_recipes()]
+	_menu_label.text = "Menu %d / %d" % [MenuBookData.found_count(), MenuBookData.total_recipes()]
 
 
 func _on_icon_toast(icons: Array, text: String, color: Color) -> void:

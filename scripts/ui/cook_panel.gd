@@ -12,10 +12,54 @@ var build: RunBuild
 
 
 func _ready() -> void:
-	%Panel.add_theme_stylebox_override(&"panel", UISkin.ornate(18))
-	%Header.add_child(UISkin.title("Camp Stove", 20))
-	%Header.move_child(%Header.get_child(%Header.get_child_count() - 1), 0)
-	%Close.pressed.connect(close_panel)
+	# HUD v3: nền tối mờ dần ra mép, không viền; tiêu đề serif giữa hai chỉ vàng có hạt
+	var sb := StyleBoxFlat.new()   # mép mềm nhờ bóng cùng màu, không viền
+	sb.bg_color = Color(UISkin.INK, 0.88)
+	sb.shadow_color = Color(UISkin.INK, 0.88)
+	sb.shadow_size = 70
+	sb.set_corner_radius_all(24)
+	sb.set_content_margin_all(26)
+	%Panel.add_theme_stylebox_override(&"panel", sb)
+	var vbox: VBoxContainer = %Header.get_parent()
+	vbox.add_child(_rule())
+	vbox.move_child(vbox.get_child(vbox.get_child_count() - 1), 0)
+	var t := Label.new()
+	t.text = "Camp Stove"
+	t.add_theme_font_override(&"font", UISkin.serif())
+	t.add_theme_font_size_override(&"font_size", 24)
+	t.add_theme_color_override(&"font_color", UISkin.CREAM)
+	t.add_theme_color_override(&"font_outline_color", UISkin.INK)
+	t.add_theme_constant_override(&"outline_size", 6)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	%Header.add_child(t)
+	%Header.move_child(t, 0)
+	for c in %Header.get_children():
+		if c != t:
+			c.visible = false
+	%Close.visible = false
+	vbox.add_child(_rule())
+	var foot := HBoxContainer.new()
+	foot.alignment = BoxContainer.ALIGNMENT_CENTER
+	foot.add_theme_constant_override(&"separation", 6)
+	foot.add_child(UISkin.keycap("C"))
+	var fl := Label.new()
+	fl.text = "Close"
+	fl.add_theme_font_size_override(&"font_size", 15)
+	fl.add_theme_color_override(&"font_color", UISkin.MIST)
+	foot.add_child(fl)
+	vbox.add_child(foot)
+
+
+## Chỉ vàng ngang hết bề rộng, hạt ở hai đầu + giữa
+func _rule() -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(0, 12)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func():
+		UISkin.draw_rule(c, Vector2(6, 5), c.size.x - 12)
+		UISkin.draw_bead(c, Vector2(c.size.x * 0.5, 6)))
+	return c
 
 
 func toggle() -> void:
@@ -66,13 +110,21 @@ func refresh() -> void:
 
 func _row(d: Dictionary) -> Control:
 	var r: PanelContainer = ROW.instantiate()
-	r.add_theme_stylebox_override(&"panel", UISkin.slot(Color(0.4, 0.46, 0.58), 8))
+	var rsb := StyleBoxFlat.new()   # HUD v3: dòng không khung, chỉ vạch vàng mảnh bên trái
+	rsb.bg_color = Color(UISkin.CREAM, 0.05)
+	rsb.border_color = Color(UISkin.GOLD, 0.6)
+	rsb.border_width_left = 2
+	rsb.set_content_margin_all(8)
+	r.add_theme_stylebox_override(&"panel", rsb)
 	var lv := build.level_of(d.id) if build else -1
 	var nx := mini(lv + 1, 2)
 	var dish: IconSlot = r.get_node("%Dish")
-	dish.tex = Icons.dish(d.id)
-	dish.disabled = true
-	dish.tint = DishDB.FLAVORS[d.flavor].color if d.flavor != "" else Color(0.62, 0.7, 0.8)
+	dish.visible = false   # thay bằng ô kim cương
+	var dia := UISkin.diamond("big", Icons.dish(d.id), 32)
+	dia.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	dish.add_sibling(dia)
+	(r.get_node("%Name") as Label).add_theme_color_override(&"font_color", UISkin.CREAM)
+	(r.get_node("%Desc") as Label).add_theme_color_override(&"font_color", UISkin.MIST)
 	(r.get_node("%Name") as Label).text = d.name + ("  " + "★".repeat(lv + 1) if lv >= 0 else "")
 	(r.get_node("%Desc") as Label).text = String(DishDB.text(d, nx, float(d.lv[nx]))).get_slice("\n", 0)
 	var plates: HBoxContainer = r.get_node("%Plates")

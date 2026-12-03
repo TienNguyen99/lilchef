@@ -88,6 +88,101 @@ static func bar_fill(tint: Color) -> StyleBoxTexture:
 	return box("bar_fill", 3, tint, 0)
 
 
+# ---------------------------------------------------------------- HUD v3 (docs/ui_mockup)
+## Ít khung: nền tối trong, vàng ấm, kem. Motif chung = chỉ vàng mảnh + hạt tiêu vàng ở đầu/góc.
+const GOLD := Color(0.996, 0.682, 0.204)      # #feae34
+const CREAM := Color(0.918, 0.831, 0.667)     # #ead4aa
+const MIST := Color(0.545, 0.608, 0.706)      # #8b9bb4
+const INK := Color(0.094, 0.078, 0.145)       # #181425
+const FILL := Color(0.094, 0.078, 0.145, 0.78)
+const V3 := "res://assets/ui/svg/v3/"
+
+
+static func serif() -> Font:
+	return load("res://assets/fonts/LilchefSerif.ttf")
+
+
+static func v3_tex(name: String) -> Texture2D:
+	return load(V3 + name + ".svg")
+
+
+## Vẽ chỉ vàng ngang (viền mực dưới) + hạt ở hai đầu (ends: 0 không, 1 trái, 2 phải, 3 cả hai)
+static func draw_rule(ci: CanvasItem, a: Vector2, w: float, ends := 3, thick := 2.0) -> void:
+	ci.draw_rect(Rect2(a.x, a.y + thick, w, 2), INK)
+	ci.draw_rect(Rect2(a.x, a.y, w, thick), GOLD)
+	if ends & 1:
+		draw_bead(ci, a + Vector2(0, thick * 0.5))
+	if ends & 2:
+		draw_bead(ci, a + Vector2(w, thick * 0.5))
+
+
+## Hạt tiêu vàng (10px) đặt tâm tại `c`; off = hạt tối (đã dùng / chưa có)
+static func draw_bead(ci: CanvasItem, c: Vector2, off := false) -> void:
+	var g := Color(0.3, 0.29, 0.36) if off else GOLD
+	ci.draw_circle(c, 5.0, INK)
+	ci.draw_circle(c, 3.6, g)
+	if not off:
+		ci.draw_circle(c - Vector2(1.3, 1.3), 1.2, Color(0.996, 0.906, 0.38))
+
+
+## Nền dải mờ dần không viền (nhiệm vụ, dải phím). to_right = đậm bên phải.
+static func fade(to_right := true, alpha := 0.72) -> StyleBoxTexture:
+	var g := Gradient.new()
+	var c := Color(INK, alpha)
+	g.set_color(0, Color(INK, 0.0) if to_right else c)
+	g.set_color(1, c if to_right else Color(INK, 0.0))
+	g.add_point(0.45, c)
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.width = 64
+	gt.height = 4
+	var sb := StyleBoxTexture.new()
+	sb.texture = gt
+	return sb
+
+
+
+
+## Phím nhỏ (keycap): chữ kem trên nền mực, viền thép 1px
+static func keycap(text: String) -> PanelContainer:
+	var pc := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = INK
+	sb.border_color = Color(0.353, 0.412, 0.533)
+	sb.set_border_width_all(1)
+	sb.content_margin_left = 4
+	sb.content_margin_right = 4
+	sb.content_margin_top = 0
+	sb.content_margin_bottom = 1
+	pc.add_theme_stylebox_override(&"panel", sb)
+	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override(&"font_size", 15)
+	l.add_theme_color_override(&"font_color", CREAM)
+	pc.add_child(l)
+	return pc
+
+
+## Ô kim cương (svg): "xl" 80px vũ khí đang cầm, "big" 64px, "small" 30px
+static func diamond(kind: String, icon: Texture2D = null, icon_px := 32) -> Control:
+	var tr := TextureRect.new()
+	tr.texture = v3_tex("diamond_" + kind)
+	tr.mouse_filter = Control.MOUSE_FILTER_PASS
+	if icon:
+		var ic := TextureRect.new()
+		ic.texture = icon
+		ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.size = Vector2(icon_px, icon_px)
+		ic.position = (tr.texture.get_size() - ic.size) * 0.5
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ic.name = &"Icon"
+		tr.add_child(ic)
+	return tr
+
+
 ## Cỡ chữ cho font pixel LilchefChunky (1 pixel font = cỡ/10): làm tròn về 1x / 1.5x / 2x / 3x để chữ nét
 static func fs(size: int) -> int:
 	if size < 13:

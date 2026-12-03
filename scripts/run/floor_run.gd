@@ -350,7 +350,7 @@ func _enter_room(map: Array, idx: int, from_dir: int) -> void:
 		lp.global_position = walk_from
 		lp.set(&"net_pos", walk_from)
 		lp.set(&"velocity", Vector3.ZERO)
-	_room_label.text = "[right]%s  %s[/right]" % [Icons.bb(Icons.room(t), 24), info.name]
+	_room_label.text = "[right]%s[/right]" % info.name
 	if "--perf-log" in OS.get_cmdline_user_args():
 		print("ROOM enter ", idx, " ", t, " cleared=", rooms[idx].cleared)
 	_minimap.queue_redraw()
@@ -1400,55 +1400,53 @@ func _build_ui() -> void:
 	add_child(_ui)
 	# bản đồ nhỏ góc trên phải
 	# góc trên phải: bản đồ tròn khung gỗ bếp, dưới là tấm biển tên khu + xu
+	# HUD v3: bản đồ tròn nền tối, chỉ vàng mảnh + 4 hạt tiêu; bên trái là tên khu (chữ serif) + xu
 	_minimap = Control.new()
 	_minimap.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_minimap.offset_left = -212
-	_minimap.offset_top = 12
-	_minimap.offset_right = -16
-	_minimap.offset_bottom = 208
+	_minimap.offset_left = -180
+	_minimap.offset_top = 26
+	_minimap.offset_right = -30
+	_minimap.offset_bottom = 176
 	_minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_minimap.draw.connect(_draw_map)
 	_ui.add_child(_minimap)
-	var ring := TextureRect.new()
-	ring.texture = load("res://assets/ui/svg/hud_map.svg")
-	ring.stretch_mode = TextureRect.STRETCH_SCALE
-	ring.set_anchors_preset(Control.PRESET_FULL_RECT)
-	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ring.show_behind_parent = true
-	_minimap.add_child(ring)
-	var map_plaque := PanelContainer.new()
-	map_plaque.add_theme_stylebox_override(&"panel", UISkin.frame("hud_plaque", 44, 0))
-	map_plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_ui.add_child(map_plaque)
-	map_plaque.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	map_plaque.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	map_plaque.offset_right = -16
-	map_plaque.offset_left = -300
-	map_plaque.offset_top = 210
-	var map_pm := MarginContainer.new()
-	for side in ["left", "right"]:
-		map_pm.add_theme_constant_override("margin_" + side, 34)
-	map_pm.add_theme_constant_override("margin_top", 12)
-	map_pm.add_theme_constant_override("margin_bottom", 12)
-	map_plaque.add_child(map_pm)
-	var map_pv := VBoxContainer.new()
-	map_pv.add_theme_constant_override(&"separation", 0)
-	map_pm.add_child(map_pv)
+	var title := Control.new()
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	title.offset_left = -520
+	title.offset_right = -200
+	title.offset_top = 30
+	title.offset_bottom = 110
+	title.draw.connect(func(): UISkin.draw_rule(title, Vector2(title.size.x - 124, 42), 124, 1))
+	_ui.add_child(title)
 	_room_label = RichTextLabel.new()
 	_room_label.bbcode_enabled = true
 	_room_label.fit_content = true
 	_room_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_room_label.scroll_active = false
-	_room_label.custom_minimum_size.x = 210
+	_room_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	_room_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_room_label.add_theme_font_size_override(&"normal_font_size", UISkin.fs(18))
-	_room_label.add_theme_color_override(&"default_color", Color(0.97, 0.9, 0.76))
-	map_pv.add_child(_room_label)
+	_room_label.add_theme_font_override(&"normal_font", UISkin.serif())
+	_room_label.add_theme_font_size_override(&"normal_font_size", 24)
+	_room_label.add_theme_color_override(&"default_color", UISkin.CREAM)
+	_room_label.add_theme_color_override(&"font_outline_color", UISkin.INK)
+	_room_label.add_theme_constant_override(&"outline_size", 6)
+	title.add_child(_room_label)
+	var coin_row := HBoxContainer.new()
+	coin_row.alignment = BoxContainer.ALIGNMENT_END
+	coin_row.add_theme_constant_override(&"separation", 6)
+	coin_row.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	coin_row.offset_top = 52
+	coin_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title.add_child(coin_row)
+	var coin_ic := Icons.rect(Icons.ui("coin"), 16)
+	coin_row.add_child(coin_ic)
 	_coin_label = Label.new()
 	_coin_label.add_theme_font_size_override(&"font_size", UISkin.fs(15))
-	_coin_label.add_theme_color_override(&"font_color", Color(1, 0.8, 0.35))
-	_coin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	map_pv.add_child(_coin_label)
+	_coin_label.add_theme_color_override(&"font_color", UISkin.GOLD)
+	_coin_label.add_theme_color_override(&"font_outline_color", UISkin.INK)
+	_coin_label.add_theme_constant_override(&"outline_size", 4)
+	coin_row.add_child(_coin_label)
 	_update_coins()
 	_banner = _mk_label(34, Color.WHITE)
 	_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -1552,7 +1550,7 @@ func _mk_label(size: int, col: Color) -> Label:
 
 func _update_coins() -> void:
 	if _coin_label:
-		_coin_label.text = "%d coins this run" % GameState.run_coins
+		_coin_label.text = str(GameState.run_coins)
 
 
 func _show_banner(text: String, col: Color) -> void:
@@ -1572,13 +1570,20 @@ func _fade_to(a: float, t: float) -> void:
 
 ## Vẽ bản đồ nhỏ: phòng đã đi (sáng), phòng kề cạnh (mờ, thấy loại phòng), phòng hiện tại (viền trắng).
 func _draw_map() -> void:
+	var rad := _minimap.size.x * 0.5
+	var mc := _minimap.size * 0.5
+	_minimap.draw_circle(mc, rad + 4.0, UISkin.INK)
+	_minimap.draw_circle(mc, rad, Color(0.094, 0.078, 0.145, 0.72))
+	_minimap.draw_arc(mc, rad, 0.0, TAU, 64, UISkin.GOLD, 2.0)
+	for k in 4:
+		UISkin.draw_bead(_minimap, mc + Vector2.from_angle(k * PI * 0.5) * rad)
 	if rooms.is_empty() or cur < 0:
 		return
 	var font := ThemeDB.fallback_font
 	var cs := 30.0
 	var center := _minimap.size * 0.5
 	var origin: Vector2i = rooms[cur].cell
-	var inner := _minimap.size.x * 0.5 - 30.0   # trong vòng gỗ
+	var inner := _minimap.size.x * 0.5 - 16.0   # trong vòng vàng
 	for i in rooms.size():
 		var r: Dictionary = rooms[i]
 		var known: bool = r.visited

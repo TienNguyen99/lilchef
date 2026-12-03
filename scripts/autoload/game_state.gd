@@ -131,7 +131,8 @@ const STYLES := {
 			"stats": {"crit": 10, "power": 15}}],
 }
 var meta := {"coins": 150, "buildings": {}, "loadout": ["cleaver", "pan"], "runs": 0, "best_rooms": 0,
-		"forged": [], "styles": {}, "seeds": {}, "produce": {}, "garden": [], "bento": [], "qstat": {}, "quests_done": []}
+		"forged": [], "styles": {}, "seeds": {}, "produce": {}, "garden": [], "bento": [], "qstat": {}, "quests_done": [],
+		"larder": {}, "pot_log": [], "hints": {}}
 ## Đang trong một lượt thám hiểm (tầng nhiều phòng)
 var run_active := false
 var run_coins := 0
@@ -382,7 +383,19 @@ func load_meta() -> void:
 		if d is Dictionary:
 			for k in d:
 				meta[k] = d[k]
+	for id in meta.get("found_recipes", []):
+		discovered[StringName(String(id))] = true
 	fix_loadout()
+
+
+## Tìm được một trang công thức thất lạc: nhớ vĩnh viễn (lưu trong save)
+func find_recipe(id: String) -> void:
+	discovered[StringName(id)] = true
+	var l: Array = meta.get("found_recipes", [])
+	if not id in l:
+		l.append(id)
+	meta["found_recipes"] = l
+	save_meta()
 
 
 func save_meta() -> void:
@@ -663,6 +676,7 @@ func forge(id: String) -> bool:
 func begin_run() -> void:
 	run_active = true
 	pantry = {}
+	run_bag = {}
 	pantry_changed.emit()
 	run_coins = 0
 	max_hp = 8 + building_level("kitchen")
@@ -853,6 +867,26 @@ func bento_slots() -> int:
 ## Túi nguyên liệu trong ván (quái rơi): {vị: số, "star": số}. Hết ván thì thành nông sản.
 var pantry: Dictionary = {}
 signal pantry_changed
+## Nguyên liệu có tên nhặt trong ván này (LarderData.ING id -> số), cuối ván vào Kho meta.larder
+var run_bag: Dictionary = {}
+
+
+func bag_add(id: String, n := 1) -> void:
+	run_bag[id] = int(run_bag.get(id, 0)) + n
+
+
+## Kho nguyên liệu ở làng (Nồi Làng dùng)
+func larder() -> Dictionary:
+	if not meta.has("larder"):
+		meta["larder"] = {}
+	return meta.larder
+
+
+func larder_add(id: String, n: int) -> void:
+	var l := larder()
+	l[id] = maxi(int(l.get(id, 0)) + n, 0)
+	if int(l[id]) == 0:
+		l.erase(id)
 
 
 func add_pantry(k: String, n: int) -> void:
@@ -952,6 +986,10 @@ func end_run(rooms_cleared: int) -> int:
 		pr[k] = int(pr.get(k, 0)) + int(pantry[k])
 	meta.produce = pr
 	pantry = {}
+	# nguyên liệu có tên về Kho làng (nấu ở Nồi Làng)
+	for id in run_bag:
+		larder_add(id, int(run_bag[id]))
+	run_bag = {}
 	grow_garden()
 	ranch_yield()
 	check_quests()
@@ -1059,7 +1097,6 @@ func _setup_input() -> void:
 	_bind(&"interact", [KEY_E], [], [JOY_BUTTON_Y])
 	_bind(&"recipe_book", [KEY_TAB], [], [JOY_BUTTON_BACK])
 	_bind(&"stats", [KEY_I], [], [])
-	_bind(&"cook", [KEY_F], [], [JOY_BUTTON_B])
 	_bind(&"swap_weapon", [KEY_Q], [], [JOY_BUTTON_RIGHT_SHOULDER])
 	_bind(&"guard", [KEY_SHIFT, KEY_L], [], [JOY_BUTTON_LEFT_SHOULDER])
 	_bind(&"prep_strike", [KEY_SPACE, KEY_J], [MOUSE_BUTTON_LEFT], [JOY_BUTTON_A])

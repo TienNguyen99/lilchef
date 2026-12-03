@@ -13,8 +13,9 @@ mục nào ghi *(kế hoạch)* là chưa làm.
 | Đánh quái số lượng lớn, 10 họ dụng cụ, lăn né 3 lượt (hồi 1.6s), giáp | có | 3C |
 | Mở Nắp Chuông (Hứng Bếp → 3 đĩa), 34 món, cấp món, bảo đảm đĩa bạc | có | 3.1, 3.3 |
 | Bánh Xe Vị: ghép vị (fusion) + Át Vị, thay cho cộng hưởng 2/4/6 | có | 3.4 |
-| **Nồi Nấu (Cook Pot)** thay cho Chuỗi Nấu: giữ F, độ chín, sơ chế | có | 3A |
-| Đặc Sản Vùng (đủ trang một chương → đổi luật Nồi Nấu) | có | 3A.4 |
+| Nguyên liệu có tên rơi theo vùng (18 loại), mang về Kho | có | 7.1 |
+| **Nồi Làng**: nấu món bí mật, phản hồi kiểu đoán chữ, câu đố + gợi ý | có | 7.2 |
+| Nồi Nấu trong ván (giữ F, độ chín) + Đặc Sản Vùng | **đã bỏ** (2026-12-03): ăn món đã đổi đòn đánh rồi | 3A |
 | Trường phái dụng cụ (2/dụng cụ) + Tẩm Vị (Infuse) + mặt đất nguyên tố | có | 3C.10 |
 | Sổ Menu: 4 nhánh vai trò, nguyên liệu quý, món hiểm, 19 công thức | có | 6 |
 | Làng, Lò Rèn (Cây Dụng Cụ), Bản đồ thế giới 7 vùng, 12 boss | có | 6A, 6B, 7 |
@@ -254,6 +255,10 @@ Thêm 6 Món Huyền Thoại và 6 Món Đôi, tổng cộng 12 trang thực đ�
 khoảng 15 món và 8–12 trang.
 
 ## 3A. Nồi Nấu (Cook Pot): nấu là quyết định của người chơi
+
+> **ĐÃ BỎ (2026-12-03).** Nồi giữ F trong ván bị bỏ: ăn món đã đổi cách đánh, thêm nồi chỉ rối.
+> Nguyên liệu nhặt trong ván giờ (1) nạp Hứng Bếp, (2) làm món cùng vị ra nhiều hơn khi mở chuông,
+> (3) mang về Kho để nấu ở **Nồi Làng** (mục 7.2). Phần dưới giữ lại để tham khảo.
 
 > Thay cho **Chuỗi Nấu 5 bước** (mỗi nhát chém là một bước nấu), đã bỏ tháng 11/2026: chém tự
 > động thành bước nấu khiến người chơi không thấy mình đang quyết định gì. Giờ **chém chỉ là
@@ -996,10 +1001,14 @@ nên mỗi ván chỉ phối được một nhóm món: muốn món khác thì �
 Nguyên liệu nhặt trong ván **không dùng hết thì mang về làng** (đã có: đồ thừa thành nông sản vườn).
 Ở làng có **Nồi Làng**: bỏ 3–4 nguyên liệu *đúng tên* vào nấu.
 
-- **Đúng công thức bí mật** → món bí mật: tìm lại một **trang thực đơn thất lạc** (thưởng vĩnh viễn)
-  và món đó được mang theo làm cơm hộp (bento) cho ván sau.
-- **Sai** → ra món thường (vẫn ăn được làm bento yếu), nguyên liệu không mất trắng.
-- Không canh giờ, không phím mới: chỉ kéo thả nguyên liệu vào nồi.
+- **Đúng công thức bí mật** → tìm lại một **trang thực đơn thất lạc** (thưởng vĩnh viễn, lưu trong save).
+- **Sai** → nồi chấm màu từng ô, trả lại 1 nguyên liệu ngẫu nhiên.
+- Không canh giờ, không phím mới: bấm nguyên liệu để bỏ vào 4 ô nồi, bấm COOK.
+
+**Đã làm (2026-12-03):** `LarderData` (18 nguyên liệu, 19 công thức + câu đố), `scenes/village/village_pot.tscn`
+(Sprite3D PixelLab, AnimationPlayer `boil`/`burst`, GPUParticles3D hơi + bắn hạt, InteractZone),
+bảng `village_pot_ui.gd`. Màu ô: xanh = có trong công thức, vàng = đúng vị sai loại, xám = không có.
+Phần thưởng bản đồ "công thức" giờ lộ một nguyên liệu của công thức. Dân làng kể gợi ý: chưa làm.
 
 **Gợi ý để tìm công thức (từ mờ đến rõ):**
 1. **Câu đố** trên trang Sổ Menu còn trống (đã có trường `riddle`), vd. *"Biển sâu ướp mặn, sấm rền

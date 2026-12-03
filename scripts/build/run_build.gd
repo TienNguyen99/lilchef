@@ -115,7 +115,7 @@ func can_offer(d: Dictionary) -> bool:
 	return true
 
 
-## Dọn 3 đĩa. Món cùng vị với build hiện tại xuất hiện nhiều gấp đôi.
+## Dọn 3 đĩa. Món cùng vị với build hiện tại ra nhiều gấp đôi, vị có nhiều trong túi cũng ra nhiều hơn.
 func roll_offer(luck_bonus := 0.0) -> Array:
 	var pool: Array = []
 	var weights: Array[float] = []
@@ -126,6 +126,9 @@ func roll_offer(luck_bonus := 0.0) -> Array:
 		var w := 1.0
 		if d.flavor != "" and fc.get(d.flavor, 0) >= 2:
 			w = 2.0
+		# săn gì ăn nấy: vị nhặt nhiều trong túi ra nhiều hơn (tối đa x2.5)
+		if d.flavor != "":
+			w *= 1.0 + 0.3 * mini(int(GameState.pantry.get(d.flavor, 0)), 5)
 		if tray.has(d.id):
 			w *= 1.3  # nâng cấp món đang có hơi dễ ra hơn
 		pool.append(d)

@@ -138,10 +138,16 @@ static func claim(id: String) -> Dictionary:
 				if not GameState.discovered.has(StringName(rr.id)):
 					rec = rr
 					break
-			GameState.discovered[StringName(rec.id)] = true
-			out.kind = "New recipe"
-			out.body = "%s added to the Menu Book." % rec.name
-			out.icon = Icons.dish(rec.icon)
+			# gợi ý cho Nồi Làng: lộ thêm một nguyên liệu của công thức chưa tìm
+			var hints: Dictionary = GameState.meta.get("hints", {})
+			var n := int(hints.get(rec.id, 0)) + 1
+			hints[rec.id] = n
+			GameState.meta["hints"] = hints
+			var ings: Array = LarderData.RECIPES.get(rec.id, {}).get("ings", [])
+			var ing: String = ings[mini(n, ings.size()) - 1] if not ings.is_empty() else ""
+			out.kind = "Recipe hint"
+			out.body = "%s needs %s. Cook it at the Village Pot." % [rec.name, LarderData.ing_name(ing)]
+			out.icon = LarderData.icon(ing) if ing != "" else Icons.dish(rec.icon)
 			out.color = Color(1, 0.82, 0.4)
 		"seed":
 			GameState.add_seed(String(rw.f), int(rw.n))

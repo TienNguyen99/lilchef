@@ -1,0 +1,186 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/village/village_pot.gd" id="1_pot"]
+[ext_resource type="Texture2D" path="res://assets/village/village_pot.png" id="2_art"]
+[ext_resource type="Script" path="res://scripts/world/interact_zone.gd" id="3_zone"]
+[ext_resource type="Texture2D" path="res://assets/sprites/soft_dot.png" id="4_dot"]
+
+[sub_resource type="CylinderShape3D" id="Cyl_body"]
+height = 1.2
+radius = 0.75
+
+[sub_resource type="BoxShape3D" id="Box_zone"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="Gradient" id="Grad_steam"]
+offsets = PackedFloat32Array(0, 0.25, 1)
+colors = PackedColorArray(0.75, 1, 0.9, 0, 0.75, 1, 0.9, 0.55, 0.85, 0.95, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradTex_steam"]
+gradient = SubResource("Grad_steam")
+
+[sub_resource type="Curve" id="Curve_grow"]
+_data = [Vector2(0, 0.4), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTex_grow"]
+curve = SubResource("Curve_grow")
+
+[sub_resource type="ParticleProcessMaterial" id="PPM_steam"]
+emission_shape = 3
+emission_box_extents = Vector3(0.35, 0.02, 0.2)
+direction = Vector3(0, 1, 0)
+spread = 12.0
+initial_velocity_min = 0.5
+initial_velocity_max = 0.9
+gravity = Vector3(0.15, 0.2, 0)
+scale_min = 0.6
+scale_max = 1.0
+scale_curve = SubResource("CurveTex_grow")
+color_ramp = SubResource("GradTex_steam")
+
+[sub_resource type="StandardMaterial3D" id="Mat_steam"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("4_dot")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="Quad_steam"]
+material = SubResource("Mat_steam")
+size = Vector2(0.45, 0.45)
+
+[sub_resource type="ParticleProcessMaterial" id="PPM_burst"]
+direction = Vector3(0, 1, 0)
+spread = 55.0
+initial_velocity_min = 3.0
+initial_velocity_max = 5.0
+gravity = Vector3(0, -6, 0)
+scale_min = 0.5
+scale_max = 1.0
+color = Color(1, 0.85, 0.35, 1)
+
+[sub_resource type="QuadMesh" id="Quad_burst"]
+material = SubResource("Mat_steam")
+size = Vector2(0.22, 0.22)
+
+[sub_resource type="Animation" id="Anim_RESET"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Art:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Anim_boil"]
+resource_name = "boil"
+length = 0.8
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Art:scale")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.4, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1.03, 0.97, 1), Vector3(1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Anim_burst"]
+resource_name = "burst"
+length = 0.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Art:scale")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.22, 0.4, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(1, 1, 1), Vector3(1.22, 0.82, 1), Vector3(0.9, 1.12, 1), Vector3(1.04, 0.97, 1), Vector3(1, 1, 1)]
+}
+tracks/1/type = "method"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Burst")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.06),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"restart"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimLib_pot"]
+_data = {
+&"RESET": SubResource("Anim_RESET"),
+&"boil": SubResource("Anim_boil"),
+&"burst": SubResource("Anim_burst")
+}
+
+[node name="VillagePot" type="Node3D"]
+process_mode = 3
+script = ExtResource("1_pot")
+
+[node name="Art" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+pixel_size = 0.028
+billboard = 2
+texture_filter = 0
+texture = ExtResource("2_art")
+
+[node name="Steam" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+amount = 14
+lifetime = 1.6
+process_material = SubResource("PPM_steam")
+draw_pass_1 = SubResource("Quad_steam")
+
+[node name="Burst" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+emitting = false
+amount = 28
+lifetime = 0.9
+one_shot = true
+explosiveness = 1.0
+process_material = SubResource("PPM_burst")
+draw_pass_1 = SubResource("Quad_burst")
+
+[node name="Anim" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimLib_pot")
+}
+autoplay = &"boil"
+
+[node name="Collider" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Collider"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("Cyl_body")
+
+[node name="InteractZone" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("3_zone")
+
+[node name="Shape" type="CollisionShape3D" parent="InteractZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("Box_zone")

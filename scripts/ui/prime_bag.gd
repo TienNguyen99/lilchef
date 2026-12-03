@@ -110,7 +110,7 @@ static func count(k: String) -> int:
 static func tex(k: String) -> Texture2D:
 	if k.begins_with("ing:"):
 		var f := k.trim_prefix("ing:")
-		return Icons.ui("star") if f == "star" else Icons.flavor(f)
+		return Icons.ui("star") if f == "star" else LarderData.icon(f)
 	return MenuBookData.prime_tex(k)
 
 
@@ -131,6 +131,8 @@ func refresh() -> void:
 
 ## Nhặt được: hình bay từ `from` (toạ độ màn hình) vào ô, ô nảy lên và nháy sáng. level_up: nháy vàng lâu hơn.
 func pickup_fx(role_key: String, from: Vector2, level_up := false) -> void:
+	if not _icons.has(role_key):
+		return
 	var slot: Control = _icons[role_key].get_parent()
 	var fly := Icons.rect(tex(role_key), 40)
 	fly.mouse_filter = Control.MOUSE_FILTER_IGNORE

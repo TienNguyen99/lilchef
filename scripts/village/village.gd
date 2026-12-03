@@ -11,6 +11,9 @@ extends Node3D
 @onready var _gate: Node3D = $Gate
 var _world: WorldMap
 @onready var _rack: Node3D = $ToolRack
+@onready var _pot: VillagePot = $VillagePot
+## Bảng Nồi Làng
+var _pot_ui: CanvasLayer
 @onready var _coins: Label = %Coins
 @onready var _info: Label = %Info
 @onready var _prompt: Label = %Prompt
@@ -42,6 +45,17 @@ func _ready() -> void:
 	_garden.set_script(load("res://scripts/ui/garden_ui.gd"))
 	add_child(_garden)
 	_garden.closed.connect(_refresh_prompt)
+	_pot_ui = CanvasLayer.new()
+	_pot_ui.set_script(load("res://scripts/ui/village_pot_ui.gd"))
+	add_child(_pot_ui)
+	_pot_ui.set(&"pot", _pot)
+	_pot_ui.connect(&"closed", _refresh_prompt)
+	if "--pot-ui" in OS.get_cmdline_user_args():
+		# thử: kho trống thì tạm bỏ mỗi loại 2 (không lưu)
+		if GameState.larder().is_empty():
+			for id in LarderData.ING:
+				GameState.larder()[id] = 2
+		get_tree().create_timer(1.0).timeout.connect(_pot_ui.call.bind(&"open"))
 	# bản đồ thế giới (Cổng Thám Hiểm): chọn vùng / cột mốc rồi dịch chuyển
 	_world = WorldMap.new()
 	add_child(_world)
@@ -108,6 +122,8 @@ func _interact() -> void:
 		return
 	if _near == _gate:
 		_world.open()
+	elif _near == _pot:
+		_pot_ui.call(&"open")
 	elif _near == _rack:
 		_cycle_tool(0)
 	elif _near is VillageBuilding:
@@ -175,6 +191,8 @@ func _refresh_prompt() -> void:
 		_prompt.text = ""
 	elif _near == _gate:
 		_prompt.text = "[E] World Map"
+	elif _near == _pot:
+		_prompt.text = "[E] Village Pot"
 	elif _near == _rack:
 		_prompt.text = "[E] / [R]  %s + %s" % [_tool_text(GameState.meta.loadout[0]), _tool_text(GameState.meta.loadout[1])]
 	elif _near is VillageBuilding:

@@ -524,7 +524,15 @@ func _page_recipes(v: VBoxContainer, i: int) -> void:
 		var col := VBoxContainer.new()
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		col.add_child(_ink(rec.name if got else "???", 17, INK))
-		col.add_child(_ink("Held by %s" % rec.from, 13, INK_SOFT, true))
+		# câu đố công thức (nấu ở Nồi Làng); đã tìm thì hiện luôn bộ nguyên liệu
+		var lr: Dictionary = LarderData.RECIPES.get(rec.id, {})
+		if got and not lr.is_empty():
+			var names: Array[String] = []
+			for g in lr.ings:
+				names.append(LarderData.ing_name(g))
+			col.add_child(_ink(" + ".join(names), 13, INK_SOFT, true))
+		elif not lr.is_empty():
+			col.add_child(_ink("\"%s\"" % lr.riddle, 13, INK_SOFT, true))
 		h.add_child(col)
 		if rec.role != "":
 			var r: Dictionary = MenuBookData.ROLES[rec.role]
@@ -532,13 +540,6 @@ func _page_recipes(v: VBoxContainer, i: int) -> void:
 			h.add_child(chip)
 		card.add_child(h)
 		v.add_child(card)
-	# Đặc Sản Vùng: đủ trang thì mở vĩnh viễn
-	if c.has("spec"):
-		v.add_child(_gap(6))
-		var on := MenuBookData.specialty_on(i)
-		v.add_child(_ink("Specialty: " + (c.spec.name if on else "??? (find all pages)"), 16,
-				Color(0.75, 0.55, 0.05) if on else INK_SOFT))
-		v.add_child(_ink(c.spec.desc, 13, INK if on else INK_SOFT, true))
 
 
 # ------------------------------------------------------------------ trang món ăn

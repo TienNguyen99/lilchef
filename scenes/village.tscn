@@ -12,6 +12,7 @@
 [ext_resource type="Material" path="res://assets/materials/village/roof_market.tres" id="11_spgee"]
 [ext_resource type="PackedScene" path="res://scenes/village/expedition_gate.tscn" id="12_f5sp3"]
 [ext_resource type="PackedScene" path="res://scenes/village/tool_rack.tscn" id="14_7uo60"]
+[ext_resource type="PackedScene" path="res://scenes/village/village_pot.tscn" id="15_vpot"]
 [ext_resource type="PackedScene" path="res://scenes/village/lantern.tscn" id="16_wltmo"]
 [ext_resource type="PackedScene" path="res://scenes/nature/tree.tscn" id="18_csdd4"]
 [ext_resource type="PackedScene" path="res://scenes/nature/bush.tscn" id="19_2vb3e"]
@@ -201,6 +202,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8.2)
 
 [node name="ToolRack" type="Node3D" parent="." unique_id=94731005 instance=ExtResource("14_7uo60")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0, 1.2)
+
+[node name="VillagePot" parent="." instance=ExtResource("15_vpot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0, 1.2)
 
 [node name="Lanterns" type="Node3D" parent="." unique_id=1579157900]
 

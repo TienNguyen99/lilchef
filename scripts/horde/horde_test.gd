@@ -56,8 +56,6 @@ var _umami := {}
 var _ring_t := 0.0
 ## chủ phòng: peer -> bộ đếm kill của fusion Sweet & Sour / Sugar Rush
 var _ss_pot := {}
-## Đặc Sản Second Helping: đếm món nồi đã nấu
-var _helpings := 0
 ## Tẩm: peer -> số nhát trúng
 var _inf_n := {}
 var _rush := {}
@@ -101,9 +99,8 @@ const BROTH_NEED := 8
 const SUSHI_NEED := 3
 ## Đồ rơi: trong bán kính này thì tự bay vào người (không cần chạm)
 const PICKUP_MAGNET := 2.6
-## Nồi nguyên liệu (thay Chuỗi Nấu): nhặt nguyên liệu vào nồi, giữ [F] để nấu
-var _pot: CookPot
-var _portions: Dictionary = {}   # chủ phòng: peer -> số khẩu phần của chuỗi đang nấu
+## Hứng Bếp mỗi nguyên liệu nhặt được
+const ING_INSP := 3.0
 
 # ---- vũ khí: vũng rượu trên đất (chủ phòng quản lý, mọi máy vẽ)
 const PUDDLE_SHADER := preload("res://shaders/puddle.gdshader")
@@ -183,9 +180,6 @@ func _ready() -> void:
 	_cook.set(&"build", build)
 	add_child(_cook)
 	_cook.cooked.connect(_on_cooked)
-	_pot = CookPot.new()
-	add_child(_pot)
-	_pot.cooked.connect(_on_pot_cooked)
 	_dmg_ui = DmgNumbers.new()
 	add_child(_dmg_ui)
 	var auto := ""
@@ -213,7 +207,7 @@ func _ready() -> void:
 				if lp:
 					for k in 6:
 						var at := Vector2(lp.global_position.x, lp.global_position.z) + Vector2.from_angle(k * TAU / 6.0) * (2.0 + k * 0.5)
-						_host_spawn_prime("ing:" + DishDB.WHEEL[k % DishDB.WHEEL.size()], Vector3(at.x, 0, at.y), 0))
+						_host_spawn_prime("ing:" + String(LarderData.ING.keys()[k * 3]), Vector3(at.x, 0, at.y), 0))
 		elif a == "--perf-log":
 			_perf_log = true
 		elif a.begins_with("--lag="):
@@ -646,55 +640,6 @@ func _tool_info(perf: String) -> Dictionary:
 		"index": -1, "first": false, "complete": false, "performer": perf}
 
 
-## Nấu xong nồi: hiệu ứng trên máy mình, chủ phòng tính món nổ
-## Nồi ra món: phần = (số ô + ô sơ chế)^2 x 5 x hệ số độ chín. Cháy làm hỏng công thức (ra món thường yếu).
-func _on_pot_cooked(flavors: Array, prepped: int, done: String) -> void:
-	var lp := local_player()
-	if lp == null:
-		return
-	var info := CookPot.dish_info(flavors) if done != "burnt" else {"dish": "shockwave", "flavors": {}}
-	var dn: Dictionary = CookPot.DONENESS[done]
-	var p: Vector3 = lp.global_position
-	var n := flavors.size() + prepped
-	if done == "burnt":
-		FX.sparks(self, p + Vector3.UP * 0.6, Color(0.35, 0.35, 0.38), 18, 2.0, 0.8)
-		Sfx.play(&"tech_sizzle", -4.0, 0.6)
-	else:
-		FX.flip(self, "flambe", p + Vector3.UP * 0.6, (2.0 + n * 0.5) * (1.2 if done == "perfect" else 1.0))
-		FX.sparkle(self, p + Vector3.UP, dn.color, 6 + n * 3, 1.0)
-		Sfx.play(&"tech_plate", 2.0, 1.0, 0.04, 0.8)
-		GameState.hitstop(0.08 + n * 0.02)
-		GameState.shake(0.25 + n * 0.08)
-	if info.has("recipe"):
-		Sfx.play(&"reward", -2.0, 1.0, 0.0)
-	var name: String = info.get("recipe_name", ChainCook.DISH_NAMES.get(info.dish, "Dish"))
-	if done != "done":
-		name = "%s %s" % [dn.name, name]
-	FX.damage_number(self, p + Vector3.UP * 1.4, name.to_upper() + "!", dn.color, true)
-	var o := Vector2(p.x, p.z)
-	var spec := MenuBookData.specialties()
-	if 3 in spec and done == "burnt":
-		dn = {"mult": 1.0}
-		FX.damage_number(self, p + Vector3.UP * 2.0, "CHARCOAL!", Color(1, 0.5, 0.2), true)
-	var portions := int(n * n * 5 * float(dn.mult))
-	info.spec = spec
-	info.done = done
-	info.prepped = prepped
-	if 5 in spec:
-		_helpings += 1
-		info.heal = _helpings % 3 == 0
-	if multiplayer.is_server():
-		_serve_dish(o, info, portions)
-	else:
-		_req_pot.rpc_id(1, o, info, portions)
-
-
-@rpc("any_peer", "call_remote", "reliable")
-func _req_pot(o: Vector2, info: Dictionary, portions: int) -> void:
-	if multiplayer.is_server():
-		_serve_dish(o, info, clampi(portions, 0, 400))
-
-
 ## Bình Lắc là dụng cụ đang cầm: mỗi chai ném ra (lắc rồi thả) là một bước nấu, nổ tại chỗ chai vỡ.
 func request_throw(pos: Vector3, facing: Vector3, level: int) -> void:
 	var info := _tool_info("shaker")
@@ -765,8 +710,6 @@ func _tech_hit(peer: int, origin: Vector2, facing: Vector2, dmg: float, info: Di
 	horde.dmg_owner = peer
 	# Thế boss: bước Plate (cuối chuỗi) / Đập Chảo / chí mạng dồn nhiều hơn
 	horde.boss_poise_k = (2.5 if info.tech == "plate" else 1.8 if info.get("slam", false) else 1.2) * (1.6 if mods.get("crit", false) else 1.0)
-	if info.first:
-		_portions[peer] = 0
 	if info.get("native", false):
 		dmg *= 1.25
 	dmg *= _umami_mult(peer, mods)
@@ -915,88 +858,6 @@ func _tech_hit(peer: int, origin: Vector2, facing: Vector2, dmg: float, info: Di
 		_booms(kills, 100.0, float(mods.get("boom_power", 0.0)) + RunBuild.fusion_value("pickle_bomb", fus.pickle_bomb), 2, bopts)
 	else:
 		_booms(kills, boom, mods.get("boom_power", 0.0), 0, bopts)
-	# mỗi Món Chớp Nhoáng trong chuỗi = +5 khẩu phần
-	_portions[peer] = int(_portions.get(peer, 0)) + hit_ids.size() + flash_n * 5
-	var portions: int = _portions[peer]
-	if info.complete:
-		_serve_dish(origin, info, portions)
-
-
-## Món Hoàn Thành: nổ theo tổ hợp vị, càng nhiều khẩu phần càng to.
-func _serve_dish(origin: Vector2, info: Dictionary, portions: int) -> void:
-	horde.boss_poise_k = 3.0   # Món Hoàn Thành: dồn Thế rất mạnh
-	var strength := 30.0 + minf(portions, 120.0) * 2.0
-	var radius := 3.0 + minf(portions, 60.0) * 0.05
-	_serve_specialties(origin, info, strength, radius)
-	if info.has("recipe"):
-		horde.apply_hit(origin, Vector2.ZERO, 6.5, strength * 1.5, 9.0, 15.0)
-		_fx.rpc(&"ring", origin, Vector2(6.5, 0))
-		for k in 10:
-			var dir := Vector2.from_angle(k * TAU / 10.0)
-			_fx.rpc(&"blast", origin + dir * 4.0, Vector2.ZERO)
-		var msg := ("LOST RECIPE RECOVERED: %s" if info.get("first_time", false) else "%s") % info.recipe_name
-		_say_all.rpc(msg, Color(1, 0.85, 0.3))
-		return
-	match info.get("dish", "shockwave"):
-		"firework":
-			horde.apply_hit(origin, Vector2.ZERO, 2.0, strength * 0.6, 6.0)
-			_fx.rpc(&"boom", origin, Vector2.ZERO)
-			for k in 8:
-				var dir := Vector2.from_angle(k * TAU / 8.0)
-				horde.apply_line(origin, dir, radius + 2.5, 0.5, strength * 0.6)
-				_fx.rpc(&"blast", origin + dir * (radius + 2.5), Vector2.ZERO)
-		"bomb_storm":
-			for j in horde.nearest_alive(origin, 12, 9.0, PackedInt32Array()):
-				var tp: Vector2 = horde.pos[j]
-				horde.apply_hit(tp, Vector2.ZERO, 1.5, strength * 0.5, 5.0)
-				_fx.rpc(&"zap", origin, tp)
-				_fx.rpc(&"blast", tp, Vector2.ZERO)
-		"storm":
-			for j in horde.nearest_alive(origin, 12, 9.0, PackedInt32Array()):
-				var tp: Vector2 = horde.pos[j]
-				horde.apply_hit(tp, Vector2.ZERO, 0.9, strength * 0.6, 2.0)
-				_fx.rpc(&"storm", tp, Vector2.ZERO)
-		"hotpot_pool":
-			horde.apply_hit(origin, Vector2.ZERO, radius * 1.2, strength * 0.3, 0.0, strength * 0.2, 0.6)
-			_fx.rpc(&"pool", origin, Vector2(radius * 1.2, 0))
-		"sweet_feast":
-			horde.apply_hit(origin, Vector2.ZERO, radius, strength * 0.4, 6.0)
-			_fx.rpc(&"plate", origin, Vector2(radius, 0))
-			_heal_all.rpc(1)
-		_:
-			horde.apply_hit(origin, Vector2.ZERO, radius, strength * 0.5, 8.0)
-			_fx.rpc(&"ring", origin, Vector2(radius, 0))
-
-
-## Đặc Sản Vùng (MenuBookData.CHAPTERS[i].spec) áp lên món nồi, chạy trên chủ phòng.
-func _serve_specialties(origin: Vector2, info: Dictionary, strength: float, radius: float) -> void:
-	var spec: Array = info.get("spec", [])
-	var done: String = info.get("done", "")
-	if "--pot-cook" in OS.get_cmdline_user_args():
-		print("POT done=%s prepped=%s spec=%s heal=%s" % [done, info.get("prepped", 0), spec, info.get("heal", false)])
-	if 1 in spec:   # Whirlpool: hút quái vào tâm trước khi món nổ
-		horde.pull_toward(origin, radius + 5.0, 14.0)
-		_fx.rpc(&"vortex", origin, Vector2(radius + 5.0, 0))
-	if 4 in spec:   # Flash Freeze
-		horde.apply_hit(origin, Vector2.ZERO, radius + 1.5, 0.0, 0.0, 0.0, 0.5)
-		_fx.rpc(&"guard", origin, Vector2.ZERO)
-	if 2 in spec:   # Live Wire: mỗi ô sơ chế phóng 1 tia sét
-		for j in horde.nearest_alive(origin, int(info.get("prepped", 0)), 10.0, PackedInt32Array()):
-			var tp: Vector2 = horde.pos[j]
-			horde.apply_hit(tp, Vector2.ZERO, 1.0, strength * 0.4, 2.0)
-			_fx.rpc(&"zap", origin, tp)
-	if 3 in spec and done == "burnt":   # Charcoal: món cháy thành vũng lửa
-		horde.apply_hit(origin, Vector2.ZERO, radius, strength * 0.2, 0.0, strength * 0.25, 0.0)
-		_fx.rpc(&"pool", origin, Vector2(radius, 0))
-	if 0 in spec and done == "perfect":   # Cherry Mines: 3 quả mìn nổ sau 1.2s
-		for k in 3:
-			var mp := origin + Vector2.from_angle(randf() * TAU) * randf_range(2.5, radius + 2.0)
-			_fx.rpc(&"ember", mp, Vector2.ZERO)
-			get_tree().create_timer(1.2 + k * 0.15).timeout.connect(func():
-				horde.apply_hit(mp, Vector2.ZERO, 2.2, strength * 0.5, 6.0)
-				_fx.rpc(&"blast", mp, Vector2.ZERO))
-	if info.get("heal", false):   # Second Helping
-		_heal_all.rpc(1)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -2084,13 +1945,18 @@ func _prime_taken(id: int, peer: int) -> void:
 		return
 	var cam0 := get_viewport().get_camera_3d()
 	if role_key.begins_with("ing:"):
-		var fl := role_key.trim_prefix("ing:")
-		var prep: bool = fl == String(build.style.get("flavor", ""))
-		if not (_pot and DishDB.FLAVORS.has(fl) and _pot.add(fl, prep)):
-			GameState.add_pantry(fl, 1)
+		# nguyên liệu có tên (LarderData) hoặc vị trần (đồng đội vứt ra từ túi) hoặc Sao
+		var key := role_key.trim_prefix("ing:")
+		var fl: String = LarderData.flavor(key)
+		GameState.add_pantry(fl, 1)
+		if LarderData.ING.has(key):
+			GameState.bag_add(key)
+		# nạp Hứng Bếp; cùng vị với trường phái dụng cụ đang cầm thì gấp đôi
+		var same: bool = fl == String(build.style.get("flavor", ""))
+		_insp += ING_INSP * (2.0 if same else 1.0)
 		if _cook.visible:
 			_cook.call(&"refresh")
-		_prime_bag.pickup_fx(role_key, cam0.unproject_position(wp) if cam0 else Vector2.ZERO)
+		_prime_bag.pickup_fx("ing:" + fl, cam0.unproject_position(wp) if cam0 else Vector2.ZERO)
 		return
 	var lv0 := MenuBookData.menu_level(role_key)
 	MenuBookData.add_prime(role_key, 1)
@@ -2162,16 +2028,15 @@ func _give_seeds(p: Vector2, fl: PackedStringArray) -> void:
 ## tinh anh 1 viên, boss 3 viên + 1 Sao. Vị theo loại quái (55%) hoặc ngẫu nhiên.
 func _ing_drop(p: Vector2, kind: int, big: float) -> void:
 	var keys: Array[String] = []
-	var n := 0
+	var reg := WorldData.cur() if floor_run else 0
 	if big >= 2.4:
-		n = 3
 		keys.append("ing:star")
+		for k in 3:
+			keys.append("ing:" + LarderData.roll(reg))
 	elif big >= 1.4:
-		n = 1
+		keys.append("ing:" + LarderData.roll(reg, true))   # tinh anh: chắc chắn vị hiếm của vùng
 	elif randf() < 0.14:
-		n = 1
-	for k in n:
-		keys.append("ing:" + (KIND_FLAVOR[kind % KIND_FLAVOR.size()] if randf() < 0.55 else DishDB.WHEEL[randi() % DishDB.WHEEL.size()]))
+		keys.append("ing:" + LarderData.roll(reg))
 	for key in keys:
 		var at := p + Vector2.from_angle(randf() * TAU) * randf_range(0.5, 1.6)
 		_host_spawn_prime(key, Vector3(at.x, 0, at.y), 0)

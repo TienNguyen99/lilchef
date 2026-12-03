@@ -470,17 +470,13 @@ window.LILCHEF = (() => {
   add({ id: "world_map", cat: "flavor", name: "World Map & Anomalies", vi: "Bản Đồ Thế Giới & Anomaly", icon: "🗺", status: "ingame",
     desc: "Cổng Thám Hiểm mở Bản Đồ Thế Giới: 7 vùng (huy hiệu PixelLab), vùng khoá phủ sương trôi, đường đã mở chảy sáng. Hạ boss vùng nào thì Cột Mốc vùng đó trồi lên và sáng, lần sau dịch chuyển thẳng tới; vùng mới mở cạnh cột mốc thì đi bộ tới. Quái mạnh theo vùng (x1 → x4), không theo số chuyến. Anomaly ẩn: sau khi dọn khu có thể xuất hiện vết nứt tím gần như vô hình, lại gần mới rõ; chạm vào gây Sự Kiện (Surge / Echo), thắng thì mở vùng mới, công thức hoặc hạt giống (màn mở khoá có tia sáng xoay). Bản đồ hiện gợi ý cho từng anomaly còn ẩn.",
     tags: ["thế giới", "khám phá"], stats: { "Vùng": "7", "Anomaly": "13" }, links: ["chef_stats"] });
-  add({ id: "cook_pot", cat: "flavor", name: "Cook Pot", vi: "Nồi Nguyên Liệu", icon: "🍲", status: "ingame",
-    desc: "Thay Chuỗi Nấu 5 bước: chém thường chỉ là chém. Quái rơi nguyên liệu theo vị, nhặt vào nồi 5 ô ở đáy màn hình. Giữ [F] rồi thả để nấu lúc nào tuỳ ý. Độ chín: thả sớm = Tái (x0.8), thả đúng vùng = Vừa (x1.5), muộn = Chín (x1), giữ quá 1.9s = Cháy (x0.35, hỏng công thức). Sơ chế: nguyên liệu cùng vị với Trường phái đang cầm vào nồi có viền vàng, tính 2 phần. vị trội quyết định kiểu món nổ (Firework Feast, Storm Bowl, Hotpot, Sweet Feast, Thunderbomb Platter...), đầy nồi thì món to gấp nhiều lần. Đúng bộ vị của một công thức trong Menu Book thì ra món hiếm và mở công thức.",
-    tags: ["nấu", "chiến đấu"], stats: { "Ô nồi": "5", "Vùng Vừa": "0.95-1.3s", "Sơ chế": "x2 phần" }, links: ["world_map"] });
+  add({ id: "cook_pot", cat: "flavor", name: "Village Pot", vi: "Nồi Làng", icon: "🍲", status: "ingame",
+    desc: "Nồi giữ F trong ván đã bỏ. Quái rơi nguyên liệu có tên theo vùng (vị chính 50%, phụ 35%, hiếm 15%; tinh anh rơi vị hiếm, boss rơi Sao + 3 món), 18 loại vẽ bằng PixelLab. Nhặt nạp Hứng Bếp và làm món cùng vị ra nhiều hơn. Cuối ván nguyên liệu vào Kho. Ở làng, bỏ 2-4 nguyên liệu vào Nồi Làng: đúng công thức bí mật thì tìm lại trang Menu Book thất lạc; sai thì từng ô tô màu kiểu đoán chữ (xanh: có trong công thức, vàng: đúng vị sai loại, xám: không có) và trả lại 1 nguyên liệu. Mỗi trang trống có câu đố; phần thưởng bản đồ lộ thêm nguyên liệu. Nồi sủi và bốc hơi bằng AnimationPlayer + GPUParticles3D.",
+    tags: ["nấu", "khám phá", "làng"], stats: { "Nguyên liệu": "18", "Công thức": "19", "Ô nồi": "4" }, links: ["world_map"] });
 
   add({ id: "infuse", cat: "flavor", name: "Infuse", vi: "Tẩm Vị", icon: "🧂", status: "ingame",
     desc: "Mỗi dụng cụ cận chiến có 1 khe Tẩm (chọn ở Cây Lò Rèn, không thêm nút). Cùng một vị, mỗi kiểu dụng cụ ra hành vi khác: Cherry Powder (dao: nổ mỗi nhát 4, chảo: nổ 3 con trúng, xiên: cắm bom 1s), Chili Oil (đổ vũng dầu), Lemon Brine (vũng nước chanh làm chậm), Static Salt (phóng sét). Tương tác môi trường: lửa, vụ nổ, quái đang cháy chạm dầu/rượu thì bắt lửa và cháy lan; sét đánh vào vũng nước thì giật cả vũng và lan sang vũng nước chạm nhau. Vị mở khi tìm được trang đầu của vùng vị đó.",
-    tags: ["build", "dụng cụ", "nguyên tố"], stats: { "Vị tẩm": "4", "Kiểu dụng cụ": "dao / chảo / xiên" }, links: ["region_specialty", "cook_pot"] });
-
-  add({ id: "region_specialty", cat: "flavor", name: "Region Specialties", vi: "Đặc Sản Vùng", icon: "🏅", status: "ingame",
-    desc: "Tìm đủ mọi trang công thức của một vùng trong Menu Book thì mở vĩnh viễn 1 kỹ thuật đổi cách Nồi nấu: Cherry Mines (món Vừa rải 3 mìn anh đào), Whirlpool (hút quái vào trước khi nổ), Live Wire (mỗi ô sơ chế phóng 1 tia sét), Charcoal (món Cháy thành vũng lửa, không còn yếu), Flash Freeze (làm chậm 50%), Second Helping (cứ 3 món hồi 1 tim), Thousand Flavors (vùng Vừa rộng thêm 50%).",
-    tags: ["nấu", "build", "menu book"], stats: { "Đặc sản": "7", "Điều kiện": "đủ trang vùng" }, links: ["cook_pot"] });
+    tags: ["build", "dụng cụ", "nguyên tố"], stats: { "Vị tẩm": "4", "Kiểu dụng cụ": "dao / chảo / xiên" }, links: ["cook_pot"] });
 
   // Món trong ván (Hộp Cơm + Bếp tự nâng khi lên cấp): mỗi món 1 cơ chế + 1 điều kiện/đánh đổi, 3 cấp Simple/Tasty/Exquisite
   const runDishes = [

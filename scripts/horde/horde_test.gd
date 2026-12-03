@@ -2753,9 +2753,12 @@ func _build_weapon_hud() -> void:
 	add_child(layer)
 	var v := VBoxContainer.new()
 	# góc trên trái, ngay dưới khung máu: thông tin nhân vật gom một chỗ, góc dưới trái dành cho Túi
-	v.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	v.offset_left = 16
-	v.offset_top = 142
+	# cạnh ô kim cương vũ khí (góc phải dưới), canh phải, để góc trái trên chỉ còn máu / dash / cấp
+	v.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	v.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	v.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	v.offset_right = -150
+	v.offset_bottom = -34
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var wp := PanelContainer.new()
 	wp.add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())   # HUD v3: không khung
@@ -2781,6 +2784,7 @@ func _build_weapon_hud() -> void:
 	_heat_bar.custom_minimum_size = Vector2(180, 15)
 	_heat_bar.show_percentage = false
 	_heat_bar.add_theme_stylebox_override(&"fill", UISkin.bar_fill(Color(1.0, 0.45, 0.15)))
+	_heat_bar.add_theme_stylebox_override(&"background", StyleBoxEmpty.new())   # rỗng thì không thấy vệt đen
 	wv.add_child(_heat_bar)
 
 
@@ -2796,7 +2800,7 @@ func _update_weapon_hud() -> void:
 	var alt: String = {"pan": "Guard", "spear": "Throw skewer", "ladle": "Stir", "sushi": "Dash slice",
 			"rolling_pin": "Pin bowl", "whisk": "Whipped vortex", "blowtorch": "Flame sweep",
 			"pepper_mill": "Pepper cloud"}.get(main, "")
-	_weapon_label.text = "%s%s" % [info[main].name, ("  [color=#c0cbdc][lb]Shift] " + alt + "[/color]") if alt != "" else ""]
+	_weapon_label.text = "[right]%s%s" % [info[main].name, ("  [color=#c0cbdc][lb]Shift] " + alt + "[/color]") if alt != "" else ""]
 	var sty := GameState.active_style(main)
 	if not sty.is_empty():
 		var fc: Color = DishDB.FLAVORS[sty.flavor].color

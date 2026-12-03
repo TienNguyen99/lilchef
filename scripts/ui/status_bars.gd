@@ -6,6 +6,7 @@ const W := 380.0
 const HP_W := 300.0
 const HP_H := 16.0
 const SLANT := 4.0
+const DASH_COL := Color(0.173, 0.91, 0.961)   # #2ce8f5
 const PAD := 14.0
 const PAD_Y := 12.0
 
@@ -39,7 +40,7 @@ func _rows() -> int:
 
 
 func _height() -> float:
-	return PAD_Y + 30 + HP_H + 12 + 30 + 12
+	return PAD_Y + 30 + HP_H + 12 + 12 + 8
 
 
 func _resize() -> void:
@@ -109,21 +110,26 @@ func _draw() -> void:
 				Vector2(sx + sw, y + HP_H), Vector2(sx, y + HP_H)])
 		draw_colored_polygon(poly, col)
 	y += HP_H + 12
-	# cấp + Cảm Hứng
-	var lv := "Lv %d" % _level
-	_value(font, fsz, Vector2(x - 6, y - 4), lv, UISkin.CREAM)
-	var lx := x - 6 + font.get_string_size(lv, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x + 10
-	var xr := Rect2(lx, y + 6, bw - (lx - x), 6)
-	draw_rect(xr.grow(1.0), UISkin.INK)
-	draw_rect(Rect2(xr.position, Vector2(xr.size.x * clampf(_insp / _insp_need, 0.0, 1.0), 6)), UISkin.CREAM)
-	y += 30
-	# lượt dash = hạt
+	# hàng 3: lượt dash (khối xanh nghiêng, cùng kiểu khối máu; khối đang hồi đầy dần) rồi Lv + thanh Cảm Hứng
+	var dw := 30.0
+	var dh := 12.0
 	for i in _dash_max:
 		var fill := clampf(_dash - i, 0.0, 1.0)
-		var c := Vector2(x - 1 + i * 18, y)
-		UISkin.draw_bead(self, c, fill < 1.0)
-		if fill > 0.0 and fill < 1.0:
-			draw_arc(c, 6.0, -PI * 0.5, -PI * 0.5 + TAU * fill, 12, UISkin.GOLD, 1.5)
+		var dx := x + i * (dw + 4.0)
+		var bg := PackedVector2Array([Vector2(dx + SLANT, y), Vector2(dx + dw + SLANT, y),
+				Vector2(dx + dw, y + dh), Vector2(dx, y + dh)])
+		draw_colored_polygon(bg, Color(0.42, 0.44, 0.5, 0.75))
+		if fill > 0.0:
+			var fw := dw * fill
+			draw_colored_polygon(PackedVector2Array([Vector2(dx + SLANT, y), Vector2(dx + fw + SLANT, y),
+					Vector2(dx + fw, y + dh), Vector2(dx, y + dh)]), DASH_COL if fill >= 1.0 else DASH_COL.darkened(0.45))
+	var lx := x + _dash_max * (dw + 4.0) + 14.0
+	var lv := "Lv %d" % _level
+	_value(font, fsz, Vector2(lx, y - 4), lv, UISkin.CREAM)
+	lx += font.get_string_size(lv, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x + 10
+	var xr := Rect2(lx, y + 3, maxf(bw + SLANT - (lx - x), 20.0), 6)
+	draw_rect(xr.grow(1.0), UISkin.INK)
+	draw_rect(Rect2(xr.position, Vector2(xr.size.x * clampf(_insp / _insp_need, 0.0, 1.0), 6)), UISkin.CREAM)
 
 
 func _value(font: Font, fsz: int, at: Vector2, text: String, col := Color(0.97, 0.9, 0.76)) -> void:

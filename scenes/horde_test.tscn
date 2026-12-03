@@ -36,8 +36,8 @@ volumetric_fog_albedo = Color(0.7, 0.7, 0.8, 1)
 volumetric_fog_anisotropy = 0.5
 volumetric_fog_length = 40.0
 adjustment_enabled = true
-adjustment_contrast = 1.1
-adjustment_saturation = 1.15
+adjustment_contrast = 1.0
+adjustment_saturation = 1.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_3dqlv"]
 render_priority = 0
@@ -495,12 +495,12 @@ size = Vector2(0.05, 0.05)
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_smgif"]
 dof_blur_far_enabled = true
-dof_blur_far_distance = 27.0
+dof_blur_far_distance = 30.0
 dof_blur_far_transition = 9.0
 dof_blur_near_enabled = true
-dof_blur_near_distance = 19.5
+dof_blur_near_distance = 17.5
 dof_blur_near_transition = 5.0
-dof_blur_amount = 0.09
+dof_blur_amount = 0.045
 
 [node name="HordeTest" type="Node3D" unique_id=2034008861]
 script = ExtResource("1_lq0vn")

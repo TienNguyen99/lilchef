@@ -14,6 +14,7 @@ uniform float cloud_shadow = 0.35;
 // Ô lát pixel PixelLab (Wang 4x4, 32px): có thì vẽ nền bằng ô lát, ghép theo 4 góc (cỏ / đường đất)
 uniform sampler2D tiles : source_color, filter_nearest;
 uniform bool use_tiles = false;
+uniform float detail_soften : hint_range(0.0, 1.0) = 0.35;   // kéo từng điểm ảnh về màu trung bình quanh nó: họa tiết cỏ dịu mắt hơn, vẫn sắc nét
 uniform float tile_m = 1.44;          // 32px x 0.045 m/px = mật độ điểm ảnh của đầu bếp
 uniform float path_amount = 0.42;     // (cũ) tỉ lệ đường đất ngẫu nhiên, chỉ dùng khi không có lối ra
 // Đường mòn: từ giữa sân chạy tới khe của từng lối ra (x=N, y=E, z=S, w=W; 1 = có lối)
@@ -92,7 +93,16 @@ void fragment() {
 			if (fract(r * 13.0) > 0.5) f.y = 1.0 - f.y;
 		}
 		f = clamp(f, 0.5 / 32.0, 1.0 - 0.5 / 32.0);
-		vec3 tc = texture(tiles, (ATLAS[idx] + f) / 4.0).rgb;
+		vec2 tuv = (ATLAS[idx] + f) / 4.0;
+		vec3 tc = texture(tiles, tuv).rgb;
+		if (detail_soften > 0.0) {
+			float o = 2.0 / 128.0;   // 2 texel trong atlas 4x4 ô 32 px
+			vec2 lo = ATLAS[idx] / 4.0 + 0.5 / 128.0;
+			vec2 hi = (ATLAS[idx] + 1.0) / 4.0 - 0.5 / 128.0;
+			vec3 avg = (texture(tiles, clamp(tuv + vec2(o, 0.0), lo, hi)).rgb + texture(tiles, clamp(tuv - vec2(o, 0.0), lo, hi)).rgb
+					+ texture(tiles, clamp(tuv + vec2(0.0, o), lo, hi)).rgb + texture(tiles, clamp(tuv - vec2(0.0, o), lo, hi)).rgb + tc) * 0.2;
+			tc = mix(tc, avg, detail_soften);
+		}
 		// biến sắc theo vùng lớn: mảng cỏ đậm/nhạt
 		tc *= 0.9 + 0.16 * fbm(wpos.xz * 0.05 + seed);
 		ALBEDO = tc * (1.0 - cloud_shadow * cloud_cover(wpos.xz));

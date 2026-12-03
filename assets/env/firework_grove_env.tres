@@ -7,7 +7,7 @@ ground_horizon_color = Color(0.5, 0.45, 0.35, 1)
 
 [sub_resource type="Gradient" id="Gradient_grade"]
 offsets = PackedFloat32Array(0, 0.28, 0.62, 1)
-colors = PackedColorArray(0.015, 0.025, 0.06, 1, 0.21, 0.24, 0.3, 1, 0.64, 0.63, 0.6, 1, 1, 0.96, 0.88, 1)
+colors = PackedColorArray(0.04, 0.05, 0.075, 1, 0.25, 0.27, 0.31, 1, 0.66, 0.65, 0.62, 1, 1, 0.97, 0.9, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_grade"]
 gradient = SubResource("Gradient_grade")
@@ -24,7 +24,7 @@ ambient_light_source = 3
 ambient_light_color = Color(0.75, 0.72, 0.68, 1)
 ambient_light_energy = 0.45
 tonemap_mode = 4
-tonemap_exposure = 1.0
+tonemap_exposure = 1.03
 ssao_enabled = true
 ssao_radius = 1.2
 ssao_intensity = 1.8
@@ -49,6 +49,6 @@ volumetric_fog_albedo = Color(1, 0.9, 0.75, 1)
 volumetric_fog_anisotropy = 0.65
 volumetric_fog_length = 40.0
 adjustment_enabled = true
-adjustment_contrast = 1.1
+adjustment_contrast = 1.0
 adjustment_saturation = 0.82
 adjustment_color_correction = SubResource("GradientTexture1D_grade")

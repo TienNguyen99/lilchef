@@ -4,7 +4,8 @@ extends Control
 
 const W := 380.0
 const HP_W := 300.0
-const HP_H := 18.0
+const HP_H := 16.0
+const SLANT := 4.0
 const PAD := 14.0
 const PAD_Y := 12.0
 
@@ -38,7 +39,7 @@ func _rows() -> int:
 
 
 func _height() -> float:
-	return PAD_Y + HP_H + 8 + (28.0 if _armor_max > 0 else 0.0) + 30 + 12
+	return PAD_Y + 30 + HP_H + 12 + 30 + 12
 
 
 func _resize() -> void:
@@ -81,33 +82,33 @@ func _draw() -> void:
 	var x := PAD
 	var y := PAD_Y
 	var bw := HP_W
-	# máu
-	var r := Rect2(x, y, bw, HP_H)
-	draw_rect(r.grow(3.0), UISkin.INK)
-	draw_rect(r.grow(1.0), UISkin.GOLD)
-	draw_rect(r, Color(0.094, 0.078, 0.145, 0.92))
-	var frac := float(_hp) / _hp_max
-	var ghost := float(_shown_hp) / _hp_max
-	if ghost > frac:
-		draw_rect(Rect2(x, y, bw * clampf(ghost, 0.0, 1.0), HP_H), Color(1, 0.85, 0.8, 0.85))
-	if frac > 0.0:
-		var fw := bw * clampf(frac, 0.0, 1.0)
-		draw_rect(Rect2(x, y, fw, HP_H), HP_COL)
-		draw_rect(Rect2(x, y, fw, 2), HP_HI)
-		draw_rect(Rect2(x, y + HP_H - 3, fw, 3), HP_LO)
-	UISkin.draw_bead(self, Vector2(x - 4, y + HP_H * 0.5))
-	UISkin.draw_bead(self, Vector2(x + bw + 4, y + HP_H * 0.5))
-	_value(font, fsz, Vector2(x + bw + 18, y - 1), "%d/%d" % [_hp, _hp_max], UISkin.CREAM)
-	y += HP_H + 8
-	if _armor_max > 0:
-		# khiên: hàng hình thoi bạc, tấm đã vỡ thì tối
-		for i in _armor_max:
-			var c := Vector2(x + 6 + i * 26, y + 10)
-			var pts := PackedVector2Array([c + Vector2(0, -12), c + Vector2(10, 0), c + Vector2(0, 12), c + Vector2(-10, 0)])
-			draw_colored_polygon(pts, UISkin.INK)
-			var inner := PackedVector2Array([c + Vector2(0, -9), c + Vector2(7, 0), c + Vector2(0, 9), c + Vector2(-7, 0)])
-			draw_colored_polygon(inner, ARMOR_COL if i < _armor else Color(0.25, 0.26, 0.32))
-		y += 28
+	# máu kiểu khối (đơn giản): số to ở trên, dưới là hàng khối nghiêng, mỗi khối = 1 HP;
+	# khiên = khối vàng nối ở cuối. Khối vừa mất nhạt dần.
+	var big := UISkin.fs(30)
+	var hs := str(_hp)
+	_value(font, big, Vector2(x, y - 2), hs, Color.WHITE)
+	var hw := font.get_string_size(hs, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
+	_value(font, fsz, Vector2(x + hw + 4, y + 2), "/%d" % _hp_max, UISkin.MIST)
+	y += 30
+	var n := _hp_max + _armor_max
+	var gap := 4.0
+	var sw := (bw - gap * (n - 1)) / float(maxi(n, 1))
+	for i in n:
+		var sx := x + i * (sw + gap)
+		var col: Color
+		if i < _hp_max:
+			if i < _hp:
+				col = Color(0.96, 0.96, 0.96)
+			elif i < ceili(_shown_hp):
+				col = Color(0.894, 0.231, 0.267, 0.85)   # vừa mất: đỏ rồi tắt
+			else:
+				col = Color(0.42, 0.44, 0.5, 0.75)
+		else:
+			col = UISkin.GOLD if i - _hp_max < _armor else Color(0.42, 0.44, 0.5, 0.75)
+		var poly := PackedVector2Array([Vector2(sx + SLANT, y), Vector2(sx + sw + SLANT, y),
+				Vector2(sx + sw, y + HP_H), Vector2(sx, y + HP_H)])
+		draw_colored_polygon(poly, col)
+	y += HP_H + 12
 	# cấp + Cảm Hứng
 	var lv := "Lv %d" % _level
 	_value(font, fsz, Vector2(x - 6, y - 4), lv, UISkin.CREAM)

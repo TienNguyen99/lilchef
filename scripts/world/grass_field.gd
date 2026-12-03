@@ -9,6 +9,10 @@ extends MultiMeshInstance3D
 @export var seed := 1
 ## vùng trống: Vector4(x, z, bán kính, 0) = tròn ; Vector4(x, z, nửa rộng, nửa sâu) với w > 0 = chữ nhật
 @export var holes: Array[Vector4] = []
+## bản đồ pixel (tools/gen_village_map.py): có thì cỏ chỉ mọc ở chấm cỏ / cỏ cao (holes bỏ qua)
+@export var map: Texture2D
+@export var map_origin := Vector2(-20, -14)
+@export var map_cell := 0.5
 @export var regen := false:
 	set(v):
 		_build()
@@ -19,7 +23,24 @@ func _ready() -> void:
 		_build()
 
 
+var _map_img: Image
+
+
 func _in_hole(p: Vector2) -> bool:
+	if map:
+		if _map_img == null:
+			_map_img = map.get_image()
+			if _map_img.is_compressed():
+				_map_img.decompress()
+		var c := Vector2i(((p + global_position_xz()) - map_origin) / map_cell)
+		if c.x < 0 or c.y < 0 or c.x >= _map_img.get_width() or c.y >= _map_img.get_height():
+			return false
+		var k := _map_img.get_pixel(c.x, c.y)
+		# cỏ (63c74d) / cỏ cao (3e8948) / hoa (f6757a)
+		for ok in [Color8(99, 199, 77), Color8(62, 137, 72), Color8(246, 117, 122)]:
+			if k.is_equal_approx(ok) or (Vector3(k.r, k.g, k.b) - Vector3(ok.r, ok.g, ok.b)).length() < 0.03:
+				return false
+		return true
 	for h in holes:
 		if h.w > 0.0:
 			if absf(p.x - h.x) < h.z and absf(p.y - h.y) < h.w:
@@ -55,3 +76,7 @@ func _build() -> void:
 	for i in pts.size():
 		mm.set_instance_transform(i, pts[i])
 	multimesh = mm
+
+
+func global_position_xz() -> Vector2:
+	return Vector2(position.x, position.z)

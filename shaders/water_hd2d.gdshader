@@ -19,6 +19,14 @@ uniform float clarity = 0.75;      // gần bờ trong cỡ nào (1 = thấy rõ
 // mùa đông: 1 = mặt băng (đứng yên, trắng xanh, vết nứt pixel)
 uniform float frozen : hint_range(0.0, 1.0) = 0.0;
 
+// chế độ bản đồ (suối): nước chỉ ở chấm nước của assets/maps/village_map.png; bỏ vùng tròn exclude (hồ có nước riêng)
+uniform bool use_map = false;
+uniform sampler2D map_tex : filter_nearest, repeat_disable;
+uniform vec2 map_origin = vec2(-20.0, -14.0);
+uniform float map_cell = 0.5;
+uniform vec3 exclude = vec3(0.0, 0.0, 0.0);
+varying vec3 v_world;
+
 float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n2(vec2 p) {
 	vec2 i = floor(p), f = fract(p);
@@ -26,11 +34,36 @@ float n2(vec2 p) {
 	return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y);
 }
 
+void vertex() {
+	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+float map_water(vec2 w) {
+	vec2 muv = (w - map_origin) / (map_cell * vec2(textureSize(map_tex, 0)));
+	if (muv.x < 0.0 || muv.y < 0.0 || muv.x > 1.0 || muv.y > 1.0) return 0.0;
+	vec3 k = texture(map_tex, muv).rgb;
+	if (distance(k, vec3(0.071, 0.306, 0.537)) < 0.06) return 2.0;   // sâu
+	if (distance(k, vec3(0.0, 0.6, 0.859)) < 0.06) return 1.0;
+	return 0.0;
+}
+
 void fragment() {
 	vec2 cells = UV * size_m / texel_m;
 	vec2 pc = floor(cells);                       // ô pixel
 	vec2 px = pc * texel_m / size_m;
 	float r = blob_r(px - 0.5);
+	if (use_map) {
+		vec2 wc = (floor(v_world.xz / texel_m) + 0.5) * texel_m;
+		float m = map_water(wc);
+		if (m < 0.5 || distance(wc, exclude.xy) < exclude.z) discard;
+		// gần bờ (ô bên cạnh không phải nước) -> r lớn: bọt + nông
+		float e = 0.0;
+		for (int i = 0; i < 4; i++) {
+			vec2 o = vec2(float(i == 0) - float(i == 1), float(i == 2) - float(i == 3)) * 0.3;
+			e = max(e, 1.0 - step(0.5, map_water(wc + o)));
+		}
+		r = m > 1.5 ? 0.35 : mix(0.75, 0.97, e);
+	}
 	if (r > 1.0) discard;
 	float t = TIME * (1.0 - frozen);
 	vec2 wp = pc * texel_m;

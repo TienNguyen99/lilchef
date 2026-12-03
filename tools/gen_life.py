@@ -136,7 +136,7 @@ def particle_mat_quad(sc, rid, tex, hframes=1, billboard=3, unshaded=False, alph
 # =============================== POND ===============================
 R = 3.4
 AMP, SEED = 0.3, 1.3          # bờ méo (khớp shaders/blob_shape.gdshaderinc)
-DOCK_A = math.atan2(-9.4, -10.0)   # cầu gỗ chĩa về phía sân làng (hồ đặt ở (10, 0, 9.4) trong village)
+DOCK_A = math.atan2(-(7.5 - 5.6), -(10.5 - 4.5))   # cầu câu chĩa về phía chợ (hồ ở (10.5, 0, 7.5), khớp tools/gen_village_map.py)
 DOCK_W, DOCK_IN, DOCK_OUT = 1.0, 2.3, 0.6
 
 

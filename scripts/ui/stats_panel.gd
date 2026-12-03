@@ -18,7 +18,7 @@ const GROUPS := [
 	["Timers & risks", [
 		["fire_ring_cd", "Fire ring", "cd"], ["storm_cd", "Storm", "cd"], ["sleep_cd", "Lullaby", "cd"],
 		["espresso_cd", "Espresso", "cd"], ["self_burn", "Self burn", "cd"], ["dash_slow", "Dash slow", "pct"],
-		["gap_pen", "Gap penalty", "pct"], ["noncrit_pen", "Non-crit penalty", "pct"],
+		["noncrit_pen", "Non-crit penalty", "pct"],
 	]],
 ]
 const ACC := Color(1, 0.82, 0.4)
@@ -27,7 +27,7 @@ const DIM := Color(0.45, 0.52, 0.62)
 const GOOD := Color(0.55, 0.95, 0.6)
 const BAD := Color(1, 0.5, 0.45)
 ## chỉ số mà giá trị dương là bất lợi
-const NEG := ["self_burn", "dash_slow", "gap_pen", "noncrit_pen"]
+const NEG := ["self_burn", "dash_slow", "noncrit_pen"]
 
 var _base_crit := 5.0
 var _base_speed := 5.2

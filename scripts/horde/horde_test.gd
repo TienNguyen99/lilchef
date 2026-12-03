@@ -91,8 +91,7 @@ var _lull_boss := {}      # Lullaby Shroom: ms lần chí mạng boss gần nh�
 var _dish_log := false
 var _storm_t := 0.0
 
-# ---- Chuỗi Nấu
-var chain := ChainCook.new()
+# ---- Khoảnh khắc dụng cụ
 ## Khoảnh khắc riêng của từng vũ khí (máy người chơi): Xiên gom quái, Muôi múc nước dùng, Sushi chuỗi đúng nhịp
 var _skewer_stack := 0
 var _broth := 0
@@ -100,7 +99,6 @@ var _sushi_streak := 0
 const SKEWER_NEED := 3
 const BROTH_NEED := 8
 const SUSHI_NEED := 3
-var _chain_ui: CanvasLayer
 ## Nồi nguyên liệu (thay Chuỗi Nấu): nhặt nguyên liệu vào nồi, giữ [F] để nấu
 var _pot: CookPot
 var _portions: Dictionary = {}   # chủ phòng: peer -> số khẩu phần của chuỗi đang nấu
@@ -188,32 +186,6 @@ func _ready() -> void:
 	_pot.cooked.connect(_on_pot_cooked)
 	_dmg_ui = DmgNumbers.new()
 	add_child(_dmg_ui)
-	_chain_ui = CanvasLayer.new()
-	_chain_ui.set_script(load("res://scripts/build/chain_ui.gd"))
-	add_child(_chain_ui)
-	# chuỗi mẫu cho bộ Chảo Gang + Bình Lắc: bình ướp rượu, chảo kích nổ Flambé Bùng giữa chuỗi
-	chain.steps = [
-		{"tech": "chop", "flavor": "boom"},
-		{"tech": "flambe", "flavor": ""},
-		{"tech": "sear", "flavor": ""},
-		{"tech": "season", "flavor": "boom"},
-		{"tech": "plate", "flavor": ""},
-	]
-	build.chain = chain
-	chain.changed.connect(build.recompute)
-	_chain_ui.set(&"build", build)
-	_chain_ui.set(&"performer_for", performer_for)
-	_chain_ui.set(&"natives", NATIVES)
-	_chain_ui.setup(chain)
-	_chain_ui.visible = false  # Chuỗi Nấu đã bỏ: chém thường không ra chiêu nấu nữa (Nồi thay thế)
-	_chain_ui.editor_toggled.connect(_on_editor_toggled)
-	GameState.player_hurt.connect(func(): chain.break_chain())
-	chain.step_done.connect(func(info: Dictionary):
-		if _perf_log and info.complete:
-			print("CHAIN served: ", info.get("recipe_name", info.get("dish", "?")), " flavors=", info.get("flavors", {})))
-	chain.chain_broken.connect(func():
-		if _perf_log:
-			print("CHAIN broken"))
 	var auto := ""
 	run_mode = GameState.run_active or "--run" in OS.get_cmdline_user_args()
 	if run_mode:
@@ -236,30 +208,12 @@ func _ready() -> void:
 			_perf_log = true
 		elif a.begins_with("--lag="):
 			_lag_ms = a.trim_prefix("--lag=").to_float()
-		elif a.begins_with("--recipe="):
-			# thử nghiệm: nạp sẵn quy trình của một công thức thất lạc
-			for r in ChainCook.RECIPES:
-				if r.id == a.trim_prefix("--recipe="):
-					chain.steps.clear()
-					for st in r.steps:
-						var p: PackedStringArray = st.split(":")
-						chain.steps.append({"tech": p[0], "flavor": p[1]})
-			chain.changed.emit()
 		elif a.begins_with("--dishes="):
 			# thử nghiệm: ăn sẵn các món (đĩa gỗ)
 			for id in a.trim_prefix("--dishes=").split(","):
 				var dd := DishDB.get_dish(id)
 				if not dd.is_empty() and build.can_offer(dd):
 					build.eat(dd, 0)
-		elif a.begins_with("--garnish="):
-			# thử nghiệm: gắn món vào bước, vd --garnish=0:sour_pickles,2:wok_chili
-			for pr in a.trim_prefix("--garnish=").split(","):
-				var p2 := pr.split(":")
-				if p2.size() == 2 and p2[0].to_int() < chain.steps.size():
-					chain.steps[p2[0].to_int()].garnish = p2[1]
-			chain.changed.emit()
-		elif a == "--chain-editor":
-			get_tree().create_timer(2.0).timeout.connect(func(): _chain_ui.toggle_editor())
 		elif a.begins_with("--hp-mult="):
 			horde.test_hp_mult = a.trim_prefix("--hp-mult=").to_float()
 		elif a.begins_with("--tip-test=dish:"):
@@ -368,8 +322,8 @@ func _spawn_player(id: int) -> Node:
 
 func _on_player_added(node: Node) -> void:
 	if node.name == str(multiplayer.get_unique_id()):
-		node.connect(&"weapon_changed", func(): chain.changed.emit(); _apply_style(node))
-		node.ready.connect(func(): chain.changed.emit(); _apply_style(node), CONNECT_ONE_SHOT)
+		node.connect(&"weapon_changed", func(): build.recompute(); _apply_style(node))
+		node.ready.connect(func(): build.recompute(); _apply_style(node), CONNECT_ONE_SHOT)
 		cam_rig.call(&"set_target", node)
 
 
@@ -432,12 +386,6 @@ func _process(delta: float) -> void:
 		_update_build(delta)
 		_update_weapon_hud()
 		_local_broth(delta)
-		var lp_t := local_player()
-		# đang lắc bình / giữ chuột với dụng cụ giữ-chuột: chuỗi không bị đứt
-		if lp_t == null or (float(lp_t.get(&"shake_t")) < 0.0 and float(lp_t.get(&"tool_hold")) < 0.0):
-			chain.tick(delta)
-		if Input.is_action_just_pressed(&"recipe_book") and not _cloche.is_open():
-			_chain_ui.toggle_editor()
 	_perf_acc += delta
 	if _perf_acc >= 1.0:
 		_kbps = _bytes / 1024.0 / _perf_acc
@@ -509,9 +457,6 @@ func request_hit(origin: Vector2, facing: Vector2, radius: float, damage: float,
 	radius *= float(wf.reach)
 	damage *= float(wf.dmg)
 	knock *= float(wf.knock)
-	# --- Chuỗi Nấu: nhát chém này là bước nấu nào
-	if _chain_ui.is_editing():
-		return
 	# Nhát thường của combo vũ khí: đòn của riêng vũ khí, không nhảy bước Chuỗi Nấu.
 	# Chỉ nhát KẾT combo mới ra chiêu nấu tiếp theo -> 1 chiêu mỗi combo, không spam được.
 	var lp0 := lpw
@@ -550,9 +495,10 @@ func _umami_mult(peer: int, mods: Dictionary) -> float:
 ## Một bước Chuỗi Nấu ra chiêu tại origin (nhát kết combo, hoặc lúc Dao Phay thái hạt lựu).
 func _chain_strike(origin: Vector2, facing: Vector2, radius: float, damage: float, step: int,
 		mods: Dictionary, wf: Dictionary) -> void:
-	var info := chain.next_step()
-	# hiệu ứng ngay trên máy mình: hạt lửa theo kỹ thuật + tia lửa tại quái bị trúng
 	var lp := local_player()
+	# chiêu riêng của dụng cụ đang cầm (Chuỗi Nấu đã bỏ)
+	var info := _tool_info(String(lp.call(&"weapon")) if lp else "cleaver")
+	# hiệu ứng ngay trên máy mình: hạt lửa theo kỹ thuật + tia lửa tại quái bị trúng
 	var fire := 0.35
 	if info.tech in ["sear", "flambe"] or info.flavor == "spicy":
 		fire = 1.0
@@ -561,7 +507,7 @@ func _chain_strike(origin: Vector2, facing: Vector2, radius: float, damage: floa
 	# chỉ quái bị lưỡi dao trúng mới tóe tia lửa + hạt lửa (chém hụt thì không)
 	var tech_dmg: float = 12.0 * ChainCook.TECH[info.tech].dmg * info.mult
 	tech_dmg *= damage / 10.0 * (1.0 if step < 3 else 0.8)  # giữ ảnh hưởng chỉ số + chí mạng
-	tech_dmg *= _garnish(info, mods)
+	tech_dmg *= _dish_mods(mods)
 	mods.rad = float(mods.get("rad", 1.0)) * float(wf.reach)
 	# --- dụng cụ nào đánh bước này? (Kỹ Thuật Gốc của dụng cụ phụ thì tự đổi tay)
 	var performer := performer_for(info.tech)
@@ -741,8 +687,6 @@ func _req_pot(o: Vector2, info: Dictionary, portions: int) -> void:
 
 ## Bình Lắc là dụng cụ đang cầm: mỗi chai ném ra (lắc rồi thả) là một bước nấu, nổ tại chỗ chai vỡ.
 func request_throw(pos: Vector3, facing: Vector3, level: int) -> void:
-	if _chain_ui.is_editing():
-		return
 	var info := _tool_info("shaker")
 	info.native = info.tech in NATIVES["shaker"]
 	info.level = level
@@ -753,14 +697,12 @@ func request_throw(pos: Vector3, facing: Vector3, level: int) -> void:
 	mods.crit = randf() * 100.0 < BASE_CRIT + build.stat("crit")
 	if mods.crit:
 		dmg *= 2.0
-	dmg *= _garnish(info, mods)
+	dmg *= _dish_mods(mods)
 	_send_tech(Vector2(pos.x, pos.z), Vector2(facing.x, facing.z), dmg, info, mods, 1.4 + 0.4 * level)
 
 
 ## 4 dụng cụ giữ-chuột: thả chuột (hoặc đủ 8 hạt tiêu) = một bước Chuỗi Nấu do chính dụng cụ đó đánh.
 func request_custom(perf: String, pos: Vector3, facing: Vector3, power: float, radius: float) -> void:
-	if _chain_ui.is_editing():
-		return
 	var info := _tool_info(perf)
 	info.native = info.tech in NATIVES[perf]
 	_step_feel(info, local_player())
@@ -770,27 +712,14 @@ func request_custom(perf: String, pos: Vector3, facing: Vector3, power: float, r
 	mods.crit = randf() * 100.0 < BASE_CRIT + build.stat("crit")
 	if mods.crit:
 		dmg *= 2.0
-	dmg *= _garnish(info, mods)
+	dmg *= _dish_mods(mods)
 	_send_tech(Vector2(pos.x, pos.z), Vector2(facing.x, facing.z), dmg, info, mods, radius)
 
 
-## Máy người chơi: món Khai Vị gắn vào bước vừa đánh -> cộng hiệu ứng vào nhát này. Trả về hệ số sát thương.
-func _garnish(info: Dictionary, mods: Dictionary) -> float:
+## Máy người chơi: hệ số cục bộ của món cho chiêu dụng cụ này. Trả về hệ số sát thương.
+func _dish_mods(mods: Dictionary) -> float:
 	var m := 1.0
 	var dm: Dictionary = mods.dm
-	var g := build.garnish_at(int(info.index))
-	if not g.is_empty():
-		var v: float = g.v
-		var st := String(g.dish.stat)
-		info.garnish = String(g.dish.id)
-		if st == "heal_every":
-			_heal_acc += v
-		elif st == "ember_skewers":
-			mods.g_trail = v
-		elif st == "magma_meatball":
-			_mb_t = 99.0  # bước này ném viên thịt ngay
-		elif not st in RunBuild.ALWAYS_ON:
-			dm[st] = [v, int(g.lv)]
 	# --- hệ số cục bộ của món (máy người chơi biết máu / chí mạng / di chuyển)
 	_step_n += 1
 	mods.third = _step_n % 3 == 0
@@ -848,7 +777,7 @@ func _tech_hit(peer: int, origin: Vector2, facing: Vector2, dmg: float, info: Di
 	# --- Ghép Vị (fusion trên Bánh Xe Vị)
 	var fus: Dictionary = mods.get("fus", {})
 	if OS.is_debug_build() and "--sig-log" in OS.get_cmdline_user_args():
-		print("FUS %s dom=%s garnish=%s step=%d" % [fus, mods.get("dom", ""), info.get("garnish", ""), int(info.index)])
+		print("FUS %s dom=%s" % [fus, mods.get("dom", "")])
 	if fus.has("caramel_chili") and burn > 0.0:
 		slow = maxf(slow, RunBuild.fusion_value("caramel_chili", fus.caramel_chili) / 100.0)
 	if fus.has("ceviche") and mods.get("crit", false) and slow > 0.0:
@@ -947,13 +876,6 @@ func _tech_hit(peer: int, origin: Vector2, facing: Vector2, dmg: float, info: Di
 	# chặt cây nguyên liệu (khu ngoài trời)
 	if floor_run:
 		floor_run.hit_trees(origin + facing * 0.8, 1.6)
-	# món gắn: Ember Skewers -> vệt lửa tại chỗ bước nấu trúng
-	var trail: float = mods.get("g_trail", 0.0)
-	if trail > 0.0:
-		var tp0 := origin + facing
-		horde.apply_hit(tp0, Vector2.ZERO, 2.2, trail * 0.5, 0.0, trail)
-		kills.append_array(horde.last_kills)
-		_fx.rpc(&"ember", tp0, Vector2.ZERO)
 	# vị Điện: sét lan (Dashi Spark: tia sét chí mạng nhảy tiếp)
 	var chain_n: int = mods.get("shock_chain", 0) + (2 if info.flavor == "shock" else 0)
 	if chain_n > 0 and hit_ids.size() > 0:
@@ -988,15 +910,6 @@ func _tech_hit(peer: int, origin: Vector2, facing: Vector2, dmg: float, info: Di
 	var portions: int = _portions[peer]
 	if info.complete:
 		_serve_dish(origin, info, portions)
-	if peer == multiplayer.get_unique_id():
-		_chain_fb(portions)
-	else:
-		_chain_fb.rpc_id(peer, portions)
-
-
-@rpc("authority", "call_remote", "unreliable")
-func _chain_fb(portions: int) -> void:
-	_chain_ui.show_portions(portions)
 
 
 ## Món Hoàn Thành: nổ theo tổ hợp vị, càng nhiều khẩu phần càng to.
@@ -1093,13 +1006,6 @@ func _say_all(text: String, color: Color) -> void:
 @rpc("authority", "call_local", "reliable")
 func _heal_all(n: int) -> void:
 	GameState.heal(n)
-
-
-func _on_editor_toggled(open: bool) -> void:
-	var lp := local_player()
-	if lp:
-		lp.set(&"input_locked", open)
-		lp.set(&"_invuln", 99.0 if open else 1.0)
 
 
 func _cur_weapon() -> String:
@@ -2292,7 +2198,6 @@ func _apply_style(p: Node) -> void:
 
 
 func _on_build_changed() -> void:
-	chain.gap_mult = 1.0 - build.stat("gap_pen") / 100.0
 	GameState.max_hp = 8 + GameState.building_level("kitchen") + int(build.stat("max_hp"))
 	GameState.hp = mini(GameState.hp, GameState.max_hp)
 	GameState.hp_changed.emit(GameState.hp, GameState.max_hp)
@@ -3903,7 +3808,7 @@ func _cleaver_marks(ids: PackedInt32Array, damage: float, peer: int) -> PackedVe
 @rpc("authority", "call_remote", "reliable")
 func _dice_step(at: Vector2) -> void:
 	var lp := local_player()
-	if lp == null or _chain_ui.is_editing():
+	if lp == null:
 		return
 	# chiêu ra từ tay đầu bếp, hướng về con vừa thái (không tự mọc ra giữa đám quái)
 	var me := Vector2(lp.global_position.x, lp.global_position.z)

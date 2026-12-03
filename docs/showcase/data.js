@@ -132,7 +132,7 @@ window.LILCHEF = (() => {
     desc: "Boss vùng 1, 3 phase theo máu. Phase 1 (100%): Dậm Đất, Mưa Bom, Lao Ngòi, Quạt Pháo Hoa. Phase 2 (66%, Fuse Lit): thêm Vòng Lửa Hội, ra chiêu nhanh hơn 15%, sân nổi giận. Phase 3 (33%, Grand Finale): thêm Pháo Hoa Xoắn Ốc, nhanh hơn 30%. Mỗi lần đổi phase boss bất tử ~2 giây, nói một câu, rung màn hình. Thanh Thế đầy thì boss gục 4 giây: đứng choáng, không ra chiêu, nhận +50% sát thương; lần sau Thế cần nhiều hơn 45%.", tags: ["quái", "boss", "phase", "gục"],
     stats: { "Kích thước": "x3.2", "Máu": "x55", "Phase": "100% / 66% / 33%", "Thế": "100, +45% mỗi lần gục", "Gục": "4 s, +50% sát thương", "Gọi lính": "9 / 8 / 7 s" }, links: ["boss", "boss_poise"] });
   add({ id: "boss_poise", cat: "skill", name: "Poise & Stagger", vi: "Thế & Gục", icon: "💫", status: "ingame",
-    desc: "Thanh vàng dưới thanh máu boss. Mỗi đòn trúng làm đầy Thế; chí mạng x1.6, nhát thứ 3 x1.4, bước Chuỗi Nấu x1.2, Đập Chảo x1.8, bước Plate x2.5, Món Hoàn Thành x3. Ngừng đánh 1,5 giây thì Thế tụt dần. Đầy = STAGGERED!: boss gục 4 giây, đòn đang báo trước bị huỷ. Thanh máu boss có vệt trễ (phần mất đứng 0,4 giây rồi rút) và vạch mốc phase; quái tinh anh có thanh máu trên đầu; tim người chơi nháy và vỡ khi mất.",
+    desc: "Thanh vàng dưới thanh máu boss. Mỗi đòn trúng làm đầy Thế; chí mạng x1.6, nhát thứ 3 x1.4, chiêu dụng cụ x1.2, Đập Chảo x1.8, bước Plate x2.5, Món Hoàn Thành x3. Ngừng đánh 1,5 giây thì Thế tụt dần. Đầy = STAGGERED!: boss gục 4 giây, đòn đang báo trước bị huỷ. Thanh máu boss có vệt trễ (phần mất đứng 0,4 giây rồi rút) và vạch mốc phase; quái tinh anh có thanh máu trên đầu; tim người chơi nháy và vỡ khi mất.",
     tags: ["boss", "cảm giác đánh"], stats: { "Thế đầu": 100, "Tụt": "14/s", "Gục": "4 s", "Sát thương khi gục": "+50%" }, links: ["boss_molten_cherry"] });
   add({ id: "magma_bull", cat: "enemy", name: "Roaring Magma Bull", vi: "Bò Dung Nham Gầm Thét", icon: "🐂", status: "design",
     desc: "Boss lớn của Rừng Pháo Hoa trong bản đầy đủ, rơi Thịt Bò Dung Nham.", tags: ["quái", "boss"], links: ["magma_beef"] });
@@ -142,7 +142,7 @@ window.LILCHEF = (() => {
     ["start", "Trailhead", "Đầu Đường Mòn", "🚩", "Lối vào, không có quái. Chỉ có cây nguyên liệu khi bật chế độ thử."],
     ["hunt", "Hunting Meadow", "Bãi Săn", "⚔", "3 đợt quái hữu hạn, khu càng sâu càng đông (34 + 6 × độ sâu). Dọn xong +12 xu."],
     ["elite", "Elite Nest", "Tổ Tinh Anh", "💀", "Có quái tinh anh to x1.7. Dọn xong +30 xu."],
-    ["camp", "Campfire", "Lửa Trại", "🔥", "Hồi 3 tim, sửa Chuỗi Nấu."],
+    ["camp", "Campfire", "Lửa Trại", "🔥", "Hồi 3 tim."],
     ["pantry", "Hidden Grove", "Lùm Cây Bí Mật", "🎁", "Một món miễn phí + 15 xu, luôn có 1 cây nguyên liệu."],
     ["boss", "Boss Clearing", "Bãi Boss", "👑", "Khu xa lối vào nhất. Hạ boss: +80 xu, săn xong vùng, về làng."],
   ];
@@ -417,13 +417,10 @@ window.LILCHEF = (() => {
       tags: ["menu", "vai trò", "coop"], stats: { "Thưởng": perk, "Khai vị": charKit[id][0], "Dụng cụ": charKit[id][1], "Món hiểm": risky }, links: ["menu_book"] });
   }
 
-  // Ghép Vị (Bánh Xe Vị) + gắn món Khai Vị vào Chuỗi Nấu — thay hệ cộng hưởng 2/4/6 cũ
+  // Ghép Vị (Bánh Xe Vị) — thay hệ cộng hưởng 2/4/6 cũ
   add({ id: "flavor_wheel", cat: "flavor", name: "Flavor Wheel", vi: "Bánh Xe Vị", icon: "🎡", img: "flavor_wheel.png", status: "ingame",
     desc: "6 vị xếp vòng: Nổ → Cay → Ngọt → Chua → Umami → Điện → Nổ. Hai vị kề nhau (mỗi vị ≥1 nguồn) ghép thành món fusion; hai vị đối diện (mỗi vị ≥2 nguồn) là fusion Tương Phản, khó gom hơn nhưng mạnh hơn. Độ mạnh = min(nguồn 2 vị). Nguồn vị: món Khai Vị trên khay, trường phái dụng cụ đang cầm, món gắn vào Chuỗi (x2 nếu đứng trước bước Season đã qua Cook).",
     tags: ["ghép vị", "build"], stats: { "Cặp kề": "6", "Cặp Tương Phản": "3 (Nổ/Chua, Cay/Umami, Ngọt/Điện)", "Ở đâu": "HUD góc phải dưới" } });
-  add({ id: "garnish_chain", cat: "flavor", name: "Attach Dish to Chain", vi: "Gắn món vào Chuỗi Nấu", icon: "🔗", status: "ingame",
-    desc: "Trong bảng sửa chuỗi (Tab), mỗi bước gắn được tối đa 1 món Khai Vị. Món gắn không còn luôn bật mà kích hoạt khi bước đó đánh trúng, mạnh x2. Gắn đúng nhóm kỹ thuật (ái lực) thêm x1.5. Món đứng trước một bước Season (đã qua Cook) đếm 2 nguồn vị. Món chạy theo thời gian (Stinger Honey, Magma Meatball, Honey Glaze, Ember Skewers, Static Popcorn) luôn bật; Stinger Honey gắn vào thì mỗi lần trúng +3 kill vào bộ đếm.",
-    tags: ["chuỗi nấu", "build"], stats: { "Ái lực": "Cay/Điện → Cook · Chua/Nổ → Prep · Ngọt → Season · Umami → Plate", "Ô bước": "hiện icon món, ✦ = đúng ái lực" } });
   const fusions = [
     ["firecracker", "Firecracker", "Pháo Tép", "🧨", "Nổ + Cay", "Vụ nổ bắn mảnh cháy: quái dính nổ bị đốt thêm 6+4n/giây."],
     ["caramel_chili", "Caramel Chili", "Ớt Rim Đường", "🍬", "Cay + Ngọt", "Đòn có đốt phủ kẹo lên quái, làm chậm 15+10n% (tối đa 60%)."],
@@ -445,7 +442,7 @@ window.LILCHEF = (() => {
     ["sweet", "Sugar High", "Ngọt", "🍯", "+2 tim tối đa, hồi máu sớm hơn 20 kill", "Tụt đường: −20% sát thương"],
     ["sour", "Puckered", "Chua", "🍋", "+30% làm chậm, +15% sát thương", "−15% tốc chạy"],
     ["umami", "Kokumi", "Umami", "🍄", "+25% chí mạng", "Đòn không chí mạng −20% sát thương"],
-    ["shock", "Overcharged", "Điện", "⚡", "+3 mục tiêu sét, +60% sát thương sét", "Thời gian nối Chuỗi Nấu −25%"],
+    ["shock", "Overcharged", "Điện", "⚡", "+3 mục tiêu sét, +60% sát thương sét", "−15% sát thương"],
   ];
   for (const [id, name, fl, icon, good, bad] of dominants) {
     add({ id: "dominant_" + id, cat: "flavor", name, vi: "Át vị " + fl, icon, status: "ingame",
@@ -529,7 +526,7 @@ window.LILCHEF = (() => {
   }
 
   add({ id: "dash_charges", cat: "coop", name: "Dash Charges", vi: "Lượt Dash", icon: "💨", status: "ingame",
-    desc: "Nhân vật có 3 lượt lộn né (dash), mỗi lượt hồi trong 1.6 giây. HUD hiện các ô xanh trên thanh Chuỗi Nấu, ô đang hồi đầy dần từ dưới lên. Món Churros Ngô Điện cộng thêm lượt.",
+    desc: "Nhân vật có 3 lượt lộn né (dash), mỗi lượt hồi trong 1.6 giây. HUD hiện các ô xanh trên HUD, ô đang hồi đầy dần từ dưới lên. Món Churros Ngô Điện cộng thêm lượt.",
     tags: ["di chuyển", "HUD"], stats: { "Mặc định": "3 lượt", "Hồi": "1.6 giây/lượt" }, links: ["run_corn_churros"] });
   add({ id: "armor", cat: "coop", name: "Armor", vi: "Giáp", icon: "🛡", status: "ingame",
     desc: "Tấm giáp đỡ trọn 1 đòn trước khi mất tim (kèm 0.6 giây bất tử). Tấm vỡ mọc lại từng tấm một sau 8 giây không bị đánh. Có được từ món Crème Brûlée Băng. HUD hiện ô bạc bên trái các ô dash.",

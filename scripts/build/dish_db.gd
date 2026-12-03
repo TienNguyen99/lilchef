@@ -64,11 +64,9 @@ const DOMINANT := {
 		"good": "+30% slow, +15% damage", "bad": "-15% move speed"},
 	"umami": {"name": "Kokumi", "stats": {"crit": 25, "noncrit_pen": 20},
 		"good": "+25% crit", "bad": "Non-crit hits deal -20% damage"},
-	"shock": {"name": "Overcharged", "stats": {"shock_chain": 3, "shock_power": 60, "gap_pen": 25},
-		"good": "+3 chain targets, +60% lightning damage", "bad": "Cooking Chain gap timer -25%"},
+	"shock": {"name": "Overcharged", "stats": {"shock_chain": 3, "shock_power": 60, "power": -15},
+		"good": "+3 chain targets, +60% lightning damage", "bad": "-15% damage"},
 }
-## Ái lực vị – nhóm kỹ thuật: món gắn vào bước đúng nhóm thì hiệu ứng x1.5
-const AFFINITY := {"spicy": "cook", "shock": "cook", "sour": "prep", "boom": "prep", "sweet": "season", "umami": "plate"}
 
 
 static func fusion(id: String) -> Dictionary:

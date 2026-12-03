@@ -4,26 +4,18 @@ extends RefCounted
 
 signal changed
 
-## Món gắn vào một bước Chuỗi Nấu: chỉ kích hoạt khi bước đó trúng, nhưng mạnh x2 (dồn vào 1 nhát)
-const GARNISH_MULT := 2.0
-const AFFINITY_MULT := 1.5
-## Món "theo nhịp" không gắn được vào bước nấu (giữ hiệu ứng luôn bật)
-const ALWAYS_ON := ["heal_every", "magma_meatball", "honey_glaze", "ember_skewers", "static_popcorn"]
-
 ## id -> {"level": 0..2, "mult": hệ số đĩa cao nhất từng ăn}
 var tray: Dictionary = {}
 var order: Array[String] = []
 var rerolls := 3
 var _pity := 0
 var stats: Dictionary = {}
-## Món cơ chế đang bật (không tính món đã gắn vào bước): stat -> [giá trị, cấp]
+## Món cơ chế đang bật: stat -> [giá trị, cấp]
 var mech: Dictionary = {}
 ## Trường phái của dụng cụ đang cầm (GameState.STYLES): cộng chỉ số + 1 vị
 var style: Dictionary = {}
 ## Hệ sát thương của dụng cụ đang cầm (Player.ELEMENTS)
 var element := ""
-## Chuỗi Nấu của người chơi (để biết món nào đang gắn vào bước nào)
-var chain: ChainCook
 
 
 func set_style(s: Dictionary) -> void:
@@ -52,61 +44,16 @@ func course_count(course: String) -> int:
 	return n
 
 
-## Nguồn vị: món Khai Vị trên khay (gắn trước một bước Season đã qua Cook thì đếm x2) + trường phái dụng cụ.
+## Nguồn vị: món Khai Vị trên khay + trường phái dụng cụ.
 func flavor_counts() -> Dictionary:
 	var out := {}
-	var att := attached()
 	for id in tray:
 		var d := DishDB.get_dish(id)
 		if d.course == "appetizer" and d.flavor != "":
-			var n := 1
-			if att.has(id) and seasoned(att[id]):
-				n = 2
-			out[d.flavor] = out.get(d.flavor, 0) + n
+			out[d.flavor] = out.get(d.flavor, 0) + 1
 	if style.has("flavor"):
 		out[style.flavor] = out.get(style.flavor, 0) + 1
 	return out
-
-
-## id món -> chỉ số bước đang gắn (chỉ món có trên khay)
-func attached() -> Dictionary:
-	var out := {}
-	if chain == null:
-		return out
-	for i in chain.steps.size():
-		var g: String = chain.steps[i].get("garnish", "")
-		if g != "" and tray.has(g):
-			out[g] = i
-	return out
-
-
-## Bước i có một bước Season đứng sau, và Season đó có Cook đứng trước (khớp luật ChainCook.next_step)
-func seasoned(i: int) -> bool:
-	if chain == null:
-		return false
-	var cooked := false
-	for j in chain.steps.size():
-		var cat: String = ChainCook.TECH[chain.steps[j].tech].cat
-		if cat == "cook":
-			cooked = true
-		elif cat == "season" and cooked and j > i:
-			return true
-	return false
-
-
-## Món gắn ở bước i: {dish, v (giá trị đã nhân), aff (đúng ái lực), seasoned}. Rỗng nếu không có.
-func garnish_at(i: int) -> Dictionary:
-	if chain == null or i < 0 or i >= chain.steps.size():
-		return {}
-	var g: String = chain.steps[i].get("garnish", "")
-	if g == "" or not tray.has(g):
-		return {}
-	var d := DishDB.get_dish(g)
-	var aff: bool = DishDB.AFFINITY.get(d.flavor, "") == ChainCook.TECH[chain.steps[i].tech].cat
-	var v := value(d) * GARNISH_MULT * (AFFINITY_MULT if aff else 1.0)
-	if d.stat == "heal_every":
-		v = 3.0 * (AFFINITY_MULT if aff else 1.0)  # mỗi lần trúng = +3 kill vào bộ đếm hồi máu
-	return {"dish": d, "v": v, "aff": aff, "seasoned": seasoned(i), "lv": tray[g].level}
 
 
 ## Các fusion đang bật: id -> độ mạnh n (>=1)
@@ -256,12 +203,8 @@ static func scaled(dish: Dictionary, base: float, mult: float) -> float:
 func recompute() -> void:
 	stats = {}
 	mech = {}
-	var att := attached()
 	for id in tray:
 		var d := DishDB.get_dish(id)
-		# món đã gắn vào Chuỗi Nấu chỉ kích hoạt khi bước đó trúng (horde_test._garnish)
-		if att.has(id) and not d.stat in ALWAYS_ON:
-			continue
 		var v := value(d)
 		if d.get("sc", "") == "cd":
 			stats[d.stat] = minf(stats.get(d.stat, 999.0), v)

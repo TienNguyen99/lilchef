@@ -1061,7 +1061,7 @@ func _on_cleared(idx: int, coins: int) -> void:
 	match t:
 		"camp":
 			GameState.heal(3)
-			_show_banner("Campfire: rested (+3 hearts)  ·  edit your Cooking Chain [Tab]", ROOM_INFO.camp.color)
+			_show_banner("Campfire: rested (+3 hearts)", ROOM_INFO.camp.color)
 		"pantry":
 			hg.set(&"_insp", float(hg.get(&"_insp_need")))  # một món miễn phí
 			GameState.run_coins += 15

@@ -237,7 +237,7 @@ func _fill_wheel(build: RunBuild) -> void:
 		l.position = _wheel_pos(k) - l.size / 2.0
 		var ff: String = fl
 		RichTip.attach(l, func():
-			var lines: Array[String] = ["%d source(s): tray appetizers, held tool style, attached dishes (x2 before Season)" % n]
+			var lines: Array[String] = ["%d source(s): tray appetizers + held tool style" % n]
 			for f in DishDB.FUSIONS:
 				if f.a == ff or f.b == ff:
 					var on: bool = build.fusions().has(f.id)

@@ -23,11 +23,10 @@ mục nào ghi *(kế hoạch)* là chưa làm.
 | Cộng hưởng 2/4/6 | **đã bỏ** (trái nguyên tắc "không clone set-bonus") | 3.4 |
 | Lửa trại nấu lẩu chung + mini-game sơ chế, Món Đôi, Món Ba Tầng, Giờ Cao Điểm, Chợ Gia Vị, Độ Cay, gacha | *(kế hoạch)* | 2, 3.6, 3D, 5 |
 
-**Việc tồn đọng do bỏ Chuỗi Nấu:**
-- Lửa trại vẫn hiện chữ "edit your Cooking Chain [Tab]" (`floor_run.gd`).
-- Nhược điểm Át Vị Điện (*Overcharged*) vẫn là "Cooking Chain gap timer -25%", giờ không còn tác dụng.
-- Code gắn món vào bước (`garnish`, `ChainCook`) còn sót trong `run_build.gd`, `chain_ui.gd`.
-- Bảng `FUSIONS` còn ô `icon` là emoji (luật: chỉ dùng icon pixel).
+**Đã dọn sau khi bỏ Chuỗi Nấu (2026-12-03):** chuỗi ẩn không còn chạy ngầm (khoảnh khắc dụng cụ
+giờ ra chiêu riêng của dụng cụ đang cầm), bỏ gắn món vào bước và bảng sửa chuỗi (trước đó Tab mở
+bảng ẩn, khoá điều khiển và cho bất tử), Át Vị Điện đổi nhược điểm thành -15% sát thương.
+`ChainCook` chỉ còn là dữ liệu (TECH, công thức, kiểu món của Nồi Nấu).
 
 **Bước tiếp theo theo lộ trình (mục 9):** game đã vượt xa phạm vi Giai đoạn 2 về nội dung nhưng
 **chưa playtest với người lạ**. Ngừng thêm hệ thống mới cho tới khi playtest xong 1 vùng.

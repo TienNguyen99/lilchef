@@ -147,88 +147,7 @@ static func dish_tip(build: RunBuild, id: String) -> Dictionary:
 		var nv := RunBuild.scaled(d, float(d.lv[e.level + 1]), e.mult)
 		lines.append("[color=#8a8070]Next (%s): %s[/color]" % [DishDB.LEVEL_NAMES[e.level + 1],
 				colorize(DishDB.text(d, e.level + 1, nv))])
-	if d.course == "appetizer":
-		lines.append("[color=#bbaa88]Garnish a Cooking step: x2 on that step only[/color]"
-				if not d.stat in RunBuild.ALWAYS_ON else "[color=#bbaa88]Always on, even when garnished[/color]")
 	return {"title": d.name, "icon": Icons.dish(id), "rarity": r, "body": "\n".join(lines)}
-
-
-## Hiệu ứng thêm khi một bước nấu mang vị (khớp _tech_hit trong horde_test)
-const FLAVOR_STEP := {
-	"boom": "+35% blast chance on kills",
-	"shock": "Zaps 2 extra enemies with lightning",
-	"spicy": "Ignites enemies, +10 burn dmg/s",
-	"sour": "Slows enemies by 40%",
-	"umami": "+30% damage",
-	"sweet": "Counts toward Sweet dish combos",
-}
-## Luật của từng nhóm kỹ thuật (khớp ChainCook.next_step)
-const CAT_RULE := {
-	"prep": "Prep first: the next Cook step deals x1.5",
-	"cook": "Cook after Prep for x1.5, without Prep only x0.7",
-	"season": "Season after Cook doubles all flavors so far, too early x0.7",
-	"plate": "Plate last to serve the dish, anywhere else x0.7",
-}
-const CAT_COLOR := {"prep": Color(0.6, 0.85, 1.0), "cook": Color(1.0, 0.55, 0.3),
-	"season": Color(0.9, 0.9, 0.5), "plate": Color(1.0, 0.82, 0.3)}
-
-
-static func _build() -> RunBuild:
-	var hg := (Engine.get_main_loop() as SceneTree).get_first_node_in_group(&"horde_game")
-	return hg.get(&"build") if hg else null
-
-
-## Tooltip một bước Chuỗi Nấu. perf = dụng cụ sẽ ra tay, native = đòn sở trường của nó.
-static func chain_step_tip(i: int, step: Dictionary, perf: String, native: bool, total: int) -> Dictionary:
-	var t: Dictionary = ChainCook.TECH[step.tech]
-	var b := _build()
-	var pw := b.stat("power") if b else 0.0
-	var dmg: float = BASE_HIT * t.dmg * (1.0 + pw / 100.0) * (1.25 if native else 1.0)
-	var cc: Color = CAT_COLOR[t.cat]
-	var lines: Array[String] = []
-	lines.append("[color=#%s]Step %d/%d · %s[/color]" % [hex(cc), i + 1, total, ChainCook.CAT_NAMES[t.cat]])
-	lines.append("[color=#c8bfb0][i]%s[/i][/color]" % t.desc)
-	lines.append("")
-	lines.append("Base hit  [b][color=#ffffff]%d[/color][/b] dmg%s" % [roundi(dmg),
-			"  [color=#ffd27a](native ★ +25%)[/color]" if native else ""])
-	if perf != "":
-		lines.append("Performed by [color=#ffffff]%s[/color]" % Player.WEAPON_INFO[perf].name)
-	lines.append(colorize(CAT_RULE[t.cat]))
-	if step.flavor != "":
-		var f: Dictionary = DishDB.FLAVORS[step.flavor]
-		lines.append("")
-		lines.append("[b][color=#%s]%s %s ingredient[/color][/b]" % [hex(f.color), f.icon, f.name])
-		lines.append(colorize(FLAVOR_STEP.get(step.flavor, "")))
-	var g: Dictionary = b.garnish_at(i) if b else {}
-	lines.append("")
-	if g.is_empty():
-		var want: Array[String] = []
-		for fl in DishDB.AFFINITY:
-			if DishDB.AFFINITY[fl] == t.cat:
-				var ff: Dictionary = DishDB.FLAVORS[fl]
-				want.append("[color=#%s]%s %s[/color]" % [hex(ff.color), ff.icon, ff.name])
-		lines.append("[color=#8a8070]No dish attached. Affinity: %s[/color]" % ", ".join(want))
-	else:
-		var gd: Dictionary = g.dish
-		var gf: Dictionary = DishDB.FLAVORS[gd.flavor]
-		lines.append("[b]Attached: %s %s[/b]  [color=#%s]%s %s[/color]" % [Icons.bb(Icons.dish(gd.id), 16), gd.name, hex(gf.color), gf.icon, gf.name])
-		lines.append(colorize(garnish_text(gd, g.v)) + "  [color=#8a8070](on this step)[/color]")
-		lines.append("[color=#ffd27a]✦ Affinity with %s: x1.5[/color]" % ChainCook.CAT_NAMES[t.cat] if g.aff
-				else "[color=#8a8070]No affinity (%s fits %s)[/color]" % [gf.name, ChainCook.CAT_NAMES[DishDB.AFFINITY[gd.flavor]]])
-		if g.seasoned:
-			lines.append("[color=#e6e680] Seasoned later: counts as 2 %s sources[/color]" % gf.name)
-	lines.append("")
-	lines.append("[color=#8a8070]Tab: edit chain · each step must land within the gap timer[/color]")
-	return {"title": "%s %s" % [t.icon, t.name], "rarity": 1 if native else 0, "body": "\n".join(lines)}
-
-
-## Hiệu ứng của món khi gắn vào bước (giá trị đã nhân x2 / ái lực)
-static func garnish_text(d: Dictionary, v: float) -> String:
-	match String(d.stat):
-		"fire_trail": return "Leaves a fire patch (%d burn dmg/s)" % roundi(v)
-		"heal_every": return "Each hit adds %d kills toward healing" % roundi(v)
-		"shock_chain": return d.desc % roundi(v)
-	return d.desc % roundi(v)
 
 
 ## Tooltip một món fusion trên Bánh Xe Vị
@@ -249,7 +168,7 @@ static func fusion_tip(build: RunBuild, id: String) -> Dictionary:
 		lines.append("[color=#8a8070]Next: %s[/color]" % colorize(RunBuild.fusion_text(id, n + 1)))
 	else:
 		lines.append("[color=#777777]%s[/color]" % RunBuild.fusion_text(id, 1))
-	lines.append("[color=#8a8070]Sources: tray appetizers, held tool style, attached dishes (x2 before Season)[/color]")
+	lines.append("[color=#8a8070]Sources: tray appetizers + held tool style[/color]")
 	return {"title": "%s %s" % [f.icon, f.name], "rarity": clampi(n + (1 if f.clash and n > 0 else 0), 0, 3), "body": "
 ".join(lines)}
 

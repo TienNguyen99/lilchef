@@ -1790,8 +1790,7 @@ func _spawn_drop(from: Vector3, kind: String, golden: bool) -> void:
 	sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sp.shaded = false
-	if golden:
-		sp.modulate = Color(1.6, 1.3, 0.5)
+	FX.pickup_look(sp, Color(1.6, 1.3, 0.5) if golden else Color.WHITE)
 	hg.add_child(sp)
 	sp.position = from
 	var to := from + Vector3(randf_range(-2.2, 2.2), 0, randf_range(-2.2, 2.2))
@@ -1818,7 +1817,7 @@ func _update_drops(delta: float) -> void:
 			continue
 		d.t += delta
 		# lơ lửng nhấp nhô
-		if d.t > 0.85:
+		if d.t > 0.85 and not d.get("pull", false):
 			sp.position.y = 0.35 + sin(d.t * 4.0) * 0.08
 		# HÀNG NGUY HIỂM: nguyên liệu nằm dưới đất không ngoan ngoãn
 		if d.t > 0.85 and _drop_hazard(d, delta):
@@ -1827,9 +1826,10 @@ func _update_drops(delta: float) -> void:
 		if lp and d.t > 0.9:
 			var to := lp.global_position + Vector3.UP * 0.7
 			var dist := sp.position.distance_to(to)
-			# phải tự chạy tới nhặt (hút nhẹ khi đã sát bên)
-			if dist < 2.2:
-				var spd: float = 6.0 + (2.2 - dist) * 8.0
+			# lại gần là tự bay vào người
+			if dist < 2.8 or d.get("pull", false):
+				d.pull = true
+				var spd: float = 6.0 + (2.8 - minf(dist, 2.8)) * 9.0
 				sp.position = sp.position.move_toward(to, spd * delta)
 			if dist < 0.55:
 				_collect(d)

@@ -152,6 +152,28 @@ static func bomb(parent: Node, pos: Vector3, radius := 1.6,
 	debris(parent, pos, int(clampf(radius * 3.0, 4.0, 10.0)), radius)
 
 
+const PICKUP_SHADER := preload("res://shaders/pickup_outline.gdshader")
+
+
+## Đồ rơi dưới đất: gắn shader viền trắng (billboard, tự sáng). tint: nhuộm màu (vàng cho đồ Hoàng Kim).
+static func pickup_look(sp: Sprite3D, tint := Color.WHITE) -> void:
+	var m := ShaderMaterial.new()
+	m.shader = PICKUP_SHADER
+	m.set_shader_parameter(&"sprite_texture", sp.texture)
+	m.set_shader_parameter(&"tex_size", sp.texture.get_size() if sp.texture else Vector2(32, 32))
+	m.set_shader_parameter(&"tint", tint)
+	sp.material_override = m
+	sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sp.add_to_group(&"no_sprite_shadow")
+
+
+## Độ cao nảy lúc rơi ra: tung lên rồi nảy 2 lần nhỏ dần (giây t kể từ lúc rơi). 0 khi đã nằm yên.
+static func drop_bounce(t: float) -> float:
+	if t >= 1.1:
+		return 0.0
+	return absf(sin(t * PI * 2.6)) * 1.2 * exp(-3.2 * t)
+
+
 ## Hạt bắn tung toé (one-shot). smoke = hạt to, chậm, bay lên.
 static var _spark_cache := {}
 ## Giới hạn khói/đèn loé đang tồn tại cùng lúc: chuỗi đòn liên tục không được phủ kín màn hình

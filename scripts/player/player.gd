@@ -190,6 +190,14 @@ var _last_hit_time := -10.0
 ## Vị trí + cỡ gốc của icon dụng cụ (lấy từ scene), code chỉ rung / phóng to quanh đó
 var _icon_pos := Vector3(0.4, 0.75, 0.05)
 var _icon_px := 0.0015
+## Vũ khí cầm tay kiểu Terraria: chuôi ở tay, xoay theo hướng ngắm, chém quét cung, xiên đâm thẳng.
+## Art vũ khí vẽ chéo 45° (chuôi dưới trái, mũi trên phải).
+const SWING_THRUST := ["spear", "sushi"]
+const SWING_HEAVY := ["pan", "rolling_pin", "ladle"]
+var _swing_t := 99.0      # thời gian từ lúc vung
+var _swing_dur := 0.16
+var _swing_dir := 1.0     # đảo chiều mỗi nhát (trên xuống / dưới lên)
+var _swing_kind := ""     # "" quét, "thrust" đâm, "heavy" quét rộng
 ## Dao Phay "Nhịp Băm": giữ chuột thì băm nhanh dần; thả rồi bấm lại ngay = Băm Nát
 var chop_hold := 0.0
 var chop_count := 0
@@ -1141,8 +1149,7 @@ func _swap_weapon() -> void:
 
 ## Món cầm nhỏ (16px) dời xuống sát tay; vũ khí dài (32px) giữ chuôi ở tay
 func _fit_held_icon() -> void:
-	var t := _weapon_label.texture
-	_weapon_label.offset = Vector2(-9, -12) if t and t.get_height() <= 16 else Vector2.ZERO
+	pass  # gốc xoay đặt trong _aim_weapon
 
 
 func _update_weapon_label() -> void:
@@ -1198,12 +1205,65 @@ func _update_weapon_visual(_delta: float) -> void:
 	else:
 		_weapon_label.modulate = Color.WHITE
 		_weapon_label.pixel_size = _icon_px * (64) / 64.0
-	_weapon_label.position = base
+	_aim_weapon(base - Vector3(_icon_pos.x * side, _icon_pos.y, _icon_pos.z), _delta)
+
+
+func _start_swing(performer: String, slam := false) -> void:
+	_swing_kind = "thrust" if performer in SWING_THRUST else ("heavy" if performer in SWING_HEAVY or slam else "")
+	_swing_dur = {"thrust": 0.18, "heavy": 0.26}.get(_swing_kind, 0.16)
+	_swing_dir = -_swing_dir
+	_swing_t = 0.0
+
+
+## Đặt vũ khí: chuôi ở tay, mặt phẳng sprite hướng về camera, xoay trong mặt phẳng màn hình theo hướng ngắm.
+func _aim_weapon(jitter: Vector3, delta: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var aim := aim_dir(Vector3.ZERO) if is_local() else facing
+	aim.y = 0.0
+	if aim.length() < 0.1:
+		aim = Vector3(1, 0, 0)
+	aim = aim.normalized()
+	var hand := global_position + Vector3.UP * 0.62 + aim * 0.18
+	var s0 := cam.unproject_position(hand)
+	var s1 := cam.unproject_position(hand + aim)
+	var th := atan2(-(s1.y - s0.y), s1.x - s0.x)   # góc trên màn hình, ngược chiều kim đồng hồ
+	var sd := 1.0 if cos(th) >= 0.0 else -1.0       # ngắm phải / trái
+	_swing_t += delta
+	var k := clampf(_swing_t / _swing_dur, 0.0, 1.0)
+	var e := 1.0 - pow(1.0 - k, 3.0)               # nhanh đầu, chậm cuối
+	var ang := th + sd * deg_to_rad(35.0)           # tư thế cầm: mũi hơi chếch lên
+	var reach := 0.0
+	if k < 1.0:
+		match _swing_kind:
+			"thrust":
+				ang = th
+				reach = sin(k * PI) * 0.9
+			"heavy":
+				ang = th + sd * _swing_dir * deg_to_rad(lerpf(130.0, -80.0, e))
+			_:
+				ang = th + sd * _swing_dir * deg_to_rad(lerpf(100.0, -70.0, e))
+	elif _swing_kind == "thrust":
+		ang = th
+	if weapon() == "pan" and guarding:
+		ang = th + sd * deg_to_rad(80.0)
+		reach = 0.25
+	var tex := _weapon_label.texture
+	var half := tex.get_size() / 2.0 if tex else Vector2(8, 8)
+	_weapon_label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	_weapon_label.flip_h = sd < 0.0
+	# chuôi (góc dưới của art) nằm đúng gốc node = tay
+	_weapon_label.offset = Vector2(half.x * sd, half.y)
+	var r := ang - (deg_to_rad(45.0) if sd > 0.0 else deg_to_rad(135.0))
+	_weapon_label.global_basis = cam.global_basis * Basis(Vector3(0, 0, 1), r)
+	_weapon_label.global_position = hand + aim * reach + jitter
 
 
 
 ## Hình ảnh nhát đánh theo dụng cụ thực sự ra tay (có thể khác dụng cụ đang cầm khi tự đổi tay).
 func play_weapon_swing(performer: String, step: int, slam: bool, native: bool) -> void:
+	_start_swing(performer, slam)
 	match performer:
 		"pan":
 			var col := Color(1.0, 0.45, 0.15) if slam else Color(0.95, 0.8, 0.6)

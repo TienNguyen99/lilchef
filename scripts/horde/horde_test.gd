@@ -99,6 +99,8 @@ var _sushi_streak := 0
 const SKEWER_NEED := 3
 const BROTH_NEED := 8
 const SUSHI_NEED := 3
+## Đồ rơi: trong bán kính này thì tự bay vào người (không cần chạm)
+const PICKUP_MAGNET := 2.6
 ## Nồi nguyên liệu (thay Chuỗi Nấu): nhặt nguyên liệu vào nồi, giữ [F] để nấu
 var _pot: CookPot
 var _portions: Dictionary = {}   # chủ phòng: peer -> số khẩu phần của chuỗi đang nấu
@@ -204,6 +206,14 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--horde="):
 			horde.target_count = clampi(a.trim_prefix("--horde=").to_int(), 1, HordeManager.MAX)
+		elif a == "--drop-test":
+			# thử đồ rơi: rải 6 nguyên liệu quanh người chơi sau 2 giây (nảy, viền trắng, hút vào)
+			get_tree().create_timer(2.0).timeout.connect(func():
+				var lp := local_player()
+				if lp:
+					for k in 6:
+						var at := Vector2(lp.global_position.x, lp.global_position.z) + Vector2.from_angle(k * TAU / 6.0) * (2.0 + k * 0.5)
+						_host_spawn_prime("ing:" + DishDB.WHEEL[k % DishDB.WHEEL.size()], Vector3(at.x, 0, at.y), 0))
 		elif a == "--perf-log":
 			_perf_log = true
 		elif a.begins_with("--lag="):
@@ -2014,11 +2024,15 @@ func _spawn_prime(id: int, role_key: String, at: Vector3, no_pick: int) -> void:
 	sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sp.shaded = false
+	FX.pickup_look(sp)
 	add_child(sp)
 	sp.position = at + Vector3.UP * 0.5
 	FX.sparks(self, sp.position, Color(1, 0.85, 0.35), 12, 2.5, 0.4)
+	# văng ra từ chỗ quái chết: trượt ngang một đoạn ngắn trong lúc nảy
+	var slide := Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized() * 0.8
 	# người vừa vứt không tự nhặt lại ngay
-	_primes[id] = {"node": sp, "role": role_key, "t": 0.0, "no_pick": no_pick, "asked": false}
+	_primes[id] = {"node": sp, "role": role_key, "t": 0.0, "no_pick": no_pick, "asked": false,
+			"base": at, "slide": slide, "pull": 0.0}
 
 
 func _update_primes(delta: float) -> void:
@@ -2030,15 +2044,22 @@ func _update_primes(delta: float) -> void:
 		var d: Dictionary = _primes[id]
 		var sp: Sprite3D = d.node
 		d.t += delta
-		sp.position.y = 0.5 + sin(d.t * 4.0) * 0.08
-		if lp == null or lp.get(&"dead") or d.asked:
+		var can: bool = lp != null and not lp.get(&"dead") and not d.asked and not (d.no_pick == me and d.t < 2.5)
+		var lp3: Vector3 = (lp as Node3D).global_position if lp else Vector3.ZERO
+		var dist := Vector2(lp3.x - sp.position.x, lp3.z - sp.position.z).length()
+		if can and d.t > 0.5 and (dist < PICKUP_MAGNET or d.pull > 0.0):
+			# hút về người chơi, càng gần càng nhanh
+			d.pull = minf(d.pull + delta * 30.0, 22.0)
+			var to := lp3 + Vector3.UP * 0.6
+			sp.position = sp.position.move_toward(to, (4.0 + d.pull) * delta)
+			if sp.position.distance_to(to) < 0.45:
+				d.asked = true
+				_claim_prime.rpc_id(1, id, me)
 			continue
-		if d.no_pick == me and d.t < 2.5:
-			continue
-		var lp3: Vector3 = (lp as Node3D).global_position
-		if Vector2(lp3.x - sp.position.x, lp3.z - sp.position.z).length() < 0.8:
-			d.asked = true
-			_claim_prime.rpc_id(1, id, me)
+		# nảy lúc mới rơi (FX.drop_bounce), sau đó lơ lửng nhấp nhô
+		var k := clampf(d.t / 0.45, 0.0, 1.0)
+		var b: Vector3 = d.base + d.slide * (1.0 - pow(1.0 - k, 2.0))
+		sp.position = Vector3(b.x, 0.45 + FX.drop_bounce(d.t) + (sin(d.t * 4.0) * 0.08 if d.t > 1.1 else 0.0), b.z)
 
 
 @rpc("any_peer", "call_local", "reliable")

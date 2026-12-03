@@ -23,7 +23,13 @@ uniform float cloud_strength = 0.35;
 uniform vec3 hole = vec3(0.0, 0.0, 0.0);
 varying vec3 wpos;
 
+uniform float meander_m = 0.45;               // mét: độ uốn lượn lớn của mép vùng
 float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n2(vec2 p) {
+	vec2 i = floor(p), f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y);
+}
 
 bool near(vec3 a, vec3 b) { return distance(a, b) < 0.06; }
 
@@ -44,8 +50,10 @@ vec3 tile(sampler2D t, vec2 cell, bool vary) {
 void fragment() {
 	if (hole.z > 0.0 && blob_r((wpos.xz - hole.xy) / (2.0 * hole.z)) < 1.0) discard;
 	vec2 cell = floor(wpos.xz / texel_m);
-	// đọc bản đồ ở vị trí rung theo ô texel -> mép vùng ra răng cưa pixel
-	vec2 jit = (vec2(h21(floor(cell / 3.0)), h21(floor(cell / 3.0) + 9.1)) - 0.5) * 2.0 * edge_jitter;
+	// đọc bản đồ ở vị trí lệch: (1) uốn lượn lớn theo nhiễu -> mép vùng cong tự nhiên, không theo ô 0.5 m;
+	// (2) rải chấm theo cụm 2 texel -> dải chuyển tiếp lốm đốm pixel (cát lẫn đất, đất lẫn cỏ)
+	vec2 meander = (vec2(n2(wpos.xz * 0.7), n2(wpos.xz * 0.7 + 17.3)) - 0.5) * 2.0 * meander_m;
+	vec2 jit = meander + (vec2(h21(floor(cell / 2.0)), h21(floor(cell / 2.0) + 9.1)) - 0.5) * 2.0 * edge_jitter;
 	vec2 muv = (wpos.xz + jit - map_origin) / (map_cell * vec2(textureSize(map_tex, 0)));
 	vec3 k = vec3(0.24, 0.53, 0.28);   // ngoài bản đồ = rừng
 	if (muv.x >= 0.0 && muv.y >= 0.0 && muv.x <= 1.0 && muv.y <= 1.0) k = texture(map_tex, muv).rgb;

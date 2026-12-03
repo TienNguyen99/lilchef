@@ -181,7 +181,7 @@ for i in range(N):
         continue
     if abs(math.remainder(a - DOCK_A, 2 * math.pi)) < 0.2:
         continue
-    poly.append(shore(a, 0.1))   # chặn ngay mép bờ (hồ trũng)
+    poly.append(shore(a, 0.5))   # chặn giữa bãi cát (đi xuống gần mép nước)
 cshape = "PackedVector2Array(%s)" % ", ".join("%.3f, %.3f" % p for p in poly)
 sc.node("Collider", "StaticBody3D", ".")
 sc.node("Shape", "CollisionPolygon3D", "Collider", "transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)\ndepth = 2.0\npolygon = %s" % cshape)
@@ -352,9 +352,9 @@ for i in range(22):
     x, z = shore(a, -0.12 - 0.2 * ((i * 7) % 3) / 2)   # mọc dưới nước sát bờ
     prop(sc, "Edge%d" % k, "Life", ["cattail", "reeds", "iris"][i % 3], x, z, sway=0.6, flip=bool(i % 2))
     k += 1
-sx, sz = shore(DOCK_A + 1.2, 0.5)
+sx, sz = shore(DOCK_A + 1.2, 1.4)
 prop(sc, "Snail", "Life", "snail", sx, sz, y=-WATER_Y)
-tx, tz = shore(DOCK_A - 1.0, 0.35)
+tx, tz = shore(DOCK_A - 1.0, 1.3)
 prop(sc, "Toad", "Life", "toad", tx, tz, flip=True, y=-WATER_Y)
 
 # --- âm thanh: nạp file nếu có (assets/sfx/pond_ambience.* ) ---

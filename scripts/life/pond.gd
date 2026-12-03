@@ -2,7 +2,7 @@ class_name Pond
 extends Node3D
 ## Hồ: cá, ếch, chuồn chuồn, vịt... (node trong pond.tscn, chạy bằng AnimationPlayer).
 ## Hồ trũng thật: mặt nước thấp hơn mặt đất (water_y), lòng chảo sâu dần vào giữa, bờ đất dựng đứng có cỏ rủ
-## (dùng shaders/cliff.gdshader). Nền làng khoét lỗ đúng hình bờ (terrain_map.gdshader, hole_*).
+## Bờ là bãi cát thoai thoải (cát ướt ở mép nước). Nền làng khoét lỗ đúng mép bãi (terrain_map.gdshader, hole).
 ## Mùa đông: hồ đóng băng (tuyết phủ), sự sống ẩn, đi lên mặt băng được.
 ## Đêm: chuồn chuồn, vịt về tổ. Âm thanh: thả file assets/sfx/pond_ambience.(ogg|mp3|wav) là có.
 
@@ -10,12 +10,11 @@ extends Node3D
 @export var water_y := -0.35
 ## sâu nhất ở giữa hồ (mét dưới mặt đất)
 @export var center_depth := 1.4
-## đáy sát bờ (mét dưới mặt đất)
-@export var edge_depth := 0.6
+## bãi cát dốc từ mép nước lên mặt đất (mét)
+@export var beach_width := 1.1
 @export var shape_amp := 0.3
 @export var shape_seed := 1.3
 
-const CLIFF_DIR := "res://assets/textures/hd2d/cliff/"
 
 
 func _ready() -> void:
@@ -55,14 +54,14 @@ func shore_r(a: float) -> float:
 	return radius * (1.0 - shape_amp * s)
 
 
-## Lòng chảo cát + vách bờ đất (mesh dựng lúc chạy, theo đúng hình bờ).
+## Lòng hồ + bãi cát: đáy cát sâu dần vào giữa, ra tới mép nước thì bằng mặt nước rồi dốc thoải lên
+## mặt đất trong beach_width mét (cát ướt sẫm ở mép nước -> cát khô). Nền làng khoét đúng mép ngoài bãi.
 func _build_basin() -> void:
+	var fb := 1.0 + beach_width / radius
+	var rings: Array[float] = [0.0, 0.3, 0.55, 0.75, 0.9, 1.0, lerpf(1.0, fb, 0.35), lerpf(1.0, fb, 0.7), fb]
 	var n := 96
-	var rings: Array[float] = [0.0, 0.3, 0.55, 0.75, 0.9, 1.0]
-	var bed := SurfaceTool.new()
-	bed.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var bank := SurfaceTool.new()
-	bank.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for k in n:
 		var a0 := TAU * k / n
 		var a1 := TAU * (k + 1) / n
@@ -71,53 +70,46 @@ func _build_basin() -> void:
 		var r0 := shore_r(a0)
 		var r1 := shore_r(a1)
 		for q in rings.size() - 1:
-			var fi := rings[q]
-			var fo := rings[q + 1]
-			var i0 := _bed_pt(d0, r0, fi)
-			var i1 := _bed_pt(d1, r1, fi)
-			var o0 := _bed_pt(d0, r0, fo)
-			var o1 := _bed_pt(d1, r1, fo)
+			var i0 := _bed_pt(d0, r0, rings[q], fb)
+			var i1 := _bed_pt(d1, r1, rings[q], fb)
+			var o0 := _bed_pt(d0, r0, rings[q + 1], fb)
+			var o1 := _bed_pt(d1, r1, rings[q + 1], fb)
 			for v in [i0, o0, o1, i0, o1, i1]:
-				var depth: float = clampf(-v.y / center_depth, 0.0, 1.0)
-				bed.set_color(Color.WHITE.lerp(Color(0.62, 0.7, 0.72), depth))
-				bed.set_normal(Vector3.UP)
-				bed.add_vertex(v)
-		# vách bờ: nhìn từ trong hồ (pháp tuyến hướng vào tâm)
-		var t0 := d0 * r0
-		var t1 := d1 * r1
-		var b0 := t0 + Vector3.DOWN * (edge_depth + 0.05)
-		var b1 := t1 + Vector3.DOWN * (edge_depth + 0.05)
-		var nrm := -(d0 + d1).normalized()
-		for v in [t0, t1, b1, t0, b1, b0]:
-			bank.set_color(Color(0, 0, 0))   # đỉnh vách ở y 0 (cliff shader: COLOR.r = top / 4)
-			bank.set_normal(nrm)
-			bank.add_vertex(v)
-	var bed_mat := StandardMaterial3D.new()
-	bed_mat.albedo_texture = load("res://assets/textures/hd2d/sand.png")
-	bed_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	bed_mat.uv1_triplanar = true
-	bed_mat.uv1_world_triplanar = true
-	bed_mat.uv1_scale = Vector3.ONE * (1.0 / 1.152)
-	bed_mat.vertex_color_use_as_albedo = true
-	bed_mat.roughness = 1.0
-	var bed_mi := $Bed as MeshInstance3D
-	bed_mi.position = Vector3.ZERO
-	bed_mi.mesh = bed.commit()
-	bed_mi.material_override = bed_mat
-	var bank_mat := ShaderMaterial.new()
-	bank_mat.shader = load("res://shaders/cliff.gdshader")
-	for t in ["rock", "rock_b", "moss", "dark", "lip"]:
-		bank_mat.set_shader_parameter(StringName(t + "_tex"), load(CLIFF_DIR + "cliff_%s.png" % t))
-	bank_mat.set_shader_parameter(&"base_y", global_position.y - edge_depth)
-	bank_mat.set_shader_parameter(&"lip_rows", 9.0)
-	bank_mat.set_shader_parameter(&"moss_amount", 0.5)
-	var bank_mi := MeshInstance3D.new()
-	bank_mi.name = "Bank"
-	bank_mi.mesh = bank.commit()
-	bank_mi.material_override = bank_mat
-	add_child(bank_mi)
+				st.set_color(_sand_tint(v.y))
+				st.set_normal(Vector3.UP)
+				st.add_vertex(v)
+	st.generate_normals()
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = load("res://assets/textures/hd2d/sand.png")
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	mat.uv1_triplanar = true
+	mat.uv1_world_triplanar = true
+	mat.uv1_scale = Vector3.ONE * (1.0 / 1.152)
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 1.0
+	var mi := $Bed as MeshInstance3D
+	mi.position = Vector3.ZERO
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	# khoét nền làng đúng mép ngoài bãi cát
+	var ground: ShaderMaterial = load("res://assets/materials/hd2d/terrain_village.tres")
+	if ground:
+		ground.set_shader_parameter(&"hole", Vector3(global_position.x, global_position.z, radius * fb))
+		ground.set_shader_parameter(&"shape_amp", shape_amp)
+		ground.set_shader_parameter(&"shape_seed", shape_seed)
 
 
-func _bed_pt(d: Vector3, r: float, f: float) -> Vector3:
-	var y := -edge_depth - (center_depth - edge_depth) * (1.0 - f * f)
+## Cát khô (mặt đất) -> cát ướt sẫm (mép nước) -> đáy dưới nước nhạt dần theo độ sâu.
+func _sand_tint(y: float) -> Color:
+	if y >= water_y:
+		return Color(0.72, 0.68, 0.66).lerp(Color.WHITE, smoothstep(water_y, water_y * 0.3, y))
+	return Color(0.8, 0.82, 0.8).lerp(Color(0.6, 0.68, 0.7), clampf((water_y - y) / (center_depth + water_y), 0.0, 1.0))
+
+
+func _bed_pt(d: Vector3, r: float, f: float, fb: float) -> Vector3:
+	var y: float
+	if f <= 1.0:
+		y = water_y - 0.04 - (center_depth + water_y) * (1.0 - f * f)
+	else:
+		y = lerpf(water_y - 0.04, 0.0, (f - 1.0) / (fb - 1.0))
 	return d * r * f + Vector3(0, y, 0)

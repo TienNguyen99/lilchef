@@ -78,7 +78,7 @@ fill(lambda x, z: z < 5.0 and abs(x - sx(z)) < 0.3, "deep")
 fill(lambda x, z: z > 9.5 and abs(x - (12.2 + 0.7 * math.sin(z * 1.3))) < 0.7, "water")
 fill(lambda x, z: is_cliff(x, z) and abs(x - sx(z)) > 1.3, "cliff")
 # --- hồ câu ---
-# bờ hồ: cỏ chạy tới mép, vách đất rủ xuống nước (không viền cát)
+fill(lambda x, z: inblob(x, z, *POND, 1.7), "sand")   # bãi cát quanh hồ (khớp pond.gd beach_width + cát khô)
 fill(lambda x, z: inblob(x, z, *POND), "water")
 fill(lambda x, z: inblob(x, z, *POND, -2.0), "deep")
 # --- sân (node trung tâm): méo, lệch tây bắc ---

@@ -516,8 +516,11 @@ func _start_room(idx: int) -> void:
 			_boss_last = ""
 			_dash_t = -1.0
 		"start", "camp", "pantry":
-			_room_cleared_host(idx)
-			return
+			if r.type == "start" and "--elite-demo" in OS.get_cmdline_user_args():
+				_waves = [[8, 0.5, 1.7, 9.0]]   # test: 8 tinh anh ngay phòng đầu để xem sprite
+			else:
+				_room_cleared_host(idx)
+				return
 	state = "fighting"
 	_hurt_in_room = false
 	_wave_t = 1.2

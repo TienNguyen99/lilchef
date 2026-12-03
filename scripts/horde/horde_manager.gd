@@ -161,6 +161,12 @@ var _draw_scale := PackedFloat32Array()
 var _shadow_mm: MultiMesh
 var _shadow_buf := PackedFloat32Array()
 var _buf: Array[PackedFloat32Array] = []
+## Tinh anh (big > 1.2): sheet PixelLab riêng 8x4 ô 56 px (idle, walk, wind, hurt), vẽ đúng 1:1, không phóng to
+const ELITE_TEX := {0: "res://assets/sprites/elite_blast_cherry.png", 1: "res://assets/sprites/elite_lightning_corn.png",
+	2: "res://assets/sprites/elite_fire_chili.png", 3: "res://assets/sprites/elite_spore_shroom.png"}
+var _elite_mm := {}
+var _elite_buf := {}
+var _row := PackedFloat32Array()
 
 
 ## Kiểu bóng của đàn quái: "blob" (bóng tròn), "real" (bóng thật), "none"
@@ -211,6 +217,34 @@ func _ready() -> void:
 		b.resize(MAX * 20)
 		_buf.append(b)
 	# bóng tròn dưới chân cả đàn: một MultiMesh duy nhất, rất nhẹ
+	for ek in ELITE_TEX:
+		if not ResourceLoader.exists(ELITE_TEX[ek]):
+			continue
+		var emm := MultiMesh.new()
+		emm.transform_format = MultiMesh.TRANSFORM_3D
+		emm.use_custom_data = true
+		emm.use_colors = true
+		var eq := QuadMesh.new()
+		eq.size = Vector2(56, 56) * mob_pixel_size
+		eq.center_offset = Vector3(0, eq.size.y * 0.5, 0)
+		var emat := ShaderMaterial.new()
+		emat.shader = SHADER
+		emat.set_shader_parameter("sprite_texture", load(ELITE_TEX[ek]))
+		emat.set_shader_parameter("frames", Vector2(8, 4))
+		eq.material = emat
+		emm.mesh = eq
+		emm.instance_count = 64
+		emm.visible_instance_count = 0
+		var emi := MultiMeshInstance3D.new()
+		emi.multimesh = emm
+		emi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if real_shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		emi.custom_aabb = AABB(Vector3(-20, -1, -20), Vector3(40, 6, 40))
+		add_child(emi)
+		_elite_mm[ek] = emm
+		var eb := PackedFloat32Array()
+		eb.resize(64 * 20)
+		_elite_buf[ek] = eb
+	_row.resize(20)
 	_shadow_mm = MultiMesh.new()
 	_shadow_mm.transform_format = MultiMesh.TRANSFORM_3D
 	var pm := PlaneMesh.new()
@@ -952,16 +986,32 @@ func client_update(delta: float) -> void:
 
 
 # =================================================================== VẼ
+## Khung sheet thường (4x4: idle 0-3, walk 4-7, wind 8-11, hurt 12) -> sheet tinh anh 8x4
+static func _elite_frame(f: int, t: float) -> int:
+	if f >= 12:
+		return 24 + int(t * 12.0) % 4
+	if f >= 8:
+		return 16 + (f - 8) * 2 + int(t * 10.0) % 2
+	if f >= 4:
+		return 8 + int(t * 10.0) % 8
+	return int(t * 8.0) % 8
+
+
 func render() -> void:
 	# mỗi loại quái: điền một buffer rồi giao cho MultiMesh trong một lần gọi
 	for k in _mm.size():
-		var b: PackedFloat32Array = _buf[k]
+		var nb: PackedFloat32Array = _buf[k]
+		var has_e := _elite_mm.has(k)
+		var eb: PackedFloat32Array = _elite_buf[k] if has_e else nb
 		var c := 0
+		var ec := 0
 		for i in high:
 			var st := state[i]
 			if st == 0 or kind[i] != k:
 				continue
-			var o := c * 20
+			var el := has_e and big[i] > 1.2 and ec < 64
+			var b := _row
+			var o := 0
 			var p := pos[i]
 			var sc := _draw_scale[k]
 			var sx := sc
@@ -1011,14 +1061,28 @@ func render() -> void:
 			if sneeze_t[i] > 0.0:
 				cr = 1.3; cg = 1.4; cb = 0.8
 			b[o + 12] = cr; b[o + 13] = cg; b[o + 14] = cb; b[o + 15] = 1.0
-			b[o + 16] = frame[i]
+			b[o + 16] = _elite_frame(frame[i], anim_t[i]) if el else frame[i]
 			b[o + 17] = flash[i]
 			b[o + 18] = flip[i]
 			b[o + 19] = (timer[i] / 0.45 if is_host else timer[i]) if st == 2 else 0.0
-			c += 1
-		_buf[k] = b
-		_mm[k].buffer = b
+			if el:
+				var eo := ec * 20
+				for j in 20:
+					eb[eo + j] = b[j]
+				ec += 1
+			else:
+				var no := c * 20
+				for j in 20:
+					nb[no + j] = b[j]
+				c += 1
+			_row = b
+		_buf[k] = nb
+		_mm[k].buffer = nb
 		_mm[k].visible_instance_count = c
+		if has_e:
+			_elite_buf[k] = eb
+			_elite_mm[k].buffer = eb
+			_elite_mm[k].visible_instance_count = ec
 	var sb := _shadow_buf
 	var n := 0
 	for i in high:

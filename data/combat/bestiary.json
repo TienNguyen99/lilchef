@@ -4,7 +4,8 @@
   "units": { "time": "giây", "dist": "mét (1 ô pixel = 0.036 m)", "dmg_player": "tim", "dmg_enemy": "điểm máu" },
 
   "telegraph": {
-    "_doc": "Cảnh báo trên đất. Mọi hình vẽ bằng shaders telegraph + một hoa văn SVG lặp (assets/telegraph/<pattern>.svg) chạy chậm bên trong. Phần tô lan dần theo 'fill' cho biết thời gian còn lại; tô kín = trúng. Khung cuối 0.08 s chớp trắng.",
+    "_doc": "Cảnh báo trên đất, dùng chung một kiểu cho mọi quái/boss (shaders/telegraph.gdshader), chỉ đổi màu và hình. Viền = băng trắng đen chạy dọc mép. Trong vòng một màu, phần tô lan dần theo 'fill' = thời gian còn lại; tô kín = trúng, chớp trắng.",
+    "border": { "look": "băng trắng đen sọc chéo chạy dọc mép", "width": 0.18, "speed": 1.2, "near_explode": { "from_progress": 0.75, "width": 0.3, "speed": 7.0, "blink_hz": [3, 12], "blink": "băng đổi trắng đen -> màu cảnh báo + trắng, nhanh dần", "fill_pulse": "phần tô nhấp nháy nhẹ" } },
     "colors": {
       "yellow": { "hex": "#feae34", "meaning": "cảnh báo nhẹ: sát thương 0-1 tim, đỡ được bằng Chảo, hoặc báo sớm vị trí đòn sắp tới" },
       "red":    { "hex": "#e43b44", "meaning": "đòn nặng: chắc chắn mất tim, phải né ra ngoài" },
@@ -27,31 +28,7 @@
       "center_out": "tô từ tâm ra (đòn nổ từ giữa)",
       "root_out": "tô từ gốc ra (line/cone)",
       "pulse": "nhấp nháy theo nhịp, không tô (cơ chế dài hạn)"
-    },
-    "layers": "viền 2 px sáng + nền màu alpha 0.25 + hoa văn alpha 0.45 trôi 0.3 m/s + phần tô alpha 0.5"
-  },
-
-  "patterns": {
-    "_doc": "Hoa văn theo vùng/boss/quái. Ô lặp 32x32 px, 2-3 màu Endesga 32, nét 1-2 px để khớp pixel art. File: assets/telegraph/<id>.svg",
-    "hatch":            { "use": "mặc định, quái không có hoa văn riêng", "motif": "vạch chéo 45°" },
-    "cherry_spark":     { "use": "Anh Đào Bùng Nổ, Anh Đào Dung Nham", "motif": "đốm tia lửa 4 cánh + chấm" },
-    "corn_kernel":      { "use": "Bắp Sấm Sét", "motif": "hàng hạt bắp + tia sét gấp khúc" },
-    "chili_flame":      { "use": "Ớt Phun Lửa", "motif": "lưỡi lửa hướng theo chiều đòn" },
-    "spore_dots":       { "use": "Nấm Bào Tử", "motif": "chấm bào tử to nhỏ, vòng xoáy" },
-    "firework_burst":   { "use": "Anh Đào Dung Nham (Dậm Đất, Vòng Lửa)", "motif": "pháo hoa nổ tia tròn" },
-    "rocket_chevron":   { "use": "Bầu Tên Lửa", "motif": "mũi tên chữ V chạy theo hướng lao" },
-    "coral_bubble":     { "use": "vùng Vực Sâu San Hô", "motif": "bong bóng tròn rỗng" },
-    "urchin_spike":     { "use": "Nhím Biển Nở Hoa", "motif": "gai toả 8 hướng" },
-    "tentacle_sucker":  { "use": "Mực Vực Thẳm", "motif": "giác hút tròn đôi" },
-    "thunder_hex":      { "use": "Tổ Ong Sấm, vùng Giông Bão", "motif": "tổ ong lục giác + tia sét" },
-    "hoofprint":        { "use": "Bò Bão", "motif": "dấu móng bò + vạch bụi" },
-    "lava_crack":       { "use": "Golem Ống Bễ, Bò Dung Nham Gầm Thét", "motif": "vết nứt dung nham phân nhánh" },
-    "rivet_plate":      { "use": "Golem Ống Bễ (đòn đập)", "motif": "tấm sắt + đinh tán" },
-    "frost_crystal":    { "use": "vùng Lãnh Nguyên, Khổng Lồ Bánh Flan Băng", "motif": "bông tuyết 6 cánh" },
-    "cream_swirl":      { "use": "Gấu Kem", "motif": "xoáy kem ốc quế" },
-    "wind_streak":      { "use": "Rồng Meringue, vùng Đảo Lơ Lửng", "motif": "vệt gió cong" },
-    "cloud_scallop":    { "use": "Cá Voi Mây", "motif": "viền mây vỏ sò" },
-    "plate_rim":        { "use": "Kẻ Nuốt Vị", "motif": "vành đĩa + dao nĩa chéo" }
+    }
   },
 
   "anim_rules": {
@@ -82,12 +59,12 @@
         { "id": "bite", "name_vi": "Cắn", "anim": "walk", "windup": 0, "active": 0.1, "recover": 0.6, "cd": 1.0,
           "telegraph": null, "hit": { "type": "contact", "dmg": 1 } },
         { "id": "self_blast", "name_vi": "Tự Nổ", "variant": "bomber", "anim": "swell", "windup": 1.0, "active": 0.1, "recover": 0, "cd": 0,
-          "telegraph": { "shape": "circle", "size": [3.8, 3.8], "color": "yellow_to_red", "pattern": "cherry_spark", "fill": "edge_in" },
+          "telegraph": { "shape": "circle", "size": [3.8, 3.8], "color": "yellow_to_red", "fill": "edge_in" },
           "hit": { "type": "circle", "r": 1.9, "dmg": 1, "enemy_dmg": 30 },
           "counter": "giết lúc đang phình là huỷ nổ; lợi dụng để nổ dây chuyền vào bầy" }
       ],
       "elite": { "name_vi": "Anh Đào Tinh Anh", "attack": { "id": "stomp", "name_vi": "Dậm Đất", "anim": "atk_stomp", "windup": 1.1, "active": 0.15, "recover": 0.8, "cd": 5.0,
-        "telegraph": { "shape": "circle", "size": [6, 6], "color": "red", "pattern": "cherry_spark", "fill": "edge_in" }, "hit": { "type": "circle", "r": 3.0, "dmg": 1 } },
+        "telegraph": { "shape": "circle", "size": [6, 6], "color": "red", "fill": "edge_in" }, "hit": { "type": "circle", "r": 3.0, "dmg": 1 } },
         "anim_extra": { "atk_stomp": { "frames": 8, "fps": 10, "hit_frame": 6, "desc": "nhún xuống, bật cao, dậm đất, vòng lửa toé" } } }
     },
     {
@@ -104,11 +81,11 @@
       },
       "attacks": [
         { "id": "bolt", "name_vi": "Phóng Sét", "anim": "charge>shoot", "windup": 0.9, "active": 0.12, "recover": 0.5, "cd": [3.5, 5.5],
-          "telegraph": { "shape": "line", "size": [8, 0.6], "color": "red", "pattern": "corn_kernel", "fill": "root_out" },
+          "telegraph": { "shape": "line", "size": [8, 0.6], "color": "red", "fill": "root_out" },
           "hit": { "type": "line", "len": 8, "half_w": 0.3, "dmg": 1, "status": "shock 0.4s" }, "counter": "bước ngang ra khỏi vạch" }
       ],
       "elite": { "name_vi": "Bắp Tinh Anh", "attack": { "id": "bolt_fan", "name_vi": "Quạt Sét", "anim": "charge>shoot", "windup": 1.0, "active": 0.12, "recover": 0.7, "cd": 5.0,
-        "telegraph": { "shape": "line", "count": 3, "spread_deg": 25, "size": [8, 0.6], "color": "red", "pattern": "corn_kernel", "fill": "root_out" },
+        "telegraph": { "shape": "line", "count": 3, "spread_deg": 25, "size": [8, 0.6], "color": "red", "fill": "root_out" },
         "hit": { "type": "line", "count": 3, "len": 8, "half_w": 0.3, "dmg": 1 } } }
     },
     {
@@ -125,11 +102,11 @@
       },
       "attacks": [
         { "id": "breath", "name_vi": "Phun Lửa", "anim": "puff>breath", "windup": 0.75, "active": 0.4, "recover": 0.6, "cd": 3.0,
-          "telegraph": { "shape": "cone", "size": [6.6, 6.6], "half_angle": 0.5, "color": "red", "pattern": "chili_flame", "fill": "root_out" },
+          "telegraph": { "shape": "cone", "size": [6.6, 6.6], "half_angle": 0.5, "color": "red", "fill": "root_out" },
           "hit": { "type": "cone", "r": 3.3, "half_angle": 0.5, "dmg": 1, "status": "burn 2s" }, "counter": "vòng ra sau lưng nó" }
       ],
       "elite": { "name_vi": "Ớt Tinh Anh", "attack": { "id": "fire_ring", "name_vi": "Vòng Lửa", "anim": "puff>breath", "windup": 1.2, "active": 0.4, "recover": 0.8, "cd": 5.5,
-        "telegraph": { "shape": "donut", "size": [7.2, 7.2], "inner": 0.36, "color": "red", "pattern": "chili_flame", "fill": "center_out" },
+        "telegraph": { "shape": "donut", "size": [7.2, 7.2], "inner": 0.36, "color": "red", "fill": "center_out" },
         "hit": { "type": "donut", "r_in": 1.3, "r_out": 3.6, "dmg": 1 }, "counter": "ôm sát nó hoặc chạy xa" } }
     },
     {
@@ -146,11 +123,11 @@
       },
       "attacks": [
         { "id": "spore_lob", "name_vi": "Ném Bào Tử", "anim": "squeeze>throw", "windup": 1.2, "active": 0.8, "recover": 0.6, "cd": 4.5,
-          "telegraph": { "shape": "circle", "size": [2.6, 2.6], "color": "red", "pattern": "spore_dots", "fill": "edge_in", "at": "vị trí người chơi lúc bắt đầu gồng" },
+          "telegraph": { "shape": "circle", "size": [2.6, 2.6], "color": "red", "fill": "edge_in", "at": "vị trí người chơi lúc bắt đầu gồng" },
           "hit": { "type": "zone", "r": 1.3, "dmg": 1, "tick": 0.9, "duration": 3.2 }, "counter": "đi khỏi chỗ đang đứng, đừng đứng trong vũng xanh" }
       ],
       "elite": { "name_vi": "Nấm Tinh Anh", "attack": { "id": "spore_row", "name_vi": "Ba Vũng Độc", "anim": "squeeze>throw", "windup": 1.3, "active": 0.8, "recover": 0.8, "cd": 6.0,
-        "telegraph": { "shape": "circle", "count": 3, "layout": "hàng ngang qua người chơi, cách 2.4 m", "size": [2.6, 2.6], "color": "red", "pattern": "spore_dots", "fill": "edge_in" },
+        "telegraph": { "shape": "circle", "count": 3, "layout": "hàng ngang qua người chơi, cách 2.4 m", "size": [2.6, 2.6], "color": "red", "fill": "edge_in" },
         "hit": { "type": "zone", "count": 3, "r": 1.3, "dmg": 1, "tick": 0.9, "duration": 3.2 } } }
     },
 
@@ -159,82 +136,82 @@
       "anims": { "idle": { "frames": 4, "fps": 6, "desc": "càng mở khép, tinh thể muối lấp lánh" }, "walk": { "frames": 6, "fps": 10, "desc": "bò ngang" },
         "atk_pinch": { "frames": 6, "fps": 10, "hit_frame": 4, "desc": "giơ hai càng rồi kẹp mạnh" }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 5, "fps": 10, "desc": "vỏ vỡ thành muối" } },
       "attacks": [ { "id": "pinch", "name_vi": "Kẹp Càng", "anim": "atk_pinch", "windup": 0.6, "active": 0.1, "recover": 0.5, "cd": 2.5,
-        "telegraph": { "shape": "cone", "size": [3, 3], "half_angle": 0.7, "color": "yellow", "pattern": "coral_bubble", "fill": "root_out" }, "hit": { "type": "cone", "r": 1.5, "dmg": 1, "status": "root 0.6s" } } ] },
+        "telegraph": { "shape": "cone", "size": [3, 3], "half_angle": 0.7, "color": "yellow", "fill": "root_out" }, "hit": { "type": "cone", "r": 1.5, "dmg": 1, "status": "root 0.6s" } } ] },
     { "id": "acid_lime", "name_vi": "Chanh Axit", "region": "coral_abyss", "status": "design", "drop": "acid_lime", "stats": { "hp": 35, "speed": 2.0 },
       "behavior": "lăn tới, vỡ ra để lại vũng axit ăn giáp (người chơi nhận +25% sát thương 4 s)",
       "anims": { "idle": { "frames": 4, "fps": 6, "desc": "vỏ rịn giọt axit" }, "roll": { "frames": 6, "fps": 12, "desc": "lăn tròn" },
         "burst": { "frames": 5, "fps": 12, "hit_frame": 3, "desc": "co lại rồi vỡ toé" }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 4, "fps": 12 } },
       "attacks": [ { "id": "acid_burst", "name_vi": "Vỡ Axit", "anim": "burst", "windup": 0.7, "active": 0.1, "recover": 0, "cd": 0,
-        "telegraph": { "shape": "circle", "size": [3, 3], "color": "yellow_to_red", "pattern": "coral_bubble", "fill": "center_out" }, "hit": { "type": "zone", "r": 1.5, "dmg": 1, "status": "corrode 4s", "duration": 4 } } ] },
+        "telegraph": { "shape": "circle", "size": [3, 3], "color": "yellow_to_red", "fill": "center_out" }, "hit": { "type": "zone", "r": 1.5, "dmg": 1, "status": "corrode 4s", "duration": 4 } } ] },
     { "id": "volt_jelly", "name_vi": "Sứa Điện", "region": "coral_abyss", "status": "design", "drop": "volt_jelly", "stats": { "hp": 28, "speed": 1.2 },
       "behavior": "trôi lơ lửng theo nhóm 3, nối dây điện giữa các con",
       "anims": { "idle": { "frames": 6, "fps": 6, "desc": "chuông sứa co giãn, xúc tu đung đưa" }, "pulse": { "frames": 6, "fps": 10, "hit_frame": 4, "desc": "sáng rực, phóng điện" }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 5, "fps": 10 } },
       "attacks": [ { "id": "tether", "name_vi": "Dây Điện", "anim": "pulse", "windup": 0.8, "active": 1.5, "recover": 0.5, "cd": 4,
-        "telegraph": { "shape": "line", "between": "hai sứa gần nhau", "size": ["khoảng cách", 0.5], "color": "yellow_to_red", "pattern": "thunder_hex", "fill": "pulse" }, "hit": { "type": "line", "half_w": 0.25, "dmg": 1, "status": "shock 0.4s" } } ] },
+        "telegraph": { "shape": "line", "between": "hai sứa gần nhau", "size": ["khoảng cách", 0.5], "color": "yellow_to_red", "fill": "pulse" }, "hit": { "type": "line", "half_w": 0.25, "dmg": 1, "status": "shock 0.4s" } } ] },
 
     { "id": "thunder_apple", "name_vi": "Táo Sấm", "region": "stormgrass_plains", "status": "design", "drop": "thunder_apple", "stats": { "hp": 32, "speed": 2.4 },
       "behavior": "rụng từ cây, nảy theo đường gấp khúc",
       "anims": { "idle": { "frames": 4, "fps": 6 }, "bounce": { "frames": 6, "fps": 12, "desc": "nảy cao, toé điện khi chạm đất" }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 5, "fps": 12 } },
       "attacks": [ { "id": "zap_bounce", "name_vi": "Nảy Điện", "anim": "bounce", "windup": 0.45, "active": 0.1, "recover": 0.3, "cd": 1.2,
-        "telegraph": { "shape": "circle", "size": [1.6, 1.6], "color": "yellow", "pattern": "thunder_hex", "fill": "edge_in", "at": "điểm rơi kế tiếp" }, "hit": { "type": "circle", "r": 0.8, "dmg": 1 } } ] },
+        "telegraph": { "shape": "circle", "size": [1.6, 1.6], "color": "yellow", "fill": "edge_in", "at": "điểm rơi kế tiếp" }, "hit": { "type": "circle", "r": 0.8, "dmg": 1 } } ] },
     { "id": "stormcap", "name_vi": "Nấm Mây Giông", "region": "stormgrass_plains", "status": "design", "drop": "stormcap", "stats": { "hp": 50, "speed": 1.0 },
       "behavior": "đứng yên, gọi mây nhỏ trên đầu người chơi",
       "anims": { "idle": { "frames": 4, "fps": 5 }, "summon": { "frames": 8, "fps": 8, "hit_frame": 7, "desc": "mũ nấm phồng thành mây, sấm chớp" }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 5, "fps": 10 } },
       "attacks": [ { "id": "cloud_strike", "name_vi": "Sét Mây", "anim": "summon", "windup": 1.4, "active": 0.1, "recover": 0.8, "cd": 5,
-        "telegraph": { "shape": "ring_follow", "size": [2, 2], "follow_until": 0.5, "color": "yellow_to_red", "pattern": "thunder_hex", "fill": "edge_in" }, "hit": { "type": "circle", "r": 1.0, "dmg": 1 } } ] },
+        "telegraph": { "shape": "ring_follow", "size": [2, 2], "follow_until": 0.5, "color": "yellow_to_red", "fill": "edge_in" }, "hit": { "type": "circle", "r": 1.0, "dmg": 1 } } ] },
     { "id": "hail_candy", "name_vi": "Kẹo Mưa Đá", "region": "stormgrass_plains", "status": "design", "drop": "hail_candy", "stats": { "hp": 40, "speed": 1.8 },
       "behavior": "chùm kẹo đá biết đi, vỡ ra 3 viên nhỏ khi chết",
       "anims": { "idle": { "frames": 4, "fps": 6 }, "walk": { "frames": 4, "fps": 8 }, "spit": { "frames": 5, "fps": 10, "hit_frame": 3, "desc": "rung lắc rồi bắn hạt kẹo" }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 5, "fps": 12, "desc": "vỡ thành 3 viên" } },
       "attacks": [ { "id": "hail_spray", "name_vi": "Mưa Đá", "anim": "spit", "windup": 0.8, "active": 0.3, "recover": 0.5, "cd": 3.5,
-        "telegraph": { "shape": "circle", "count": 5, "size": [1.2, 1.2], "scatter_r": 2.5, "color": "yellow", "pattern": "frost_crystal", "fill": "edge_in" }, "hit": { "type": "circle", "count": 5, "r": 0.6, "dmg": 1, "status": "slow 1s" } } ] },
+        "telegraph": { "shape": "circle", "count": 5, "size": [1.2, 1.2], "scatter_r": 2.5, "color": "yellow", "fill": "edge_in" }, "hit": { "type": "circle", "count": 5, "r": 0.6, "dmg": 1, "status": "slow 1s" } } ] },
 
     { "id": "magma_chili", "name_vi": "Ớt Dung Nham", "region": "forge_mountain", "status": "design", "drop": "magma_chili", "stats": { "hp": 45, "speed": 2.0 },
       "behavior": "như Ớt Phun Lửa nhưng để lại vệt dung nham trên đất",
       "anims": { "idle": { "frames": 4, "fps": 6 }, "walk": { "frames": 4, "fps": 10 }, "breath": { "frames": 6, "fps": 12, "hit_frame": 1 }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 5, "fps": 12 } },
       "attacks": [ { "id": "lava_breath", "name_vi": "Phun Dung Nham", "anim": "breath", "windup": 0.8, "active": 0.4, "recover": 0.6, "cd": 3.5,
-        "telegraph": { "shape": "line", "size": [4, 1.0], "color": "red", "pattern": "lava_crack", "fill": "root_out" }, "hit": { "type": "line", "len": 4, "half_w": 0.5, "dmg": 1, "leaves": "vệt lava 3 s" } } ] },
+        "telegraph": { "shape": "line", "size": [4, 1.0], "color": "red", "fill": "root_out" }, "hit": { "type": "line", "len": 4, "half_w": 0.5, "dmg": 1, "leaves": "vệt lava 3 s" } } ] },
     { "id": "blast_coal_beetle", "name_vi": "Bọ Than Pháo", "region": "forge_mountain", "status": "design", "drop": "blast_coal", "stats": { "hp": 38, "speed": 2.6 },
       "behavior": "động vật (giữ mắt): đào xuống đất, trồi lên dưới chân người chơi",
       "anims": { "walk": { "frames": 4, "fps": 12 }, "burrow": { "frames": 5, "fps": 10, "desc": "chui xuống, đất nhô" }, "erupt": { "frames": 5, "fps": 12, "hit_frame": 1, "desc": "phụt lên, than văng" }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 5, "fps": 12 } },
       "attacks": [ { "id": "erupt", "name_vi": "Trồi Lên", "anim": "burrow>erupt", "windup": 1.0, "active": 0.15, "recover": 0.7, "cd": 4,
-        "telegraph": { "shape": "circle", "size": [1.8, 1.8], "color": "yellow_to_red", "pattern": "lava_crack", "fill": "center_out" }, "hit": { "type": "circle", "r": 0.9, "dmg": 1, "knock": 2.0 } } ] },
+        "telegraph": { "shape": "circle", "size": [1.8, 1.8], "color": "yellow_to_red", "fill": "center_out" }, "hit": { "type": "circle", "r": 0.9, "dmg": 1, "knock": 2.0 } } ] },
     { "id": "marrow_boar", "name_vi": "Lợn Rừng Tuỷ Nướng", "region": "forge_mountain", "status": "design", "drop": "roast_marrow", "stats": { "hp": 70, "speed": 1.6 },
       "behavior": "động vật: cào đất rồi húc thẳng, đâm tường thì choáng 1.5 s",
       "anims": { "idle": { "frames": 4, "fps": 6 }, "paw": { "frames": 6, "fps": 8, "desc": "cào đất, khịt khói" }, "charge": { "frames": 6, "fps": 14, "desc": "lao" }, "stun": { "frames": 4, "fps": 6, "desc": "sao quay trên đầu" }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 5, "fps": 10 } },
       "attacks": [ { "id": "gore", "name_vi": "Húc", "anim": "paw>charge", "windup": 1.0, "active": 0.6, "recover": 0.8, "cd": 5,
-        "telegraph": { "shape": "line", "size": [7, 1.2], "color": "red", "pattern": "hoofprint", "fill": "root_out" }, "hit": { "type": "line", "len": 7, "half_w": 0.6, "dmg": 1, "knock": 3.0 } } ] },
+        "telegraph": { "shape": "line", "size": [7, 1.2], "color": "red", "fill": "root_out" }, "hit": { "type": "line", "len": 7, "half_w": 0.6, "dmg": 1, "knock": 3.0 } } ] },
 
     { "id": "frost_lime", "name_vi": "Chanh Băng", "region": "white_tundra", "status": "design", "drop": "frost_lime", "stats": { "hp": 34, "speed": 2.0 },
       "behavior": "vắt ra tia nước đông băng mặt đất (trơn trượt)",
       "anims": { "idle": { "frames": 4, "fps": 6 }, "walk": { "frames": 4, "fps": 8 }, "squirt": { "frames": 5, "fps": 10, "hit_frame": 3 }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 5, "fps": 12 } },
       "attacks": [ { "id": "freeze_squirt", "name_vi": "Tia Băng", "anim": "squirt", "windup": 0.7, "active": 0.2, "recover": 0.5, "cd": 3.5,
-        "telegraph": { "shape": "line", "size": [5, 0.8], "color": "yellow", "pattern": "frost_crystal", "fill": "root_out" }, "hit": { "type": "line", "len": 5, "half_w": 0.4, "dmg": 0, "status": "slow 2s", "leaves": "băng trơn 4 s" } } ] },
+        "telegraph": { "shape": "line", "size": [5, 0.8], "color": "yellow", "fill": "root_out" }, "hit": { "type": "line", "len": 5, "half_w": 0.4, "dmg": 0, "status": "slow 2s", "leaves": "băng trơn 4 s" } } ] },
     { "id": "sugar_hare", "name_vi": "Thỏ Đường Tuyết", "region": "white_tundra", "status": "design", "drop": "snow_sugar", "stats": { "hp": 26, "speed": 3.2 },
       "behavior": "động vật: chạy trốn, phải bắt sống; bị dồn thì đạp tuyết",
       "anims": { "idle": { "frames": 4, "fps": 6, "desc": "tai vểnh, mũi động" }, "hop": { "frames": 6, "fps": 12 }, "kick": { "frames": 5, "fps": 12, "hit_frame": 3 }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 4, "fps": 10, "desc": "ngất, sao quay (bắt sống)" } },
       "attacks": [ { "id": "snow_kick", "name_vi": "Đạp Tuyết", "anim": "kick", "windup": 0.4, "active": 0.1, "recover": 0.3, "cd": 2,
-        "telegraph": { "shape": "cone", "size": [2.4, 2.4], "half_angle": 0.6, "color": "yellow", "pattern": "frost_crystal", "fill": "root_out" }, "hit": { "type": "cone", "r": 1.2, "dmg": 0, "status": "blind 1s" } } ] },
+        "telegraph": { "shape": "cone", "size": [2.4, 2.4], "half_angle": 0.6, "color": "yellow", "fill": "root_out" }, "hit": { "type": "cone", "r": 1.2, "dmg": 0, "status": "blind 1s" } } ] },
     { "id": "frostburst_berry", "name_vi": "Quả Nổ Băng", "region": "white_tundra", "status": "design", "drop": "frostburst_berry", "stats": { "hp": 30, "speed": 2.4 },
       "behavior": "như Anh Đào tự nổ nhưng nổ ra băng đông cứng 1 s",
       "anims": { "walk": { "frames": 4, "fps": 10 }, "swell": { "frames": 6, "fps": 6, "hit_frame": 5 }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 5, "fps": 12 } },
       "attacks": [ { "id": "frost_blast", "name_vi": "Nổ Băng", "anim": "swell", "windup": 1.0, "active": 0.1, "recover": 0, "cd": 0,
-        "telegraph": { "shape": "circle", "size": [3.6, 3.6], "color": "yellow_to_red", "pattern": "frost_crystal", "fill": "edge_in" }, "hit": { "type": "circle", "r": 1.8, "dmg": 1, "status": "freeze 1s" } } ] },
+        "telegraph": { "shape": "circle", "size": [3.6, 3.6], "color": "yellow_to_red", "fill": "edge_in" }, "hit": { "type": "circle", "r": 1.8, "dmg": 1, "status": "freeze 1s" } } ] },
 
     { "id": "cloud_bee", "name_vi": "Ong Mật Mây", "region": "floating_isles", "status": "design", "drop": "cloud_honey", "stats": { "hp": 22, "speed": 3.0 },
       "behavior": "động vật: bay đàn 5, vòng quanh rồi lần lượt chích",
       "anims": { "fly": { "frames": 4, "fps": 16, "desc": "cánh vỗ nhanh, bụi mật" }, "dive": { "frames": 4, "fps": 14, "hit_frame": 3 }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 4, "fps": 12 } },
       "attacks": [ { "id": "sting_dive", "name_vi": "Chích Lao", "anim": "dive", "windup": 0.5, "active": 0.25, "recover": 0.6, "cd": 3,
-        "telegraph": { "shape": "line", "size": [4, 0.5], "color": "yellow", "pattern": "wind_streak", "fill": "root_out" }, "hit": { "type": "line", "len": 4, "half_w": 0.25, "dmg": 1, "status": "sticky 1.5s" } } ] },
+        "telegraph": { "shape": "line", "size": [4, 0.5], "color": "yellow", "fill": "root_out" }, "hit": { "type": "line", "len": 4, "half_w": 0.25, "dmg": 1, "status": "sticky 1.5s" } } ] },
     { "id": "sunset_pepper", "name_vi": "Ớt Hoàng Hôn", "region": "floating_isles", "status": "design", "drop": "sunset_pepper", "stats": { "hp": 40, "speed": 1.8 },
       "behavior": "nhả quả cầu nắng chậm, nổ khi chạm",
       "anims": { "idle": { "frames": 4, "fps": 6 }, "walk": { "frames": 4, "fps": 8 }, "cast": { "frames": 6, "fps": 10, "hit_frame": 4 }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 5, "fps": 12 } },
       "attacks": [ { "id": "sun_orb", "name_vi": "Cầu Nắng", "anim": "cast", "windup": 0.8, "active": 3.0, "recover": 0.5, "cd": 4.5,
-        "telegraph": { "shape": "line", "size": [9, 0.8], "color": "yellow", "pattern": "wind_streak", "fill": "pulse" }, "hit": { "type": "projectile", "speed": 3.0, "r": 0.4, "dmg": 1, "status": "burn 2s" } } ] },
+        "telegraph": { "shape": "line", "size": [9, 0.8], "color": "yellow", "fill": "pulse" }, "hit": { "type": "projectile", "speed": 3.0, "r": 0.4, "dmg": 1, "status": "burn 2s" } } ] },
     { "id": "breeze_apricot", "name_vi": "Mơ Gió", "region": "floating_isles", "status": "design", "drop": "breeze_apricot", "stats": { "hp": 30, "speed": 2.2 },
       "behavior": "thổi người chơi về phía mép đảo",
       "anims": { "idle": { "frames": 4, "fps": 6 }, "walk": { "frames": 4, "fps": 8 }, "blow": { "frames": 6, "fps": 10, "hit_frame": 2, "desc": "phồng má thổi gió" }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 5, "fps": 12 } },
       "attacks": [ { "id": "gust", "name_vi": "Thổi Gió", "anim": "blow", "windup": 0.9, "active": 1.0, "recover": 0.5, "cd": 5,
-        "telegraph": { "shape": "cone", "size": [8, 8], "half_angle": 0.4, "color": "yellow", "pattern": "wind_streak", "fill": "root_out" }, "hit": { "type": "cone", "r": 4, "dmg": 0, "push": 3.5 } } ] }
+        "telegraph": { "shape": "cone", "size": [8, 8], "half_angle": 0.4, "color": "yellow", "fill": "root_out" }, "hit": { "type": "cone", "r": 4, "dmg": 0, "push": 3.5 } } ] }
   ],
 
   "bosses": [
@@ -259,23 +236,23 @@
       },
       "attacks": [
         { "id": "slam", "name_vi": "Dậm Đất", "anim": "atk_slam", "windup": 1.1, "active": 0.15, "recover": 1.0, "cd": 2.6,
-          "telegraph": { "shape": "circle", "size": [7, 7], "color": "red", "pattern": "firework_burst", "fill": "edge_in", "at": "boss" },
+          "telegraph": { "shape": "circle", "size": [7, 7], "color": "red", "fill": "edge_in", "at": "boss" },
           "hit": { "type": "circle", "r": 3.5, "dmg": 1, "knock": 2.0 }, "counter": "chạy ra xa > 3.5 m" },
         { "id": "barrage", "name_vi": "Mưa Bom", "anim": "atk_barrage", "windup": 0.9, "active": 0.18, "recover": 0.8, "cd": 2.8,
-          "telegraph": { "shape": "circle", "size": [2.6, 2.6], "color": "yellow_to_red", "pattern": "cherry_spark", "fill": "edge_in",
+          "telegraph": { "shape": "circle", "size": [2.6, 2.6], "color": "yellow_to_red", "fill": "edge_in",
             "at": "dưới chân mỗi người + barrage_extra quả quanh 1.2-2.6 m", "stagger": 0.18 },
           "hit": { "type": "circle", "r": 1.3, "dmg": 1 }, "counter": "chạy liên tục, đừng đứng yên" },
         { "id": "dash", "name_vi": "Lao Ngòi", "anim": "atk_dash", "windup": 0.95, "active": 0.35, "recover": 0.8, "cd": 2.4,
-          "telegraph": { "shape": "line", "size": [9, 2.2], "color": "red", "pattern": "rocket_chevron", "fill": "root_out", "dir": "tới người chơi mục tiêu" },
+          "telegraph": { "shape": "line", "size": [9, 2.2], "color": "red", "fill": "root_out", "dir": "tới người chơi mục tiêu" },
           "hit": { "type": "line", "len": 9, "half_w": 1.1, "dmg": 1, "knock": 2.5 }, "counter": "bước ngang; boss lao xong đứng hở 0.8 s" },
         { "id": "fan", "name_vi": "Quạt Pháo Hoa", "anim": "atk_fan", "windup": 1.0, "active": 0.2, "recover": 0.9, "cd": 2.6,
-          "telegraph": { "shape": "cone", "size": [12, 12], "half_angle": 0.62, "color": "red", "pattern": "firework_burst", "fill": "root_out" },
+          "telegraph": { "shape": "cone", "size": [12, 12], "half_angle": 0.62, "color": "red", "fill": "root_out" },
           "hit": { "type": "cone", "r": 6, "half_angle": 0.62, "dmg": 1 }, "counter": "vòng ra hông/sau lưng" },
         { "id": "ring", "name_vi": "Vòng Lửa Hội", "phase_min": 2, "anim": "atk_ring", "windup": 1.4, "active": 0.2, "recover": 1.0, "cd": 3.0,
-          "telegraph": { "shape": "donut", "size": [15, 15], "inner": 0.3, "color": "red", "pattern": "firework_burst", "fill": "center_out" },
+          "telegraph": { "shape": "donut", "size": [15, 15], "inner": 0.3, "color": "red", "fill": "center_out" },
           "hit": { "type": "donut", "r_in": 2.25, "r_out": 7.5, "dmg": 1 }, "counter": "ôm sát boss (< 2.25 m) hoặc chạy xa > 7.5 m" },
         { "id": "spiral", "name_vi": "Pháo Hoa Xoắn Ốc", "phase_min": 3, "anim": "atk_spiral", "windup": 0.9, "active": 1.8, "recover": 1.0, "cd": 3.6,
-          "telegraph": { "shape": "circle", "count": 14, "size": [2.4, 2.4], "layout": "xoắn ốc: góc a0 + k*0.62, bán kính 2 + k*0.48", "stagger": 0.13, "color": "yellow_to_red", "pattern": "cherry_spark", "fill": "edge_in" },
+          "telegraph": { "shape": "circle", "count": 14, "size": [2.4, 2.4], "layout": "xoắn ốc: góc a0 + k*0.62, bán kính 2 + k*0.48", "stagger": 0.13, "color": "yellow_to_red", "fill": "edge_in" },
           "hit": { "type": "circle", "count": 14, "r": 1.2, "dmg": 1 }, "counter": "chạy theo chiều xoắn, đi vào chỗ vừa nổ xong" }
       ],
       "mechanic": { "id": "fuse_pits", "name_vi": "Hạt Pháo Ngòi", "script": "res://scripts/run/mechanics/fuse_pits.gd",
@@ -283,8 +260,8 @@
           "Còn dây cháy: boss bọc tàn lửa, chỉ nhận một phần sát thương.",
           "Chém hạt 2 nhát để dập; hạt vỡ nổ 30 sát thương quanh nó.",
           "Dập hết: boss mềm nhũn đứng yên, nhận thêm sát thương.",
-          "Đốm lửa chạy tới boss: ĐẠI PHÁO HOA, vòng lớn quanh boss (đỏ, pattern firework_burst), boss hồi máu." ],
-        "telegraph": { "fuse_line": { "color": "purple", "pattern": "cherry_spark", "fill": "pulse" } } },
+          "Đốm lửa chạy tới boss: ĐẠI PHÁO HOA, vòng lớn quanh boss (đỏ), boss hồi máu." ],
+        "telegraph": { "fuse_line": { "color": "purple", "fill": "pulse" } } },
       "phases": [
         { "at": 1.0, "skills": ["slam", "barrage", "dash", "fan"], "cd_mult": 1.0, "minion_every": 9 },
         { "at": 0.66, "banner": "Fuse Lit", "skills": ["slam", "barrage", "dash", "fan", "ring"], "cd_mult": 0.85, "minion_every": 8, "enrage": true, "invuln": 2.0 },
@@ -307,17 +284,17 @@
       },
       "attacks": [
         { "id": "rocket_drop", "name_vi": "Phóng Lên - Cắm Xuống", "anim": "atk_launch>atk_land", "windup": 0.8, "active": 1.6, "recover": 1.0, "cd": 6,
-          "telegraph": { "shape": "ring_follow", "size": [4, 4], "follow_until": 0.6, "color": "yellow_to_red", "pattern": "rocket_chevron", "fill": "edge_in" },
+          "telegraph": { "shape": "ring_follow", "size": [4, 4], "follow_until": 0.6, "color": "yellow_to_red", "fill": "edge_in" },
           "hit": { "type": "circle", "r": 2.0, "dmg": 1, "knock": 2.5 } },
         { "id": "exhaust", "name_vi": "Phụt Đuôi", "anim": "atk_launch", "windup": 0.7, "active": 0.4, "recover": 0.6, "cd": 4,
-          "telegraph": { "shape": "cone", "size": [6, 6], "half_angle": 0.45, "color": "red", "pattern": "rocket_chevron", "fill": "root_out", "dir": "sau lưng boss" },
+          "telegraph": { "shape": "cone", "size": [6, 6], "half_angle": 0.45, "color": "red", "fill": "root_out", "dir": "sau lưng boss" },
           "hit": { "type": "cone", "r": 3, "half_angle": 0.45, "dmg": 1, "status": "burn 2s" }, "counter": "đừng đứng sau đít bầu" }
       ],
       "mechanic": { "id": "pass_the_fuse", "name_vi": "Chuyền Ngòi", "script": "res://scripts/run/mechanics/pass_the_fuse.gd",
         "params": { "fuse_every": 12, "first_delay": 5, "fuse_time": 8, "fast_mult": 0.75, "pass_radius": 1.1, "pass_cooldown": 0.7, "need_passes": 1, "return_radius": 1.6, "arm_time": 1.5, "blast_radius": 2.4, "stun_time": 3, "stun_mult": 1.8 },
-        "rules": [ "Ngòi cháy dính lên đầu một người (vòng tím đi theo, pattern cherry_spark).", "Chạm đồng đội trong 1.1 m để chuyền.",
+        "rules": [ "Ngòi cháy dính lên đầu một người (vòng tím đi theo).", "Chạm đồng đội trong 1.1 m để chuyền.",
           "Hết 8 s: nổ r 2.4 tại người giữ.", "Mang ngòi chạm quả bầu (đã cháy >= 1.5 s, đủ số lần chuyền): bầu choáng 3 s, nhận x1.8 sát thương." ],
-        "telegraph": { "holder": { "shape": "ring_follow", "size": [4.8, 4.8], "color": "purple", "pattern": "cherry_spark", "fill": "edge_in" } } },
+        "telegraph": { "holder": { "shape": "ring_follow", "size": [4.8, 4.8], "color": "purple", "fill": "edge_in" } } },
       "phases": [ { "at": 1.0, "skills": ["rocket_drop", "exhaust"] }, { "at": 0.5, "banner": "Afterburner", "skills": ["rocket_drop", "rocket_drop", "exhaust"], "cd_mult": 0.8, "fuse_fast": true } ]
     },
     {
@@ -330,12 +307,12 @@
         "stagger": { "frames": 6, "fps": 6, "desc": "gai cụp, lật ngửa" }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 10, "fps": 10 } },
       "attacks": [
         { "id": "spike_star", "name_vi": "Gai 8 Hướng", "anim": "atk_spikes", "windup": 1.0, "active": 0.2, "recover": 0.8, "cd": 3.5,
-          "telegraph": { "shape": "line", "count": 8, "spread_deg": 45, "size": [8, 0.7], "color": "red", "pattern": "urchin_spike", "fill": "root_out" }, "hit": { "type": "line", "count": 8, "len": 8, "half_w": 0.35, "dmg": 1 }, "counter": "đứng giữa hai tia" },
+          "telegraph": { "shape": "line", "count": 8, "spread_deg": 45, "size": [8, 0.7], "color": "red", "fill": "root_out" }, "hit": { "type": "line", "count": 8, "len": 8, "half_w": 0.35, "dmg": 1 }, "counter": "đứng giữa hai tia" },
         { "id": "tide_ring", "name_vi": "Sóng Triều", "anim": "atk_tide", "windup": 1.2, "active": 0.8, "recover": 0.8, "cd": 5,
-          "telegraph": { "shape": "donut", "size": [10, 10], "inner": 0.8, "expanding": true, "color": "yellow_to_red", "pattern": "coral_bubble", "fill": "pulse" }, "hit": { "type": "expanding_ring", "speed": 4, "width": 0.8, "dmg": 1, "push": 2 }, "counter": "lăn xuyên qua sóng" }
+          "telegraph": { "shape": "donut", "size": [10, 10], "inner": 0.8, "expanding": true, "color": "yellow_to_red", "fill": "pulse" }, "hit": { "type": "expanding_ring", "speed": 4, "width": 0.8, "dmg": 1, "push": 2 }, "counter": "lăn xuyên qua sóng" }
       ],
       "mechanic": { "id": "stack_up", "name_vi": "Chụm Lại", "rules": [ "Mỗi 14 s boss nở hoa (atk_bloom), 3 s báo trước.", "Một vòng xanh lá r 1.8 hiện dưới một người ngẫu nhiên: ai đứng trong vòng cùng chia sát thương 4 tim.", "Đứng một mình chịu hết 4 tim; 2 người mỗi người 2; 3+ người mỗi người 1.", "Chơi một mình: sát thương còn 1 tim nhưng phải đứng đúng vòng." ],
-        "telegraph": { "stack": { "shape": "circle", "size": [3.6, 3.6], "color": "green", "pattern": "coral_bubble", "fill": "edge_in" } } },
+        "telegraph": { "stack": { "shape": "circle", "size": [3.6, 3.6], "color": "green", "fill": "edge_in" } } },
       "phases": [ { "at": 1.0, "skills": ["spike_star", "tide_ring"] }, { "at": 0.5, "banner": "Full Bloom", "skills": ["spike_star", "spike_star", "tide_ring"], "cd_mult": 0.8, "note": "gai 8 hướng xoay 22.5° rồi bắn lần 2" } ]
     },
     {
@@ -347,14 +324,14 @@
         "stagger": { "frames": 6, "fps": 6, "desc": "xúc tu rũ, mực rỉ" }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 12, "fps": 10, "desc": "đổi màu, chìm vào vũng mực" } },
       "attacks": [
         { "id": "slap", "name_vi": "Quất Xúc Tu", "anim": "atk_slap", "windup": 0.9, "active": 0.25, "recover": 0.8, "cd": 2.8,
-          "telegraph": { "shape": "cone", "size": [9, 9], "half_angle": 1.0, "color": "red", "pattern": "tentacle_sucker", "fill": "root_out" }, "hit": { "type": "cone", "r": 4.5, "half_angle": 1.0, "dmg": 1, "knock": 2 } },
+          "telegraph": { "shape": "cone", "size": [9, 9], "half_angle": 1.0, "color": "red", "fill": "root_out" }, "hit": { "type": "cone", "r": 4.5, "half_angle": 1.0, "dmg": 1, "knock": 2 } },
         { "id": "ink_cloud", "name_vi": "Phun Mực", "anim": "atk_ink", "windup": 1.0, "active": 0.4, "recover": 0.8, "cd": 5,
-          "telegraph": { "shape": "circle", "count": 3, "size": [3, 3], "at": "quanh người chơi", "color": "yellow", "pattern": "tentacle_sucker", "fill": "edge_in" }, "hit": { "type": "zone", "r": 1.5, "dmg": 0, "status": "blind (màn tối viền) 3s", "duration": 4 } }
+          "telegraph": { "shape": "circle", "count": 3, "size": [3, 3], "at": "quanh người chơi", "color": "yellow", "fill": "edge_in" }, "hit": { "type": "zone", "r": 1.5, "dmg": 0, "status": "blind (màn tối viền) 3s", "duration": 4 } }
       ],
       "mechanic": { "id": "tentacle_pin", "name_vi": "Xúc Tu Ghim", "script": "res://scripts/run/mechanics/tentacle_pin.gd",
         "params": { "pin_every": 11, "first_delay": 6, "warn_time": 1.2, "pin_radius": 1.3, "tentacle_hits": 6, "squeeze_every": 2.2, "max_pin": 12, "cut_stun": 2.5, "cut_dmg_mult": 1.6 },
         "rules": [ "Vòng báo dưới chân một người 1.2 s (lăn né được).", "Dính: bị ghim tại chỗ, mỗi 2.2 s mất 1 tim.", "Chém xúc tu 6 nhát (ai chém cũng tính) để cứu; cứu xong boss choáng 2.5 s, nhận x1.6.", "Phase 2: ghim 2 người." ],
-        "telegraph": { "pin": { "shape": "circle", "size": [2.6, 2.6], "color": "purple", "pattern": "tentacle_sucker", "fill": "edge_in" } } },
+        "telegraph": { "pin": { "shape": "circle", "size": [2.6, 2.6], "color": "purple", "fill": "edge_in" } } },
       "phases": [ { "at": 1.0, "skills": ["slap", "ink_cloud"] }, { "at": 0.5, "banner": "Deep Grip", "skills": ["slap", "slap", "ink_cloud"], "cd_mult": 0.85, "pins": 2 } ]
     },
     {
@@ -363,12 +340,12 @@
         "atk_bolt": { "frames": 8, "fps": 10, "hit_frame": 6, "desc": "tổ sáng rực, sét đánh xuống" }, "stagger": { "frames": 6, "fps": 6, "desc": "rơi xuống đất, nứt" }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 10, "fps": 10, "desc": "mật tràn ra, ong tan" } },
       "attacks": [
         { "id": "storm_grid", "name_vi": "Lưới Sét", "anim": "atk_bolt", "windup": 1.2, "active": 0.1, "recover": 0.8, "cd": 4,
-          "telegraph": { "shape": "grid", "cells": "ô lục giác 2 m, đánh xen kẽ 2 lượt cách 0.6 s", "color": "red", "pattern": "thunder_hex", "fill": "edge_in" }, "hit": { "type": "hex_cells", "dmg": 1, "status": "shock 0.4s" } },
+          "telegraph": { "shape": "grid", "cells": "ô lục giác 2 m, đánh xen kẽ 2 lượt cách 0.6 s", "color": "red", "fill": "edge_in" }, "hit": { "type": "hex_cells", "dmg": 1, "status": "shock 0.4s" } },
         { "id": "swarm", "name_vi": "Đàn Ong", "anim": "atk_swarm", "windup": 0.6, "active": 3, "recover": 0.5, "cd": 7,
           "telegraph": null, "hit": { "type": "summon", "what": "6 ong sét (hp 10) bay đuổi, chích 1 tim" } }
       ],
       "mechanic": { "id": "spread_out", "name_vi": "Tản Ra", "rules": [ "Mỗi 12 s: vòng xanh ngọc r 2.5 dính theo MỌI người 3 s.", "Hết giờ sét nổ ở mỗi vòng; vòng nào chồng lên người khác thì sét nhảy, mỗi lần nhảy +1 tim.", "Một mình: vòng vẫn nổ, phải tránh xa ong/quái vì sét nhảy cả sang quái (có lợi)." ],
-        "telegraph": { "spread": { "shape": "ring_follow", "size": [5, 5], "color": "cyan", "pattern": "thunder_hex", "fill": "edge_in" } } },
+        "telegraph": { "spread": { "shape": "ring_follow", "size": [5, 5], "color": "cyan", "fill": "edge_in" } } },
       "phases": [ { "at": 1.0, "skills": ["storm_grid", "swarm"] }, { "at": 0.5, "banner": "Overcharge", "skills": ["storm_grid", "storm_grid", "swarm"], "cd_mult": 0.8 } ]
     },
     {
@@ -379,12 +356,12 @@
         "stagger": { "frames": 6, "fps": 6, "desc": "lắc đầu, sao quay" }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 12, "fps": 10, "desc": "quỵ gối, mây bão tan" } },
       "attacks": [
         { "id": "quake", "name_vi": "Dậm Sấm", "anim": "atk_quake", "windup": 1.3, "active": 0.2, "recover": 1.0, "cd": 4,
-          "telegraph": { "shape": "cross", "size": [14, 1.6], "color": "red", "pattern": "hoofprint", "fill": "center_out", "then": "chéo 45° sau 0.5 s" }, "hit": { "type": "cross", "len": 14, "half_w": 0.8, "dmg": 1 } },
+          "telegraph": { "shape": "cross", "size": [14, 1.6], "color": "red", "fill": "center_out", "then": "chéo 45° sau 0.5 s" }, "hit": { "type": "cross", "len": 14, "half_w": 0.8, "dmg": 1 } },
         { "id": "tornado", "name_vi": "Lốc Bão", "anim": "atk_paw", "windup": 1.0, "active": 5, "recover": 0.5, "cd": 9,
-          "telegraph": { "shape": "line", "size": [12, 1.6], "color": "yellow", "pattern": "wind_streak", "fill": "pulse" }, "hit": { "type": "moving_zone", "r": 0.8, "speed": 2.5, "dmg": 1, "pull": 1.5 } }
+          "telegraph": { "shape": "line", "size": [12, 1.6], "color": "yellow", "fill": "pulse" }, "hit": { "type": "moving_zone", "r": 0.8, "speed": 2.5, "dmg": 1, "pull": 1.5 } }
       ],
       "mechanic": { "id": "bullfight", "name_vi": "Đấu Bò", "rules": [ "Mỗi 15 s: bò khoá một người (atk_paw, vòng tím trên đầu 2 s), rồi húc theo đường thẳng tới vị trí người đó.", "Người bị khoá dụ bò đâm vào 1 trong 4 cột đá: bò kẹt sừng 5 s (crash).", "Trong lúc kẹt, đồng đội gõ chuông đồng gần đó: bò choáng thêm, nhận x2 sát thương.", "Húc trượt cột: bò quay lại húc lần 2 nhanh hơn." ],
-        "telegraph": { "lock": { "shape": "ring_follow", "size": [2.4, 2.4], "color": "purple", "pattern": "hoofprint", "fill": "pulse" }, "charge": { "shape": "line", "size": [16, 2.6], "color": "red", "pattern": "hoofprint", "fill": "root_out" } } },
+        "telegraph": { "lock": { "shape": "ring_follow", "size": [2.4, 2.4], "color": "purple", "fill": "pulse" }, "charge": { "shape": "line", "size": [16, 2.6], "color": "red", "fill": "root_out" } } },
       "phases": [ { "at": 1.0, "skills": ["quake", "tornado"] }, { "at": 0.6, "banner": "Stampede", "skills": ["quake", "tornado", "tornado"], "cd_mult": 0.85 }, { "at": 0.3, "banner": "Eye of the Storm", "skills": ["quake", "quake", "tornado"], "cd_mult": 0.7, "note": "húc 2 lần liền" } ]
     },
     {
@@ -394,12 +371,12 @@
         "overheat": { "frames": 6, "fps": 8, "loop": true, "desc": "toàn thân đỏ rực, rung" }, "cool": { "frames": 6, "fps": 6, "desc": "khói trắng, lõi sẫm lại" }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 10, "fps": 10, "desc": "lõi tắt, sụp thành đống sắt" } },
       "attacks": [
         { "id": "hammer", "name_vi": "Búa Lò Rèn", "anim": "atk_hammer", "windup": 1.2, "active": 0.15, "recover": 1.2, "cd": 3.5,
-          "telegraph": { "shape": "line", "size": [6, 2.4], "color": "red", "pattern": "rivet_plate", "fill": "root_out" }, "hit": { "type": "line", "len": 6, "half_w": 1.2, "dmg": 2, "leaves": "vết nứt lava 4 s" } },
+          "telegraph": { "shape": "line", "size": [6, 2.4], "color": "red", "fill": "root_out" }, "hit": { "type": "line", "len": 6, "half_w": 1.2, "dmg": 2, "leaves": "vết nứt lava 4 s" } },
         { "id": "vent", "name_vi": "Xả Lò", "anim": "atk_vent", "windup": 0.9, "active": 1.0, "recover": 0.8, "cd": 5,
-          "telegraph": { "shape": "cone", "size": [10, 10], "half_angle": 0.5, "color": "red", "pattern": "lava_crack", "fill": "root_out" }, "hit": { "type": "cone", "r": 5, "half_angle": 0.5, "dmg": 1, "status": "burn 3s" } }
+          "telegraph": { "shape": "cone", "size": [10, 10], "half_angle": 0.5, "color": "red", "fill": "root_out" }, "hit": { "type": "cone", "r": 5, "half_angle": 0.5, "dmg": 1, "status": "burn 3s" } }
       ],
       "mechanic": { "id": "twin_bellows", "name_vi": "Ống Bễ", "script_hint": "res://scripts/run/mechanics/twin_burners.gd (cùng ý tưởng)", "rules": [ "Nhiệt lõi tăng 6%/s; đầy 100% = overheat: nổ vòng lớn r 6 (đỏ, lava_crack), 3 tim.", "Đánh ống bễ trái/phải để làm nguội 15% mỗi lần, nhưng phải LUÂN PHIÊN trái-phải và mỗi lượt do một người khác đánh (cùng người đánh liền 2 lần = không tính).", "Một mình: được đánh luân phiên, nguội 10% mỗi lần." ],
-        "telegraph": { "bellows": { "shape": "circle", "size": [1.6, 1.6], "color": "green", "pattern": "rivet_plate", "fill": "pulse", "at": "ống bễ được phép đánh tiếp" }, "overheat": { "shape": "circle", "size": [12, 12], "color": "red", "pattern": "lava_crack", "fill": "edge_in" } } },
+        "telegraph": { "bellows": { "shape": "circle", "size": [1.6, 1.6], "color": "green", "fill": "pulse", "at": "ống bễ được phép đánh tiếp" }, "overheat": { "shape": "circle", "size": [12, 12], "color": "red", "fill": "edge_in" } } },
       "phases": [ { "at": 1.0, "skills": ["hammer", "vent"] }, { "at": 0.5, "banner": "White Hot", "skills": ["hammer", "hammer", "vent"], "heat_rate": 8 } ]
     },
     {
@@ -409,14 +386,14 @@
         "stagger": { "frames": 6, "fps": 6 }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 12, "fps": 10, "desc": "nguội thành đá, nứt vỡ" } },
       "attacks": [
         { "id": "roar", "name_vi": "Gầm Nhiệt", "anim": "atk_roar", "windup": 1.0, "active": 0.4, "recover": 0.8, "cd": 5,
-          "telegraph": { "shape": "circle", "size": [10, 10], "color": "yellow", "pattern": "lava_crack", "fill": "center_out" }, "hit": { "type": "circle", "r": 5, "dmg": 0, "heat": 25, "push": 2 } },
+          "telegraph": { "shape": "circle", "size": [10, 10], "color": "yellow", "fill": "center_out" }, "hit": { "type": "circle", "r": 5, "dmg": 0, "heat": 25, "push": 2 } },
         { "id": "eruption", "name_vi": "Cột Lava", "anim": "atk_erupt", "windup": 1.2, "active": 1.5, "recover": 1.0, "cd": 4,
-          "telegraph": { "shape": "circle", "count": 6, "size": [2.2, 2.2], "layout": "đường thẳng từ boss tới người chơi", "stagger": 0.2, "color": "yellow_to_red", "pattern": "lava_crack", "fill": "center_out" }, "hit": { "type": "circle", "count": 6, "r": 1.1, "dmg": 1 } },
+          "telegraph": { "shape": "circle", "count": 6, "size": [2.2, 2.2], "layout": "đường thẳng từ boss tới người chơi", "stagger": 0.2, "color": "yellow_to_red", "fill": "center_out" }, "hit": { "type": "circle", "count": 6, "r": 1.1, "dmg": 1 } },
         { "id": "charge", "name_vi": "Húc Dung Nham", "anim": "atk_charge", "windup": 1.0, "active": 0.8, "recover": 1.0, "cd": 4,
-          "telegraph": { "shape": "line", "size": [14, 2.6], "color": "red", "pattern": "hoofprint", "fill": "root_out" }, "hit": { "type": "line", "len": 14, "half_w": 1.3, "dmg": 1, "leaves": "vệt lava 5 s" } }
+          "telegraph": { "shape": "line", "size": [14, 2.6], "color": "red", "fill": "root_out" }, "hit": { "type": "line", "len": 14, "half_w": 1.3, "dmg": 1, "leaves": "vệt lava 5 s" } }
       ],
       "mechanic": { "id": "share_heat", "name_vi": "Chia Nhiệt", "rules": [ "Mỗi người có thanh Nhiệt 0-100, tăng 4/s trong sân và +25 khi trúng Gầm Nhiệt.", "100 = Sôi Trào: nổ r 2.5 quanh người đó, 2 tim cho mọi người trong vòng.", "Đứng trong 1.5 m với đồng đội: nhiệt hai người cân bằng dần về trung bình (chia bớt).", "Một mình: đứng trong vũng nước làm mát (2 vũng trên sân) để giảm nhiệt." ],
-        "telegraph": { "heat": { "shape": "ring_follow", "size": [3, 3], "color": "purple", "pattern": "lava_crack", "fill": "edge_in", "note": "vòng đầy dần theo nhiệt" }, "share": { "shape": "circle", "size": [3, 3], "color": "green", "pattern": "lava_crack", "fill": "pulse" } } },
+        "telegraph": { "heat": { "shape": "ring_follow", "size": [3, 3], "color": "purple", "fill": "edge_in", "note": "vòng đầy dần theo nhiệt" }, "share": { "shape": "circle", "size": [3, 3], "color": "green", "fill": "pulse" } } },
       "phases": [ { "at": 1.0, "skills": ["roar", "eruption", "charge"] }, { "at": 0.5, "banner": "Meltdown", "skills": ["roar", "eruption", "eruption", "charge"], "cd_mult": 0.8, "heat_rate": 6 } ],
       "drops": ["magma_beef (huyền thoại)"]
     },
@@ -427,12 +404,12 @@
         "stagger": { "frames": 6, "fps": 6, "desc": "chảy nhão một bên" }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 10, "fps": 10, "desc": "tan thành vũng caramel" } },
       "attacks": [
         { "id": "belly_flop", "name_vi": "Đè Bẹp", "anim": "atk_belly", "windup": 1.3, "active": 0.2, "recover": 1.2, "cd": 4,
-          "telegraph": { "shape": "ring_follow", "size": [5, 5], "follow_until": 0.5, "color": "red", "pattern": "frost_crystal", "fill": "edge_in" }, "hit": { "type": "circle", "r": 2.5, "dmg": 1, "split": "văng 4 cục flan nhỏ (hp 15)" } },
+          "telegraph": { "shape": "ring_follow", "size": [5, 5], "follow_until": 0.5, "color": "red", "fill": "edge_in" }, "hit": { "type": "circle", "r": 2.5, "dmg": 1, "split": "văng 4 cục flan nhỏ (hp 15)" } },
         { "id": "cold_snap", "name_vi": "Gió Rét", "anim": "atk_freeze", "windup": 1.4, "active": 0.3, "recover": 0.8, "cd": 7,
-          "telegraph": { "shape": "donut", "size": [12, 12], "inner": 0.4, "color": "yellow_to_red", "pattern": "frost_crystal", "fill": "edge_in" }, "hit": { "type": "donut", "r_in": 2.4, "r_out": 6, "dmg": 0, "status": "freeze 4s (hoặc tới khi rã)" } }
+          "telegraph": { "shape": "donut", "size": [12, 12], "inner": 0.4, "color": "yellow_to_red", "fill": "edge_in" }, "hit": { "type": "donut", "r_in": 2.4, "r_out": 6, "dmg": 0, "status": "freeze 4s (hoặc tới khi rã)" } }
       ],
       "mechanic": { "id": "thaw_circle", "name_vi": "Vòng Rã Đông", "rules": [ "Người bị đóng băng hoá khối đá, không làm gì được.", "Rã đông 4 s; mỗi đồng đội đứng trong 1.5 m làm rã nhanh thêm x1 (2 người đứng cạnh = 3 lần nhanh).", "Chém khối băng của đồng đội: mỗi nhát -0.5 s.", "Một mình: đóng băng 2 s, bấm liên tục để rã nhanh." ],
-        "telegraph": { "thaw": { "shape": "circle", "size": [3, 3], "color": "green", "pattern": "frost_crystal", "fill": "pulse", "at": "quanh người bị đóng băng" } } },
+        "telegraph": { "thaw": { "shape": "circle", "size": [3, 3], "color": "green", "fill": "pulse", "at": "quanh người bị đóng băng" } } },
       "phases": [ { "at": 1.0, "skills": ["belly_flop", "cold_snap"] }, { "at": 0.5, "banner": "Deep Freeze", "skills": ["belly_flop", "belly_flop", "cold_snap"], "cd_mult": 0.85 } ]
     },
     {
@@ -442,12 +419,12 @@
         "stagger": { "frames": 6, "fps": 6, "desc": "ngồi bệt, kem rớt lên đầu" }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 12, "fps": 10, "desc": "ngủ đông, tuyết phủ" } },
       "attacks": [
         { "id": "swipe", "name_vi": "Cào Chéo", "anim": "atk_swipe", "windup": 0.8, "active": 0.2, "recover": 0.7, "cd": 2.5,
-          "telegraph": { "shape": "cone", "size": [6, 6], "half_angle": 0.9, "color": "red", "pattern": "cream_swirl", "fill": "root_out", "then": "cone thứ 2 lệch 40° sau 0.35 s" }, "hit": { "type": "cone", "r": 3, "half_angle": 0.9, "dmg": 1 } },
+          "telegraph": { "shape": "cone", "size": [6, 6], "half_angle": 0.9, "color": "red", "fill": "root_out", "then": "cone thứ 2 lệch 40° sau 0.35 s" }, "hit": { "type": "cone", "r": 3, "half_angle": 0.9, "dmg": 1 } },
         { "id": "snowball_roll", "name_vi": "Lăn Kem", "anim": "atk_roll", "windup": 1.0, "active": 2.0, "recover": 1.2, "cd": 6,
-          "telegraph": { "shape": "line", "size": [16, 2.4], "color": "red", "pattern": "cream_swirl", "fill": "root_out", "bounce": "nảy tường 2 lần, mỗi lần báo đường mới 0.4 s" }, "hit": { "type": "line", "half_w": 1.2, "dmg": 1, "knock": 3 } }
+          "telegraph": { "shape": "line", "size": [16, 2.4], "color": "red", "fill": "root_out", "bounce": "nảy tường 2 lần, mỗi lần báo đường mới 0.4 s" }, "hit": { "type": "line", "half_w": 1.2, "dmg": 1, "knock": 3 } }
       ],
       "mechanic": { "id": "scoop_stack", "name_vi": "Chồng Kem", "rules": [ "atk_scoop ném viên kem dính lên đầu người (tối đa 4 viên); mỗi viên chậm 15%.", "4 viên = đông cứng 3 s.", "Chạm đồng đội: chuyển 1 viên sang họ (chia gánh). Đứng cạnh Bát Kem (2 cái trên sân) 1 s: dỡ hết.", "Ném đủ 8 viên vào bát: bát đầy, gấu lao tới ăn, đứng yên 5 s (nhận x1.5)." ],
-        "telegraph": { "scoop": { "shape": "circle", "size": [2, 2], "color": "yellow", "pattern": "cream_swirl", "fill": "edge_in" }, "stack": { "shape": "ring_follow", "size": [1.6, 1.6], "color": "purple", "pattern": "cream_swirl", "fill": "pulse" }, "bowl": { "shape": "circle", "size": [2.4, 2.4], "color": "green", "pattern": "cream_swirl", "fill": "pulse" } } },
+        "telegraph": { "scoop": { "shape": "circle", "size": [2, 2], "color": "yellow", "fill": "edge_in" }, "stack": { "shape": "ring_follow", "size": [1.6, 1.6], "color": "purple", "fill": "pulse" }, "bowl": { "shape": "circle", "size": [2.4, 2.4], "color": "green", "fill": "pulse" } } },
       "phases": [ { "at": 1.0, "skills": ["swipe", "snowball_roll"] }, { "at": 0.5, "banner": "Brain Freeze", "skills": ["swipe", "swipe", "snowball_roll"], "cd_mult": 0.8 } ]
     },
     {
@@ -457,12 +434,12 @@
         "stagger": { "frames": 6, "fps": 6, "desc": "rơi xuống, thân vỡ vụn" }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 10, "fps": 10, "desc": "vỡ thành mảnh meringue rơi lả tả" } },
       "attacks": [
         { "id": "dive", "name_vi": "Bổ Nhào", "anim": "atk_dive", "windup": 1.1, "active": 0.3, "recover": 1.0, "cd": 4,
-          "telegraph": { "shape": "line", "size": [12, 2], "color": "red", "pattern": "wind_streak", "fill": "root_out" }, "hit": { "type": "line", "len": 12, "half_w": 1, "dmg": 1 } },
+          "telegraph": { "shape": "line", "size": [12, 2], "color": "red", "fill": "root_out" }, "hit": { "type": "line", "len": 12, "half_w": 1, "dmg": 1 } },
         { "id": "cream_puff", "name_vi": "Kem Bông", "anim": "atk_puff", "windup": 0.8, "active": 0.3, "recover": 0.6, "cd": 3.5,
-          "telegraph": { "shape": "circle", "count": 4, "size": [2.4, 2.4], "color": "yellow", "pattern": "cloud_scallop", "fill": "edge_in" }, "hit": { "type": "zone", "r": 1.2, "dmg": 0, "status": "sticky slow 50% 3s", "duration": 5 } }
+          "telegraph": { "shape": "circle", "count": 4, "size": [2.4, 2.4], "color": "yellow", "fill": "edge_in" }, "hit": { "type": "zone", "r": 1.2, "dmg": 0, "status": "sticky slow 50% 3s", "duration": 5 } }
       ],
       "mechanic": { "id": "anchor", "name_vi": "Neo Lại", "rules": [ "Mỗi 13 s atk_gust: gió quét cả sân theo 1 hướng 2.5 s (mũi tên gió hiện 2 s trước).", "Ai không đứng trong 1.5 m với đồng đội hoặc cạnh cọc neo bị đẩy 6 m về mép đảo; rơi khỏi đảo mất 1 tim và hồi lại ở giữa.", "Đứng chụm 2+ người: không bị đẩy." ],
-        "telegraph": { "wind": { "shape": "line", "size": [24, 16], "color": "yellow_to_red", "pattern": "wind_streak", "fill": "pulse" }, "anchor": { "shape": "circle", "size": [3, 3], "color": "green", "pattern": "cloud_scallop", "fill": "pulse" } } },
+        "telegraph": { "wind": { "shape": "line", "size": [24, 16], "color": "yellow_to_red", "fill": "pulse" }, "anchor": { "shape": "circle", "size": [3, 3], "color": "green", "fill": "pulse" } } },
       "phases": [ { "at": 1.0, "skills": ["dive", "cream_puff"] }, { "at": 0.5, "banner": "Whipped Gale", "skills": ["dive", "dive", "cream_puff"], "cd_mult": 0.8, "note": "gió đổi hướng giữa chừng" } ]
     },
     {
@@ -472,14 +449,14 @@
         "shell": { "frames": 6, "fps": 6, "loop": true, "desc": "vỏ mây cứng bọc quanh" }, "stagger": { "frames": 6, "fps": 6 }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 12, "fps": 10, "desc": "tan thành mưa, cầu vồng" } },
       "attacks": [
         { "id": "rain_spout", "name_vi": "Mưa Vòi", "anim": "atk_spout", "windup": 1.0, "active": 2.0, "recover": 0.8, "cd": 5,
-          "telegraph": { "shape": "circle", "count": 10, "size": [1.8, 1.8], "scatter": "cả sân", "stagger": 0.15, "color": "yellow_to_red", "pattern": "cloud_scallop", "fill": "edge_in" }, "hit": { "type": "circle", "r": 0.9, "dmg": 1 } },
+          "telegraph": { "shape": "circle", "count": 10, "size": [1.8, 1.8], "scatter": "cả sân", "stagger": 0.15, "color": "yellow_to_red", "fill": "edge_in" }, "hit": { "type": "circle", "r": 0.9, "dmg": 1 } },
         { "id": "tail_slam", "name_vi": "Quẫy Đuôi", "anim": "atk_tail", "windup": 0.9, "active": 0.2, "recover": 0.9, "cd": 3.5,
-          "telegraph": { "shape": "cone", "size": [12, 12], "half_angle": 0.8, "color": "red", "pattern": "cloud_scallop", "fill": "root_out", "dir": "sau lưng" }, "hit": { "type": "cone", "r": 6, "half_angle": 0.8, "dmg": 1, "knock": 3 } },
+          "telegraph": { "shape": "cone", "size": [12, 12], "half_angle": 0.8, "color": "red", "fill": "root_out", "dir": "sau lưng" }, "hit": { "type": "cone", "r": 6, "half_angle": 0.8, "dmg": 1, "knock": 3 } },
         { "id": "breach", "name_vi": "Trồi Lên", "anim": "atk_dive", "windup": 1.6, "active": 0.3, "recover": 1.2, "cd": 8,
-          "telegraph": { "shape": "ring_follow", "size": [7, 7], "follow_until": 0.6, "color": "red", "pattern": "cloud_scallop", "fill": "edge_in" }, "hit": { "type": "circle", "r": 3.5, "dmg": 2, "knock": 4 } }
+          "telegraph": { "shape": "ring_follow", "size": [7, 7], "follow_until": 0.6, "color": "red", "fill": "edge_in" }, "hit": { "type": "circle", "r": 3.5, "dmg": 2, "knock": 4 } }
       ],
       "mechanic": { "id": "split_isles", "name_vi": "Đảo Tách", "rules": [ "Ở 70% và 35% máu: sân tách thành 2 đảo, boss vào trạng thái shell (miễn sát thương).", "Mỗi đảo có 1 chuông mây; phải gõ cả 2 chuông trong 0.8 s của nhau để phá vỏ.", "Phá vỏ: boss rơi xuống giữa, choáng 5 s, nhận x2.", "Một mình: chuông thứ hai tự ngân 3 s sau chuông thứ nhất, phải nhảy cầu mây sang kịp." ],
-        "telegraph": { "bell": { "shape": "circle", "size": [2, 2], "color": "green", "pattern": "cloud_scallop", "fill": "pulse" } } },
+        "telegraph": { "bell": { "shape": "circle", "size": [2, 2], "color": "green", "fill": "pulse" } } },
       "phases": [ { "at": 1.0, "skills": ["rain_spout", "tail_slam"] }, { "at": 0.7, "banner": "Split Sky", "skills": ["rain_spout", "tail_slam", "breach"], "cd_mult": 0.9 }, { "at": 0.35, "banner": "Storm Song", "skills": ["rain_spout", "breach", "breach", "tail_slam"], "cd_mult": 0.75 } ]
     },
     {
@@ -489,12 +466,12 @@
         "echo": { "frames": 8, "fps": 10, "desc": "khoác bóng một boss cũ (đổi màu theo vùng)" }, "stagger": { "frames": 8, "fps": 6, "desc": "đĩa đầu nứt, vị tràn ra" }, "hurt": { "frames": 2, "fps": 12 }, "death": { "frames": 16, "fps": 10, "desc": "đĩa vỡ, 6 vị bay về 6 hướng, tan" } },
       "attacks": [
         { "id": "cutlery_storm", "name_vi": "Bão Dao Nĩa", "anim": "atk_cutlery", "windup": 1.0, "active": 0.6, "recover": 0.8, "cd": 3.5,
-          "telegraph": { "shape": "line", "count": 12, "spread_deg": 30, "size": [10, 0.5], "color": "red", "pattern": "plate_rim", "fill": "root_out", "then": "lượt 2 lệch 15°" }, "hit": { "type": "line", "count": 12, "len": 10, "half_w": 0.25, "dmg": 1 } },
+          "telegraph": { "shape": "line", "count": 12, "spread_deg": 30, "size": [10, 0.5], "color": "red", "fill": "root_out", "then": "lượt 2 lệch 15°" }, "hit": { "type": "line", "count": 12, "len": 10, "half_w": 0.25, "dmg": 1 } },
         { "id": "devour", "name_vi": "Nuốt Vị", "anim": "atk_devour", "windup": 2.0, "active": 2.0, "recover": 1.5, "cd": 12,
-          "telegraph": { "shape": "circle", "size": [24, 24], "color": "yellow_to_red", "pattern": "plate_rim", "fill": "pulse", "safe": "4 vòng xanh lá r 1.5 sau cột" }, "hit": { "type": "pull", "strength": 3.5, "dmg": 2, "status": "mất 1 hiệu ứng món ăn" } }
+          "telegraph": { "shape": "circle", "size": [24, 24], "color": "yellow_to_red", "fill": "pulse", "safe": "4 vòng xanh lá r 1.5 sau cột" }, "hit": { "type": "pull", "strength": 3.5, "dmg": 2, "status": "mất 1 hiệu ứng món ăn" } }
       ],
       "mechanic": { "id": "serve_dish", "name_vi": "Phục Vụ Món + Thực Đơn Vọng", "rules": [ "atk_order: boss gọi 1 món (hiện icon 3 nguyên liệu trên đầu). Nguyên liệu rơi từ lính; cả đội thả đúng 3 nguyên liệu lên đĩa trước mặt boss trong 20 s.", "Đúng: boss nghẹn, choáng 6 s, nhận x2. Sai/hết giờ: boss ăn, hồi 8% máu, mạnh thêm.", "Thực Đơn Vọng: mỗi phase boss khoác bóng một boss cũ và dùng lại cơ chế của nó (Chuyền Ngòi, Xúc Tu Ghim, Đấu Bò, Chia Nhiệt, Chồng Kem, Đảo Tách)." ],
-        "telegraph": { "plate": { "shape": "circle", "size": [2.4, 2.4], "color": "green", "pattern": "plate_rim", "fill": "pulse" } } },
+        "telegraph": { "plate": { "shape": "circle", "size": [2.4, 2.4], "color": "green", "fill": "pulse" } } },
       "phases": [ { "at": 1.0, "skills": ["cutlery_storm"], "echo": "pass_the_fuse" }, { "at": 0.75, "banner": "Second Course", "skills": ["cutlery_storm", "devour"], "echo": "tentacle_pin" },
         { "at": 0.5, "banner": "Main Course", "skills": ["cutlery_storm", "devour"], "echo": "share_heat", "cd_mult": 0.85 }, { "at": 0.25, "banner": "Dessert", "skills": ["cutlery_storm", "cutlery_storm", "devour"], "echo": "split_isles", "cd_mult": 0.7 } ]
     }

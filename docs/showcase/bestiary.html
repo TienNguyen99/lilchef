@@ -25,9 +25,10 @@ h2 { font-family:Silkscreen, monospace; font-size:18px; margin:40px 0 12px; bord
 .tele { width:110px; height:110px; margin:0 auto 6px; position:relative; }
 .tele .fill, .tele .pt { position:absolute; inset:0; border-radius:50%; }
 .tele .fill { opacity:.28; border:3px solid currentColor; background:currentColor; }
-.tele .pt { background:currentColor; opacity:.55; -webkit-mask-size:32px 32px; mask-size:32px 32px; image-rendering:pixelated;
-  animation:drift 3s linear infinite; }
-@keyframes drift { to { -webkit-mask-position:32px 32px; mask-position:32px 32px; } }
+.tele .pt { background:repeating-conic-gradient(#fff 0 6deg, #141018 6deg 12deg); -webkit-mask:radial-gradient(circle, transparent 58%, #000 60%);
+  mask:radial-gradient(circle, transparent 58%, #000 60%); animation:spin 6s linear infinite; }
+.tele.near .pt { animation-duration:1s; }
+@keyframes spin { to { transform:rotate(360deg); } }
 .tele.line .fill, .tele.line .pt { border-radius:4px; inset:40px 0; }
 .tele.cone .fill, .tele.cone .pt { border-radius:0; clip-path:polygon(50% 100%, 0 0, 100% 0); }
 .tele.donut .fill, .tele.donut .pt { -webkit-mask-composite:source-in; }
@@ -60,14 +61,13 @@ th { color:var(--muted); font-weight:500; }
 <body>
 <div class="wrap">
   <h1>LILCHEF · BESTIARY</h1>
-  <div class="muted">Sổ tay chiến đấu, đọc trực tiếp từ <code>data/combat/bestiary.json</code>. Hoa văn cảnh báo: <code>assets/telegraph/*.svg</code>.</div>
+  <div class="muted">Sổ tay chiến đấu, đọc trực tiếp từ <code>data/combat/bestiary.json</code>. Cảnh báo: <code>shaders/telegraph.gdshader</code>, viền băng trắng đen chung cho mọi quái.</div>
   <div class="stats" id="stats"></div>
 
   <h2>Màu cảnh báo</h2>
   <div class="legend" id="colors"></div>
 
-  <h2>Hoa văn cảnh báo theo vùng / boss / quái</h2>
-  <div class="pats" id="pats"></div>
+  <div class="pats" id="pats" style="margin-top:12px"></div>
 
   <h2>Boss</h2>
   <div class="filters" id="bf"></div>
@@ -91,8 +91,7 @@ const el = (id, h) => document.getElementById(id).innerHTML = h;
 function tele(t, cls = "tele") {
   if (!t) return "";
   const shape = ["line", "cone", "donut"].includes(t.shape) ? t.shape : "";
-  const m = `url(${ROOT}assets/telegraph/${t.pattern || "hatch"}.svg)`;
-  return `<div class="${cls} ${shape}" style="color:${COL[t.color] || COL.red}"><div class="fill"></div><div class="pt" style="-webkit-mask-image:${m};mask-image:${m}"></div></div>`;
+  return `<div class="${cls} ${shape}${t.near ? " near" : ""}" style="color:${COL[t.color] || COL.red}"><div class="fill"></div><div class="pt"></div></div>`;
 }
 function hitTxt(h) {
   if (!h) return "";
@@ -104,7 +103,7 @@ function hitTxt(h) {
 }
 function teleTxt(t) {
   if (!t) return "<span class='muted'>không báo</span>";
-  const p = [t.shape, `[${(t.size || []).join(", ")}]`, t.color, t.pattern, t.fill];
+  const p = [t.shape, `[${(t.size || []).join(", ")}]`, t.color, t.fill];
   if (t.count) p.push("x" + t.count);
   for (const k of ["at", "layout", "then", "dir", "follow_until"]) if (t[k] !== undefined) p.push(`${k}: ${t[k]}`);
   return p.map(esc).join(" · ");
@@ -146,12 +145,12 @@ fetch(ROOT + "data/combat/bestiary.json").then(r => r.json()).then(d => {
   const nAtk = d.bosses.reduce((s, b) => s + b.attacks.length, 0) + d.mobs.reduce((s, m) => s + m.attacks.length + (m.elite ? 1 : 0), 0);
   const nAnim = [...d.bosses, ...d.mobs, ...d.critters].reduce((s, x) => s + Object.keys(x.anims || {}).length, 0);
   el("stats", [["Boss", d.bosses.length], ["Quái", d.mobs.length], ["Sinh vật", d.critters.length], ["Đòn", nAtk], ["Hoạt ảnh", nAnim],
-    ["Hoa văn", Object.keys(d.patterns).length - 1], ["Đã chạy", [...d.bosses, ...d.mobs].filter(x => x.status === "ingame").length]]
+["Đã chạy", [...d.bosses, ...d.mobs].filter(x => x.status === "ingame").length]]
     .map(([k, v]) => `<div class="stat"><b>${v}</b>${k}</div>`).join(""));
   el("colors", Object.entries(d.telegraph.colors).map(([k, v]) =>
     `<span class="chip"><span class="dot" style="background:${COL[k]}"></span><b>${k}</b> ${esc(v.meaning)}</span>`).join(""));
-  el("pats", Object.entries(d.patterns).filter(([k]) => k !== "_doc").map(([k, v], i) =>
-    `<div class="pat">${tele({ pattern: k, color: ["red", "yellow", "green", "purple", "cyan"][i % 5], shape: "circle" })}<b>${k}</b><br><span class="muted">${esc(v.use)}</span></div>`).join(""));
+  el("pats", `<div class="pat">${tele({ color: "red", shape: "circle" })}<b>Đang gồng</b><br><span class="muted">băng chạy chậm, viền mảnh</span></div>
+    <div class="pat">${tele({ color: "red", shape: "circle", near: true })}<b>Sắp nổ</b><br><span class="muted">25% cuối: viền dày, chạy nhanh, chớp</span></div>`);
   filters("bf", d.bosses, list => el("bosses", list.map(b => `<div class="card">
     ${b.sprite ? `<img class="sprite" src="${ROOT}${b.sprite.replace("res://", "")}" alt="" style="object-fit:none;object-position:0 0">` : ""}
     <header><h3>${esc(b.name_vi)}</h3><span class="tag ${b.tier}">${b.tier}</span><span class="tag ${b.status}">${b.status}</span>

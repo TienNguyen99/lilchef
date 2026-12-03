@@ -930,8 +930,8 @@ func _dash_fx(delta: float) -> void:
 		_weapon_label.visible = true
 		FX.sparks(_fx_root(), p + Vector3(0, 0.5, 0), Color(1, 0.95, 0.85), 14, 4.0, 0.3)
 		FX.sparks(_fx_root(), p + Vector3(0, 0.3, 0), Color(0.86, 0.78, 0.64), 12, 2.5, 0.4, true)
-		sprite.scale = _sprite_scale0 * Vector3(0.6, 1.5, 1.0)
-		create_tween().tween_property(sprite, "scale", _sprite_scale0, 0.22) 				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		sprite.scale = _sprite_scale0 * Vector3(0.6, 1.0, 1.0)   # chỉ bóp ngang, không kéo dài (không phóng to pixel)
+		create_tween().tween_property(sprite, "scale", _sprite_scale0, 0.22) 				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_was_roll = rolling
 
 

@@ -166,7 +166,7 @@ func _sync(peer: int, left: float) -> void:
 		var s := Sprite3D.new()
 		s.texture = FUSE_TEX
 		s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		s.pixel_size = 0.03
+		s.pixel_size = 0.036
 		s.shaded = false
 		s.no_depth_test = true
 		s.render_priority = 3
@@ -175,8 +175,10 @@ func _sync(peer: int, left: float) -> void:
 		add_child(s)
 		_fuse = s
 	# nhảy sang người mới: bật nhẹ
-	_fuse.scale = Vector3.ONE * 1.6
-	_fuse.create_tween().tween_property(_fuse, "scale", Vector3.ONE, 0.2).set_trans(Tween.TRANS_BACK)
+	# nhảy sang người mới: bật lên rồi rơi về (không phóng to pixel)
+	var hop := _fuse.create_tween()
+	hop.tween_property(_fuse, "offset", Vector2(0, 10), 0.08)
+	hop.tween_property(_fuse, "offset", Vector2.ZERO, 0.16).set_trans(Tween.TRANS_BOUNCE)
 	Sfx.play(&"tech_sizzle", -10.0, 1.6, 0.05, 0.3)
 
 

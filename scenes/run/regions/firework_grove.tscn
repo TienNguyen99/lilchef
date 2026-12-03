@@ -333,7 +333,7 @@ transform = Transform3D(-0.72045463, 0, -0.7562469, 0, 1.0444924, 0, 0.7562469, 
 [node name="Bush18" type="Node3D" parent="Bushes" unique_id=1346546229 instance=ExtResource("12_78uoy")]
 transform = Transform3D(-0.5485009, 0, 0.72687435, 0, 0.91060394, 0, -0.72687435, 0, -0.5485009, -9.916678, 0, -2.1995502)
 
-[node name="Grass" type="Node3D" parent="." unique_id=1470859593]
+[node name="Grass" type="MultiMeshInstance3D" parent="." unique_id=1470859593]
 script = ExtResource("13_upa5l")
 area = Rect2(-10.5, -7.6, 21, 15.2)
 count = 420

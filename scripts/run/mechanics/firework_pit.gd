@@ -51,7 +51,7 @@ func update_fuse(to: Vector3) -> void:
 func hit() -> void:
 	var tw := create_tween()
 	tw.tween_property(_seed, "scale", Vector3(1.35, 0.7, 1.35), 0.06)
-	tw.tween_property(_seed, "scale", Vector3.ONE, 0.18).set_trans(Tween.TRANS_BACK)
+	tw.tween_property(_seed, "scale", Vector3.ONE, 0.18).set_trans(Tween.TRANS_QUAD)
 	FX.sparks(get_parent(), global_position + Vector3.UP * 0.4, Color(1, 0.75, 0.35), 12, 3.0, 0.3)
 
 

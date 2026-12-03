@@ -155,6 +155,9 @@ var high := 0
 @export var real_shadows := false
 
 var _mm: Array[MultiMesh] = []
+## hình vẽ theo loại: sheet boss (khung 96 px) vẽ đúng x3 = 1:1; quái 32 px luôn 1:1.
+## big[] chỉ còn là kích thước va chạm/tầm đánh, không phóng to pixel (tinh anh cần sprite riêng vẽ to hơn).
+var _draw_scale := PackedFloat32Array()
 var _shadow_mm: MultiMesh
 var _shadow_buf := PackedFloat32Array()
 var _buf: Array[PackedFloat32Array] = []
@@ -203,6 +206,7 @@ func _ready() -> void:
 		mmi.custom_aabb = AABB(Vector3(-20, -1, -20), Vector3(40, 6, 40))
 		add_child(mmi)
 		_mm.append(mm)
+		_draw_scale.append(3.0 if tex.get_width() > 128 else 1.0)
 		var b := PackedFloat32Array()
 		b.resize(MAX * 20)
 		_buf.append(b)
@@ -959,7 +963,7 @@ func render() -> void:
 				continue
 			var o := c * 20
 			var p := pos[i]
-			var sc := big[i]
+			var sc := _draw_scale[k]
 			var sx := sc
 			var sy := sc
 			var dy := -0.95 * sc * clampf(rise[i] / RISE, 0.0, 1.0)   # chui từ đất lên

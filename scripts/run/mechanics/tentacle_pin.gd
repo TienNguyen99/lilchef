@@ -185,7 +185,7 @@ func _show(peer: int, at: Vector2, on: bool) -> void:
 		root.add_child(tc)
 		# trồi lên từ vũng mực
 		tc.scale = Vector3(1, 0.1, 1)
-		tc.create_tween().tween_property(tc, "scale", Vector3.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tc.create_tween().tween_property(tc, "scale", Vector3.ONE, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_nodes[peer] = root
 	FX.ground_impact(get_parent(), root.global_position, 1.2, ink_color, 0.3)
 	GameState.shake(0.3)

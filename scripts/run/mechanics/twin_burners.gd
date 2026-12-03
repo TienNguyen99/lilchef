@@ -32,7 +32,8 @@ extends BossMechanic
 @export var shell_color := Color(1.0, 0.42, 0.12)
 @export var lit_color := Color(1.0, 0.85, 0.35)
 
-const BURNER_TEX := preload("res://assets/sprites/primes/burner.png")
+## 64 px PixelLab vẽ đúng cỡ (64 x 0.036 = 2.3 m ~ đường kính bếp), không phóng to
+const BURNER_TEX := preload("res://assets/sprites/boss/arena_burner.png")
 
 ## Mọi máy: idle · shell (đang đóng vỏ) · cracked (vỏ nứt)
 var state := "idle"
@@ -193,7 +194,7 @@ func _build(pts: PackedVector2Array) -> void:
 		var plate := Sprite3D.new()
 		plate.texture = BURNER_TEX
 		plate.axis = Vector3.AXIS_Y
-		plate.pixel_size = burner_radius * 2.4 / 32.0
+		plate.pixel_size = 0.036
 		plate.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		plate.shaded = false
 		plate.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD

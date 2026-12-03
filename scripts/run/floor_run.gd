@@ -506,7 +506,7 @@ func _start_room(idx: int) -> void:
 		"elite":
 			_waves = [[30 + depth * 5, 0.3, 1.0, 1.0], [4, 0.5, 1.7, 9.0], [36 + depth * 5, 0.4, 1.0, 1.2]]
 		"boss":
-			_waves = [[1, 0.0, 3.2, 55.0]]
+			_waves = [[1, 0.0, 3.0, 55.0]]  # 3.0 = sheet 96 px trên khung 32 px, đúng 1:1
 			_phase_i = 0
 			_invuln_t = 0.0
 			_poise = 0.0
@@ -1660,7 +1660,7 @@ func _spawn_trees(data: Array) -> void:
 		var node := _build_ingredient_tree(d[2], d[3])
 		node.position = Vector3(pos.x, 0, pos.y)
 		node.scale = Vector3(0.2, 0.2, 0.2)
-		node.create_tween().tween_property(node, "scale", Vector3.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_delay(0.3)
+		node.create_tween().tween_property(node, "scale", Vector3.ONE, 0.5).set_trans(Tween.TRANS_QUAD).set_delay(0.3)
 		_trees.append({"node": node, "pos": pos, "kind": d[2], "golden": d[3], "hp": node.max_hp(), "alive": true})
 		if multiplayer.is_server():
 			horde.pillars.append(Vector3(pos.x, pos.y, 0.55))

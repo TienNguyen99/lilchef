@@ -34,7 +34,7 @@ func open() -> void:
 	p.scale = Vector2.ONE * 0.92
 	p.modulate.a = 0.0
 	var tw := p.create_tween().set_parallel()
-	tw.tween_property(p, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(p, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(p, "modulate:a", 1.0, 0.12)
 
 

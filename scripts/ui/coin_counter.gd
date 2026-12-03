@@ -53,5 +53,5 @@ var _last_pop := 0.0
 func _pop() -> void:
 	_last_pop = _t
 	%Icon.pivot_offset = %Icon.size * 0.5
-	%Icon.scale = Vector2.ONE * 1.2
-	create_tween().tween_property(%Icon, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	%Icon.scale = Vector2.ONE * 0.8
+	create_tween().tween_property(%Icon, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

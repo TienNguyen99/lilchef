@@ -230,9 +230,21 @@ func _maybe_capture() -> void:
 				get_tree().call_group(&"cooking_ui", &"open", true))
 	if path == "":
 		return
-	await get_tree().create_timer(delay, true, false, true).timeout
-	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(path)
+	# --capture-times=10,14,18 : chụp nhiều ảnh trong một lần chạy (path_10.png, path_14.png...)
+	var times: Array[float] = [delay]
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--capture-times="):
+			times.clear()
+			for t in a.trim_prefix("--capture-times=").split(","):
+				times.append(t.to_float())
+	# đếm bằng đồng hồ thật theo từng khung hình (timer có lúc không chạy khi đổi cảnh vào sân boss)
+	var t0 := Time.get_ticks_msec()
+	for t in times:
+		while Time.get_ticks_msec() - t0 < int(t * 1000.0):
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var out := path if times.size() == 1 else path.get_basename() + "_%d.%s" % [int(t), path.get_extension()]
+		get_viewport().get_texture().get_image().save_png(out)
 	get_tree().quit()
 
 

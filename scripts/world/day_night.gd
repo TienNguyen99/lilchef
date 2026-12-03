@@ -87,7 +87,7 @@ func _apply() -> void:
 	if day:
 		var d := (time - SUNRISE) / (SUNSET - SUNRISE)          # 0 mọc -> 1 lặn
 		elev = lerpf(low_elevation, noon_elevation, sin(d * PI))
-		azim = lerpf(65.0, -65.0, d)                            # đông -> nam -> tây: sáng bóng đổ về tây (trái), chiều về đông
+		azim = lerpf(115.0, 245.0, d)                           # mặt trời ở phía sau cảnh: bóng đổ về phía người chơi, sáng ngả trái, chiều ngả phải
 		col = _sun_grad.sample(d)
 		# tắt dần sát chân trời để đổi sang trăng
 		var edge := minf(time - SUNRISE, SUNSET - time)
@@ -96,7 +96,7 @@ func _apply() -> void:
 		# trăng: cao vừa, lạnh, đứng gần một chỗ
 		var nt := fposmod(time - SUNSET, 1.0) / (1.0 - (SUNSET - SUNRISE))
 		elev = lerpf(48.0, 58.0, sin(nt * PI))
-		azim = lerpf(30.0, -20.0, nt)
+		azim = lerpf(155.0, 200.0, nt)
 		col = Color(0.58, 0.68, 1.0)
 		var edge := minf(fposmod(time - SUNSET, 1.0), fposmod(SUNRISE - time, 1.0))
 		energy = moon_energy * smoothstep(0.0, FADE * 2.0, edge)

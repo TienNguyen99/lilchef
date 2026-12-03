@@ -10,7 +10,10 @@ extends Node
 ## Bỏ qua sprite có đường dẫn khớp mẫu (String.match): lều vẽ nhìn từ trên xuống, icon nổi...
 @export var skip: Array[String] = ["*Icon", "*WeaponIcon"]
 
+const WORLD_SPRITE := preload("res://shaders/world_sprite.gdshader")
+
 var _pairs: Array = []   # [gốc, tấm bóng]
+var _sun: DirectionalLight3D
 
 
 func _ready() -> void:
@@ -48,6 +51,13 @@ func _attach(s: Sprite3D) -> void:
 		if path.match(m):
 			s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			return
+	# vật billboard thường (không shader riêng) -> nhận bóng thật qua world_sprite
+	if s.material_override == null:
+		var m := ShaderMaterial.new()
+		m.shader = WORLD_SPRITE
+		m.set_shader_parameter(&"sprite_texture", s.texture)
+		s.material_override = m
+		s.set_meta(&"world_sprite", true)
 	var c := Sprite3D.new()
 	c.set_meta(&"is_shadow_card", true)
 	c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
@@ -79,7 +89,25 @@ func _copy(s: Sprite3D, c: Sprite3D) -> void:
 	c.visible = true
 
 
+func _sun_dir() -> Vector3:
+	if not is_instance_valid(_sun) and Engine.get_process_frames() % 30 == 0:
+		_sun = null
+		for l in get_tree().root.find_children("*", "DirectionalLight3D", true, false):
+			if l.visible and l.shadow_enabled:
+				_sun = l
+				break
+	if not is_instance_valid(_sun):
+		return Vector3(0, 0, 1)
+	var d := -_sun.global_basis.z
+	d.y = 0.0
+	return d.normalized() if d.length() > 0.01 else Vector3(0, 0, 1)
+
+
 func _process(_d: float) -> void:
+	# hướng nắng nằm ngang: shader (world_sprite, sprite_fx) và tấm bóng dùng chung một mặt phẳng
+	var d := _sun_dir()
+	RenderingServer.global_shader_parameter_set(&"sun_dir_h", d)
+	var card_basis := Basis(Vector3(-d.z, 0, d.x), Vector3.UP, -d)
 	var i := _pairs.size() - 1
 	while i >= 0:
 		var so = _pairs[i][0]
@@ -91,6 +119,9 @@ func _process(_d: float) -> void:
 			var c: Sprite3D = co
 			if c.texture != s.texture or c.frame != s.frame or c.flip_h != s.flip_h or c.region_rect != s.region_rect:
 				_copy(s, c)
-			# tấm bóng luôn đứng thẳng (bỏ xoay của cha) để nắng xiên kéo bóng ra đúng hướng
-			c.global_basis = Basis.from_scale(s.global_basis.get_scale())
+				if s.get_meta(&"world_sprite", false):
+					(s.material_override as ShaderMaterial).set_shader_parameter(&"sprite_texture", s.texture)
+			# tấm bóng đứng thẳng, quay mặt về phía mặt trời -> bóng đủ bề ngang ở mọi giờ
+			var sc := s.global_basis.get_scale()
+			c.global_basis = Basis(card_basis.x * sc.x, card_basis.y * sc.y, card_basis.z * sc.z)
 		i -= 1

@@ -9,7 +9,7 @@ extends Node3D
 @export var environment: Environment
 ## Vật liệu nền cỏ (shader grass_ground) cho mặt đất giữa sân
 @export var ground_material: ShaderMaterial
-@export var sun_rotation := Vector3(-40, -32, 0)
+@export var sun_rotation := Vector3(-40, 148, 0)   # nắng từ sau cảnh: bóng đổ về phía camera
 ## Màu nắng theo loại khu (khu nào không có trong bảng dùng "default")
 @export var sun_colors := {
 	"default": Color(1.0, 0.88, 0.7), "boss": Color(1.0, 0.74, 0.58), "elite": Color(0.85, 0.7, 1.0),

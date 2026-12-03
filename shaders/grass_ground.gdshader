@@ -15,7 +15,8 @@ uniform float cloud_shadow = 0.35;
 uniform sampler2D tiles : source_color, filter_nearest;
 uniform bool use_tiles = false;
 uniform float detail_soften : hint_range(0.0, 1.0) = 0.0;   // kéo từng điểm ảnh về màu trung bình quanh nó
-uniform vec3 tile_tint = vec3(1.0);   // nhân màu nền (chỉnh tông cả vùng, không sửa ảnh gốc)
+uniform vec3 tile_tint = vec3(1.0);   // nhân màu điểm ảnh cỏ (xanh trội) để chỉnh tông, đất giữ nguyên; không sửa ảnh gốc
+uniform float spot_shade = 0.82;      // đốm cỏ thành vệt cỏ tối nhẹ cùng tông (không còn xám xanh gắt)
 uniform bool remove_spots = true;   // bỏ đốm cỏ: điểm ảnh xanh đậm / xám xanh nằm giữa cỏ -> màu cỏ nền
 uniform vec3 grass_base : source_color = vec3(0.388, 0.780, 0.302);   // (99,199,77) màu cỏ chính của ground_meadow
 
@@ -104,7 +105,7 @@ void fragment() {
 		vec3 tc = texture(tiles, tuv).rgb;
 		if (remove_spots) {
 			if (near_srgb(tc, vec3(62.0, 137.0, 72.0)) || near_srgb(tc, vec3(38.0, 92.0, 66.0))) {
-				tc = grass_base;
+				tc = grass_base * spot_shade;
 			} else if (near_srgb(tc, vec3(139.0, 155.0, 180.0)) || near_srgb(tc, vec3(90.0, 105.0, 136.0))) {
 				// xám xanh: giữa cỏ thì là đốm, trên đất là sỏi -> chỉ thay khi xung quanh là cỏ
 				float o = 2.0 / 128.0;
@@ -112,7 +113,7 @@ void fragment() {
 				vec2 hi = (ATLAS[idx] + 1.0) / 4.0 - 0.5 / 128.0;
 				vec3 nb = texture(tiles, clamp(tuv + vec2(o, 0.0), lo, hi)).rgb + texture(tiles, clamp(tuv - vec2(o, 0.0), lo, hi)).rgb
 						+ texture(tiles, clamp(tuv + vec2(0.0, o), lo, hi)).rgb + texture(tiles, clamp(tuv - vec2(0.0, o), lo, hi)).rgb;
-				if (nb.g > nb.r * 1.3) tc = grass_base;
+				if (nb.g > nb.r * 1.3) tc = grass_base * spot_shade;
 			}
 		}
 		if (detail_soften > 0.0) {
@@ -123,7 +124,7 @@ void fragment() {
 					+ texture(tiles, clamp(tuv + vec2(0.0, o), lo, hi)).rgb + texture(tiles, clamp(tuv - vec2(0.0, o), lo, hi)).rgb + tc) * 0.2;
 			tc = mix(tc, avg, detail_soften);
 		}
-		tc *= tile_tint;
+		if (tc.g > tc.r) tc *= tile_tint;
 		// biến sắc theo vùng lớn: mảng cỏ đậm/nhạt
 		tc *= 0.9 + 0.16 * fbm(wpos.xz * 0.05 + seed);
 		ALBEDO = tc * (1.0 - cloud_shadow * cloud_cover(wpos.xz));

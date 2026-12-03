@@ -18,6 +18,9 @@ uniform float texel_m = 0.036;
 uniform float tile_px = 32.0;
 uniform float edge_jitter = 0.32;              // mét: độ lởm chởm của mép vùng
 uniform float cloud_strength = 0.35;
+// lỗ hồ trũng (x, z, bán kính): bỏ nền trong đúng hình bờ (scripts/life/pond.gd dựng lòng hồ + vách bờ)
+#include "res://shaders/blob_shape.gdshaderinc"
+uniform vec3 hole = vec3(0.0, 0.0, 0.0);
 varying vec3 wpos;
 
 float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -39,6 +42,7 @@ vec3 tile(sampler2D t, vec2 cell, bool vary) {
 }
 
 void fragment() {
+	if (hole.z > 0.0 && blob_r((wpos.xz - hole.xy) / (2.0 * hole.z)) < 1.0) discard;
 	vec2 cell = floor(wpos.xz / texel_m);
 	// đọc bản đồ ở vị trí rung theo ô texel -> mép vùng ra răng cưa pixel
 	vec2 jit = (vec2(h21(floor(cell / 3.0)), h21(floor(cell / 3.0) + 9.1)) - 0.5) * 2.0 * edge_jitter;

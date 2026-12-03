@@ -9,7 +9,7 @@ const PLANKS := preload("res://assets/textures/hd2d/beam.png")
 @export var map_origin := Vector2(-20, -14)
 @export var map_cell := 0.5
 ## hồ: x, z, bán kính (không phủ nước suối lên hồ)
-@export var pond_exclude := Vector3(10.5, 7.5, 3.3)
+@export var pond_exclude := Vector3(11.5, 8.6, 4.5)
 
 const C_WATER := Color8(0, 153, 219)
 const C_DEEP := Color8(18, 78, 137)

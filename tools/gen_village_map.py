@@ -23,7 +23,7 @@ LEGEND = [("grass", "Cỏ"), ("meadow", "Cỏ cao"), ("forest", "Rừng"), ("tre
           ("dock", "Cầu gỗ"), ("fence", "Hàng rào"), ("field", "Ruộng"), ("herb", "Vườn thơm"), ("flower", "Hoa"), ("cliff", "Cao nguyên (vách núi)"), ("ctree", "Cây trên núi")]
 # nhà: tâm x, z, rộng, sâu (cửa ở mặt nam) — lệch nhau, không đối xứng
 HOUSES = {"Bếp": (-7.5, -4.0, 3.6, 3.0), "Lò rèn": (7.5, -6.0, 3.4, 2.8), "Kho": (-9.5, 4.0, 3.2, 2.6), "Chợ": (4.5, 4.6, 3.6, 2.8)}
-POND = (10.5, 7.5)
+POND = (11.5, 8.6)
 
 im = Image.new("RGB", (W, H), C["grass"])
 px = im.load()
@@ -51,7 +51,7 @@ def path(pts, wd, col):
     fill(lambda x, z: min(seg_d(x, z, pts[k], pts[k + 1]) for k in range(len(pts) - 1)) < wd, col)
 
 
-def blob(a, r=3.4, amp=0.3, seed=1.3):
+def blob(a, r=4.6, amp=0.3, seed=1.3):
     s = .5 + .5 * (.5 * math.sin(2 * a + seed) + .3 * math.sin(3 * a + 1.7 * seed) + .2 * math.sin(5 * a + 2.3 * seed))
     return r * (1 - amp * s)
 
@@ -78,9 +78,9 @@ fill(lambda x, z: z < 5.0 and abs(x - sx(z)) < 0.3, "deep")
 fill(lambda x, z: z > 9.5 and abs(x - (12.2 + 0.7 * math.sin(z * 1.3))) < 0.7, "water")
 fill(lambda x, z: is_cliff(x, z) and abs(x - sx(z)) > 1.3, "cliff")
 # --- hồ câu ---
-fill(lambda x, z: inblob(x, z, *POND, 0.6), "sand")
+# bờ hồ: cỏ chạy tới mép, vách đất rủ xuống nước (không viền cát)
 fill(lambda x, z: inblob(x, z, *POND), "water")
-fill(lambda x, z: inblob(x, z, *POND, -1.6), "deep")
+fill(lambda x, z: inblob(x, z, *POND, -2.0), "deep")
 # --- sân (node trung tâm): méo, lệch tây bắc ---
 fill(lambda x, z: inblob(x, z, -0.8, -0.6, r=5.4, amp=0.22, seed=4.0), "stone")
 # --- đường chính: cổng bắc -> sân -> nam (cong) ---

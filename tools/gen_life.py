@@ -134,9 +134,11 @@ def particle_mat_quad(sc, rid, tex, hframes=1, billboard=3, unshaded=False, alph
 
 
 # =============================== POND ===============================
-R = 3.4
+R = 4.6
+WATER_Y = -0.35          # mặt nước thấp hơn mặt đất (hồ trũng thật)
+K = R / 3.4               # hồ to ra: giãn đường bơi cá, vịt, lá sen
 AMP, SEED = 0.3, 1.3          # bờ méo (khớp shaders/blob_shape.gdshaderinc)
-DOCK_A = math.atan2(-(7.5 - 5.6), -(10.5 - 4.5))   # cầu câu chĩa về phía chợ (hồ ở (10.5, 0, 7.5), khớp tools/gen_village_map.py)
+DOCK_A = math.atan2(-(8.6 - 5.6), -(11.5 - 4.5))   # cầu câu chĩa về phía chợ (hồ ở (11.5, 0, 8.6), khớp tools/gen_village_map.py)
 DOCK_W, DOCK_IN, DOCK_OUT = 1.0, 2.3, 0.6
 
 
@@ -158,12 +160,12 @@ SHAPE = "\nshader_parameter/shape_amp = %.2f\nshader_parameter/shape_seed = %.2f
 water_mat = sc.add_sub("ShaderMaterial", "water_mat", "shader = %s\nshader_parameter/size_m = %.2f%s" % (water_sh, 2 * R, SHAPE))
 bed_mat = sc.add_sub("ShaderMaterial", "bed_mat", "shader = %s\nshader_parameter/tex_a = %s\nshader_parameter/tex_b = %s\nshader_parameter/b_amount = 0.4\nshader_parameter/vary_tiles = true%s"
                      % (ground_sh, sc.tex("sand", "res://assets/textures/hd2d/sand.png"), sc.tex("pebbles", "res://assets/textures/hd2d/tiles/pebbles.png"), SHAPE))
-sc.node("Pond", "Node3D", None, 'script = ExtResource("pond_sc")')
+sc.node("Pond", "Node3D", None, 'script = ExtResource("pond_sc")\nradius = %.2f\nwater_y = %.2f\nshape_amp = %.2f\nshape_seed = %.2f' % (R, WATER_Y, AMP, SEED))
 # lòng hồ cát: cùng hình bờ, rộng hơn 15% -> viền cát quanh bờ
 bed = sc.add_sub("PlaneMesh", "bed_mesh", "size = Vector2(%.2f, %.2f)" % (2 * R * 1.15, 2 * R * 1.15))
 sc.node("Bed", "MeshInstance3D", ".", "transform = %s\nmaterial_override = %s\nmesh = %s" % (pos(0, 0.006, 0), bed_mat, bed))
 wmesh = sc.add_sub("PlaneMesh", "water_mesh", "size = Vector2(%.2f, %.2f)" % (2 * R, 2 * R))
-sc.node("Water", "MeshInstance3D", ".", "transform = %s\nmaterial_override = %s\nmesh = %s\ncast_shadow = 0" % (pos(0, 0.03, 0), water_mat, wmesh))
+sc.node("Water", "MeshInstance3D", ".", "transform = %s\nmaterial_override = %s\nmesh = %s\ncast_shadow = 0" % (pos(0, WATER_Y, 0), water_mat, wmesh))
 # va chạm theo đúng bờ, chừa hành lang cầu gỗ (đi ra được tới đầu cầu)
 ux, uz = -math.cos(DOCK_A), -math.sin(DOCK_A)          # hướng vào tâm hồ
 px_, pz_ = -uz * DOCK_W / 2, ux * DOCK_W / 2           # nửa bề rộng cầu
@@ -179,11 +181,11 @@ for i in range(N):
         continue
     if abs(math.remainder(a - DOCK_A, 2 * math.pi)) < 0.2:
         continue
-    poly.append(shore(a, -0.2))
+    poly.append(shore(a, 0.1))   # chặn ngay mép bờ (hồ trũng)
 cshape = "PackedVector2Array(%s)" % ", ".join("%.3f, %.3f" % p for p in poly)
 sc.node("Collider", "StaticBody3D", ".")
 sc.node("Shape", "CollisionPolygon3D", "Collider", "transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)\ndepth = 2.0\npolygon = %s" % cshape)
-sc.node("Life", "Node3D", ".")
+sc.node("Life", "Node3D", ".", "transform = %s" % pos(0, WATER_Y, 0))   # mọi thứ trong Life nằm ở mặt nước
 
 # --- cầu gỗ câu cá (ván PixelLab, cọc chìm xuống nước) ---
 plank_tex = sc.tex("planks", "res://assets/textures/hd2d/beam.png")
@@ -201,10 +203,10 @@ def rot_tf(x, y, z):
 deck = sc.add_sub("BoxMesh", "deck_mesh", "material = %s\nsize = Vector3(%.2f, 0.06, %.2f)" % (plank_m, DOCK_W, dock_len))
 sc.node("Dock", "Node3D", ".", "transform = %s" % rot_tf(cx, 0, cz))
 sc.node("Deck", "MeshInstance3D", "Dock", "transform = %s\nmesh = %s" % (pos(0, 0.05, 0), deck))
-post = sc.add_sub("BoxMesh", "post_mesh", "material = %s\nsize = Vector3(0.14, 0.5, 0.14)" % plank_m)
+post = sc.add_sub("BoxMesh", "post_mesh", "material = %s\nsize = Vector3(0.14, 1.3, 0.14)" % plank_m)
 for i, zz in enumerate([-dock_len / 2 + 0.1, -dock_len / 6, dock_len / 6, dock_len / 2 - 0.1]):
     for j, xx in enumerate([-DOCK_W / 2, DOCK_W / 2]):
-        sc.node("Post%d%d" % (i, j), "MeshInstance3D", "Dock", "transform = %s\nmesh = %s" % (pos(xx, -0.12, zz), post))
+        sc.node("Post%d%d" % (i, j), "MeshInstance3D", "Dock", "transform = %s\nmesh = %s" % (pos(xx, -0.55, zz), post))
 # đồ câu cá ở đầu cầu (+Z của Dock = hướng ra giữa hồ)
 end = dock_len / 2
 for name, tex, x, z in [("Stool", "log_stool", 0.15, end - 0.45), ("Bait", "bait_bucket", -0.3, end - 0.3), ("Rod", "fishing_rod", 0.38, end - 0.15),
@@ -213,7 +215,7 @@ for name, tex, x, z in [("Stool", "log_stool", 0.15, end - 0.45), ("Bait", "bait
     prop(sc, name, "Dock", tex, x, z, y=0.08 if z > -end + 0.4 else 0.0)
 sc.node("LampLight", "OmniLight3D", "Dock", "transform = %s\nlight_color = Color(1, 0.72, 0.4, 1)\nlight_energy = 0.9\nomni_range = 3.5\nshadow_enabled = true" % pos(0.75, 1.1, -end + 0.2))
 # phao câu nổi trước đầu cầu, nhấp nhô; chỗ người chơi ngồi câu (dùng cho tính năng câu cá sau này)
-sc.node("Bobber", "Node3D", "Dock", "transform = %s" % pos(0.4, 0, end + 0.9))
+sc.node("Bobber", "Node3D", "Dock", "transform = %s" % pos(0.4, WATER_Y, end + 0.9))
 prop(sc, "Float", "Dock/Bobber", "bobber", 0, 0, y=0.0)
 a = anim(sc, "a_bobber", 2.4, [("value", "Float:position", [(0, "Vector3(0, -0.02, 0)"), (1.2, "Vector3(0, 0.03, 0)"), (2.4, "Vector3(0, -0.02, 0)")])])
 anim_player(sc, "Anim", "Dock/Bobber", {"bob": a}, "bob")
@@ -223,7 +225,7 @@ sc.node("FishingSpot", "Marker3D", "Dock", "transform = %s" % pos(0.1, 0, end - 
 FISH = [("koi", 1.5, 1.0, 14.0, 0), ("koi_white", 1.1, 1.4, 18.0, 1.3), ("carp", 0.8, 0.6, 11.0, 2.1), ("fish_grey", 1.6, 1.2, 22.0, 4.0)]
 for i, (tex, rx, rz, period, seed) in enumerate(FISH):
     cname = "Fish%d" % i
-    curve = loop_curve(sc, "fish_curve%d" % i, ellipse(0.1 * i, -0.1 * i, rx * 1.25, rz * 1.25, 0.012, 9, 0.18, seed))
+    curve = loop_curve(sc, "fish_curve%d" % i, ellipse(0.1 * i, -0.1 * i, rx * 1.25 * K, rz * 1.25 * K, 0.012, 9, 0.18, seed))
     sc.node(cname, "Path3D", "Life", "curve = %s" % curve)
     sc.node("Follow", "PathFollow3D", "Life/" + cname, "rotation_mode = 1\nloop = true")
     flat_sprite(sc, "Body", "Life/%s/Follow" % cname, tex, 0.0)
@@ -233,7 +235,7 @@ for i, (tex, rx, rz, period, seed) in enumerate(FISH):
 # --- lá sen (nổi, lắc nhẹ) ---
 PADS = [(-1.6, 0.8, "lilypad"), (-0.9, 1.45, "lily_lotus"), (1.7, -1.2, "lilypad"), (1.15, 1.55, "lilypad"), (0.4, 1.9, "lily_lotus"), (2.0, 0.4, "lilypad"), (1.3, 0.9, "lilypad")]
 for i, (x, z, tex) in enumerate(PADS):
-    sc.node("Pad%d" % i, "Node3D", "Life", "transform = %s" % pos(x, 0, z))
+    sc.node("Pad%d" % i, "Node3D", "Life", "transform = %s" % pos(x * K, 0, z * K))
     flat_sprite(sc, "Leaf", "Life/Pad%d" % i, tex, 0.036)
     rot = lambda d: "Vector3(0, %.4f, 0)" % math.radians(d)
     a = anim(sc, "a_bob%d" % i, 6.0 + i, [("value", "Leaf:rotation", [(0, rot(-4)), ((6.0 + i) / 2, rot(5)), (6.0 + i, rot(-4))])])
@@ -265,7 +267,8 @@ def splash(parent, x, z):
 
 # --- ếch: ngồi trên lá sen, thỉnh thoảng nhảy xuống nước (splash) rồi trèo lại ---
 for i, (pad, land, period, delay) in enumerate([(0, (-0.6, 0.3), 9.0, 2.0), (3, (0.5, 0.7), 12.0, 6.5)]):
-    px_, pz_ = PADS[pad][0], PADS[pad][1]
+    px_, pz_ = PADS[pad][0] * K, PADS[pad][1] * K
+    land = (land[0] * K, land[1] * K)
     fname = "Frog%d" % i
     sc.node(fname, "Node3D", "Life")
     prop(sc, "Frog", "Life/" + fname, "frog", px_, pz_, flip=(i == 1), y=0.04)
@@ -321,7 +324,7 @@ for i, (tex, rx, rz, y, period) in enumerate([("dragonfly_blue", 1.6, 1.1, 0.8, 
 
 # --- vịt mẹ + 2 vịt con bơi vòng, để lại gợn ---
 wake_pm = sc.add_sub("ParticleProcessMaterial", "wake_pm", "gravity = Vector3(0, 0, 0)\nscale_curve = %s\ncolor_ramp = %s" % (ring_ct, ring_gt))
-duck_curve = loop_curve(sc, "duck_curve", ellipse(0.3, 0.3, 1.9, 1.5, 0.03, 10, 0.1, 1.0))
+duck_curve = loop_curve(sc, "duck_curve", ellipse(0.3, 0.3, 1.9 * K, 1.5 * K, 0.03, 10, 0.1, 1.0))
 sc.node("Ducks", "Path3D", "Life", "curve = %s" % duck_curve)
 for j, (tex, off) in enumerate([("duck", 0.0), ("duckling", 0.05), ("duckling", 0.09)]):
     sc.node("Follow%d" % j, "PathFollow3D", "Life/Ducks", "rotation_mode = 0\nloop = true")
@@ -346,13 +349,13 @@ for i in range(22):
     a = DOCK_A + 0.6 + i * (2 * math.pi - 1.2) / 21
     if near_dock(a) or abs(math.remainder(a - ra, 2 * math.pi)) < 0.25:
         continue
-    x, z = shore(a, 0.05 + 0.25 * ((i * 7) % 3) / 2)
+    x, z = shore(a, -0.12 - 0.2 * ((i * 7) % 3) / 2)   # mọc dưới nước sát bờ
     prop(sc, "Edge%d" % k, "Life", ["cattail", "reeds", "iris"][i % 3], x, z, sway=0.6, flip=bool(i % 2))
     k += 1
 sx, sz = shore(DOCK_A + 1.2, 0.5)
-prop(sc, "Snail", "Life", "snail", sx, sz)
+prop(sc, "Snail", "Life", "snail", sx, sz, y=-WATER_Y)
 tx, tz = shore(DOCK_A - 1.0, 0.35)
-prop(sc, "Toad", "Life", "toad", tx, tz, flip=True)
+prop(sc, "Toad", "Life", "toad", tx, tz, flip=True, y=-WATER_Y)
 
 # --- âm thanh: nạp file nếu có (assets/sfx/pond_ambience.* ) ---
 sc.node("Ambience", "AudioStreamPlayer3D", ".", "unit_size = 3.0\nmax_distance = 16.0\nvolume_db = -8.0")

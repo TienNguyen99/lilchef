@@ -18,7 +18,7 @@ NEW = {"Kitchen": (-7.5, -4.0), "Forge": (7.5, -6.0), "Pantry": (-9.5, 4.0), "Ma
 OLD = {"Kitchen": (-7.0, -4.0), "Forge": (7.0, -4.0), "Pantry": (-8.5, 3.6), "Market": (8.5, 3.6)}
 LANDMARK_TREE = (-2.6, -2.4)
 GATE = (0.5, -10.0)
-POND = (10.5, 7.5)
+POND = (11.5, 8.6)
 
 s = open(SCN, encoding="utf-8").read()
 
@@ -121,10 +121,10 @@ BIRD = ['display_name = "Ember Sparrow"', 'item = &"ember_feather"', 'needs_net 
         'flee_radius = 2.2', 'respawn_time = 30.0', 'drop_item = &"ember_feather"']
 NET = ['display_name = "Bug Net"', 'item = &"bug_net"', 'needs_net = false', 'punish = "none"', 'one_time = true']
 CRIT = [  # tên, x, z, art, alt, dữ liệu
-    ("StoneFrog1", 7.6, 8.9, "stone_frog", "stone_frog_leap", FROG),
-    ("StoneFrog2", 12.6, 10.6, "stone_frog", "stone_frog_leap", FROG),
+    ("StoneFrog1", 6.4, 10.4, "stone_frog", "stone_frog_leap", FROG),
+    ("StoneFrog2", 8.4, 13.0, "stone_frog", "stone_frog_leap", FROG),
     ("ThunderFly1", 11.4, -1.5, "thunder_dragonfly", None, fly(0.9, 1.4)),
-    ("ThunderFly2", 9.0, 5.2, "thunder_dragonfly", None, fly(1.0, 1.6)),
+    ("ThunderFly2", 9.6, 6.4, "thunder_dragonfly", None, fly(1.0, 1.6)),
     ("Sparrow1", -1.4, -1.2, "ember_sparrow", "ember_sparrow_fly", BIRD),
     ("Sparrow2", -8.6, 6.2, "ember_sparrow", "ember_sparrow_fly", BIRD),
     ("Sparrow3", 6.2, -3.4, "ember_sparrow", "ember_sparrow_fly", BIRD),

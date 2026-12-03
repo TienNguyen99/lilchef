@@ -7,6 +7,7 @@ render_mode specular_schlick_ggx, cull_disabled, depth_draw_always;
 #include "res://shaders/blob_shape.gdshaderinc"
 
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 // màu nhạt, ngả xám như video (nước trong, không xanh đậm)
 uniform vec3 shallow_tint : source_color = vec3(0.78, 0.97, 0.94);
 uniform vec3 turquoise : source_color = vec3(0.36, 0.78, 0.76);
@@ -78,8 +79,13 @@ void fragment() {
 	vec3 nw = normalize(vec3(-slope.x * 0.9, 1.0, -slope.y * 0.9));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
 
-	// độ sâu giả: bờ nông -> giữa sâu
+	// độ sâu thật: khoảng cách từ mặt nước tới đáy phía sau (depth buffer); suối nông thì giữ độ sâu giả
 	float depth = smoothstep(0.95, 0.15, r);
+	float zd = textureLod(depth_tex, SCREEN_UV, 0.0).r;
+	vec4 vp = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, zd, 1.0);
+	vp.xyz /= vp.w;
+	float real = smoothstep(0.05, 1.0, max(VERTEX.z - vp.z, 0.0));
+	depth = use_map ? max(depth * 0.6, real) : real;
 	// khúc xạ: nhìn xuyên xuống đáy, lệch theo sóng (mạnh hơn ở chỗ sâu)
 	vec2 suv = SCREEN_UV + slope * refraction * (0.4 + depth);
 	vec3 under = textureLod(screen_tex, suv, 0.0).rgb;
@@ -96,7 +102,7 @@ void fragment() {
 	float caustic = step(f2 - f1, 0.07) * (1.0 - depth * 0.7) * (1.0 - frozen);
 	vec3 col = under * shallow_tint + caustic * 0.22;
 	col = mix(col, turquoise, 0.22 + 0.35 * depth);
-	col = mix(col, deep, clamp(depth * (1.0 - clarity), 0.0, 0.5));
+	col = mix(col, deep, clamp(depth * (1.25 - clarity), 0.0, 0.6));
 	// lóa nắng: chấm pixel trắng ở đỉnh gợn
 	// vệt lóa ngắn nằm ngang (3-4 pixel) như video, thưa
 	vec2 gc = floor(pc / vec2(4.0, 1.0));

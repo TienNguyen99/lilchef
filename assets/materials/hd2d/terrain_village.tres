@@ -18,3 +18,6 @@ shader_parameter/stone_tex = ExtResource("stone")
 shader_parameter/sand_tex = ExtResource("sand")
 shader_parameter/pebble_tex = ExtResource("pebble")
 shader_parameter/floor_tex = ExtResource("floor")
+shader_parameter/hole = Vector3(11.5, 8.6, 4.6)
+shader_parameter/shape_amp = 0.3
+shader_parameter/shape_seed = 1.3

@@ -18,6 +18,7 @@ uniform float texel_m = 0.036;
 uniform float tile_px = 32.0;
 uniform float lip_rows = 20.0;      // số hàng pixel của viền cỏ + rễ
 uniform float moss_amount = 0.35;
+uniform float base_y = 0.0;         // chân vách (bờ hồ: đáy hồ sát bờ)
 uniform float cloud_strength = 0.35;
 
 varying vec3 wpos;
@@ -59,9 +60,9 @@ void fragment() {
 		float m = n2(vec2(u, v * 1.6) * 0.035) * (1.0 - smoothstep(10.0, 60.0, v) * 0.5);
 		if (m > 1.0 - moss_amount) c = tex_px(moss_tex, px);
 		// chân vách: đá tối + AO
-		float base_v = wpos.y / texel_m;
+		float base_v = (wpos.y - base_y) / texel_m;
 		if (base_v < 10.0 + 4.0 * h21(vec2(u, 1.0))) c = tex_px(dark_tex, px);
-		c *= mix(0.6, 1.0, smoothstep(0.0, 0.9, wpos.y));
+		c *= mix(0.6, 1.0, smoothstep(0.0, 0.9, wpos.y - base_y));
 		// viền cỏ rủ rễ (mép răng cưa theo cột pixel)
 		float lip = lip_rows - floor(3.0 * h21(vec2(floor(u / 2.0), 7.0)));
 		if (v < lip) {

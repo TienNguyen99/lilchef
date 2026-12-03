@@ -15,6 +15,7 @@ uniform float cloud_shadow = 0.35;
 uniform sampler2D tiles : source_color, filter_nearest;
 uniform bool use_tiles = false;
 uniform float detail_soften : hint_range(0.0, 1.0) = 0.0;   // kéo từng điểm ảnh về màu trung bình quanh nó
+uniform vec3 tile_tint = vec3(1.0);   // nhân màu nền (chỉnh tông cả vùng, không sửa ảnh gốc)
 uniform bool remove_spots = true;   // bỏ đốm cỏ: điểm ảnh xanh đậm / xám xanh nằm giữa cỏ -> màu cỏ nền
 uniform vec3 grass_base : source_color = vec3(0.388, 0.780, 0.302);   // (99,199,77) màu cỏ chính của ground_meadow
 
@@ -122,6 +123,7 @@ void fragment() {
 					+ texture(tiles, clamp(tuv + vec2(0.0, o), lo, hi)).rgb + texture(tiles, clamp(tuv - vec2(0.0, o), lo, hi)).rgb + tc) * 0.2;
 			tc = mix(tc, avg, detail_soften);
 		}
+		tc *= tile_tint;
 		// biến sắc theo vùng lớn: mảng cỏ đậm/nhạt
 		tc *= 0.9 + 0.16 * fbm(wpos.xz * 0.05 + seed);
 		ALBEDO = tc * (1.0 - cloud_shadow * cloud_cover(wpos.xz));

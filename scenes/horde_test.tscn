@@ -519,7 +519,7 @@ shadow_normal_bias = 1.2
 shadow_opacity = 0.82
 shadow_blur = 0.3
 directional_shadow_mode = 0
-directional_shadow_max_distance = 26.0
+directional_shadow_max_distance = 48.0
 
 [node name="Floor" type="MeshInstance3D" parent="." unique_id=1253538896]
 material_override = SubResource("ShaderMaterial_3dqlv")

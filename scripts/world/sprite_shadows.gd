@@ -104,6 +104,22 @@ func _sun_dir() -> Vector3:
 	return d.normalized() if d.length() > 0.01 else Vector3(0, 0, 1)
 
 
+## Ngọn lửa gần nhất (OmniLight3D trong nhóm "shadow_light", đang sáng) mà sprite nằm trong 75% tầm sáng
+func _near_light(p: Vector3) -> Vector3:
+	var best := Vector3.INF
+	var bd := INF
+	for l in get_tree().get_nodes_in_group(&"shadow_light"):
+		var o := l as OmniLight3D
+		if o == null or not o.is_visible_in_tree() or o.light_energy < 0.2:
+			continue
+		var lp := o.global_position
+		var dd := Vector2(p.x - lp.x, p.z - lp.z).length()
+		if dd < o.omni_range * 0.75 and dd < bd:
+			bd = dd
+			best = lp
+	return best
+
+
 func _process(_d: float) -> void:
 	# hướng nắng nằm ngang: shader (world_sprite, sprite_fx) và tấm bóng dùng chung một mặt phẳng
 	var d := _sun_dir()
@@ -122,7 +138,16 @@ func _process(_d: float) -> void:
 				_copy(s, c)
 				if s.get_meta(&"world_sprite", false):
 					(s.material_override as ShaderMaterial).set_shader_parameter(&"sprite_texture", s.texture)
-			# tấm bóng đứng thẳng, quay mặt về phía mặt trời -> bóng đủ bề ngang ở mọi giờ
+			# tấm bóng đứng thẳng, quay mặt về phía mặt trời -> bóng đủ bề ngang ở mọi giờ;
+			# đứng gần lửa trại / đuốc (nhóm "shadow_light") thì quay về phía ngọn lửa -> bóng toả ra từ lửa
 			var sc := s.global_basis.get_scale()
-			c.global_basis = Basis(card_basis.x * sc.x, card_basis.y * sc.y, card_basis.z * sc.z)
+			var cb := card_basis
+			var lp := _near_light(s.global_position)
+			if lp != Vector3.INF:
+				var ld := s.global_position - lp
+				ld.y = 0.0
+				if ld.length() > 0.05:
+					ld = ld.normalized()
+					cb = Basis(Vector3(-ld.z, 0, ld.x), Vector3.UP, -ld)
+			c.global_basis = Basis(cb.x * sc.x, cb.y * sc.y, cb.z * sc.z)
 		i -= 1

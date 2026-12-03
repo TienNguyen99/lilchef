@@ -430,6 +430,12 @@ func _dress_room(idx: int, t: String, entry_d := -1) -> void:
 	get_tree().call_group(&"room_decor", &"queue_free")
 	if t != "boss":
 		_room_decor(idx)
+	if t == "camp" or (t == "start" and "--camp-demo" in OS.get_cmdline_user_args()):
+		# lửa trại (PixelLab, đèn có bóng: sprite đứng gần đổ bóng toả ra từ lửa)
+		var fire := preload("res://scenes/run/props/campfire.tscn").instantiate()
+		fire.add_to_group(&"room_decor")
+		hg.add_child(fire)
+		fire.global_position = Vector3(1.6, 0.0, -1.2)
 	var moon := hg.get_node_or_null("MoonLight") as DirectionalLight3D
 	if moon:
 		# màu nắng theo loại khu, nhuộm thêm màu chân trời của vùng (bản đồ thế giới)

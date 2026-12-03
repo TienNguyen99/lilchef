@@ -120,7 +120,8 @@ func _row(d: Dictionary) -> Control:
 	var nx := mini(lv + 1, 2)
 	var dish: IconSlot = r.get_node("%Dish")
 	dish.visible = false   # thay bằng ô kim cương
-	var dia := UISkin.diamond("big", Icons.dish(d.id), 32)
+	var dia := Icons.rect(Icons.dish(d.id), 32)   # icon trần, không khung
+	dia.custom_minimum_size = Vector2(48, 32)
 	dia.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	dish.add_sibling(dia)
 	(r.get_node("%Name") as Label).add_theme_color_override(&"font_color", UISkin.CREAM)
@@ -131,6 +132,7 @@ func _row(d: Dictionary) -> Control:
 	for pl in 4:
 		var cost := GameState.cook_cost(d, pl, GameState.pantry)
 		var s: IconSlot = SLOT.instantiate()
+		s.diamond = true
 		s.slot_size = 48
 		s.icon_ratio = 0.5
 		s.tex = Icons.flavor(d.flavor) if d.flavor != "" else Icons.ui("plus")

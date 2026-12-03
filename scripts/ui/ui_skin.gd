@@ -92,7 +92,7 @@ static func bar_fill(tint: Color) -> StyleBoxTexture:
 ## Ít khung: nền tối trong, vàng ấm, kem. Motif chung = chỉ vàng mảnh + hạt tiêu vàng ở đầu/góc.
 const GOLD := Color(0.996, 0.682, 0.204)      # #feae34
 const CREAM := Color(0.918, 0.831, 0.667)     # #ead4aa
-const MIST := Color(0.545, 0.608, 0.706)      # #8b9bb4
+const MIST := Color(0.753, 0.796, 0.863)      # #c0cbdc: chữ phụ sáng hơn cho dễ đọc
 const INK := Color(0.094, 0.078, 0.145)       # #181425
 const FILL := Color(0.094, 0.078, 0.145, 0.78)
 const V3 := "res://assets/ui/svg/v3/"

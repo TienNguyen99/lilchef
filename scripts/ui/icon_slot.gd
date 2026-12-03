@@ -26,6 +26,11 @@ extends Button
 	set(v):
 		icon_ratio = v
 		_apply()
+## HUD v3: ô kim cương (svg viền sáng, ăn màu `tint`) thay cho ô vuông
+@export var diamond := false:
+	set(v):
+		diamond = v
+		_apply()
 @export var dim := false:
 	set(v):
 		dim = v
@@ -105,7 +110,13 @@ func _apply() -> void:
 			c = tint.lerp(Color.WHITE, 0.7)
 		elif st == &"disabled":
 			c = tint.darkened(0.5)
-		add_theme_stylebox_override(st, UISkin.slot(c, 0))
+		if diamond:
+			var sb := StyleBoxTexture.new()
+			sb.texture = UISkin.v3_tex("diamond_tint")
+			sb.modulate_color = c
+			add_theme_stylebox_override(st, sb)
+		else:
+			add_theme_stylebox_override(st, UISkin.slot(c, 0))
 	var ic: TextureRect = $Icon
 	ic.texture = tex
 	# icon vuông giữa ô: lề = (1 - tỉ lệ) / 2 cạnh ô

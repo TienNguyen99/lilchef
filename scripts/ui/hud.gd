@@ -146,8 +146,7 @@ func _build() -> void:
 	hb.add_theme_constant_override(&"separation", 16)
 	hint.add_child(hb)
 	var keys := [["B", "Menu"], ["Esc", "Settings"]]
-	var hg := get_tree().get_first_node_in_group(&"horde_game")
-	if hg:
+	if GameState.run_active or "--run" in OS.get_cmdline_user_args():
 		keys.push_front(["C", "Cook"])
 	for k in keys:
 		var kh := HBoxContainer.new()

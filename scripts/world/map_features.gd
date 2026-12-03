@@ -18,12 +18,16 @@ const C_CLIFF := Color8(58, 68, 102)
 const C_CTREE := Color8(90, 105, 136)
 const CLIFF_SHADER := preload("res://shaders/cliff.gdshader")
 const CLIFF_DIR := "res://assets/textures/hd2d/cliff/"
-## Vách núi: độ cao nền + lượn theo cột (bậc thang như HD-2D). tools/apply_village_map.py dùng cùng công thức để đặt cây trên núi.
+## Vách núi: độ cao nền, lượn mềm theo x. tools/apply_village_map.py dùng cùng công thức để đặt cây trên núi.
 @export var cliff_height := 2.4
+## bước lưới dựng vách (mét): nhỏ hơn = mép cong mịn hơn
+@export var cliff_step := 0.25
+## độ uốn lượn mép vách (mét, nhiễu) để không bám theo ô bản đồ
+@export var cliff_meander := 0.6
 
 
-static func cliff_h(i: int, base: float) -> float:
-	return base + snappedf(0.35 * sin(i * 0.9) + 0.2 * sin(i * 2.3 + 1.0), 0.036)
+static func cliff_h(x: float, base: float) -> float:
+	return base + 0.3 * sin(x * 0.6) + 0.15 * sin(x * 1.7 + 1.0)
 
 
 func _ready() -> void:
@@ -115,61 +119,117 @@ func _build_bridges(img: Image) -> void:
 			add_child(mi)
 
 
-func _cliff_at(img: Image, i: int, j: int) -> bool:
-	if i < 0 or j < 0 or i >= img.get_width() or j >= img.get_height():
-		return j < 0   # ngoài mép bắc vẫn là núi (không dựng mặt vách ở đó)
+func _cliff_occ(img: Image, i: int, j: int) -> float:
+	i = clampi(i, 0, img.get_width() - 1)
+	j = clampi(j, 0, img.get_height() - 1)
 	var c := img.get_pixel(i, j)
-	return _is(c, C_CLIFF) or _is(c, C_CTREE)
+	return 1.0 if _is(c, C_CLIFF) or _is(c, C_CTREE) else 0.0
 
 
-## Chấm "cao nguyên" -> khối núi: mặt trên cỏ, mặt đứng ở chỗ giáp đất thấp (hoặc cột thấp hơn bên cạnh).
+func _h21(p: Vector2) -> float:
+	return fposmod(sin(p.dot(Vector2(127.1, 311.7))) * 43758.5453, 1.0)
+
+
+func _n2(p: Vector2) -> float:
+	var i := p.floor()
+	var f := p - i
+	f = f * f * (Vector2(3, 3) - 2.0 * f)
+	return lerpf(lerpf(_h21(i), _h21(i + Vector2(1, 0)), f.x), lerpf(_h21(i + Vector2(0, 1)), _h21(i + Vector2(1, 1)), f.x), f.y)
+
+
+## Vách núi bo cong: trường "độ núi" = bản đồ làm mờ + nội suy + uốn lượn nhiễu; mép vách = đường đồng mức 0.5
+## (marching squares trên lưới cliff_step). Mặt trên cỏ ở độ cao cliff_h(x), mặt đứng chạy theo đường cong.
 func _build_cliffs(img: Image) -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var body := StaticBody3D.new()
-	body.name = "CliffCollision"
-	var any := false
 	var w := img.get_width()
 	var hgt := img.get_height()
-	var cs := map_cell
+	# làm mờ 3x3 -> góc tròn
+	var occ := PackedFloat32Array()
+	occ.resize(w * hgt)
+	var any := false
 	for j in hgt:
 		for i in w:
-			if not _cliff_at(img, i, j):
-				continue
-			any = true
-			var h := cliff_h(i, cliff_height)
-			var p := _cell_pos(i, j)
-			var x0 := p.x - cs / 2
-			var x1 := p.x + cs / 2
-			var z0 := p.y - cs / 2
-			var z1 := p.y + cs / 2
-			var col := Color(h / 4.0, 0, 0)
-			_quad(st, Vector3(x0, h, z0), Vector3(x1, h, z0), Vector3(x1, h, z1), Vector3(x0, h, z1), Vector3.UP, col)
-			# 4 mặt bên: S (+z), N (-z), E (+x), W (-x)
-			for d in [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]:
-				var ni: int = i + d.x
-				var nj: int = j + d.y
-				var lo := 0.0
-				if _cliff_at(img, ni, nj):
-					if nj < 0 or ni < 0 or ni >= w or nj >= hgt:
-						continue
-					lo = cliff_h(ni, cliff_height)
-					if lo >= h:
-						continue
-				var n := Vector3(d.x, 0, d.y)
-				match d:
-					Vector2i(0, 1): _quad(st, Vector3(x0, h, z1), Vector3(x1, h, z1), Vector3(x1, lo, z1), Vector3(x0, lo, z1), n, col)
-					Vector2i(0, -1): _quad(st, Vector3(x1, h, z0), Vector3(x0, h, z0), Vector3(x0, lo, z0), Vector3(x1, lo, z0), n, col)
-					Vector2i(1, 0): _quad(st, Vector3(x1, h, z1), Vector3(x1, h, z0), Vector3(x1, lo, z0), Vector3(x1, lo, z1), n, col)
-					Vector2i(-1, 0): _quad(st, Vector3(x0, h, z0), Vector3(x0, h, z1), Vector3(x0, lo, z1), Vector3(x0, lo, z0), n, col)
-			var sh := CollisionShape3D.new()
-			var box := BoxShape3D.new()
-			box.size = Vector3(cs, h, cs)
-			sh.shape = box
-			sh.position = Vector3(p.x, h / 2, p.y)
-			body.add_child(sh)
+			var s := 0.0
+			for dj in [-1, 0, 1]:
+				for di in [-1, 0, 1]:
+					s += _cliff_occ(img, i + di, j + dj)
+			occ[j * w + i] = s / 9.0
+			any = any or s > 0.0
 	if not any:
 		return
+	var size := Vector2(w, hgt) * map_cell
+	var nx := int(size.x / cliff_step) + 1
+	var nz := int(size.y / cliff_step) + 1
+	var val := PackedFloat32Array()
+	val.resize(nx * nz)
+	for iz in nz:
+		for ix in nx:
+			var p := map_origin + Vector2(ix, iz) * cliff_step
+			var m := (Vector2(_n2(p * 0.45), _n2(p * 0.45 + Vector2(17.3, 5.1))) - Vector2(0.5, 0.5)) * 2.0 * cliff_meander
+			var q := (p + m - map_origin) / map_cell - Vector2(0.5, 0.5)
+			var q0 := q.floor()
+			var t := q - q0
+			var a := occ[clampi(int(q0.y), 0, hgt - 1) * w + clampi(int(q0.x), 0, w - 1)]
+			var b := occ[clampi(int(q0.y), 0, hgt - 1) * w + clampi(int(q0.x) + 1, 0, w - 1)]
+			var c := occ[clampi(int(q0.y) + 1, 0, hgt - 1) * w + clampi(int(q0.x), 0, w - 1)]
+			var d := occ[clampi(int(q0.y) + 1, 0, hgt - 1) * w + clampi(int(q0.x) + 1, 0, w - 1)]
+			val[iz * nx + ix] = lerpf(lerpf(a, b, t.x), lerpf(c, d, t.x), t.y)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for iz in nz - 1:
+		for ix in nx - 1:
+			var cs := [Vector2i(ix, iz), Vector2i(ix + 1, iz), Vector2i(ix + 1, iz + 1), Vector2i(ix, iz + 1)]
+			var vs: Array[float] = []
+			var inside := 0
+			for c in cs:
+				var v := val[c.y * nx + c.x]
+				vs.append(v)
+				if v >= 0.5:
+					inside += 1
+			if inside == 0:
+				continue
+			# đa giác phần "núi" trong ô: đi quanh 4 góc, chèn điểm cắt trên cạnh
+			var poly: Array[Vector2] = []
+			var is_cut: Array[bool] = []
+			for k in 4:
+				var c0: Vector2i = cs[k]
+				var c1: Vector2i = cs[(k + 1) % 4]
+				var v0 := vs[k]
+				var v1 := vs[(k + 1) % 4]
+				var p0 := map_origin + Vector2(c0) * cliff_step
+				var p1 := map_origin + Vector2(c1) * cliff_step
+				if v0 >= 0.5:
+					poly.append(p0)
+					is_cut.append(false)
+				if (v0 >= 0.5) != (v1 >= 0.5):
+					poly.append(p0.lerp(p1, (0.5 - v0) / (v1 - v0)))
+					is_cut.append(true)
+			var cen := Vector2.ZERO
+			for p in poly:
+				cen += p
+			cen /= poly.size()
+			# mặt trên (quạt tam giác)
+			for k in range(1, poly.size() - 1):
+				_tri(st, _top(poly[0]), _top(poly[k]), _top(poly[k + 1]), Vector3.UP)
+			# mặt đứng: hai điểm cắt liền nhau = một đoạn mép vách
+			if inside == 4:
+				continue
+			for k in poly.size():
+				var k2 := (k + 1) % poly.size()
+				if not (is_cut[k] and is_cut[k2]):
+					continue
+				var a2 := poly[k]
+				var b2 := poly[k2]
+				var e := b2 - a2
+				var n := Vector2(-e.y, e.x).normalized()
+				if n.dot((a2 + b2) / 2.0 - cen) < 0.0:
+					n = -n
+				var n3 := Vector3(n.x, 0, n.y)
+				var at := _top(a2)
+				var bt := _top(b2)
+				var ab := Vector3(a2.x, -0.02, a2.y)
+				var bb := Vector3(b2.x, -0.02, b2.y)
+				_tri(st, at, bt, bb, n3, at.y)
+				_tri(st, at, bb, ab, n3, at.y)
 	var mat := ShaderMaterial.new()
 	mat.shader = CLIFF_SHADER
 	for k in ["rock", "rock_b", "moss", "dark", "lip"]:
@@ -184,12 +244,22 @@ func _build_cliffs(img: Image) -> void:
 	mi.mesh = st.commit()
 	mi.material_override = mat
 	add_child(mi)
-	add_child(body)
+	mi.create_trimesh_collision()   # va chạm đúng theo mặt cong
 
 
-## Quad a-b-c-d (theo chiều kim đồng hồ nhìn từ phía pháp tuyến).
-func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3, col: Color) -> void:
-	for v in [a, b, c, a, c, d]:
+func _top(p: Vector2) -> Vector3:
+	return Vector3(p.x, cliff_h(p.x, cliff_height), p.y)
+
+
+## Tam giác quay mặt theo n (mặt trước Godot: pháp tuyến tay phải ngược hướng nhìn).
+## top_y: độ cao mép trên của vách (cliff shader đọc COLOR.r = top / 4); bỏ trống = theo đỉnh.
+func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, n: Vector3, top_y := -1.0) -> void:
+	if (b - a).cross(c - a).dot(n) > 0.0:
+		var tmp := b
+		b = c
+		c = tmp
+	for v in [a, b, c]:
+		var ty: float = cliff_h(v.x, cliff_height) if top_y >= 0.0 else v.y   # mép trên ngay phía trên điểm này
+		st.set_color(Color(ty / 4.0, 0, 0))
 		st.set_normal(n)
-		st.set_color(col)
 		st.add_vertex(v)

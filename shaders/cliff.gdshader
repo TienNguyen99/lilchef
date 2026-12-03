@@ -50,7 +50,8 @@ void fragment() {
 		c = mix(g, tex_px(snow_tex, px), snow);
 	} else {
 		// trục ngang dọc theo mặt vách, trục dọc tính từ mép trên xuống (viền cỏ luôn nằm ở mép)
-		vec2 tang = normalize(vec2(-wnorm.z, wnorm.x));
+		// vách cong: trải texture theo trục chính (x hoặc z) -> các đoạn liền nhau khớp vân đá
+		vec2 tang = abs(wnorm.z) > abs(wnorm.x) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
 		float u = floor(dot(wpos.xz, tang) / texel_m);
 		float v = floor((top_y - wpos.y) / texel_m);
 		vec2 px = vec2(u, v);

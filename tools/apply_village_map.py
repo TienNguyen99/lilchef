@@ -4,7 +4,9 @@
 - cây: đặt lại theo chấm "cây" trên bản đồ + cây cổ thụ làm điểm mốc
     python -I tools/apply_village_map.py
 """
-import os, re, random
+import math, os, re, random
+CTREE = (90, 105, 136)
+CLIFF_H = 2.4
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -75,9 +77,12 @@ trees = []
 for j in range(MAP.height):
     for i in range(MAP.width):
         x, z = X0 + (i + .5) * PX, Z0 + (j + .5) * PX
-        if MAP.getpixel((i, j)) == TREE and abs(x) < 19.5 and abs(z) < 13.5:
-            trees.append((x + rnd.uniform(-0.2, 0.2), z + rnd.uniform(-0.2, 0.2)))
-body = "".join('\n[node name="Tree%d" parent="Trees" instance=ExtResource("%s")]\ntransform = %s\n' % (k + 1, tree_ext, tf(x, z)) for k, (x, z) in enumerate(trees))
+        c = MAP.getpixel((i, j))
+        if c in (TREE, CTREE) and abs(x) < 19.5 and abs(z) < 13.5:
+            # cây trên núi đứng trên mặt cao nguyên (cùng công thức MapFeatures.cliff_h)
+            y = 0.0 if c == TREE else CLIFF_H + round((0.35 * math.sin(i * 0.9) + 0.2 * math.sin(i * 2.3 + 1.0)) / 0.036) * 0.036
+            trees.append((x + rnd.uniform(-0.2, 0.2), z + rnd.uniform(-0.2, 0.2), y))
+body = "".join('\n[node name="Tree%d" parent="Trees" instance=ExtResource("%s")]\ntransform = %s\n' % (k + 1, tree_ext, tf(x, z, y)) for k, (x, z, y) in enumerate(trees))
 s = s[:start] + body + s[e.start():]
 # cây cổ thụ (điểm mốc): Prop với hình PixelLab 128px
 if 'name="AncientOak"' not in s:

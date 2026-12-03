@@ -16,10 +16,11 @@ W, H, PX, X0, Z0 = 80, 56, 0.5, -20.0, -14.0
 C = {"grass": (99, 199, 77), "meadow": (62, 137, 72), "forest": (38, 92, 66), "tree": (25, 60, 62), "dirt": (184, 111, 80),
      "trail": (194, 133, 105), "stone": (139, 155, 180), "sand": (228, 166, 114), "water": (0, 153, 219), "deep": (18, 78, 137),
      "house": (62, 39, 49), "field": (254, 174, 52), "herb": (181, 80, 136), "fence": (115, 62, 57), "dock": (232, 183, 150),
-     "flower": (246, 117, 122), "landmark": (255, 255, 255)}
+     "flower": (246, 117, 122), "landmark": (255, 255, 255),
+     "cliff": (58, 68, 102), "ctree": (90, 105, 136)}
 LEGEND = [("grass", "Cỏ"), ("meadow", "Cỏ cao"), ("forest", "Rừng"), ("tree", "Cây"), ("landmark", "Điểm mốc"), ("dirt", "Đường chính"),
           ("trail", "Lối mòn / sân nhà"), ("stone", "Sân đá"), ("house", "Nền nhà"), ("water", "Nước"), ("deep", "Nước sâu"), ("sand", "Bờ cát"),
-          ("dock", "Cầu gỗ"), ("fence", "Hàng rào"), ("field", "Ruộng"), ("herb", "Vườn thơm"), ("flower", "Hoa")]
+          ("dock", "Cầu gỗ"), ("fence", "Hàng rào"), ("field", "Ruộng"), ("herb", "Vườn thơm"), ("flower", "Hoa"), ("cliff", "Cao nguyên (vách núi)"), ("ctree", "Cây trên núi")]
 # nhà: tâm x, z, rộng, sâu (cửa ở mặt nam) — lệch nhau, không đối xứng
 HOUSES = {"Bếp": (-7.5, -4.0, 3.6, 3.0), "Lò rèn": (7.5, -6.0, 3.4, 2.8), "Kho": (-9.5, 4.0, 3.2, 2.6), "Chợ": (4.5, 4.6, 3.6, 2.8)}
 POND = (10.5, 7.5)
@@ -64,11 +65,18 @@ def inblob(x, z, cx, cz, off=0.0, **k):
 rnd = random.Random(5)
 fill(lambda x, z: abs(x) > 13.5 + 0.8 * math.sin(z * 0.7) or z < -10 + 0.6 * math.sin(x * 0.5) or z > 9.8 + 0.6 * math.sin(x * 0.6), "meadow")
 fill(lambda x, z: abs(x) > 15.3 + 0.7 * math.sin(z * 0.9) or z < -11.6 or z > 11.3 + 0.5 * math.sin(x), "forest")
+# --- vách núi (edge tự nhiên phía bắc, quay mặt về camera): cao nguyên sau làng, vòng xuống góc tây bắc;
+#     chừa khe cho đường cổng (đèo) và suối (hẻm) ---
+def is_cliff(x, z):
+    north = z < -11.0 + 0.7 * math.sin(x * 0.5) + 0.3 * math.sin(x * 1.7)
+    west = x < -14.8 + 0.5 * math.sin(z * 1.1) and z < -5.5 + 0.6 * math.sin(x)
+    return (north or west) and abs(x - 0.5) > 1.4
 # --- suối: từ rừng bắc, uốn qua lò rèn, đổ vào hồ, ra mép nam ---
 sx = lambda z: 11.0 + 1.3 * math.sin(z * 0.33 + 0.4)
 fill(lambda x, z: z < 5.0 and abs(x - sx(z)) < 0.85, "water")
 fill(lambda x, z: z < 5.0 and abs(x - sx(z)) < 0.3, "deep")
 fill(lambda x, z: z > 9.5 and abs(x - (12.2 + 0.7 * math.sin(z * 1.3))) < 0.7, "water")
+fill(lambda x, z: is_cliff(x, z) and abs(x - sx(z)) > 1.3, "cliff")
 # --- hồ câu ---
 fill(lambda x, z: inblob(x, z, *POND, 0.6), "sand")
 fill(lambda x, z: inblob(x, z, *POND), "water")
@@ -119,6 +127,8 @@ for k in range(300):
     i, j = cell(x, z)
     if 0 <= i < W and 0 <= j < H and px[i, j] in (C["forest"], C["meadow"]):
         px[i, j] = C["tree"]
+    elif 0 <= i < W and 0 <= j < H and px[i, j] == C["cliff"] and rnd.random() < 0.6:
+        px[i, j] = C["ctree"]
 for x, z in [(-12.6, 0.2), (-12.0, 1.4), (3.0, -9.0), (-3.2, -9.4), (13.4, -9.4), (6.4, 9.6), (-13.2, -7.6), (2.6, 9.8)]:
     i, j = cell(x, z)
     px[i, j] = C["tree"]

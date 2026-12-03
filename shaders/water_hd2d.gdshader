@@ -7,10 +7,11 @@ render_mode specular_schlick_ggx, cull_disabled, depth_draw_always;
 #include "res://shaders/blob_shape.gdshaderinc"
 
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
-uniform vec3 shallow_tint : source_color = vec3(0.62, 1.0, 1.0);
-uniform vec3 turquoise : source_color = vec3(0.17, 0.85, 0.92);
-uniform vec3 deep : source_color = vec3(0.0, 0.45, 0.7);
-uniform vec3 sky : source_color = vec3(0.75, 0.9, 1.0);
+// màu nhạt, ngả xám như video (nước trong, không xanh đậm)
+uniform vec3 shallow_tint : source_color = vec3(0.78, 0.97, 0.94);
+uniform vec3 turquoise : source_color = vec3(0.36, 0.78, 0.76);
+uniform vec3 deep : source_color = vec3(0.2, 0.5, 0.58);
+uniform vec3 sky : source_color = vec3(0.82, 0.9, 0.92);
 uniform vec3 foam : source_color = vec3(1.0, 1.0, 1.0);
 uniform float size_m = 8.0;
 uniform float texel_m = 0.036;
@@ -82,14 +83,28 @@ void fragment() {
 	// khúc xạ: nhìn xuyên xuống đáy, lệch theo sóng (mạnh hơn ở chỗ sâu)
 	vec2 suv = SCREEN_UV + slope * refraction * (0.4 + depth);
 	vec3 under = textureLod(screen_tex, suv, 0.0).rgb;
-	vec3 col = mix(under * shallow_tint, turquoise, 0.35 + 0.25 * depth);
-	col = mix(col, deep, clamp(depth * (1.3 - clarity), 0.0, 0.85));
+	// vân sáng đáy (caustics) kiểu video: lưới tổ ong (Voronoi F2-F1) trôi chậm, nét 1 pixel
+	vec2 cp = wp * 1.6;
+	vec2 ci = floor(cp);
+	float f1 = 9.0, f2 = 9.0;
+	for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+		vec2 g = vec2(float(x), float(y));
+		vec2 o = 0.5 + 0.4 * sin(t * 0.6 + 6.283 * vec2(h21(ci + g), h21(ci + g + 5.3)));
+		float dd = length(g + o - fract(cp));
+		if (dd < f1) { f2 = f1; f1 = dd; } else if (dd < f2) { f2 = dd; }
+	}
+	float caustic = step(f2 - f1, 0.07) * (1.0 - depth * 0.7) * (1.0 - frozen);
+	vec3 col = under * shallow_tint + caustic * 0.22;
+	col = mix(col, turquoise, 0.22 + 0.35 * depth);
+	col = mix(col, deep, clamp(depth * (1.0 - clarity), 0.0, 0.5));
 	// lóa nắng: chấm pixel trắng ở đỉnh gợn
-	float glint = step(1.36, w0 + 0.25 * h21(pc + floor(t * 3.0)));
+	// vệt lóa ngắn nằm ngang (3-4 pixel) như video, thưa
+	vec2 gc = floor(pc / vec2(4.0, 1.0));
+	float glint = step(1.3, w0 + 0.3 * h21(gc + floor(t * 1.5))) * step(0.5, h21(gc * 1.7));
 	col = mix(col, vec3(1.0), glint * 0.9);
 	// phản chiếu trời theo góc nhìn (fresnel)
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
-	col = mix(col, sky, clamp(fres * 0.85 + 0.08, 0.0, 0.7));
+	col = mix(col, sky, clamp(fres * 0.6 + 0.02, 0.0, 0.35));
 	// bọt bờ
 	float ang = atan(px.y - 0.5, px.x - 0.5);
 	float wob = 0.012 * sin(ang * 9.0 + t * 1.3) + 0.01 * sin(ang * 23.0 - t * 2.1);

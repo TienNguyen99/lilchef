@@ -10,9 +10,11 @@ img{image-rendering:pixelated}
 .t{text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),2px 2px var(--ink)}
 /* khung chung: góc vát 6px, viền mực 2px, đường trong 1px thép, nền mực trong 80% */
 .panel{position:absolute;background:rgba(24,20,37,.82);clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);box-shadow:inset 0 0 0 2px var(--steel),inset 0 0 0 4px var(--ink)}
+/* khung hoa văn PixelLab (frame_a.png): 9-slice 48px, đúng 1:1, không phóng to */
+.orn{position:absolute;border:48px solid transparent;border-image:url(frame_a.png) 48 fill repeat;image-rendering:pixelated}
 .label{font-size:14px;color:var(--mist);letter-spacing:1px}
 /* HUD */
-.hp{position:absolute;left:28px;top:24px;display:flex;align-items:center;gap:10px}
+.hp{position:absolute;left:46px;top:42px;display:flex;align-items:center;gap:10px}
 .lv{width:44px;height:44px;background:var(--gold);color:var(--ink);display:grid;place-items:center;font-size:20px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .bar{width:260px;height:16px;background:var(--ink);padding:2px;box-shadow:0 0 0 2px var(--ink)}
 .bar>i{display:block;height:100%;background:linear-gradient(var(--red) 0 60%,#a22633 60%)}
@@ -35,7 +37,7 @@ img{image-rendering:pixelated}
 .slot.on{box-shadow:inset 0 0 0 2px var(--gold)}
 .key{position:absolute;left:-6px;top:-8px;font-size:12px;background:var(--ink);padding:1px 4px;color:var(--paper)}
 /* Bếp */
-.cook{left:470px;top:150px;width:660px;height:600px;padding:20px 22px}
+.cook{left:440px;top:130px;width:624px;height:548px}
 .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .head .tt{font-size:26px;color:var(--gold)}
 .tabs{display:flex;gap:6px;margin-bottom:14px}.tabs span{padding:6px 12px;font-size:14px;background:var(--slate);color:var(--mist)}.tabs span.on{background:var(--gold);color:var(--ink)}
@@ -46,12 +48,13 @@ img{image-rendering:pixelated}
 .row .tx{flex:1}.row .nm{font-size:18px}.row .ds{font-size:13px;color:var(--mist);margin-top:4px}
 .cost{display:flex;gap:4px;align-items:center;font-size:14px}.cost img{width:24px;height:24px}
 .q{display:flex;gap:3px;margin-top:6px}.q i{width:10px;height:10px;background:var(--steel)}.q i.f{background:var(--gold)}
-.foot{position:absolute;left:22px;right:22px;bottom:18px;display:flex;justify-content:space-between;font-size:14px;color:var(--mist)}
+.foot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font-size:14px;color:var(--mist)}
 .btn{background:var(--gold);color:var(--ink);padding:8px 16px;font-size:16px}
 .note{font-family:system-ui;color:#ccc;font-size:14px;padding:6px 4px}
 </style></head><body>
-<div class="note">Mockup 1 — HUD: không còn hộp viền dày; chữ/thanh nổi trên cảnh với viền mực 2px; nhóm theo góc; chỉ 1 màu nhấn vàng.</div>
+<div class="note">Mockup 1 — HUD: khung hoa văn PixelLab (men xanh, chỉ vàng, góc dao + phới + ớt) cho cụm máu/vũ khí; phần còn lại gọn.</div>
 <div class="stage">
+  <div class="orn" style="left:8px;top:8px;width:330px;height:96px"></div>
   <div class="hp">
     <div class="lv">2</div>
     <div>
@@ -61,7 +64,7 @@ img{image-rendering:pixelated}
     </div>
     <div class="t" style="font-size:18px;margin-left:4px">8/10</div>
   </div>
-  <div class="panel wpn"><img src="../../assets/icons/px/weapon_cleaver.png"><div><div style="font-size:16px">Cleaver</div><div class="label" style="color:var(--gold)">Butcher · Boom</div></div></div>
+  <div class="wpn" style="left:46px;top:96px"><img src="../../assets/icons/px/weapon_cleaver.png"><div><div style="font-size:16px">Cleaver</div><div class="label" style="color:var(--gold)">Butcher · Boom</div></div></div>
   <div class="room t"><div class="n">Trailhead</div><div class="c"><img src="../../assets/icons/px/ui_coin.png" width="20">0</div></div>
   <div class="map"><i style="left:66px;top:50px" class="me"></i><i style="left:66px;top:74px"></i><i style="left:42px;top:74px"></i><i style="left:90px;top:74px"></i></div>
   <div class="panel bag">
@@ -76,10 +79,10 @@ img{image-rendering:pixelated}
     <div class="slot big on"><img src="../../assets/icons/px/weapon_cleaver_held.png"></div>
   </div>
 </div>
-<div class="note">Mockup 2 — Bếp: tiêu đề vàng, tab theo vị, mỗi dòng 1 icon to + tên + mô tả ngắn màu mờ; giá nguyên liệu gọn bên phải; phẩm chất = 4 ô nhỏ thay vì 4 khung lớn.</div>
+<div class="note">Mockup 2 — Bếp trong khung hoa văn: tiêu đề vàng, tab theo vị, mỗi dòng 1 icon to + tên + mô tả ngắn màu mờ; giá nguyên liệu gọn bên phải; phẩm chất = 4 ô nhỏ thay vì 4 khung lớn.</div>
 <div class="stage" style="filter:none">
   <div style="position:absolute;inset:0;background:rgba(13,11,20,.45)"></div>
-  <div class="panel cook">
+  <div class="orn cook" style="padding:0">
     <div class="head"><span class="tt t">Camp Stove</span><span class="label">C đóng</span></div>
     <div class="tabs"><span class="on">Boom</span><span>Spicy</span><span>Shock</span><span>Umami</span></div>
     <div class="row sel"><div class="ic"><img src="../../assets/icons/px/drop_blast_cherry.png"></div><div class="tx"><div class="nm">Blast Cherry Bombs</div><div class="ds">Kills explode. +25% blast per enemy near.</div><div class="q"><i class="f"></i><i class="f"></i><i></i><i></i></div></div><div class="cost"><img src="../../assets/icons/px/drop_blast_cherry.png">×2</div></div>

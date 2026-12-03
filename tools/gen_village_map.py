@@ -103,6 +103,11 @@ fill(lambda x, z: abs((x - dock0[0]) * -uz + (z - dock0[1]) * ux) < 0.5 and -0.6
 # --- district nông: ruộng có rào, cổng rào mở về phía kho ---
 fill(lambda x, z: -14.0 < x < -8.2 and 7.0 < z < 9.6, "field")
 fill(lambda x, z: (-14.4 < x < -7.8 and 6.6 < z < 10.0) and not (-14.0 < x < -8.2 and 7.0 < z < 9.6) and not (-10.9 < x < -9.9 and z < 7.1), "fence")
+# chuồng nuôi (rào tròn, cửa mở về phía bắc ra đường)
+PEN = (-5.0, 8.4)
+fill(lambda x, z: math.hypot(x - PEN[0], z - PEN[1]) < 2.3, "trail")
+fill(lambda x, z: 2.0 < math.hypot(x - PEN[0], z - PEN[1]) < 2.4 and not (abs(x - PEN[0]) < 0.6 and z < PEN[1]), "fence")
+path([(PEN[0], PEN[1] - 2.2), (-3.0, 5.2)], 0.4, "trail")
 # vườn thơm cạnh bếp (phía tây), hoa rải lẻ
 fill(lambda x, z: -11.6 < x < -9.9 and -5.2 < z < -2.6, "herb")
 for x, z in [(-4.8, 6.2), (5.6, -8.6), (-2.6, 8.4), (13.6, 4.4), (-13.0, -3.6), (2.8, -9.4), (-5.6, -8.2)]:
@@ -114,7 +119,7 @@ for k in range(300):
     i, j = cell(x, z)
     if 0 <= i < W and 0 <= j < H and px[i, j] in (C["forest"], C["meadow"]):
         px[i, j] = C["tree"]
-for x, z in [(-12.6, 0.2), (-12.0, 1.4), (-4.6, 8.6), (3.0, -9.0), (-3.2, -9.4), (13.4, -9.4), (6.4, 9.6), (-13.2, -7.6), (2.6, 9.8)]:
+for x, z in [(-12.6, 0.2), (-12.0, 1.4), (3.0, -9.0), (-3.2, -9.4), (13.4, -9.4), (6.4, 9.6), (-13.2, -7.6), (2.6, 9.8)]:
     i, j = cell(x, z)
     px[i, j] = C["tree"]
 # --- landmarks ---
@@ -148,7 +153,7 @@ for n, (hx, hz, w, dd) in HOUSES.items():
 for n, (x, z) in LANDMARKS.items():
     label(n, x + 1.6, z + 1.2)
 for t, (x, z) in {"Sân": (0.6, 0.4), "Hồ câu": (11.6, 9.4), "Suối": (12.8, -8.0), "Ruộng": (-11.0, 8.3), "Vườn thơm": (-10.8, -6.2),
-                  "Cầu": (12.6, -5.2), "Đường nam": (1.8, 11.0)}.items():
+                  "Cầu": (12.6, -5.2), "Đường nam": (1.8, 11.0), "Chuồng": (-5.0, 8.6)}.items():
     label(t, x, z)
 a0, b0 = cell(-15, -11)
 c0, e0 = cell(15, 10)

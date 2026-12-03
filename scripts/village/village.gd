@@ -117,6 +117,13 @@ func open_forge_tree() -> void:
 	_forge_tree.open()
 
 
+## Vùng tương tác sinh ra lúc chạy (lông chim rơi...) gọi vào đây để làng biết.
+func track_zone(owner_node: Node) -> void:
+	for zone in owner_node.find_children("*", "InteractZone", true, false):
+		zone.player_entered.connect(_on_near)
+		zone.player_exited.connect(_on_leave)
+
+
 func _interact() -> void:
 	if _near == null:
 		return
@@ -126,6 +133,9 @@ func _interact() -> void:
 		_pot_ui.call(&"open")
 	elif _near == _rack:
 		_cycle_tool(0)
+	elif _near.has_method(&"interact"):   # sinh vật, ruộng, đồ nhặt (Critter, GardenField)
+		_near.call(&"interact", player)
+		_refresh_prompt()
 	elif _near is VillageBuilding:
 		_build(_near)
 
@@ -195,6 +205,8 @@ func _refresh_prompt() -> void:
 		_prompt.text = "[E] Village Pot"
 	elif _near == _rack:
 		_prompt.text = "[E] / [R]  %s + %s" % [_tool_text(GameState.meta.loadout[0]), _tool_text(GameState.meta.loadout[1])]
+	elif _near.has_method(&"prompt"):
+		_prompt.text = _near.call(&"prompt")
 	elif _near is VillageBuilding:
 		var b: VillageBuilding = _near
 		var lv := b.level()

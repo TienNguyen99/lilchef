@@ -15,6 +15,9 @@ signal quest_done(quest: Dictionary)
 const INGREDIENT_PATHS := [
 	"res://data/ingredients/blast_cherry.tres",
 	"res://data/ingredients/lightning_corn.tres",
+	"res://data/ingredients/stone_frog.tres",
+	"res://data/ingredients/thunder_wing.tres",
+	"res://data/ingredients/ember_feather.tres",
 ]
 const RECIPE_PATHS := [
 	"res://data/recipes/cherry_tart.tres",

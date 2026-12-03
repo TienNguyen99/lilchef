@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="IngredientData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/life/thunder_dragonfly.png" id="1"]
+[ext_resource type="Script" path="res://scripts/data/ingredient_data.gd" id="2"]
+
+[resource]
+script = ExtResource("2")
+id = &"thunder_wing"
+display_name = "Thunder Wing"
+description = "Still crackling. Handle dry."
+icon = ExtResource("1")
+danger_level = 3
+color = Color(0.4, 1, 1, 1)
+prep_name = "Ground the charge"
+prep_hint = "Cut between sparks."
+prep_speed = 1.5
+prep_zone_size = 0.18

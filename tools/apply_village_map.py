@@ -90,5 +90,46 @@ s = re.sub(r'(\[node name="Grass" type="MultiMeshInstance3D"[^\n]*\]\n(?:[^\[\n]
 if 'id="village_map_tex"' not in s:
     last = [mm.end() for mm in re.finditer(r'\[ext_resource[^\n]*\]\n', s)][-1]
     s = s[:last] + '[ext_resource type="Texture2D" path="res://assets/maps/village_map.png" id="village_map_tex"]\n' + s[last:]
+# --- ruộng, chuồng, sinh vật (xóa bản cũ rồi thêm lại) ---
+drop_node("Life")
+def ext(typ, path, rid):
+    global s
+    if 'id="%s"' % rid not in s:
+        last = [mm.end() for mm in re.finditer(r"\[ext_resource[^\n]*\]\n", s)][-1]
+        s = s[:last] + '[ext_resource type="%s" path="%s" id="%s"]\n' % (typ, path, rid) + s[last:]
+    return 'ExtResource("%s")' % rid
+gf = ext("Script", "res://scripts/life/garden_field.gd", "garden_field_sc")
+rp = ext("Script", "res://scripts/village/ranch_pen.gd", "ranch_pen_sc")
+cr = ext("Script", "res://scripts/life/critter.gd", "critter_sc")
+L = lambda n: ext("Texture2D", "res://assets/sprites/life/%s.png" % n, "life_" + n)
+NL = chr(10)
+def node(name, parent, lines):
+    return NL.join(['[node name="%s" type="Node3D" parent="%s"]' % (name, parent)] + lines)
+out = ['[node name="Life" type="Node3D" parent="."]',
+       node("Garden", "Life", ["transform = " + tf(-11.1, 8.3), "script = " + gf]),
+       node("Ranch", "Life", ["transform = " + tf(-5.0, 8.4), "script = " + rp])]
+FROG = ['display_name = "Stone Frog"', 'item = &"stone_frog"', 'punish = "spit"', 'wander = 0.8', 'respawn_time = 60.0']
+def fly(h, w):
+    return ['display_name = "Thunder Dragonfly"', 'item = &"thunder_wing"', 'punish = "zap"', 'zap_radius = 1.0',
+            'hover = %.1f' % h, 'wander = %.1f' % w, 'respawn_time = 50.0']
+BIRD = ['display_name = "Ember Sparrow"', 'item = &"ember_feather"', 'needs_net = false', 'punish = "none"',
+        'flee_radius = 2.2', 'respawn_time = 30.0', 'drop_item = &"ember_feather"']
+NET = ['display_name = "Bug Net"', 'item = &"bug_net"', 'needs_net = false', 'punish = "none"', 'one_time = true']
+CRIT = [  # tên, x, z, art, alt, dữ liệu
+    ("StoneFrog1", 7.6, 8.9, "stone_frog", "stone_frog_leap", FROG),
+    ("StoneFrog2", 12.6, 10.6, "stone_frog", "stone_frog_leap", FROG),
+    ("ThunderFly1", 11.4, -1.5, "thunder_dragonfly", None, fly(0.9, 1.4)),
+    ("ThunderFly2", 9.0, 5.2, "thunder_dragonfly", None, fly(1.0, 1.6)),
+    ("Sparrow1", -1.4, -1.2, "ember_sparrow", "ember_sparrow_fly", BIRD),
+    ("Sparrow2", -8.6, 6.2, "ember_sparrow", "ember_sparrow_fly", BIRD),
+    ("Sparrow3", 6.2, -3.4, "ember_sparrow", "ember_sparrow_fly", BIRD),
+    ("NetRack", 6.6, 6.0, "bug_net", None, NET),
+]
+for name, x, z, a, alt, extra in CRIT:
+    lines = ["transform = " + tf(x, z), "script = " + cr, "art = " + L(a)] + extra
+    if alt:
+        lines.append("art_alt = " + L(alt))
+    out.append(node(name, "Life", lines))
+s = s.rstrip(NL) + NL + NL + (NL + NL).join(out) + NL
 open(SCN, "w", encoding="utf-8").write(s)
 print("trees", len(trees))

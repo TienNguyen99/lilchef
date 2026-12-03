@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="IngredientData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/life/ember_feather.png" id="1"]
+[ext_resource type="Script" path="res://scripts/data/ingredient_data.gd" id="2"]
+
+[resource]
+script = ExtResource("2")
+id = &"ember_feather"
+display_name = "Ember Feather"
+description = "Smoulders for days. Smoky spice."
+icon = ExtResource("1")
+danger_level = 1
+color = Color(1, 0.55, 0.2, 1)
+prep_name = "Fan the embers"
+prep_hint = "Stop at the glow."
+prep_speed = 1.0
+prep_zone_size = 0.18

@@ -1,0 +1,58 @@
+class_name GardenField
+extends Node3D
+## Ruộng ngoài làng: hiện đúng các ô vườn của GameState (lưới GARDEN_COLS x hàng).
+## Ô trống = đất; mới gieo = mầm; lớn = cây non; chín = cây lạ theo vị (crop_<vị>.png).
+## Bấm [E] đứng cạnh ruộng = mở bảng Vườn (gieo / thu hoạch).
+
+@export var spacing := Vector2(1.6, 1.1)
+
+var _sprites: Array[Sprite3D] = []
+
+
+func _ready() -> void:
+	var z := InteractZone.new()
+	var sh := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(spacing.x * GameState.GARDEN_COLS + 1.6, 2, spacing.y * 2 + 1.6)
+	sh.shape = box
+	z.add_child(sh)
+	add_child(z)
+	for i in GameState.GARDEN_PLOTS:
+		var s := Sprite3D.new()
+		s.set_meta(&"sway", 0.4)
+		var c := i % GameState.GARDEN_COLS
+		var r := i / GameState.GARDEN_COLS
+		s.position = Vector3((c - (GameState.GARDEN_COLS - 1) / 2.0) * spacing.x, 0, (r - 0.5) * spacing.y)
+		add_child(s)
+		_sprites.append(s)
+	GameState.garden_changed.connect(_refresh)
+	_refresh()
+
+
+func _refresh() -> void:
+	var g: Array = GameState.meta.get("garden", [])
+	for i in _sprites.size():
+		var p: Dictionary = g[i] if i < g.size() else {}
+		var tex: Texture2D = null
+		if not p.is_empty():
+			var name := "crop_seedling"
+			if int(p.g) >= GameState.RIPE:
+				name = "crop_" + str(p.f)
+			elif int(p.g) >= 1:
+				name = "crop_young"
+			var path := "res://assets/sprites/life/%s.png" % name
+			tex = load(path) if ResourceLoader.exists(path) else load("res://assets/sprites/life/crop_young.png")
+		_sprites[i].visible = tex != null
+		if tex:
+			GroundSprite.apply(_sprites[i], tex)
+
+
+func prompt() -> String:
+	return "[E] Garden"
+
+
+func interact(_player: Node3D) -> void:
+	var v := get_tree().current_scene
+	var gd: Node = v.get(&"_garden")
+	if gd:
+		gd.call(&"open")

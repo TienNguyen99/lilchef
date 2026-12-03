@@ -1,73 +1,57 @@
 @tool
 class_name GrassField
-extends Node3D
-## Thảm cỏ lắc theo gió: rải ngẫu nhiên hàng trăm ngọn cỏ trong một vùng chữ nhật.
-## Đổi vùng / mật độ / hạt giống trong Inspector là thấy ngay trong editor.
-## Cỏ được tạo lại mỗi lần mở scene (không lưu vào file), nên file scene vẫn nhẹ.
+extends MultiMeshInstance3D
+## Cỏ dày: rải lá cỏ ngẫu nhiên trong một hình chữ nhật, tránh các vùng trống (ao, nhà, đường).
+## Bấm "regen" trong Inspector để rải lại. Hình lá cỏ và gió nằm ở shader grass_blade.
 
-## Vùng mọc cỏ (x, z, rộng, sâu) tính theo toạ độ của node này
-@export var area := Rect2(-16, -11.5, 32, 22):
+@export var area := Vector2(20, 14)
+@export var count := 5000
+@export var seed := 1
+## vùng trống: Vector4(x, z, bán kính, 0) = tròn ; Vector4(x, z, nửa rộng, nửa sâu) với w > 0 = chữ nhật
+@export var holes: Array[Vector4] = []
+@export var regen := false:
 	set(v):
-		area = v
-		_rebuild()
-## Số bụi cỏ (mỗi bụi 3 ngọn)
-@export_range(0, 4000) var count := 700:
-	set(v):
-		count = v
-		_rebuild()
-@export var random_seed := 1:
-	set(v):
-		random_seed = v
-		_rebuild()
-## Các vùng KHÔNG mọc cỏ (quảng trường, đường đi, nền nhà...)
-@export var avoid: Array[Rect2] = []:
-	set(v):
-		avoid = v
-		_rebuild()
-@export var material: Material:
-	set(v):
-		material = v
-		_rebuild()
-
-var _mmi: MultiMeshInstance3D
+		_build()
 
 
 func _ready() -> void:
-	_rebuild()
+	if multimesh == null or multimesh.instance_count != count:
+		_build()
 
 
-func _rebuild() -> void:
-	if not is_inside_tree():
-		return
-	if _mmi == null:
-		_mmi = MultiMeshInstance3D.new()
-		_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(_mmi)   # không đặt owner: không lưu vào scene
-	var blade := PrismMesh.new()
-	blade.size = Vector3(0.2, 0.6, 0.02)
-	blade.left_to_right = 0.5
+func _in_hole(p: Vector2) -> bool:
+	for h in holes:
+		if h.w > 0.0:
+			if absf(p.x - h.x) < h.z and absf(p.y - h.y) < h.w:
+				return true
+		elif p.distance_to(Vector2(h.x, h.y)) < h.z:
+			return true
+	return false
+
+
+func _build() -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = random_seed
-	var xs: Array[Transform3D] = []
-	var tries := 0
-	while xs.size() < count * 3 and tries < count * 4:
-		tries += 1
-		var p := Vector2(rng.randf_range(area.position.x, area.end.x), rng.randf_range(area.position.y, area.end.y))
-		var bad := false
-		for r in avoid:
-			if r.has_point(p):
-				bad = true
-				break
-		if bad:
-			continue
-		for k in 3:
-			var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.7, 1.3))
-			xs.append(Transform3D(b, Vector3(p.x + rng.randf_range(-0.15, 0.15), 0.28, p.y + rng.randf_range(-0.15, 0.15))))
+	rng.seed = seed
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = blade
-	mm.instance_count = xs.size()
-	for i in xs.size():
-		mm.set_instance_transform(i, xs[i])
-	_mmi.multimesh = mm
-	_mmi.material_override = material
+	var q := QuadMesh.new()
+	q.size = Vector2(12, 16) * 0.036
+	q.center_offset = Vector3(0, 8 * 0.036, 0)
+	mm.mesh = q
+	var pts: Array[Transform3D] = []
+	var tries := 0
+	while pts.size() < count and tries < count * 4:
+		tries += 1
+		var p := Vector2(rng.randf_range(-area.x, area.x), rng.randf_range(-area.y, area.y)) * 0.5
+		if _in_hole(p):
+			continue
+		# thưa dần ra mép vùng
+		var edge := maxf(absf(p.x) / (area.x * 0.5), absf(p.y) / (area.y * 0.5))
+		if rng.randf() < smoothstep(0.6, 1.0, edge):
+			continue
+		var s := rng.randf_range(0.45, 1.0) if rng.randf() < 0.6 else rng.randf_range(1.0, 1.35)
+		pts.append(Transform3D(Basis.from_scale(Vector3(s, s, s)), Vector3(p.x, 0, p.y)))
+	mm.instance_count = pts.size()
+	for i in pts.size():
+		mm.set_instance_transform(i, pts[i])
+	multimesh = mm

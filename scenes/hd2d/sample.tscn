@@ -1,0 +1,204 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/hd2d/cottage.tscn" id="cottage"]
+[ext_resource type="Material" path="res://assets/materials/village/grass_ground.tres" id="ground"]
+[ext_resource type="Shader" path="res://shaders/water_hd2d.gdshader" id="water"]
+[ext_resource type="Shader" path="res://shaders/grass_blade.gdshader" id="grass_sh"]
+[ext_resource type="Texture2D" path="res://assets/textures/hd2d/grass_blade.png" id="blade"]
+[ext_resource type="Texture2D" path="res://assets/textures/hd2d/sand.png" id="sand"]
+[ext_resource type="Script" path="res://scripts/world/grass_field.gd" id="grass_sc"]
+[ext_resource type="Script" path="res://scripts/world/sprite_shadows.gd" id="shadows"]
+[ext_resource type="PackedScene" path="res://scenes/village/prop.tscn" id="prop"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/oak_a.png" id="oak"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/pine_b.png" id="pine"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/milk_can.png" id="barrel"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/barrel.png" id="barrel2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/flower_box.png" id="fbox"]
+[ext_resource type="Texture2D" path="res://assets/sprites/chef/chef_south-east.png" id="chef"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.35, 0.5, 0.35, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.68, 0.78, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 3
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 0.8
+ssao_intensity = 1.6
+glow_enabled = true
+glow_intensity = 0.55
+glow_bloom = 0.08
+glow_hdr_threshold = 0.9
+glow_blend_mode = 1
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.012
+volumetric_fog_albedo = Color(1, 0.92, 0.78, 1)
+volumetric_fog_anisotropy = 0.6
+adjustment_enabled = true
+adjustment_contrast = 1.06
+adjustment_saturation = 1.12
+
+[sub_resource type="CameraAttributesPractical" id="cam_attr"]
+dof_blur_far_enabled = true
+dof_blur_far_distance = 13.0
+dof_blur_far_transition = 5.0
+dof_blur_near_enabled = true
+dof_blur_near_distance = 7.0
+dof_blur_near_transition = 2.5
+dof_blur_amount = 0.22
+
+[sub_resource type="PlaneMesh" id="ground_mesh"]
+size = Vector2(40, 30)
+
+[sub_resource type="ShaderMaterial" id="water_mat"]
+shader = ExtResource("water")
+shader_parameter/size_m = 8.0
+
+[sub_resource type="PlaneMesh" id="water_mesh"]
+size = Vector2(8, 8)
+material = SubResource("water_mat")
+
+[sub_resource type="StandardMaterial3D" id="sand_mat"]
+albedo_texture = ExtResource("sand")
+texture_filter = 0
+uv1_scale = Vector3(0.868, 0.868, 0.868)
+uv1_triplanar = true
+uv1_world_triplanar = true
+roughness = 1.0
+
+[sub_resource type="CylinderMesh" id="sand_mesh"]
+top_radius = 4.7
+bottom_radius = 4.7
+height = 0.02
+radial_segments = 24
+material = SubResource("sand_mat")
+
+[sub_resource type="ShaderMaterial" id="grass_mat"]
+shader = ExtResource("grass_sh")
+shader_parameter/blade = ExtResource("blade")
+
+[sub_resource type="Gradient" id="dust_grad"]
+offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
+colors = PackedColorArray(1, 0.95, 0.7, 0, 1, 0.95, 0.7, 1, 1, 0.95, 0.7, 1, 1, 0.95, 0.7, 0)
+
+[sub_resource type="GradientTexture1D" id="dust_gt"]
+gradient = SubResource("dust_grad")
+
+[sub_resource type="ParticleProcessMaterial" id="dust_proc"]
+emission_shape = 3
+emission_box_extents = Vector3(10, 2, 7)
+direction = Vector3(1, 0.3, 0)
+spread = 60.0
+initial_velocity_min = 0.05
+initial_velocity_max = 0.2
+gravity = Vector3(0, 0.02, 0)
+color_ramp = SubResource("dust_gt")
+
+[sub_resource type="StandardMaterial3D" id="dust_mat"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+emission_enabled = true
+emission = Color(1, 0.9, 0.6, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="QuadMesh" id="dust_mesh"]
+size = Vector2(0.05, 0.05)
+material = SubResource("dust_mat")
+
+[node name="HD2DSample" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+camera_attributes = SubResource("cam_attr")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.70711, -0.45452, 0.54168, 0, 0.76604, 0.64279, -0.70711, 0.45452, -0.54168, 0, 8, 0)
+light_color = Color(1, 0.9, 0.74, 1)
+light_energy = 1.5
+light_volumetric_fog_energy = 1.6
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1.0
+shadow_opacity = 0.85
+directional_shadow_mode = 0
+directional_shadow_max_distance = 30.0
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.76604, 0.64279, 0, -0.64279, 0.76604, 0, 6.4, 9.0)
+fov = 45.0
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+material_override = ExtResource("ground")
+mesh = SubResource("ground_mesh")
+
+[node name="Sand" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.01, 1.5)
+mesh = SubResource("sand_mesh")
+
+[node name="Pond" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.03, 1.5)
+mesh = SubResource("water_mesh")
+
+[node name="Cottage" parent="." instance=ExtResource("cottage")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, -1.6)
+
+[node name="Grass" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("grass_mat")
+script = ExtResource("grass_sc")
+area = Vector2(22, 16)
+count = 4200
+holes = Array[Vector4]([Vector4(-4.5, 1.5, 4.9, 0), Vector4(2.2, -1.6, 2.2, 1.9), Vector4(0.4, 2.0, 0.9, 2.2)])
+
+[node name="Dust" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+amount = 60
+lifetime = 8.0
+preprocess = 8.0
+visibility_aabb = AABB(-11, -3, -8, 22, 6, 16)
+process_material = SubResource("dust_proc")
+draw_pass_1 = SubResource("dust_mesh")
+
+[node name="Chef" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0, 1.6)
+offset = Vector2(0, 24)
+pixel_size = 0.036
+billboard = 1
+texture_filter = 0
+texture = ExtResource("chef")
+hframes = 8
+vframes = 7
+
+[node name="SpriteShadows" type="Node" parent="."]
+script = ExtResource("shadows")
+
+[node name="P0" parent="." instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.40, 0, -3.20)
+art = ExtResource("oak")
+
+[node name="P1" parent="." instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.20, 0, -4.60)
+art = ExtResource("pine")
+
+[node name="P2" parent="." instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.40, 0, 1.60)
+art = ExtResource("oak")
+
+[node name="P3" parent="." instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.60, 0, -3.00)
+art = ExtResource("pine")
+
+[node name="P4" parent="." instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.30, 0, -0.40)
+art = ExtResource("barrel")
+
+[node name="P5" parent="." instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.00, 0, 0.10)
+art = ExtResource("barrel2")
+
+[node name="P6" parent="." instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.00, 0, 0.00)
+art = ExtResource("fbox")

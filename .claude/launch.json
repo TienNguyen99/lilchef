@@ -6,6 +6,12 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "8765", "--directory", "D:/lilchef"],
       "port": 8765
+    },
+    {
+      "name": "showcase-worktree",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8766", "--directory", "D:/lilchef/.claude/worktrees/art-of-design-game-034e90"],
+      "port": 8766
     }
   ]
 }

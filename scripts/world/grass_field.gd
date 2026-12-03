@@ -19,11 +19,48 @@ extends MultiMeshInstance3D
 
 
 func _ready() -> void:
-	if multimesh == null or multimesh.instance_count != count:
-		_build()
+	if Engine.is_editor_hint():
+		if multimesh == null or multimesh.instance_count != count:
+			_build()
+	else:
+		# chờ mọi Sprite3D (đồ trang trí, cây, nhà) vào cây cảnh rồi mới rải, để chừa chân chúng
+		_build.call_deferred()
 
 
 var _map_img: Image
+## Chân các sprite đứng: không mọc cỏ ngay trước chân (phía camera), kẻo lá cỏ che lên thân sprite.
+## Băm theo ô 1 m cho nhanh: ô -> danh sách Rect2 (x, z theo toạ độ cục bộ của cỏ).
+var _clear := {}
+@export var foot_front := 0.2   # chừa phía camera (+z)
+@export var foot_back := 0.65   # sprite ngả về sau theo góc camera: lá cỏ sau chân xuyên lên thân
+
+
+func _collect_feet() -> void:
+	_clear.clear()
+	if Engine.is_editor_hint() or not is_inside_tree():
+		return
+	for n in get_tree().current_scene.find_children("*", "SpriteBase3D", true, false):
+		var s := n as SpriteBase3D
+		if s.axis != Vector3.AXIS_Z or not s.is_visible_in_tree():
+			continue   # sprite nằm phẳng (cá, lá sen) thì kệ
+		var w := s.get_item_rect().size.x * s.pixel_size * s.global_basis.get_scale().x
+		if w < 0.15:
+			continue
+		var c := Vector2(s.global_position.x - position.x, s.global_position.z - position.z)
+		var r := Rect2(c.x - w * 0.45, c.y - foot_back, w * 0.9, foot_back + foot_front)
+		for gx in range(floori(r.position.x), floori(r.end.x) + 1):
+			for gz in range(floori(r.position.y), floori(r.end.y) + 1):
+				var k := Vector2i(gx, gz)
+				if not _clear.has(k):
+					_clear[k] = []
+				_clear[k].append(r)
+
+
+func _at_foot(p: Vector2) -> bool:
+	for r in _clear.get(Vector2i(floori(p.x), floori(p.y)), []):
+		if r.has_point(p):
+			return true
+	return false
 
 
 func _in_hole(p: Vector2) -> bool:
@@ -61,10 +98,11 @@ func _build() -> void:
 	mm.mesh = q
 	var pts: Array[Transform3D] = []
 	var tries := 0
+	_collect_feet()
 	while pts.size() < count and tries < count * 4:
 		tries += 1
 		var p := Vector2(rng.randf_range(-area.x, area.x), rng.randf_range(-area.y, area.y)) * 0.5
-		if _in_hole(p):
+		if _in_hole(p) or _at_foot(p):
 			continue
 		# thưa dần ra mép vùng
 		var edge := maxf(absf(p.x) / (area.x * 0.5), absf(p.y) / (area.y * 0.5))

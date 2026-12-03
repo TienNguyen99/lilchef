@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lilchef Bestiary</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#0d1712; --panel:#182a20; --panel2:#1f3529; --line:#2c4636; --text:#eef3e8; --muted:#9fb3a3; --gold:#ffd166;
+  --yellow:#feae34; --red:#e43b44; --green:#63c74d; --cyan:#2ce8f5; --purple:#b55088; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.55 "Be Vietnam Pro", system-ui, sans-serif; }
+.wrap { max-width:1200px; margin:0 auto; padding:24px 16px 80px; }
+h1 { font-family:Silkscreen, monospace; font-size:28px; margin:0 0 4px; color:var(--gold); }
+h2 { font-family:Silkscreen, monospace; font-size:18px; margin:40px 0 12px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+.muted { color:var(--muted); }
+.stats { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0; }
+.stat { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 14px; }
+.stat b { font-size:22px; display:block; color:var(--gold); }
+.legend { display:flex; flex-wrap:wrap; gap:8px; }
+.chip { display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:99px; background:var(--panel2); font-size:13px; }
+.dot { width:12px; height:12px; border-radius:50%; }
+.pats { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:12px; }
+.pat { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px; text-align:center; font-size:12px; }
+.tele { width:110px; height:110px; margin:0 auto 6px; position:relative; }
+.tele .fill, .tele .pt { position:absolute; inset:0; border-radius:50%; }
+.tele .fill { opacity:.28; border:3px solid currentColor; background:currentColor; }
+.tele .pt { background:currentColor; opacity:.55; -webkit-mask-size:32px 32px; mask-size:32px 32px; image-rendering:pixelated;
+  animation:drift 3s linear infinite; }
+@keyframes drift { to { -webkit-mask-position:32px 32px; mask-position:32px 32px; } }
+.tele.line .fill, .tele.line .pt { border-radius:4px; inset:40px 0; }
+.tele.cone .fill, .tele.cone .pt { border-radius:0; clip-path:polygon(50% 100%, 0 0, 100% 0); }
+.tele.donut .fill, .tele.donut .pt { -webkit-mask-composite:source-in; }
+.tele.donut::after { content:""; position:absolute; inset:32%; border-radius:50%; background:var(--panel); }
+.filters { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 16px; }
+.filters button { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:99px; padding:4px 12px; cursor:pointer; font:inherit; font-size:13px; }
+.filters button.on { background:var(--gold); color:#111; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
+.card header { display:flex; flex-wrap:wrap; gap:10px; align-items:baseline; }
+.card h3 { margin:0; font-size:19px; }
+.tag { font-size:12px; padding:2px 8px; border-radius:6px; background:var(--panel2); color:var(--muted); }
+.tag.ingame { background:#2f5d3a; color:#c9f5cf; }
+.tag.design { background:#4a3d1f; color:#ffe2a1; }
+.tag.lord { background:#5a2030; color:#ffc2cc; } .tag.gate { background:#203f5a; color:#c2e4ff; } .tag.final { background:#3d2059; color:#e3c9ff; }
+table { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
+th, td { text-align:left; padding:6px 8px; border-top:1px solid var(--line); vertical-align:top; }
+th { color:var(--muted); font-weight:500; }
+.mini { display:inline-block; width:34px; height:34px; vertical-align:middle; margin-right:6px; }
+.mini .fill, .mini .pt { position:absolute; }
+.anims { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.anim { font-size:12px; background:var(--panel2); border-radius:6px; padding:3px 8px; }
+.anim b { color:var(--gold); }
+.mech { margin-top:10px; background:var(--panel2); border-radius:10px; padding:10px 14px; font-size:13.5px; }
+.mech ol { margin:6px 0 0; padding-left:18px; }
+.sprite { width:96px; height:96px; image-rendering:pixelated; object-fit:contain; float:right; margin-left:12px; }
+.table-scroll { overflow-x:auto; }
+@media (max-width:640px) { .sprite { width:64px; height:64px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>LILCHEF · BESTIARY</h1>
+  <div class="muted">Sổ tay chiến đấu, đọc trực tiếp từ <code>data/combat/bestiary.json</code>. Hoa văn cảnh báo: <code>assets/telegraph/*.svg</code>.</div>
+  <div class="stats" id="stats"></div>
+
+  <h2>Màu cảnh báo</h2>
+  <div class="legend" id="colors"></div>
+
+  <h2>Hoa văn cảnh báo theo vùng / boss / quái</h2>
+  <div class="pats" id="pats"></div>
+
+  <h2>Boss</h2>
+  <div class="filters" id="bf"></div>
+  <div id="bosses"></div>
+
+  <h2>Quái</h2>
+  <div class="filters" id="mf"></div>
+  <div id="mobs"></div>
+
+  <h2>Sinh vật làng / hồ</h2>
+  <div id="critters"></div>
+</div>
+<script>
+const ROOT = "../../";
+const COL = { yellow:"#feae34", red:"#e43b44", yellow_to_red:"#f77622", green:"#63c74d", cyan:"#2ce8f5", purple:"#b55088" };
+const REG = { firework_grove:"Rừng Pháo Hoa", coral_abyss:"Vực Sâu San Hô", stormgrass_plains:"Đồng Cỏ Giông Bão", forge_mountain:"Núi Lò Rèn",
+  white_tundra:"Lãnh Nguyên Trắng", floating_isles:"Quần Đảo Lơ Lửng", final_banquet:"Bàn Tiệc Cuối" };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const el = (id, h) => document.getElementById(id).innerHTML = h;
+
+function tele(t, cls = "tele") {
+  if (!t) return "";
+  const shape = ["line", "cone", "donut"].includes(t.shape) ? t.shape : "";
+  const m = `url(${ROOT}assets/telegraph/${t.pattern || "hatch"}.svg)`;
+  return `<div class="${cls} ${shape}" style="color:${COL[t.color] || COL.red}"><div class="fill"></div><div class="pt" style="-webkit-mask-image:${m};mask-image:${m}"></div></div>`;
+}
+function hitTxt(h) {
+  if (!h) return "";
+  const p = [h.type];
+  for (const k of ["r", "len", "half_w", "r_in", "r_out", "count"]) if (h[k] !== undefined) p.push(`${k} ${h[k]}`);
+  if (h.dmg !== undefined) p.push(`<b>${h.dmg} tim</b>`);
+  for (const k of ["status", "knock", "push", "leaves", "what"]) if (h[k] !== undefined) p.push(`${k}: ${h[k]}`);
+  return p.join(" · ");
+}
+function teleTxt(t) {
+  if (!t) return "<span class='muted'>không báo</span>";
+  const p = [t.shape, `[${(t.size || []).join(", ")}]`, t.color, t.pattern, t.fill];
+  if (t.count) p.push("x" + t.count);
+  for (const k of ["at", "layout", "then", "dir", "follow_until"]) if (t[k] !== undefined) p.push(`${k}: ${t[k]}`);
+  return p.map(esc).join(" · ");
+}
+function atkTable(list) {
+  return `<div class="table-scroll"><table><tr><th>Đòn</th><th>Hoạt ảnh</th><th>Gồng / ra / hồi · hồi chiêu</th><th>Cảnh báo</th><th>Trúng</th></tr>` +
+    list.map(a => `<tr><td><span class="mini" style="position:relative">${tele(a.telegraph, "tele mini")}</span><b>${esc(a.name_vi)}</b>${a.phase_min ? ` <span class="tag">phase ${a.phase_min}+</span>` : ""}<br><span class="muted">${esc(a.id)}</span>${a.counter ? `<br><span class="muted">Né: ${esc(a.counter)}</span>` : ""}</td>
+      <td>${esc(a.anim)}</td><td>${a.windup} / ${a.active} / ${a.recover} s · ${Array.isArray(a.cd) ? a.cd.join("-") : a.cd} s</td>
+      <td>${teleTxt(a.telegraph)}</td><td>${hitTxt(a.hit)}</td></tr>`).join("") + "</table></div>";
+}
+function animsHtml(an) {
+  return `<div class="anims">` + Object.entries(an || {}).map(([k, v]) =>
+    `<span class="anim" title="${esc(v.desc)}"><b>${esc(k)}</b> ${v.frames || ""}f${v.fps ? " @" + v.fps : ""}${v.hit_frame !== undefined ? " · hit " + v.hit_frame : ""}${v.desc ? " · " + esc(v.desc) : ""}</span>`).join("") + "</div>";
+}
+function mechHtml(m) {
+  if (!m) return "";
+  return `<div class="mech"><b>Cơ chế: ${esc(m.name_vi)}</b> <span class="muted">${esc(m.id)}${m.script ? " · " + esc(m.script) : ""}</span>
+    <ol>${(m.rules || []).map(r => `<li>${esc(r)}</li>`).join("")}</ol>
+    ${m.telegraph ? `<div class="anims">${Object.entries(m.telegraph).map(([k, t]) => `<span class="anim"><span class="mini" style="position:relative">${tele(t, "tele mini")}</span><b>${esc(k)}</b> ${teleTxt(t)}</span>`).join("")}</div>` : ""}</div>`;
+}
+function phasesHtml(ps) {
+  if (!ps) return "";
+  return `<div class="table-scroll"><table><tr><th>Phase</th><th>Bộ chiêu</th><th>Ghi chú</th></tr>` + ps.map(p =>
+    `<tr><td>${Math.round(p.at * 100)}%${p.banner ? " · <b>" + esc(p.banner) + "</b>" : ""}</td><td>${esc((p.skills || []).join(", "))}</td>
+    <td>${esc([p.cd_mult && p.cd_mult !== 1 ? "hồi chiêu x" + p.cd_mult : "", p.echo ? "vọng: " + p.echo : "", p.note || "", p.enrage ? "sân nổi giận" : ""].filter(Boolean).join(" · "))}</td></tr>`).join("") + "</table></div>";
+}
+function filters(id, items, render) {
+  const regs = ["all", ...new Set(items.map(i => i.region))];
+  el(id, regs.map(r => `<button data-r="${r}" class="${r === "all" ? "on" : ""}">${r === "all" ? "Tất cả" : esc(REG[r] || r)}</button>`).join(""));
+  document.getElementById(id).onclick = e => {
+    const r = e.target.dataset.r; if (!r) return;
+    for (const b of document.querySelectorAll(`#${id} button`)) b.classList.toggle("on", b.dataset.r === r);
+    render(r === "all" ? items : items.filter(i => i.region === r));
+  };
+  render(items);
+}
+
+fetch(ROOT + "data/combat/bestiary.json").then(r => r.json()).then(d => {
+  const nAtk = d.bosses.reduce((s, b) => s + b.attacks.length, 0) + d.mobs.reduce((s, m) => s + m.attacks.length + (m.elite ? 1 : 0), 0);
+  const nAnim = [...d.bosses, ...d.mobs, ...d.critters].reduce((s, x) => s + Object.keys(x.anims || {}).length, 0);
+  el("stats", [["Boss", d.bosses.length], ["Quái", d.mobs.length], ["Sinh vật", d.critters.length], ["Đòn", nAtk], ["Hoạt ảnh", nAnim],
+    ["Hoa văn", Object.keys(d.patterns).length - 1], ["Đã chạy", [...d.bosses, ...d.mobs].filter(x => x.status === "ingame").length]]
+    .map(([k, v]) => `<div class="stat"><b>${v}</b>${k}</div>`).join(""));
+  el("colors", Object.entries(d.telegraph.colors).map(([k, v]) =>
+    `<span class="chip"><span class="dot" style="background:${COL[k]}"></span><b>${k}</b> ${esc(v.meaning)}</span>`).join(""));
+  el("pats", Object.entries(d.patterns).filter(([k]) => k !== "_doc").map(([k, v], i) =>
+    `<div class="pat">${tele({ pattern: k, color: ["red", "yellow", "green", "purple", "cyan"][i % 5], shape: "circle" })}<b>${k}</b><br><span class="muted">${esc(v.use)}</span></div>`).join(""));
+  filters("bf", d.bosses, list => el("bosses", list.map(b => `<div class="card">
+    ${b.sprite ? `<img class="sprite" src="${ROOT}${b.sprite.replace("res://", "")}" alt="" style="object-fit:none;object-position:0 0">` : ""}
+    <header><h3>${esc(b.name_vi)}</h3><span class="tag ${b.tier}">${b.tier}</span><span class="tag ${b.status}">${b.status}</span>
+    <span class="tag">${esc(REG[b.region] || b.region)}</span><span class="tag">${b.px}px</span></header>
+    <div class="muted">${esc(Object.entries(b.stats || {}).map(([k, v]) => k + " " + v).join(" · "))}</div>
+    ${animsHtml(b.anims)}${atkTable(b.attacks)}${mechHtml(b.mechanic)}${phasesHtml(b.phases)}</div>`).join("")));
+  filters("mf", d.mobs, list => el("mobs", list.map(m => `<div class="card">
+    ${m.sprite ? `<img class="sprite" src="${ROOT}${m.sprite.replace("res://", "")}" alt="" style="object-position:0 0;object-fit:none;width:32px;height:32px">` : ""}
+    <header><h3>${esc(m.name_vi)}</h3><span class="tag ${m.status}">${m.status}</span><span class="tag">${esc(REG[m.region] || m.region)}</span>
+    ${m.drop ? `<span class="tag">rơi: ${esc(m.drop)}</span>` : ""}</header>
+    <div class="muted">${esc(m.behavior)} · ${esc(Object.entries(m.stats || {}).map(([k, v]) => k + " " + v).join(" · "))}</div>
+    ${animsHtml(m.anims)}${atkTable(m.attacks.concat(m.elite ? [Object.assign({}, m.elite.attack, { name_vi: m.elite.name_vi + ": " + m.elite.attack.name_vi })] : []))}</div>`).join("")));
+  el("critters", d.critters.map(c => `<div class="card"><header><h3>${esc(c.name_vi)}</h3><span class="tag">${esc(c.status)}</span><span class="tag">${esc(c.where)}</span></header>
+    <div class="muted">${esc(c.catch || (c.species || []).join(", "))}</div>${animsHtml(c.anims)}</div>`).join(""));
+});
+</script>
+</body>
+</html>

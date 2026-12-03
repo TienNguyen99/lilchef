@@ -462,6 +462,84 @@ func fix_loadout() -> void:
 	meta.loadout = lo
 
 
+# ============================================================ MENU MANG THEO + THÀNH THẠO MÓN
+## Làng chọn bộ bài, ván rút bài (docs/menu_build_design.md). Mỗi nhân vật mang CARRY_SLOTS món vào ván;
+## Camp Stove và Cloche chỉ dùng các món đó. Nấu món trong ván cho điểm thành thạo vĩnh viễn.
+const CARRY_SLOTS := 6
+const MASTERY_NEED := [0, 6, 20]   # điểm cần cho cấp vĩnh viễn 0 / 1 / 2
+
+
+## Món nhân vật được mang: thuộc 2 vị của họ, hoặc món không vị
+func carry_pool(role := "") -> Array:
+	var r := role if role != "" else menu_role()
+	var out: Array = []
+	for d in DishDB.DISHES:
+		if d.flavor == "" or d.flavor in MenuBookData.CHAR_FLAVORS.get(r, []):
+			out.append(d)
+	return out
+
+
+## Menu mang theo của nhân vật (id món). Chưa chọn thì lấy sẵn món đầu bảng (khai vị trước).
+func carry_menu(role := "") -> Array:
+	var r := role if role != "" else menu_role()
+	var cm: Dictionary = meta.get("carry", {})
+	if cm.has(r):
+		return cm[r]
+	var out: Array = []
+	for course in ["appetizer", "main", "drink", "dessert"]:
+		for d in carry_pool(r):
+			if d.course == course and out.size() < CARRY_SLOTS and not (d.id in out):
+				out.append(d.id)
+				break
+	for d in carry_pool(r):
+		if out.size() >= CARRY_SLOTS:
+			break
+		if not (d.id in out):
+			out.append(d.id)
+	return out
+
+
+## Bật / tắt một món trong menu mang theo. false nếu đầy.
+func toggle_carry(id: String) -> bool:
+	var cur: Array = carry_menu().duplicate()
+	if id in cur:
+		cur.erase(id)
+	elif cur.size() >= CARRY_SLOTS:
+		return false
+	else:
+		cur.append(id)
+	var cm: Dictionary = meta.get("carry", {})
+	cm[menu_role()] = cur
+	meta["carry"] = cm
+	save_meta()
+	return true
+
+
+func mastery_points(id: String) -> int:
+	return int(meta.get("mastery", {}).get(id, 0))
+
+
+## Cấp vĩnh viễn của món (0..2): ván sau nấu lần đầu đã ở cấp này
+func mastery_level(id: String) -> int:
+	var p := mastery_points(id)
+	var lv := 0
+	for i in MASTERY_NEED.size():
+		if p >= MASTERY_NEED[i]:
+			lv = i
+	return lv
+
+
+## Nấu món trong ván: +1 điểm, đĩa hạng cao cộng thêm (plate 0..3). Lên cấp thì báo.
+func add_mastery(id: String, plate: int) -> void:
+	var m: Dictionary = meta.get("mastery", {})
+	var before := mastery_level(id)
+	m[id] = int(m.get(id, 0)) + 1 + plate
+	meta["mastery"] = m
+	if mastery_level(id) > before:
+		say("%s mastered: Lv %d" % [DishDB.get_dish(id).name, mastery_level(id) + 1], Color(1, 0.85, 0.4))
+	save_meta()
+
+
 # ============================================================ NHIỆM VỤ
 ## Ghi một sự kiện nhiệm vụ (rooms, dishes, boss, kills, trees, runs, snow_m, clean_room) rồi xét hoàn thành.
 func quest_event(stat: String, n: float = 1.0) -> void:

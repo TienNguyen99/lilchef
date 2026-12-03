@@ -1809,6 +1809,19 @@ func _eat_bento() -> void:
 		build.eat(d, int(e.plate))
 		names.append(String(d.name))
 		icons.append(Icons.dish(d.id))
+	# khay khởi đầu: món luyện nhất trong menu mang theo được dọn sẵn 1 đĩa thường
+	if build.order.is_empty():
+		var best := ""
+		for id in GameState.carry_menu():
+			var d := DishDB.get_dish(String(id))
+			if d.is_empty() or not build.can_offer(d):
+				continue
+			if best == "" or GameState.mastery_level(id) > GameState.mastery_level(best):
+				best = id
+		if best != "":
+			build.eat(DishDB.get_dish(best), 0, true)
+			icons.append(Icons.dish(best))
+			names.append(best)
 	if names.size() > 0:
 		GameState.heal(99)
 		GameState.say_icons(icons, "", Color(1, 0.85, 0.45))

@@ -114,6 +114,18 @@ func _build() -> void:
 		_cook_btn.add_theme_stylebox_override(st, UISkin.slot(col, 6))
 	_cook_btn.pressed.connect(_cook)
 	mid.add_child(_cook_btn)
+	# Menu mang theo vào ván (docs/menu_build_design.md)
+	var carry := CanvasLayer.new()
+	carry.set_script(load("res://scripts/ui/carry_menu_ui.gd"))
+	add_child(carry)
+	var menu_btn := Button.new()
+	menu_btn.text = "MENU"
+	menu_btn.custom_minimum_size = Vector2(130, 72)
+	menu_btn.focus_mode = Control.FOCUS_NONE
+	menu_btn.add_theme_font_size_override(&"font_size", UISkin.fs(20))
+	menu_btn.tooltip_text = "Pick the dishes you bring into runs"
+	menu_btn.pressed.connect(carry.open)
+	mid.add_child(menu_btn)
 	_msg = _lbl("", 15, Color(1, 0.9, 0.6))
 	_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(_msg)

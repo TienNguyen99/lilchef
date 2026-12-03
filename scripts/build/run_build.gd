@@ -110,6 +110,9 @@ func can_offer(d: Dictionary) -> bool:
 	# mỗi nhân vật chỉ nấu khai vị thuộc 2 vị của mình
 	if not MenuBookData.char_can_cook(GameState.menu_role(), d):
 		return false
+	# chỉ món trong menu mang theo (chọn ở Bếp Làng)
+	if not (d.id in GameState.carry_menu()):
+		return false
 	if lv == -1 and course_count(d.course) >= DishDB.COURSE_SLOTS[d.course]:
 		return false
 	return true
@@ -178,14 +181,18 @@ func _roll_plate(luck: float) -> int:
 	return g
 
 
-func eat(dish: Dictionary, plate: int) -> void:
+## free = món dọn sẵn đầu ván: không tính điểm thành thạo
+func eat(dish: Dictionary, plate: int, free := false) -> void:
 	var mult: float = DishDB.PLATES[plate].mult
 	if tray.has(dish.id):
 		tray[dish.id].level = mini(tray[dish.id].level + 1, 2)
 		tray[dish.id].mult = maxf(tray[dish.id].mult, mult)
 	else:
-		tray[dish.id] = {"level": 0, "mult": mult}
+		# thành thạo vĩnh viễn: món đã luyện thì nấu lần đầu đã ở cấp đó
+		tray[dish.id] = {"level": GameState.mastery_level(dish.id), "mult": mult}
 		order.append(dish.id)
+	if not free:
+		GameState.add_mastery(dish.id, plate)
 	MenuBookData.mark_tasted(dish.id, tray[dish.id].level)
 	recompute()
 

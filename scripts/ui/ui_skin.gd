@@ -119,10 +119,10 @@ static func draw_rule(ci: CanvasItem, a: Vector2, w: float, ends := 3, thick := 
 ## Hạt tiêu vàng (10px) đặt tâm tại `c`; off = hạt tối (đã dùng / chưa có)
 static func draw_bead(ci: CanvasItem, c: Vector2, off := false) -> void:
 	var g := Color(0.3, 0.29, 0.36) if off else GOLD
-	ci.draw_circle(c, 5.0, INK)
-	ci.draw_circle(c, 3.6, g)
+	ci.draw_circle(c, 6.5, INK)
+	ci.draw_circle(c, 4.8, g)
 	if not off:
-		ci.draw_circle(c - Vector2(1.3, 1.3), 1.2, Color(0.996, 0.906, 0.38))
+		ci.draw_circle(c - Vector2(1.6, 1.6), 1.6, Color(0.996, 0.906, 0.38))
 
 
 ## Nền dải mờ dần không viền (nhiệm vụ, dải phím). to_right = đậm bên phải.
@@ -158,7 +158,7 @@ static func keycap(text: String) -> PanelContainer:
 	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override(&"font_size", 15)
+	l.add_theme_font_size_override(&"font_size", 20)
 	l.add_theme_color_override(&"font_color", CREAM)
 	pc.add_child(l)
 	return pc

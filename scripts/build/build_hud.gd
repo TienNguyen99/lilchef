@@ -70,7 +70,7 @@ func _ready() -> void:
 	v.add_child(_tray_box)
 	# cụm kim cương: ô to = dụng cụ đang cầm (LMB), ô vừa bên trái = dụng cụ phụ (Q)
 	_wpn_box = Control.new()
-	_wpn_box.custom_minimum_size = Vector2(110, 92)
+	_wpn_box.custom_minimum_size = Vector2(140, 112)
 	_wpn_box.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_wpn_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(_wpn_box)
@@ -111,10 +111,11 @@ func _refresh_weapons() -> void:
 		var held := true
 		var cell := UISkin.diamond("xl" if held else "big", Icons.weapon_cur(w), 32)
 		cell.position = Vector2(30, 6)
+		(cell.get_node(^"Icon") as Control).scale = Vector2.ONE   # icon giữ 1:1
 		if not held:
 			(cell.get_node(^"Icon") as CanvasItem).modulate = Color(0.75, 0.75, 0.8)
 		var kc := UISkin.keycap("LMB" if held else "Q")
-		kc.position = Vector2(54, 62) if held else Vector2(-4, 12)
+		kc.position = Vector2(70, 80)
 		cell.add_child(kc)
 		RichTip.attach(cell, func(): return Tips.weapon_tip(w, held, _build))
 		if held and "--tip-test" in OS.get_cmdline_user_args():

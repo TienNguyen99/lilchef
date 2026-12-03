@@ -2735,7 +2735,7 @@ func _build_weapon_hud() -> void:
 	# góc trên trái, ngay dưới khung máu: thông tin nhân vật gom một chỗ, góc dưới trái dành cho Túi
 	v.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	v.offset_left = 16
-	v.offset_top = 100
+	v.offset_top = 112
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var wp := PanelContainer.new()
 	wp.add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())   # HUD v3: không khung
@@ -2753,7 +2753,7 @@ func _build_weapon_hud() -> void:
 	_weapon_label.scroll_active = false
 	_weapon_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_weapon_label.custom_minimum_size.x = 290
-	_weapon_label.add_theme_font_size_override(&"normal_font_size", UISkin.fs(15))
+	_weapon_label.add_theme_font_size_override(&"normal_font_size", UISkin.fs(20))
 	_weapon_label.add_theme_color_override(&"font_outline_color", Color(0.05, 0.03, 0.06))
 	_weapon_label.add_theme_constant_override(&"outline_size", 6)
 	wv.add_child(_weapon_label)

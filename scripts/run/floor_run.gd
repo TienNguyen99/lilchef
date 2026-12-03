@@ -1403,21 +1403,21 @@ func _build_ui() -> void:
 	# HUD v3: bản đồ tròn nền tối, chỉ vàng mảnh + 4 hạt tiêu; bên trái là tên khu (chữ serif) + xu
 	_minimap = Control.new()
 	_minimap.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_minimap.offset_left = -180
-	_minimap.offset_top = 26
+	_minimap.offset_left = -230
+	_minimap.offset_top = 28
 	_minimap.offset_right = -30
-	_minimap.offset_bottom = 176
+	_minimap.offset_bottom = 228
 	_minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_minimap.draw.connect(_draw_map)
 	_ui.add_child(_minimap)
 	var title := Control.new()
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	title.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	title.offset_left = -520
-	title.offset_right = -200
-	title.offset_top = 30
-	title.offset_bottom = 110
-	title.draw.connect(func(): UISkin.draw_rule(title, Vector2(title.size.x - 124, 42), 124, 1))
+	title.offset_left = -640
+	title.offset_right = -256
+	title.offset_top = 34
+	title.offset_bottom = 130
+	title.draw.connect(func(): UISkin.draw_rule(title, Vector2(title.size.x - 160, 54), 160, 1))
 	_ui.add_child(title)
 	_room_label = RichTextLabel.new()
 	_room_label.bbcode_enabled = true
@@ -1427,7 +1427,7 @@ func _build_ui() -> void:
 	_room_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	_room_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_room_label.add_theme_font_override(&"normal_font", UISkin.serif())
-	_room_label.add_theme_font_size_override(&"normal_font_size", 24)
+	_room_label.add_theme_font_size_override(&"normal_font_size", 36)
 	_room_label.add_theme_color_override(&"default_color", UISkin.CREAM)
 	_room_label.add_theme_color_override(&"font_outline_color", UISkin.INK)
 	_room_label.add_theme_constant_override(&"outline_size", 6)
@@ -1436,13 +1436,13 @@ func _build_ui() -> void:
 	coin_row.alignment = BoxContainer.ALIGNMENT_END
 	coin_row.add_theme_constant_override(&"separation", 6)
 	coin_row.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	coin_row.offset_top = 52
+	coin_row.offset_top = 66
 	coin_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	title.add_child(coin_row)
 	var coin_ic := Icons.rect(Icons.ui("coin"), 16)
 	coin_row.add_child(coin_ic)
 	_coin_label = Label.new()
-	_coin_label.add_theme_font_size_override(&"font_size", UISkin.fs(15))
+	_coin_label.add_theme_font_size_override(&"font_size", UISkin.fs(20))
 	_coin_label.add_theme_color_override(&"font_color", UISkin.GOLD)
 	_coin_label.add_theme_color_override(&"font_outline_color", UISkin.INK)
 	_coin_label.add_theme_constant_override(&"outline_size", 4)

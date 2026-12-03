@@ -107,7 +107,7 @@ func _build() -> void:
 	tc.add_child(_left_label)
 
 	# trên phải: sổ thực đơn
-	_menu_label = _label("", 15, UISkin.CREAM)
+	_menu_label = _label("", 20, UISkin.CREAM)
 	_menu_label.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_menu_label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_menu_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -116,7 +116,7 @@ func _build() -> void:
 	mm.size_flags_horizontal = Control.SIZE_SHRINK_END
 	mm.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	mm.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mm.add_theme_constant_override(&"margin_top", 186)
+	mm.add_theme_constant_override(&"margin_top", 236)
 	mm.add_theme_constant_override(&"margin_right", -16)
 	root.add_child(mm)
 	var strip := PanelContainer.new()
@@ -154,7 +154,7 @@ func _build() -> void:
 		kh.add_child(UISkin.keycap(k[0]))
 		var kl := Label.new()
 		kl.text = k[1]
-		kl.add_theme_font_size_override(&"font_size", 15)
+		kl.add_theme_font_size_override(&"font_size", 20)
 		kl.add_theme_color_override(&"font_color", UISkin.MIST)
 		kh.add_child(kl)
 		hb.add_child(kh)

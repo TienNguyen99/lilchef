@@ -2,9 +2,9 @@ class_name StatusBars
 extends Control
 ## Góc trên trái (HUD v3, docs/ui_mockup): máu, giáp, cấp + Cảm Hứng, lượt dash. Vẽ bằng _draw, không khung.
 
-const W := 300.0
-const HP_W := 240.0
-const HP_H := 14.0
+const W := 380.0
+const HP_W := 300.0
+const HP_H := 18.0
 const PAD := 14.0
 const PAD_Y := 12.0
 
@@ -38,7 +38,7 @@ func _rows() -> int:
 
 
 func _height() -> float:
-	return PAD_Y + HP_H + 8 + (10.0 if _armor_max > 0 else 0.0) + 22 + 12
+	return PAD_Y + HP_H + 8 + (10.0 if _armor_max > 0 else 0.0) + 30 + 12
 
 
 func _resize() -> void:
@@ -77,7 +77,7 @@ func _process(delta: float) -> void:
 ## giáp = thanh bạc mỏng ngay dưới; Lv + thanh Cảm Hứng kem mảnh; dash = hàng hạt (hạt tối = đang hồi).
 func _draw() -> void:
 	var font := get_theme_default_font()
-	var fsz := UISkin.fs(13)
+	var fsz := UISkin.fs(20)
 	var x := PAD
 	var y := PAD_Y
 	var bw := HP_W
@@ -97,7 +97,7 @@ func _draw() -> void:
 		draw_rect(Rect2(x, y + HP_H - 3, fw, 3), HP_LO)
 	UISkin.draw_bead(self, Vector2(x - 4, y + HP_H * 0.5))
 	UISkin.draw_bead(self, Vector2(x + bw + 4, y + HP_H * 0.5))
-	_value(font, fsz, Vector2(x + bw + 16, y - 1), "%d/%d" % [_hp, _hp_max], UISkin.CREAM)
+	_value(font, fsz, Vector2(x + bw + 18, y - 1), "%d/%d" % [_hp, _hp_max], UISkin.CREAM)
 	y += HP_H + 8
 	if _armor_max > 0:
 		var ar := Rect2(x, y, bw * 0.7, 4)
@@ -108,14 +108,14 @@ func _draw() -> void:
 	var lv := "Lv %d" % _level
 	_value(font, fsz, Vector2(x - 6, y - 4), lv, UISkin.CREAM)
 	var lx := x - 6 + font.get_string_size(lv, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x + 10
-	var xr := Rect2(lx, y + 2, bw - (lx - x), 4)
+	var xr := Rect2(lx, y + 6, bw - (lx - x), 6)
 	draw_rect(xr.grow(1.0), UISkin.INK)
-	draw_rect(Rect2(xr.position, Vector2(xr.size.x * clampf(_insp / _insp_need, 0.0, 1.0), 4)), UISkin.CREAM)
-	y += 22
+	draw_rect(Rect2(xr.position, Vector2(xr.size.x * clampf(_insp / _insp_need, 0.0, 1.0), 6)), UISkin.CREAM)
+	y += 30
 	# lượt dash = hạt
 	for i in _dash_max:
 		var fill := clampf(_dash - i, 0.0, 1.0)
-		var c := Vector2(x - 1 + i * 14, y)
+		var c := Vector2(x - 1 + i * 18, y)
 		UISkin.draw_bead(self, c, fill < 1.0)
 		if fill > 0.0 and fill < 1.0:
 			draw_arc(c, 6.0, -PI * 0.5, -PI * 0.5 + TAU * fill, 12, UISkin.GOLD, 1.5)

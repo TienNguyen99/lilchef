@@ -73,6 +73,8 @@ def is_cliff(x, z):
     return (north or west) and abs(x - 0.5) > 1.4
 # --- suối: từ rừng bắc, uốn qua lò rèn, đổ vào hồ, ra mép nam ---
 sx = lambda z: 11.0 + 1.3 * math.sin(z * 0.33 + 0.4)
+fill(lambda x, z: z < 5.6 and abs(x - sx(z)) < 1.3, "sand")   # bờ cát dọc suối
+fill(lambda x, z: z > 9.0 and abs(x - (12.2 + 0.7 * math.sin(z * 1.3))) < 1.15, "sand")
 fill(lambda x, z: z < 5.0 and abs(x - sx(z)) < 0.85, "water")
 fill(lambda x, z: z < 5.0 and abs(x - sx(z)) < 0.3, "deep")
 fill(lambda x, z: z > 9.5 and abs(x - (12.2 + 0.7 * math.sin(z * 1.3))) < 0.7, "water")

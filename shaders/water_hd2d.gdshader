@@ -40,6 +40,10 @@ void vertex() {
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
+#include "res://shaders/map_jitter.gdshaderinc"
+uniform float meander_m = 0.45;    // khớp terrain_map (mép nước = mép lòng suối)
+uniform float edge_jitter = 0.32;
+
 float map_water(vec2 w) {
 	vec2 muv = (w - map_origin) / (map_cell * vec2(textureSize(map_tex, 0)));
 	if (muv.x < 0.0 || muv.y < 0.0 || muv.x > 1.0 || muv.y > 1.0) return 0.0;
@@ -56,13 +60,16 @@ void fragment() {
 	float r = blob_r(px - 0.5);
 	if (use_map) {
 		vec2 wc = (floor(v_world.xz / texel_m) + 0.5) * texel_m;
+		if (distance(wc, exclude.xy) < exclude.z) discard;
+		vec2 wm = wc + map_jit(wc, texel_m, meander_m, 0.0);   // chỉ uốn lượn: bọt bờ thành vạch liền
+		wc += map_jit(wc, texel_m, meander_m, edge_jitter);   // lệch giống hệt nền -> mép cong, không vuông
 		float m = map_water(wc);
-		if (m < 0.5 || distance(wc, exclude.xy) < exclude.z) discard;
+		if (m < 0.5) discard;
 		// gần bờ (ô bên cạnh không phải nước) -> r lớn: bọt + nông
 		float e = 0.0;
 		for (int i = 0; i < 4; i++) {
 			vec2 o = vec2(float(i == 0) - float(i == 1), float(i == 2) - float(i == 3)) * 0.3;
-			e = max(e, 1.0 - step(0.5, map_water(wc + o)));
+			e = max(e, 1.0 - step(0.5, map_water(wm + o)));
 		}
 		r = m > 1.5 ? 0.35 : mix(0.75, 0.97, e);
 	}

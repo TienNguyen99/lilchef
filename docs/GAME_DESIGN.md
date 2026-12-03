@@ -991,6 +991,27 @@ nên mỗi ván chỉ phối được một nhóm món: muốn món khác thì �
 - Boss từng vùng giữ như cũ (Anh Đào Dung Nham, Mực Vực Thẳm, Bò Bão, Bò Dung Nham Gầm Thét,
   Gấu Kem, Cá Voi Mây, Kẻ Nuốt Vị).
 
+### 7.2 Nồi Làng: món bí mật (thiết kế 2026-12-03)
+
+Nguyên liệu nhặt trong ván **không dùng hết thì mang về làng** (đã có: đồ thừa thành nông sản vườn).
+Ở làng có **Nồi Làng**: bỏ 3–4 nguyên liệu *đúng tên* vào nấu.
+
+- **Đúng công thức bí mật** → món bí mật: tìm lại một **trang thực đơn thất lạc** (thưởng vĩnh viễn)
+  và món đó được mang theo làm cơm hộp (bento) cho ván sau.
+- **Sai** → ra món thường (vẫn ăn được làm bento yếu), nguyên liệu không mất trắng.
+- Không canh giờ, không phím mới: chỉ kéo thả nguyên liệu vào nồi.
+
+**Gợi ý để tìm công thức (từ mờ đến rõ):**
+1. **Câu đố** trên trang Sổ Menu còn trống (đã có trường `riddle`), vd. *"Biển sâu ướp mặn, sấm rền
+   trên cành"* → Muối Biển Sâu + Táo Sấm.
+2. **Nồi phản hồi sau mỗi lần nấu sai** (kiểu đoán chữ): mỗi nguyên liệu hiện dấu
+   ✓ đúng · ~ đúng vị nhưng sai loại · ✗ không có trong công thức. Dấu vẽ bằng icon pixel.
+3. **Dân làng** (Ông Mặn, Bà Nồi…) mỗi chuyến săn về kể một mẩu gợi ý cho công thức gần nhất chưa tìm.
+4. Coop: công thức cần nguyên liệu của **nhiều vùng**, nên người chơi phải trao đổi hoặc đi cùng nhau.
+
+Trong ván vẫn nấu và ăn ngay để có build. Nồi Làng là nơi **khám phá**, còn trong ván là nơi **chiến đấu**.
+
+
 Cốt truyện từng vùng ở mục 11.
 
 Bản ra mắt chỉ cần **3 vùng**. Các vùng còn lại để làm DLC hoặc cập nhật miễn phí.

@@ -23,6 +23,10 @@ uniform float frozen : hint_range(0.0, 1.0) = 0.0;
 
 // chế độ bản đồ (suối): nước chỉ ở chấm nước của assets/maps/village_map.png; bỏ vùng tròn exclude (hồ có nước riêng)
 uniform bool use_map = false;
+// hồ lớn: mặt nước mở (không hình blob), bọt bờ theo độ sâu thật; suối thì dừng ở đầu bãi hồ lớn
+#include "res://shaders/lake_shape.gdshaderinc"
+uniform bool open_water = false;
+uniform bool stop_at_lake = false;
 uniform sampler2D map_tex : filter_nearest, repeat_disable;
 uniform vec2 map_origin = vec2(-20.0, -14.0);
 uniform float map_cell = 0.5;
@@ -75,6 +79,8 @@ void fragment() {
 		r = m > 1.5 ? 0.35 : mix(0.75, 0.97, e);
 		if (map_water(wm) < 0.5) r = 0.9;
 	}
+	if (open_water) r = 0.5;
+	if (stop_at_lake && v_world.z > lake_z(v_world.x) - lake_beach) discard;
 	if (r > 1.0) discard;
 	float t = TIME * (1.0 - frozen);
 	vec2 wp = pc * texel_m;
@@ -95,6 +101,7 @@ void fragment() {
 	vp.xyz /= vp.w;
 	float real = smoothstep(0.05, 1.0, max(VERTEX.z - vp.z, 0.0));
 	depth = use_map ? max(depth * 0.6, real) : real;
+	float thin = max(VERTEX.z - vp.z, 0.0);
 	// khúc xạ: nhìn xuyên xuống đáy, lệch theo sóng (mạnh hơn ở chỗ sâu)
 	vec2 suv = SCREEN_UV + slope * refraction * (0.4 + depth);
 	vec3 under = textureLod(screen_tex, suv, 0.0).rgb;
@@ -127,6 +134,10 @@ void fragment() {
 	float wave = 0.85 + 0.035 * sin(t * 1.1) + wob;
 	float band2 = step(wave, r) * step(r, wave + 0.016);
 	float f = max(band1, band2 * 0.8);
+	if (open_water) {   // bọt: nước rất nông sát bãi + vạch sóng thứ hai lùi ra vào
+		float wv = 0.12 + 0.05 * sin(t * 1.1 + v_world.x * 0.7);
+		f = max(step(thin, 0.035), step(abs(thin - wv), 0.012) * 0.7) * (1.0 - frozen);
+	}
 	col = mix(col, foam, f);
 	if (frozen > 0.0) {
 		vec3 ice = mix(vec3(0.42, 0.66, 0.86), vec3(0.66, 0.84, 0.96), step(0.55, n2(wp * 0.9)));

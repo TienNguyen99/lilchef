@@ -12,7 +12,7 @@ import math, random, os
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-W, H, PX, X0, Z0 = 80, 56, 0.5, -20.0, -14.0
+W, H, PX, X0, Z0 = 80, 72, 0.5, -20.0, -14.0   # cao 72: thêm hồ lớn phía nam (z tới 22)
 C = {"grass": (99, 199, 77), "meadow": (62, 137, 72), "forest": (38, 92, 66), "tree": (25, 60, 62), "dirt": (184, 111, 80),
      "trail": (194, 133, 105), "stone": (139, 155, 180), "sand": (228, 166, 114), "water": (0, 153, 219), "deep": (18, 78, 137),
      "house": (62, 39, 49), "field": (254, 174, 52), "herb": (181, 80, 136), "fence": (115, 62, 57), "dock": (232, 183, 150),
@@ -64,7 +64,7 @@ def inblob(x, z, cx, cz, off=0.0, **k):
 # --- edges: rừng + cỏ cao viền ngoài (méo, không thẳng hàng) ---
 rnd = random.Random(5)
 fill(lambda x, z: abs(x) > 13.5 + 0.8 * math.sin(z * 0.7) or z < -10 + 0.6 * math.sin(x * 0.5) or z > 9.8 + 0.6 * math.sin(x * 0.6), "meadow")
-fill(lambda x, z: abs(x) > 15.3 + 0.7 * math.sin(z * 0.9) or z < -11.6 or z > 11.3 + 0.5 * math.sin(x), "forest")
+fill(lambda x, z: abs(x) > 15.3 + 0.7 * math.sin(z * 0.9) or z < -11.6, "forest")   # phía nam là hồ, không còn rừng chắn
 # --- vách núi (edge tự nhiên phía bắc, quay mặt về camera): cao nguyên sau làng, vòng xuống góc tây bắc;
 #     chừa khe cho đường cổng (đèo) và suối (hẻm) ---
 def is_cliff(x, z):
@@ -79,6 +79,19 @@ fill(lambda x, z: z < 5.0 and abs(x - sx(z)) < 0.85, "water")
 fill(lambda x, z: z < 5.0 and abs(x - sx(z)) < 0.3, "deep")
 fill(lambda x, z: z > 9.5 and abs(x - (12.2 + 0.7 * math.sin(z * 1.3))) < 0.7, "water")
 fill(lambda x, z: is_cliff(x, z) and abs(x - sx(z)) > 1.3, "cliff")
+# --- hồ lớn phía nam (vùng câu cá chính): bờ lượn, bãi cát, chỗ sâu xa bờ; đảo nhỏ làm điểm mốc,
+#     mũi đá phía tây (câu trên đá), cầu câu dài nối từ đường nam ---
+LAKE_Z = lambda x: 13.4 + 0.9 * math.sin(x * 0.33 + 0.5) + 0.4 * math.sin(x * 0.95 + 2.0)
+ISLAND = (8.5, 18.8)
+ROCKS = (-13.5, 15.2)
+fill(lambda x, z: z > LAKE_Z(x) - 1.6, "sand")
+fill(lambda x, z: z > LAKE_Z(x), "water")
+fill(lambda x, z: z > LAKE_Z(x) + 3.0 + 0.6 * math.sin(x * 0.5), "deep")
+fill(lambda x, z: inblob(x, z, *ISLAND, r=2.2, seed=3.1) and True, "sand")
+fill(lambda x, z: inblob(x, z, *ISLAND, r=1.5, seed=3.1), "grass")
+fill(lambda x, z: inblob(x, z, *ROCKS, r=2.0, seed=0.7), "stone")
+fill(lambda x, z: abs(x + 0.6) < 0.5 and LAKE_Z(x) - 1.2 < z < 19.4, "dock")
+fill(lambda x, z: abs(z - 18.9) < 0.6 and abs(x + 0.6) < 2.0, "dock")
 # --- hồ câu ---
 fill(lambda x, z: inblob(x, z, *POND, 1.7), "sand")   # bãi cát quanh hồ (khớp pond.gd beach_width + cát khô)
 fill(lambda x, z: inblob(x, z, *POND), "water")
@@ -87,7 +100,7 @@ fill(lambda x, z: inblob(x, z, *POND, -2.0), "deep")
 fill(lambda x, z: inblob(x, z, -0.8, -0.6, r=5.4, amp=0.22, seed=4.0), "stone")
 # --- đường chính: cổng bắc -> sân -> nam (cong) ---
 path([(0.6, -13), (0.4, -9.5), (-0.4, -6.5)], 1.0, "dirt")
-path([(-0.4, 4.2), (0.6, 7.0), (0.2, 9.5), (-0.6, 13)], 0.85, "dirt")
+path([(-0.4, 4.2), (0.6, 7.0), (0.2, 9.5), (-0.6, 12.6)], 0.85, "dirt")
 # --- nhà + sân trước + đường nhánh tới cửa ---
 for n, (hx, hz, w, d) in HOUSES.items():
     fill(lambda x, z, hx=hx, hz=hz, w=w, d=d: abs(x - hx) < w / 2 + 1.0 and hz - d / 2 - 0.5 < z < hz + d / 2 + 1.6, "trail")
@@ -165,10 +178,11 @@ for n, (hx, hz, w, dd) in HOUSES.items():
 for n, (x, z) in LANDMARKS.items():
     label(n, x + 1.6, z + 1.2)
 for t, (x, z) in {"Sân": (0.6, 0.4), "Hồ câu": (11.6, 9.4), "Suối": (12.8, -8.0), "Ruộng": (-11.0, 8.3), "Vườn thơm": (-10.8, -6.2),
-                  "Cầu": (12.6, -5.2), "Đường nam": (1.8, 11.0), "Chuồng": (-5.0, 8.6)}.items():
+                  "Cầu": (12.6, -5.2), "Đường nam": (1.8, 11.0), "Chuồng": (-5.0, 8.6),
+                  "HỒ LỚN": (-7.0, 18.5), "Cầu câu": (3.4, 18.9), "Đảo": (8.5, 18.9), "Mũi đá": (-13.5, 15.2)}.items():
     label(t, x, z)
 a0, b0 = cell(-15, -11)
-c0, e0 = cell(15, 10)
+c0, e0 = cell(15, 19.6)
 d.rectangle((a0 * K, b0 * K, c0 * K, e0 * K), outline=(255, 255, 255), width=1)
 y = 10
 for n, lab in LEGEND:

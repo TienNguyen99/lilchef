@@ -21,6 +21,8 @@ uniform float cloud_strength = 0.35;
 // lỗ hồ trũng (x, z, bán kính): bỏ nền trong đúng hình bờ (scripts/life/pond.gd dựng lòng hồ + vách bờ)
 #include "res://shaders/blob_shape.gdshaderinc"
 uniform vec3 hole = vec3(0.0, 0.0, 0.0);
+#include "res://shaders/lake_shape.gdshaderinc"
+uniform bool lake_cut = true;   // hồ lớn phía nam: bỏ nền từ đầu bãi cát trở xuống (MapFeatures dựng lòng hồ)
 varying vec3 wpos;
 
 uniform float meander_m = 0.45;               // mét: độ uốn lượn lớn của mép vùng
@@ -53,6 +55,7 @@ bool is_water(vec3 k) { return near(k, vec3(0.0, 0.6, 0.859)) || near(k, vec3(0.
 
 void fragment() {
 	if (hole.z > 0.0 && blob_r((wpos.xz - hole.xy) / (2.0 * hole.z)) < 1.0) discard;
+	if (lake_cut && wpos.z > lake_z(wpos.x) - lake_beach) discard;
 	vec2 cell = floor(wpos.xz / texel_m);
 	// đọc bản đồ ở vị trí lệch: (1) uốn lượn lớn theo nhiễu -> mép vùng cong tự nhiên, không theo ô 0.5 m;
 	// (2) rải chấm theo cụm 2 texel -> dải chuyển tiếp lốm đốm pixel (cát lẫn đất, đất lẫn cỏ)

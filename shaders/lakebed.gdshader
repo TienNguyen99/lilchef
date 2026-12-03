@@ -7,6 +7,9 @@ render_mode specular_disabled;
 
 uniform sampler2D sand_tex : source_color, filter_nearest, repeat_enable;
 uniform sampler2D pebble_tex : source_color, filter_nearest, repeat_enable;
+uniform sampler2D grass_tex : source_color, filter_nearest, repeat_enable;
+uniform sampler2D stone_tex : source_color, filter_nearest, repeat_enable;
+uniform vec3 rocks = vec3(0.0);     // mũi đá (x, z, bán kính): đá thay cho cát
 uniform float water_y = -0.35;
 uniform float silt_depth = 0.6;     // sâu hơn mặt nước bao nhiêu thì thành bùn
 uniform float texel_m = 0.036;
@@ -29,7 +32,10 @@ void fragment() {
 	vec3 sand = tex_px(sand_tex, px);
 	vec3 peb = tex_px(pebble_tex, px);
 	vec3 c;
-	if (y > water_y + 0.14) c = sand;                                     // cát khô
+	bool rocky = rocks.z > 0.0 && distance(wpos.xz, rocks.xy) < rocks.z + jit * 3.0;
+	if (y > 0.05) c = tex_px(grass_tex, px) * 0.92;                       // đỉnh đảo: cỏ
+	else if (rocky && y > water_y - 0.3) c = tex_px(stone_tex, px) * (y > water_y ? 1.0 : 0.7);   // mũi đá
+	else if (y > water_y + 0.14) c = sand;                                // cát khô
 	else if (y > water_y - 0.02) c = sand * vec3(0.74, 0.7, 0.68);        // cát ướt
 	else if (y > water_y - 0.28) c = peb * vec3(0.82, 0.84, 0.82);        // sỏi mép nước
 	else if (y > water_y - silt_depth) {

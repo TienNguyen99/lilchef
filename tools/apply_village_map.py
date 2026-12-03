@@ -82,7 +82,7 @@ for j in range(MAP.height):
         if c == CTREE and not all(MAP.getpixel((min(max(i + di, 0), MAP.width - 1), min(max(j + dj, 0), MAP.height - 1))) in (CLIFF, CTREE)
                                   for di in range(-3, 4) for dj in range(-3, 4)):
             continue   # sát mép vách cong (uốn lượn ±0.6 m) -> bỏ, kẻo cây lơ lửng
-        if c in (TREE, CTREE) and abs(x) < 19.5 and abs(z) < 13.5:
+        if c in (TREE, CTREE) and abs(x) < 19.5 and -13.5 < z < 21.5:
             # cây trên núi đứng trên mặt cao nguyên (cùng công thức MapFeatures.cliff_h)
             y = 0.0 if c == TREE else CLIFF_H + 0.3 * math.sin(x * 0.6) + 0.15 * math.sin(x * 1.7 + 1.0)
             trees.append((x + rnd.uniform(-0.2, 0.2), z + rnd.uniform(-0.2, 0.2), y))

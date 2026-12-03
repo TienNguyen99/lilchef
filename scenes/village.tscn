@@ -133,10 +133,10 @@ size = Vector3(40, 4, 1)
 size = Vector3(40, 4, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_s8xcc"]
-size = Vector3(1, 4, 30)
+size = Vector3(1, 4, 40)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_27404"]
-size = Vector3(1, 4, 30)
+size = Vector3(1, 4, 40)
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_y8taa"]
 dof_blur_far_enabled = true
@@ -559,49 +559,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.410, 0.000, 10.898)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.717, 0.000, 10.866)
 
 [node name="Tree90" parent="Trees" instance=ExtResource("18_csdd4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.605, 0.000, 11.279)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.895, 0.000, 11.279)
 
 [node name="Tree91" parent="Trees" instance=ExtResource("18_csdd4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.800, 0.000, 11.203)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.700, 0.000, 11.703)
 
 [node name="Tree92" parent="Trees" instance=ExtResource("18_csdd4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.717, 0.000, 11.794)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.283, 0.000, 11.794)
 
 [node name="Tree93" parent="Trees" instance=ExtResource("18_csdd4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.918, 0.000, 11.806)
-
-[node name="Tree94" parent="Trees" instance=ExtResource("18_csdd4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.053, 0.000, 11.902)
-
-[node name="Tree95" parent="Trees" instance=ExtResource("18_csdd4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.159, 0.000, 11.705)
-
-[node name="Tree96" parent="Trees" instance=ExtResource("18_csdd4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.344, 0.000, 11.782)
-
-[node name="Tree97" parent="Trees" instance=ExtResource("18_csdd4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.226, 0.000, 11.885)
-
-[node name="Tree98" parent="Trees" instance=ExtResource("18_csdd4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.416, 0.000, 12.350)
-
-[node name="Tree99" parent="Trees" instance=ExtResource("18_csdd4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.438, 0.000, 12.291)
-
-[node name="Tree100" parent="Trees" instance=ExtResource("18_csdd4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.258, 0.000, 12.142)
-
-[node name="Tree101" parent="Trees" instance=ExtResource("18_csdd4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.829, 0.000, 12.749)
-
-[node name="Tree102" parent="Trees" instance=ExtResource("18_csdd4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.296, 0.000, 12.918)
-
-[node name="Tree103" parent="Trees" instance=ExtResource("18_csdd4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.152, 0.000, 12.555)
-
-[node name="Tree104" parent="Trees" instance=ExtResource("18_csdd4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.830, 0.000, 13.321)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.082, 0.000, 11.806)
 
 [node name="Bushes" type="Node3D" parent="." unique_id=2042352396]
 
@@ -694,15 +661,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -12)
 shape = SubResource("BoxShape3D_dxdrb")
 
 [node name="Shape2" type="CollisionShape3D" parent="Bounds" unique_id=406315200]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 11)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 20.2)
 shape = SubResource("BoxShape3D_6mon4")
 
 [node name="Shape3" type="CollisionShape3D" parent="Bounds" unique_id=804177493]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 2, 4)
 shape = SubResource("BoxShape3D_s8xcc")
 
 [node name="Shape4" type="CollisionShape3D" parent="Bounds" unique_id=2007193682]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 2, 4)
 shape = SubResource("BoxShape3D_27404")
 
 [node name="Player" type="CharacterBody3D" parent="." unique_id=2060583252 instance=ExtResource("22_beyr0")]
@@ -713,7 +680,7 @@ collision_layer = 2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
 script = ExtResource("24_l8n4v")
 target_path = NodePath("../Player")
-bounds = Rect2(-9, -6.5, 18, 12)
+bounds = Rect2(-9, -6.5, 18, 20.5)
 
 [node name="Camera3D" type="Camera3D" parent="CameraRig" unique_id=63824472]
 transform = Transform3D(1, 0, 0, 0, 0.6156615, 0.7880107, 0, -0.7880107, 0.6156615, 0, 14.972204, 11.697568)

@@ -38,6 +38,7 @@ func _ready() -> void:
 	_build_collision(img)
 	_build_bridges(img)
 	_build_cliffs(img)
+	_build_lake()
 
 
 func _is(c: Color, k: Color) -> bool:
@@ -57,6 +58,7 @@ func _build_water(img: Image) -> void:
 	mat.set_shader_parameter(&"map_origin", map_origin)
 	mat.set_shader_parameter(&"map_cell", map_cell)
 	mat.set_shader_parameter(&"exclude", pond_exclude)
+	mat.set_shader_parameter(&"stop_at_lake", true)
 	mat.set_shader_parameter(&"size_m", size.x)
 	var plane := PlaneMesh.new()
 	plane.size = size
@@ -117,6 +119,15 @@ func _build_bridges(img: Image) -> void:
 			mi.mesh = box
 			mi.position = Vector3(p.x, 0.07, p.y)
 			add_child(mi)
+			# cầu câu trên hồ lớn: cọc gỗ cắm xuống đáy
+			if p.y > lake_z(p.x) - 0.3 and (i + j) % 3 == 0:
+				var post := BoxMesh.new()
+				post.size = Vector3(0.12, 2.0, 0.12)
+				post.material = mat
+				var pm := MeshInstance3D.new()
+				pm.mesh = post
+				pm.position = Vector3(p.x + map_cell * 0.42, -0.95, p.y)
+				add_child(pm)
 
 
 func _cliff_occ(img: Image, i: int, j: int) -> float:
@@ -263,3 +274,108 @@ func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, n: Vector3, top_y
 		st.set_color(Color(ty / 4.0, 0, 0))
 		st.set_normal(n)
 		st.add_vertex(v)
+
+
+# ---------------- hồ lớn phía nam ----------------
+## mặt nước hồ lớn (thấp hơn mặt đất), sâu nhất (dưới mặt đất), đảo + mũi đá (khớp tools/gen_village_map.py)
+@export var lake_water_y := -0.35
+@export var lake_depth := 1.9
+@export var island := Vector3(8.5, 18.8, 1.5)
+@export var rock_point := Vector3(-13.5, 15.2, 1.6)
+const LAKE_BEACH := 1.1
+const POND_R := 4.6
+const POND_AMP := 0.3
+const POND_SEED := 1.3
+
+
+static func lake_z(x: float) -> float:
+	return 13.4 + 0.9 * sin(x * 0.33 + 0.5) + 0.4 * sin(x * 0.95 + 2.0)
+
+
+## mép ngoài bãi cát của hồ câu nhỏ (giống Pond.shore_r * fb)
+func _pond_rim(p: Vector2) -> float:
+	var d := p - Vector2(pond_exclude.x, pond_exclude.y)
+	var a := atan2(d.y, d.x)
+	var s := 0.5 + 0.5 * (0.5 * sin(2.0 * a + POND_SEED) + 0.3 * sin(3.0 * a + 1.7 * POND_SEED) + 0.2 * sin(5.0 * a + 2.3 * POND_SEED))
+	return POND_R * (1.0 - POND_AMP * s) * (1.0 + LAKE_BEACH / POND_R) - d.length()   # > 0: trong hồ nhỏ
+
+
+## độ cao lòng hồ lớn tại p: bãi dốc -> đáy sâu dần; đảo và mũi đá nhô lên; gờ cát quanh hồ nhỏ
+func _lake_y(p: Vector2) -> float:
+	var d := p.y - lake_z(p.x)
+	var y: float
+	if d < -LAKE_BEACH:
+		y = -0.01
+	elif d < 0.0:
+		y = lerpf(-0.01, lake_water_y - 0.04, (d + LAKE_BEACH) / LAKE_BEACH)
+	else:
+		y = lake_water_y - 0.04 - (lake_depth + lake_water_y) * smoothstep(0.0, 5.0, d)
+	var ri := p.distance_to(Vector2(island.x, island.y))
+	y = maxf(y, 0.12 - maxf(ri - island.z, 0.0) * 0.55)
+	var rr := p.distance_to(Vector2(rock_point.x, rock_point.y))
+	y = maxf(y, 0.1 - maxf(rr - rock_point.z, 0.0) * 0.5)
+	var t := -_pond_rim(p)   # ngoài hồ nhỏ: gờ cát dốc dần ra hồ lớn
+	if t > -0.01:
+		y = maxf(y, -t * 0.35)
+	return y
+
+
+func _build_lake() -> void:
+	var step := 0.25
+	var x0 := map_origin.x - 6.0
+	var x1 := -map_origin.x + 6.0
+	var z0 := 9.5
+	var z1 := 30.0
+	var nx := int((x1 - x0) / step) + 1
+	var nz := int((z1 - z0) / step) + 1
+	var ys := PackedFloat32Array()
+	ys.resize(nx * nz)
+	for iz in nz:
+		for ix in nx:
+			ys[iz * nx + ix] = _lake_y(Vector2(x0 + ix * step, z0 + iz * step))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for iz in nz - 1:
+		for ix in nx - 1:
+			var cx := x0 + (ix + 0.5) * step
+			var cz := z0 + (iz + 0.5) * step
+			if cz < lake_z(cx) - LAKE_BEACH - step or _pond_rim(Vector2(cx, cz)) > 0.0:
+				continue   # còn là mặt đất / trong hồ nhỏ (có lòng riêng)
+			var v := [Vector3(x0 + ix * step, ys[iz * nx + ix], z0 + iz * step),
+				Vector3(x0 + (ix + 1) * step, ys[iz * nx + ix + 1], z0 + iz * step),
+				Vector3(x0 + (ix + 1) * step, ys[(iz + 1) * nx + ix + 1], z0 + (iz + 1) * step),
+				Vector3(x0 + ix * step, ys[(iz + 1) * nx + ix], z0 + (iz + 1) * step)]
+			for k in [0, 1, 2, 0, 2, 3]:
+				st.add_vertex(v[k])
+	st.generate_normals()
+	var bed := ShaderMaterial.new()
+	bed.shader = load("res://shaders/lakebed.gdshader")
+	bed.set_shader_parameter(&"sand_tex", load("res://assets/textures/hd2d/sand.png"))
+	bed.set_shader_parameter(&"pebble_tex", load("res://assets/textures/hd2d/tiles/pebbles.png"))
+	bed.set_shader_parameter(&"grass_tex", load("res://assets/textures/hd2d/tiles/grass.png"))
+	bed.set_shader_parameter(&"stone_tex", load("res://assets/textures/hd2d/tiles/flagstone.png"))
+	bed.set_shader_parameter(&"rocks", rock_point)
+	bed.set_shader_parameter(&"water_y", lake_water_y)
+	bed.set_shader_parameter(&"silt_depth", 0.9)
+	var mi := MeshInstance3D.new()
+	mi.name = "LakeBed"
+	mi.mesh = st.commit()
+	mi.material_override = bed
+	add_child(mi)
+	# mặt nước mở
+	var wm := ShaderMaterial.new()
+	wm.shader = WATER
+	wm.set_shader_parameter(&"open_water", true)
+	wm.set_shader_parameter(&"size_m", x1 - x0)
+	var gs := get_node_or_null(^"/root/GameState")
+	if gs and gs.season() == "winter":
+		wm.set_shader_parameter(&"frozen", 1.0)
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(x1 - x0, z1 - z0)
+	var w := MeshInstance3D.new()
+	w.name = "LakeWater"
+	w.mesh = plane
+	w.material_override = wm
+	w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	w.position = Vector3((x0 + x1) / 2.0, lake_water_y, (z0 + z1) / 2.0)
+	add_child(w)

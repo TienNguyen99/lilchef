@@ -134,6 +134,8 @@ CRIT = [  # tên, x, z, art, alt, dữ liệu
     ("Sparrow3", 6.2, -3.4, "ember_sparrow", "ember_sparrow_fly", BIRD),
     ("NetRack", 6.6, 6.0, "bug_net", None, NET),
 ]
+# sự sống hồ lớn: cá kỳ dị, vùng cá sôi, chim, thuyền (tools/gen_life.py -> scenes/life/lake_life.tscn)
+out.append('[node name="LakeLife" parent="Life" instance=%s]' % ext("PackedScene", "res://scenes/life/lake_life.tscn", "lake_life_scn"))
 for name, x, z, a, alt, extra in CRIT:
     lines = ["transform = " + tf(x, z), "script = " + cr, "art = " + L(a)] + extra
     if alt:

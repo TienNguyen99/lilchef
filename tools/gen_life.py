@@ -408,3 +408,106 @@ for i, (x, z, sx, sz) in enumerate([(-12, 6, 8, 5), (12, 7, 8, 5), (0, 10.5, 12,
             % (pos(x, 0.3, z), sx, sz, fogm))
 sc.node("Wind", "AudioStreamPlayer", ".", 'volume_db = -14.0')
 sc.save("season_fx.tscn")
+
+
+# =============================== HỒ LỚN (scenes/life/lake_life.tscn) ===============================
+# Toạ độ thế giới (đặt node ở gốc). Mặt nước hồ lớn y = LW (khớp MapFeatures.lake_water_y).
+# Cá bơi dưới nước, 3 vùng cá "sôi" (gợn lăn tăn + cá nhảy, chỗ câu ngon), vịt + thiên nga, hải âu bay vòng,
+# hải âu đứng đầu cầu, diệc + bói cá ở mũi đá, thuyền neo cạnh cầu, thuyền đánh cá cạnh đảo, thuyền buồm trôi xa.
+LW = -0.35
+sc = Scene()
+sc.node("LakeLife", "Node3D", None, "")
+drop_mat = sc.add_sub("StandardMaterial3D", "drop_m", "shading_mode = 0\nalbedo_color = Color(0.92, 1, 1, 1)\nbillboard_mode = 3\nvertex_color_use_as_albedo = true")
+drop_mesh = sc.add_sub("QuadMesh", "drop_mesh", "material = %s\nsize = Vector2(0.072, 0.072)" % drop_mat)
+drop_pm = sc.add_sub("ParticleProcessMaterial", "drop_pm",
+                     "direction = Vector3(0, 1, 0)\nspread = 35.0\ninitial_velocity_min = 1.6\ninitial_velocity_max = 2.8\ngravity = Vector3(0, -9, 0)\n"
+                     "emission_shape = 1\nemission_sphere_radius = 0.12")
+ring_grad = sc.add_sub("Gradient", "ring_grad", "offsets = PackedFloat32Array(0, 0.2, 1)\ncolors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.9, 1, 1, 1, 0)")
+ring_gt = sc.add_sub("GradientTexture1D", "ring_gt", "gradient = %s" % ring_grad)
+ring_curve = sc.add_sub("Curve", "ring_scale", "_data = [Vector2(0, 0.35), 0.0, 1.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]\npoint_count = 2")
+ring_ct = sc.add_sub("CurveTexture", "ring_ct", "curve = %s" % ring_curve)
+ring_pm = sc.add_sub("ParticleProcessMaterial", "ring_pm", "gravity = Vector3(0, 0, 0)\nscale_curve = %s\ncolor_ramp = %s" % (ring_ct, ring_gt))
+ring_m = sc.add_sub("StandardMaterial3D", "ring_m", "transparency = 1\nshading_mode = 0\nvertex_color_use_as_albedo = true\nalbedo_texture = %s\ntexture_filter = 0" % sc.tex("ripple"))
+ring_mesh = sc.add_sub("QuadMesh", "ring_mesh", "material = %s\nsize = Vector2(0.576, 0.576)\norientation = 1" % ring_m)
+VIS = "visibility_aabb = AABB(-12, -2, -12, 24, 10, 24)"
+boil_pm = sc.add_sub("ParticleProcessMaterial", "boil_pm", "emission_shape = 3\nemission_box_extents = Vector3(0.9, 0, 0.7)\ngravity = Vector3(0, 0, 0)\nscale_curve = %s\ncolor_ramp = %s" % (ring_ct, ring_gt))
+
+
+def splash2(parent, x, z):
+    sc.node("Splash", "GPUParticles3D", parent, "transform = %s\nemitting = false\namount = 14\nlifetime = 0.7\none_shot = true\nexplosiveness = 0.95\n%s\n"
+            "process_material = %s\ndraw_pass_1 = %s\ncast_shadow = 0" % (pos(x, 0.04, z), VIS, drop_pm, drop_mesh))
+    sc.node("Ring", "GPUParticles3D", parent, "transform = %s\nemitting = false\namount = 2\nlifetime = 1.4\none_shot = true\nexplosiveness = 0.6\n%s\n"
+            "process_material = %s\ndraw_pass_1 = %s\ncast_shadow = 0" % (pos(x, 0.038, z), VIS, ring_pm, ring_mesh))
+
+
+# --- cá bơi dưới nước (vòng lớn ở chỗ sâu) ---
+LFISH = [("ember_carp", -8.0, 19.2, 2.6, 1.3, 22.0), ("thunder_eel", -3.0, 20.6, 3.0, 1.1, 26.0), ("spike_puffer", 5.0, 20.2, 2.2, 1.4, 18.0),
+         ("ice_perch", 12.0, 19.6, 2.0, 1.1, 20.0), ("ink_squid", -14.5, 18.6, 1.6, 0.9, 15.0), ("mist_fish", 1.2, 17.4, 1.8, 0.8, 17.0),
+         ("ember_carp", 9.0, 16.4, 1.5, 0.7, 14.0), ("thunder_eel", -10.5, 21.2, 2.4, 1.0, 24.0)]
+for i, (tex, cx, cz, rx, rz, period) in enumerate(LFISH):
+    cname = "Fish%d" % i
+    sc.node(cname, "Path3D", ".", "curve = %s" % loop_curve(sc, "lf_curve%d" % i, ellipse(cx, cz, rx, rz, LW - 0.12, 9, 0.2, i * 1.7)))
+    sc.node("Follow", "PathFollow3D", cname, "rotation_mode = 1\nloop = true")
+    flat_sprite(sc, "Body", cname + "/Follow", tex, 0.0)
+    anim_player(sc, "Anim", cname, {"swim": anim(sc, "a_lswim%d" % i, period, [("value", "Follow:progress_ratio", [(0, "0.0"), (period, "1.0")])])}, "swim")
+
+# --- vùng cá sôi: gợn lăn tăn liên tục + cá nhảy lên rồi rơi xuống (chỗ câu ngon) ---
+HOT = [(2.4, 19.7), (-7.0, 17.9), (-11.6, 16.8)]
+HOT_TEX = [("ember_carp_jump", "thunder_eel_jump"), ("mist_fish_jump", "ice_perch_jump"), ("spike_puffer_jump", "thunder_eel_jump")]
+for h, (hx, hz) in enumerate(HOT):
+    hn = "Boil%d" % h
+    sc.node(hn, "Node3D", ".", "transform = %s" % pos(hx, LW, hz))
+    sc.node("Ripples", "GPUParticles3D", hn, "transform = %s\namount = 9\nlifetime = 1.3\nrandomness = 0.7\n%s\nprocess_material = %s\ndraw_pass_1 = %s\ncast_shadow = 0"
+            % (pos(0, 0.038, 0), VIS, boil_pm, ring_mesh))
+    for k, (ox, oz, tex, tj, per) in enumerate([(-0.4, 0.2, "fish_jump_silver", 0.6, 3.2), (0.5, -0.3, "fish_jump_orange", 2.1, 4.1), (0.1, 0.5, "fish_jump_silver", 3.3, 5.3)]):
+        jn = "%s/Jump%d" % (hn, k)
+        sc.node("Jump%d" % k, "Node3D", hn, "")
+        prop(sc, "Fish", jn, HOT_TEX[h][k % 2], ox, oz, flip=bool(k % 2))
+        splash2(jn, ox, oz)
+        d = -0.35 if k % 2 else 0.35
+        tj = tj + h * 0.7
+        a = anim(sc, "a_hj%d_%d" % (h, k), per + h * 0.4, [
+            ("value", "Fish:position", [(0, v3((ox, -0.3, oz))), (tj, v3((ox, -0.3, oz))), (tj + 0.22, v3((ox + d / 2, 0.42, oz))), (tj + 0.44, v3((ox + d, -0.3, oz)))]),
+            ("value", "Fish:visible", [(0, "false"), (tj, "true"), (tj + 0.44, "false")], 1),
+            ("method", "Splash", [(tj + 0.02, "restart"), (tj + 0.42, "restart")]),
+            ("method", "Ring", [(tj + 0.44, "restart")])])
+        anim_player(sc, "Anim", jn, {"jump": a}, "jump")
+
+# --- vịt + thiên nga bơi vòng ---
+for n, (tex, cx, cz, rx, rz, period, off) in enumerate([("duck", -3.5, 16.4, 2.4, 0.7, 34.0, 0.0), ("duckling", -3.5, 16.4, 2.4, 0.7, 34.0, 0.03),
+                                                        ("swan", 6.0, 17.6, 1.6, 0.8, 40.0, 0.0), ("swan", 6.0, 17.6, 1.6, 0.8, 40.0, 0.06)]):
+    cname = "Swim%d" % n
+    sc.node(cname, "Path3D", ".", "curve = %s" % loop_curve(sc, "sw_curve%d" % n, ellipse(cx, cz, rx, rz, LW + 0.02, 10, 0.1, n)))
+    sc.node("Follow", "PathFollow3D", cname, "rotation_mode = 0\nloop = true")
+    prop(sc, "Body", cname + "/Follow", tex, 0, 0)
+    anim_player(sc, "Anim", cname, {"paddle": anim(sc, "a_sw%d" % n, period, [("value", "Follow:progress_ratio", [(0, "%.3f" % off), (period, "%.3f" % (off + 1.0))])])}, "paddle")
+
+# --- hải âu bay vòng trên cao, vỗ cánh ---
+for g, (cx, cz, rx, rz, y, period) in enumerate([(-4.0, 19.0, 7.0, 3.0, 4.2, 24.0), (6.0, 20.0, 5.0, 2.4, 5.0, 19.0), (-12.0, 18.0, 3.5, 2.0, 3.6, 15.0)]):
+    cname = "Gull%d" % g
+    sc.node(cname, "Path3D", ".", "curve = %s" % loop_curve(sc, "gull_curve%d" % g, ellipse(cx, cz, rx, rz, y, 10, 0.15, g * 2.0)))
+    sc.node("Follow", "PathFollow3D", cname, "rotation_mode = 1\nloop = true")
+    flat_sprite(sc, "Body", cname + "/Follow", "gull_fly_a", 0.0, "shaded = false")
+    fly = anim(sc, "a_gfly%d" % g, period, [("value", "Follow:progress_ratio", [(0, "0.0"), (period, "1.0")])])
+    flap = anim(sc, "a_gflap%d" % g, 0.5, [("value", "Follow/Body:texture", [(0, sc.tex("gull_fly_a")), (0.25, sc.tex("gull_fly_b"))], 1)])
+    anim_player(sc, "Anim", cname, {"fly": fly}, "fly")
+    anim_player(sc, "Flap", cname, {"flap": flap}, "flap")
+
+# --- chim đứng: hải âu đầu cầu câu, diệc + bói cá ở mũi đá ---
+prop(sc, "GullPier", ".", "gull_stand", 0.9, 19.3, y=0.11)
+prop(sc, "Heron", ".", "heron", -13.0, 15.0, y=0.1)
+prop(sc, "Kingfisher", ".", "kingfisher", -14.2, 15.6, y=0.1, flip=True)
+
+# --- thuyền: neo cạnh cầu, thuyền đánh cá cạnh đảo (nhấp nhô), thuyền buồm trôi xa ---
+for b, (name, tex, x, z, per) in enumerate([("RowBoat", "boat_moored", 0.6, 17.4, 3.4), ("FishBoat", "boat_fishing", 11.2, 20.2, 4.2), ("RowBoat2", "boat_row", -9.2, 20.4, 3.8)]):
+    sc.node(name, "Node3D", ".", "transform = %s" % pos(x, LW + 0.03, z))
+    flat_sprite(sc, "Hull", name, tex, 0.0)
+    rot = lambda dg: "Vector3(0, 0, %.4f)" % math.radians(dg)
+    bob = anim(sc, "a_bob_b%d" % b, per, [("value", "Hull:position", [(0, "Vector3(0, -0.01, 0)"), (per / 2, "Vector3(0, 0.02, 0)"), (per, "Vector3(0, -0.01, 0)")]),
+                                          ("value", "Hull:rotation", [(0, rot(-1.5)), (per / 2, rot(1.5)), (per, rot(-1.5))])])
+    anim_player(sc, "Anim", name, {"bob": bob}, "bob")
+sc.node("Sail", "Path3D", ".", "curve = %s" % loop_curve(sc, "sail_curve", ellipse(0.0, 25.5, 14.0, 2.0, LW + 0.03, 12, 0.05, 3.0)))
+sc.node("Follow", "PathFollow3D", "Sail", "rotation_mode = 0\nloop = true")
+prop(sc, "Boat", "Sail/Follow", "boat_sail", 0, 0)
+anim_player(sc, "Anim", "Sail", {"drift": anim(sc, "a_sail", 120.0, [("value", "Follow:progress_ratio", [(0, "0.0"), (120.0, "1.0")])])}, "drift")
+sc.save("lake_life.tscn")

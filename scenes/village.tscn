@@ -28,6 +28,42 @@
 [ext_resource type="Script" path="res://scripts/world/day_night.gd" id="daynight_sc"]
 [ext_resource type="Script" path="res://scripts/world/sprite_shadows.gd" id="sprshadow_sc"]
 [ext_resource type="PackedScene" path="res://scenes/ui/coin_counter.tscn" id="coin_counter"]
+[ext_resource type="PackedScene" path="res://scenes/village/prop.tscn" id="deco_prop"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/anvil.png" id="deco_anvil"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/apple_basket.png" id="deco_apple_basket"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/banner.png" id="deco_banner"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/coal.png" id="deco_coal"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/fence.png" id="deco_fence"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/firewood.png" id="deco_firewood"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/flour_sacks.png" id="deco_flour_sacks"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/flower_box.png" id="deco_flower_box"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/grass_tuft.png" id="deco_grass_tuft"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/ground_lantern.png" id="deco_ground_lantern"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/hay_bale.png" id="deco_hay_bale"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/herb_box.png" id="deco_herb_box"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/herb_rack.png" id="deco_herb_rack"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/jar.png" id="deco_jar"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/laundry.png" id="deco_laundry"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/log.png" id="deco_log"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/log_bench.png" id="deco_log_bench"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/log_stack.png" id="deco_log_stack"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/milk_can.png" id="deco_milk_can"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/mossy_rock.png" id="deco_mossy_rock"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/mushrooms.png" id="deco_mushrooms"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/notice_board.png" id="deco_notice_board"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/produce_cart.png" id="deco_produce_cart"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/pumpkins.png" id="deco_pumpkins"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/sack.png" id="deco_sack"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/scarecrow.png" id="deco_scarecrow"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/signpost.png" id="deco_signpost"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/stone_oven.png" id="deco_stone_oven"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/stump.png" id="deco_stump"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/table.png" id="deco_table"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/trough.png" id="deco_trough"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/veg_basket.png" id="deco_veg_basket"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/water_bucket.png" id="deco_water_bucket"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/wheelbarrow.png" id="deco_wheelbarrow"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/yellow_flowers.png" id="deco_yellow_flowers"]
 [sub_resource type="PlaneMesh" id="PlaneMesh_j3t0u"]
 size = Vector2(70, 50)
 
@@ -130,6 +166,18 @@ billboard_mode = 3
 [sub_resource type="QuadMesh" id="QuadMesh_ff"]
 material = SubResource("StandardMaterial3D_ff")
 size = Vector2(0.16, 0.16)
+
+[sub_resource type="BoxMesh" id="PathBox_Kitchen"]
+size = Vector3(1.5, 0.04, 2.78)
+
+[sub_resource type="BoxMesh" id="PathBox_Forge"]
+size = Vector3(1.5, 0.04, 2.78)
+
+[sub_resource type="BoxMesh" id="PathBox_Pantry"]
+size = Vector3(1.5, 0.04, 4.23)
+
+[sub_resource type="BoxMesh" id="PathBox_Market"]
+size = Vector3(1.5, 0.04, 4.23)
 
 [node name="Village" type="Node3D" unique_id=900939618]
 script = ExtResource("1_6chju")
@@ -547,3 +595,235 @@ night_only = Array[NodePath]([NodePath("../Fireflies")])
 
 [node name="SpriteShadows" type="Node" parent="."]
 script = ExtResource("sprshadow_sc")
+
+[node name="Paths" type="Node3D" parent="."]
+
+[node name="KitchenPath" type="MeshInstance3D" parent="Paths"]
+transform = Transform3D(0.43690, 0, -0.89951, 0, 1, 0, 0.89951, 0, 0.43690, -6.02, 0.021, -2.92)
+material_override = ExtResource("4_1g233")
+mesh = SubResource("PathBox_Kitchen")
+
+[node name="ForgePath" type="MeshInstance3D" parent="Paths"]
+transform = Transform3D(0.43690, 0, 0.89951, 0, 1, 0, -0.89951, 0, 0.43690, 6.02, 0.021, -2.92)
+material_override = ExtResource("4_1g233")
+mesh = SubResource("PathBox_Forge")
+
+[node name="PantryPath" type="MeshInstance3D" parent="Paths"]
+transform = Transform3D(-0.49847, 0, -0.86691, 0, 1, 0, 0.86691, 0, -0.49847, -6.43, 0.021, 3.70)
+material_override = ExtResource("4_1g233")
+mesh = SubResource("PathBox_Pantry")
+
+[node name="MarketPath" type="MeshInstance3D" parent="Paths"]
+transform = Transform3D(-0.49847, 0, 0.86691, 0, 1, 0, -0.86691, 0, -0.49847, 6.43, 0.021, 3.70)
+material_override = ExtResource("4_1g233")
+mesh = SubResource("PathBox_Market")
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="Kitchen" type="Node3D" parent="Decor"]
+
+[node name="stone_oven1" parent="Decor/Kitchen" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.50, 0, -3.00)
+art = ExtResource("deco_stone_oven")
+
+[node name="firewood1" parent="Decor/Kitchen" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.70, 0, -4.90)
+art = ExtResource("deco_firewood")
+
+[node name="herb_box1" parent="Decor/Kitchen" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.30, 0, -1.40)
+art = ExtResource("deco_herb_box")
+
+[node name="herb_rack1" parent="Decor/Kitchen" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.90, 0, -2.60)
+art = ExtResource("deco_herb_rack")
+
+[node name="table1" parent="Decor/Kitchen" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.00, 0, -0.60)
+art = ExtResource("deco_table")
+
+[node name="milk_can1" parent="Decor/Kitchen" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.20, 0, -3.10)
+art = ExtResource("deco_milk_can")
+
+[node name="jar1" parent="Decor/Kitchen" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.60, 0, -1.00)
+art = ExtResource("deco_jar")
+
+[node name="Forge" type="Node3D" parent="Decor"]
+
+[node name="anvil1" parent="Decor/Forge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.30, 0, -2.80)
+art = ExtResource("deco_anvil")
+
+[node name="coal1" parent="Decor/Forge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.70, 0, -4.90)
+art = ExtResource("deco_coal")
+
+[node name="log_stack1" parent="Decor/Forge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.60, 0, -4.30)
+art = ExtResource("deco_log_stack")
+
+[node name="trough1" parent="Decor/Forge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.90, 0, -1.50)
+art = ExtResource("deco_trough")
+
+[node name="water_bucket1" parent="Decor/Forge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.60, 0, -1.30)
+art = ExtResource("deco_water_bucket")
+
+[node name="Pantry" type="Node3D" parent="Decor"]
+
+[node name="flour_sacks1" parent="Decor/Pantry" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.40, 0, 4.90)
+art = ExtResource("deco_flour_sacks")
+
+[node name="sack1" parent="Decor/Pantry" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.70, 0, 5.80)
+art = ExtResource("deco_sack")
+
+[node name="wheelbarrow1" parent="Decor/Pantry" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.00, 0, 6.70)
+art = ExtResource("deco_wheelbarrow")
+
+[node name="hay_bale1" parent="Decor/Pantry" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.90, 0, 3.30)
+art = ExtResource("deco_hay_bale")
+
+[node name="apple_basket1" parent="Decor/Pantry" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.60, 0, 5.90)
+art = ExtResource("deco_apple_basket")
+
+[node name="Market" type="Node3D" parent="Decor"]
+
+[node name="produce_cart1" parent="Decor/Market" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.50, 0, 5.30)
+art = ExtResource("deco_produce_cart")
+
+[node name="veg_basket1" parent="Decor/Market" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.00, 0, 5.80)
+art = ExtResource("deco_veg_basket")
+
+[node name="pumpkins1" parent="Decor/Market" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.60, 0, 3.30)
+art = ExtResource("deco_pumpkins")
+
+[node name="banner1" parent="Decor/Market" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.50, 0, 2.90)
+art = ExtResource("deco_banner")
+
+[node name="apple_basket2" parent="Decor/Market" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.70, 0, 6.40)
+art = ExtResource("deco_apple_basket")
+
+[node name="Plaza" type="Node3D" parent="Decor"]
+
+[node name="log_bench1" parent="Decor/Plaza" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.40, 0, 4.40)
+art = ExtResource("deco_log_bench")
+
+[node name="log_bench2" parent="Decor/Plaza" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.40, 0, 4.40)
+art = ExtResource("deco_log_bench")
+
+[node name="notice_board1" parent="Decor/Plaza" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.40, 0, -5.40)
+art = ExtResource("deco_notice_board")
+
+[node name="signpost1" parent="Decor/Plaza" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.30, 0, -6.60)
+art = ExtResource("deco_signpost")
+
+[node name="flower_box1" parent="Decor/Plaza" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.20, 0, -7.60)
+art = ExtResource("deco_flower_box")
+
+[node name="flower_box2" parent="Decor/Plaza" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.20, 0, -7.60)
+art = ExtResource("deco_flower_box")
+
+[node name="ground_lantern1" parent="Decor/Plaza" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.50, 0, 5.60)
+art = ExtResource("deco_ground_lantern")
+
+[node name="Edge" type="Node3D" parent="Decor"]
+
+[node name="fence1" parent="Decor/Edge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.40, 0, -9.00)
+art = ExtResource("deco_fence")
+
+[node name="fence2" parent="Decor/Edge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.10, 0, -9.00)
+art = ExtResource("deco_fence")
+
+[node name="fence3" parent="Decor/Edge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.40, 0, -9.00)
+art = ExtResource("deco_fence")
+
+[node name="fence4" parent="Decor/Edge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.10, 0, -9.00)
+art = ExtResource("deco_fence")
+
+[node name="laundry1" parent="Decor/Edge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.40, 0, 1.20)
+art = ExtResource("deco_laundry")
+
+[node name="scarecrow1" parent="Decor/Edge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.60, 0, 7.60)
+art = ExtResource("deco_scarecrow")
+
+[node name="stump1" parent="Decor/Edge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.60, 0, -5.00)
+art = ExtResource("deco_stump")
+
+[node name="mushrooms1" parent="Decor/Edge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.00, 0, -4.40)
+art = ExtResource("deco_mushrooms")
+
+[node name="grass_tuft1" parent="Decor/Edge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.20, 0, 7.40)
+art = ExtResource("deco_grass_tuft")
+
+[node name="grass_tuft2" parent="Decor/Edge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.60, 0, -8.60)
+art = ExtResource("deco_grass_tuft")
+
+[node name="mossy_rock1" parent="Decor/Edge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.40, 0, -3.80)
+art = ExtResource("deco_mossy_rock")
+
+[node name="yellow_flowers1" parent="Decor/Edge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.40, 0, 8.60)
+art = ExtResource("deco_yellow_flowers")
+
+[node name="yellow_flowers2" parent="Decor/Edge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.80, 0, 8.80)
+art = ExtResource("deco_yellow_flowers")
+
+[node name="stump2" parent="Decor/Edge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.80, 0, 9.20)
+art = ExtResource("deco_stump")
+
+[node name="mushrooms2" parent="Decor/Edge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.40, 0, 9.60)
+art = ExtResource("deco_mushrooms")
+
+[node name="log1" parent="Decor/Edge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.60, 0, 9.00)
+art = ExtResource("deco_log")
+
+[node name="grass_tuft3" parent="Decor/Edge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.40, 0, 9.60)
+art = ExtResource("deco_grass_tuft")
+
+[node name="mossy_rock2" parent="Decor/Edge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.20, 0, 1.80)
+art = ExtResource("deco_mossy_rock")
+
+[node name="grass_tuft4" parent="Decor/Edge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.40, 0, 0.80)
+art = ExtResource("deco_grass_tuft")
+
+[node name="yellow_flowers3" parent="Decor/Edge" instance=ExtResource("deco_prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.80, 0, -7.80)
+art = ExtResource("deco_yellow_flowers")

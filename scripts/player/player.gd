@@ -1187,31 +1187,31 @@ func _update_weapon_visual(_delta: float) -> void:
 		var t := Time.get_ticks_msec() / 1000.0
 		base += Vector3(sin(t * 55.0) * 0.06 * lv, cos(t * 47.0) * 0.05 * lv, 0)
 		_weapon_label.modulate = Color(1, 1, 1).lerp(Color(1.0, 0.6, 1.3), lv / 3.0)
-		_weapon_label.pixel_size = _icon_px * (64 + lv * 10) / 64.0
+		_weapon_label.pixel_size = _icon_px   # không phóng to sprite: tín hiệu bằng màu/rung
 	elif w == "cleaver":
 		var sp := clampf(anim_speed - 1.0, 0.0, 1.0)
 		_weapon_label.modulate = Color(1, 1, 1).lerp(Color(1.8, 0.7, 0.6), sp)
-		_weapon_label.pixel_size = _icon_px * (64 + int(sp * 12.0)) / 64.0
+		_weapon_label.pixel_size = _icon_px   # không phóng to sprite: tín hiệu bằng màu/rung
 		var t2 := Time.get_ticks_msec() / 1000.0
 		base += Vector3(0, sin(t2 * 40.0) * 0.04 * sp, 0)
 	elif w == "blowtorch":
 		var hh := torch_heat / 100.0
 		_weapon_label.modulate = Color(0.6, 0.6, 0.6) if torch_over > 0.0 else Color(1, 1, 1).lerp(Color(2.0, 0.7, 0.3), hh)
-		_weapon_label.pixel_size = _icon_px * (64 + int(hh * 14.0)) / 64.0
+		_weapon_label.pixel_size = _icon_px   # không phóng to sprite: tín hiệu bằng màu/rung
 	elif w == "pepper_mill" and tool_hold >= 0.0:
 		var t3 := Time.get_ticks_msec() / 1000.0
 		base += Vector3(sin(t3 * 60.0) * 0.03 * mill_rpm, 0, 0)
 		_weapon_label.modulate = Color.WHITE
-		_weapon_label.pixel_size = _icon_px * (64) / 64.0
+		_weapon_label.pixel_size = _icon_px   # không phóng to sprite: tín hiệu bằng màu/rung
 	elif w == "pan":
 		var h := pan_heat / 100.0
 		_weapon_label.modulate = Color(1, 1, 1).lerp(Color(2.0, 0.6, 0.3), h)
-		_weapon_label.pixel_size = _icon_px * (80 if guarding else 64) / 64.0
+		_weapon_label.pixel_size = _icon_px   # không phóng to sprite: tín hiệu bằng màu/rung
 		if guarding:
 			base = Vector3(_icon_pos.x * 0.88 * side, _icon_pos.y - 0.15, 0.3)
 	else:
 		_weapon_label.modulate = Color.WHITE
-		_weapon_label.pixel_size = _icon_px * (64) / 64.0
+		_weapon_label.pixel_size = _icon_px   # không phóng to sprite: tín hiệu bằng màu/rung
 	_aim_weapon(base - Vector3(_icon_pos.x * side, _icon_pos.y, _icon_pos.z), _delta)
 
 

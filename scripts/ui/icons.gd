@@ -40,7 +40,15 @@ static func weapon_cur(id: String) -> Texture2D:
 	return t if t else weapon(id)
 
 
+## Bản cầm tay 16px (cùng mật độ pixel với chef): đồ rèn có gear_<tên>_held, không có thì dùng icon
 static func weapon_cur_held(id: String) -> Texture2D:
+	if not Engine.is_editor_hint():
+		var s: Dictionary = GameState.active_style(id)
+		if not s.is_empty():
+			var slug := gear_slug(String(s.gear3 if s.get("mastered", false) else s.gear))
+			var h := _px("gear_" + slug + "_held")
+			if h:
+				return h
 	var t := _cur_gear(id)
 	return t if t else weapon_held(id)
 

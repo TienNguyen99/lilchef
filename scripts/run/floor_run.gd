@@ -1784,26 +1784,14 @@ func _tree_burst(i: int) -> void:
 
 ## Một nguyên liệu văng ra theo đường cong, rơi xuống nảy nhẹ, rồi bay về người chơi khi lại gần.
 func _spawn_drop(from: Vector3, kind: String, golden: bool) -> void:
-	var sp := Sprite3D.new()
-	sp.texture = ICONS[kind]
-	sp.pixel_size = 0.024
-	sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	sp.shaded = false
-	FX.pickup_look(sp, Color(1.6, 1.3, 0.5) if golden else Color.WHITE)
-	hg.add_child(sp)
-	sp.position = from
-	var to := from + Vector3(randf_range(-2.2, 2.2), 0, randf_range(-2.2, 2.2))
-	to.y = 0.35
-	var h := randf_range(1.2, 2.0)
-	var tw := sp.create_tween()
-	tw.tween_method(func(k: float):
-		var p := from.lerp(to, k)
-		p.y = lerpf(from.y, to.y, k) + sin(k * PI) * h
-		sp.position = p, 0.0, 1.0, 0.55)
-	tw.tween_property(sp, "position:y", 0.6, 0.12)
-	tw.tween_property(sp, "position:y", 0.35, 0.15).set_trans(Tween.TRANS_BOUNCE)
-	_drops.append({"node": sp, "kind": kind, "golden": golden, "t": 0.0})
+	# hình + văng / nảy / nhấp nhô nằm trong scenes/fx/ground_drop.tscn (hoạt ảnh "toss")
+	var dr: GroundDrop = preload("res://scenes/fx/ground_drop.tscn").instantiate()
+	hg.add_child(dr)
+	dr.position = Vector3(from.x, 0.0, from.z)
+	dr.setup(LarderData.drop_icon(String(ITEM_IDS[kind])), Color(1.6, 1.3, 0.5) if golden else Color.WHITE, true)
+	var to := Vector3(from.x + randf_range(-2.2, 2.2), 0.0, from.z + randf_range(-2.2, 2.2))
+	dr.create_tween().tween_property(dr, "position", to, 0.55)
+	_drops.append({"node": dr, "kind": kind, "golden": golden, "t": 0.0})
 
 
 func _update_drops(delta: float) -> void:
@@ -1812,22 +1800,21 @@ func _update_drops(delta: float) -> void:
 	var lp: Node3D = hg.local_player()
 	var keep: Array = []
 	for d in _drops:
-		var sp: Sprite3D = d.node
+		var sp: GroundDrop = d.node
 		if not is_instance_valid(sp):
 			continue
 		d.t += delta
-		# lơ lửng nhấp nhô
-		if d.t > 0.85 and not d.get("pull", false):
-			sp.position.y = 0.35 + sin(d.t * 4.0) * 0.08
 		# HÀNG NGUY HIỂM: nguyên liệu nằm dưới đất không ngoan ngoãn
 		if d.t > 0.85 and _drop_hazard(d, delta):
 			sp.queue_free()
 			continue
 		if lp and d.t > 0.9:
-			var to := lp.global_position + Vector3.UP * 0.7
+			var to := Vector3(lp.global_position.x, 0.0, lp.global_position.z)
 			var dist := sp.position.distance_to(to)
 			# lại gần là tự bay vào người
 			if dist < 2.8 or d.get("pull", false):
+				if not d.get("pull", false):
+					sp.pull()
 				d.pull = true
 				var spd: float = 6.0 + (2.8 - minf(dist, 2.8)) * 9.0
 				sp.position = sp.position.move_toward(to, spd * delta)
@@ -1843,8 +1830,8 @@ func _update_drops(delta: float) -> void:
 ## Anh Đào: ngòi cháy 3 giây (vàng 4 giây) rồi nổ, đau cả quái lẫn người đứng gần.
 ## Bắp Sấm: cứ 1 giây phóng điện vào quái gần nhất, 8 giây thì xì hết điện, mất luôn.
 func _drop_hazard(d: Dictionary, delta: float) -> bool:
-	var sp: Sprite3D = d.node
-	var p := sp.position
+	var sp: Sprite3D = (d.node as GroundDrop).art
+	var p := (d.node as Node3D).position
 	var p2 := Vector2(p.x, p.z)
 	if d.kind == "firework":
 		var fuse: float = (4.0 if d.golden else 3.0) - (d.t - 0.85)
@@ -1852,8 +1839,7 @@ func _drop_hazard(d: Dictionary, delta: float) -> bool:
 		var rate := lerpf(3.0, 16.0, clampf(1.0 - fuse / 3.0, 0.0, 1.0))
 		var blink := sin(d.t * rate * TAU) > 0.0
 		var base := Color(1.6, 1.3, 0.5) if d.golden else Color.WHITE
-		sp.modulate = Color(2.2, 0.6, 0.4) if blink else base
-		sp.scale = Vector3.ONE * (1.0 + (0.25 if blink and fuse < 1.0 else 0.0))
+		sp.modulate = Color(2.6, 0.5, 0.3) if blink and fuse < 1.0 else (Color(2.2, 0.6, 0.4) if blink else base)
 		d["spark"] = float(d.get("spark", 0.0)) - delta
 		if d.spark <= 0.0:
 			d.spark = 0.12

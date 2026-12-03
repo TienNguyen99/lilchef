@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/fx/ground_drop.gd" id="1_gd"]
+[ext_resource type="Shader" path="res://shaders/pickup_outline.gdshader" id="2_sh"]
+
+[sub_resource type="ShaderMaterial" id="Mat"]
+shader = ExtResource("2_sh")
+shader_parameter/tex_size = Vector2(16, 16)
+shader_parameter/outline_color = Color(1, 1, 1, 1)
+shader_parameter/tint = Color(1, 1, 1, 1)
+
+[sub_resource type="Animation" id="A_drop"]
+resource_name = "drop"
+length = 1.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Art:position:y")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0,0.19,0.385,0.58,0.77,0.93,1.05),
+"transitions": PackedFloat32Array(0.4,2.4,0.4,2.4,0.4,2.4,1),
+"update": 0,
+"values": [0.32, 0.95, 0.32, 0.5, 0.32, 0.38, 0.32]
+}
+
+[sub_resource type="Animation" id="A_toss"]
+resource_name = "toss"
+length = 0.9
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Art:position:y")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0,0.27,0.55,0.7,0.85),
+"transitions": PackedFloat32Array(0.4,2.4,0.4,2.4,1),
+"update": 0,
+"values": [1.6, 2.6, 0.32, 0.5, 0.32]
+}
+
+[sub_resource type="Animation" id="A_idle"]
+resource_name = "idle"
+length = 1.6
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Art:position:y")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0,0.4,0.8,1.2,1.6),
+"transitions": PackedFloat32Array(1,1,1,1,1),
+"update": 0,
+"values": [0.32, 0.38, 0.32, 0.26, 0.32]
+}
+
+[sub_resource type="Animation" id="A_pull"]
+resource_name = "pull"
+length = 0.12
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Art:position:y")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0,0.12),
+"transitions": PackedFloat32Array(0.4,1),
+"update": 0,
+"values": [0.32, 0.6]
+}
+
+[sub_resource type="AnimationLibrary" id="Lib"]
+_data = {
+&"drop": SubResource("A_drop"),
+&"toss": SubResource("A_toss"),
+&"idle": SubResource("A_idle"),
+&"pull": SubResource("A_pull")
+}
+
+[node name="GroundDrop" type="Node3D"]
+script = ExtResource("1_gd")
+
+[node name="Art" type="Sprite3D" parent="." groups=["no_sprite_shadow"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0)
+material_override = SubResource("Mat")
+cast_shadow = 0
+pixel_size = 0.036
+billboard = 1
+shaded = false
+texture_filter = 0
+
+[node name="Anim" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("Lib")
+}

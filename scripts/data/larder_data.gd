@@ -105,6 +105,14 @@ static func icon(id: String) -> Texture2D:
 	return Icons.flavor(flavor(id))
 
 
+## Hình đồ rơi dưới đất (16px, assets/icons/px/drop_<id>.png); chưa vẽ thì dùng icon thường (sẽ thu nhỏ).
+static func drop_icon(id: String) -> Texture2D:
+	var p := "res://assets/icons/px/drop_%s.png" % id
+	if ResourceLoader.exists(p):
+		return load(p)
+	return Icons.ui("star") if id == "star" else icon(id)
+
+
 ## Một nguyên liệu ngẫu nhiên của vùng (theo tỉ lệ chính/phụ/hiếm). rare = chắc chắn vị hiếm (tinh anh).
 static func roll(region: int, rare := false) -> String:
 	if region < 0 or region >= REGION_DROPS.size():

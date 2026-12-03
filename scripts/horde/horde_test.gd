@@ -98,6 +98,7 @@ const SKEWER_NEED := 3
 const BROTH_NEED := 8
 const SUSHI_NEED := 3
 ## Đồ rơi: trong bán kính này thì tự bay vào người (không cần chạm)
+const GROUND_DROP := preload("res://scenes/fx/ground_drop.tscn")
 const PICKUP_MAGNET := 2.6
 ## Hứng Bếp mỗi nguyên liệu nhặt được
 const ING_INSP := 3.0
@@ -206,7 +207,7 @@ func _ready() -> void:
 				var lp := local_player()
 				if lp:
 					for k in 6:
-						var at := Vector2(lp.global_position.x, lp.global_position.z) + Vector2.from_angle(k * TAU / 6.0) * (2.0 + k * 0.5)
+						var at := Vector2(lp.global_position.x, lp.global_position.z) + Vector2.from_angle(k * TAU / 6.0) * (3.2 + k * 0.3)
 						_host_spawn_prime("ing:" + String(LarderData.ING.keys()[k * 3]), Vector3(at.x, 0, at.y), 0))
 		elif a == "--perf-log":
 			_perf_log = true
@@ -1879,21 +1880,18 @@ func _host_spawn_prime(role_key: String, at: Vector3, no_pick: int) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _spawn_prime(id: int, role_key: String, at: Vector3, no_pick: int) -> void:
-	var sp := Sprite3D.new()
-	sp.texture = PrimeBagTex.tex(role_key)
-	sp.pixel_size = 0.03 if role_key.begins_with("ing:") else 0.014
-	sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	sp.shaded = false
-	FX.pickup_look(sp)
-	add_child(sp)
-	sp.position = at + Vector3.UP * 0.5
-	FX.sparks(self, sp.position, Color(1, 0.85, 0.35), 12, 2.5, 0.4)
+	# hình + hoạt ảnh nảy / nhấp nhô nằm trong scenes/fx/ground_drop.tscn
+	var dr: GroundDrop = GROUND_DROP.instantiate()
+	add_child(dr)
+	dr.position = Vector3(at.x, 0.0, at.z)
+	var tex := LarderData.drop_icon(role_key.trim_prefix("ing:")) if role_key.begins_with("ing:") else PrimeBagTex.tex(role_key)
+	dr.setup(tex)
+	FX.sparks(self, dr.position + Vector3.UP * 0.4, Color(1, 0.85, 0.35), 12, 2.5, 0.4)
 	# văng ra từ chỗ quái chết: trượt ngang một đoạn ngắn trong lúc nảy
 	var slide := Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized() * 0.8
 	# người vừa vứt không tự nhặt lại ngay
-	_primes[id] = {"node": sp, "role": role_key, "t": 0.0, "no_pick": no_pick, "asked": false,
-			"base": at, "slide": slide, "pull": 0.0}
+	_primes[id] = {"node": dr, "role": role_key, "t": 0.0, "no_pick": no_pick, "asked": false,
+			"base": Vector3(at.x, 0.0, at.z), "slide": slide, "pull": 0.0}
 
 
 func _update_primes(delta: float) -> void:
@@ -1903,24 +1901,25 @@ func _update_primes(delta: float) -> void:
 	var me := multiplayer.get_unique_id()
 	for id in _primes:
 		var d: Dictionary = _primes[id]
-		var sp: Sprite3D = d.node
+		var dr: GroundDrop = d.node
 		d.t += delta
 		var can: bool = lp != null and not lp.get(&"dead") and not d.asked and not (d.no_pick == me and d.t < 2.5)
 		var lp3: Vector3 = (lp as Node3D).global_position if lp else Vector3.ZERO
-		var dist := Vector2(lp3.x - sp.position.x, lp3.z - sp.position.z).length()
+		var dist := Vector2(lp3.x - dr.position.x, lp3.z - dr.position.z).length()
 		if can and d.t > 0.5 and (dist < PICKUP_MAGNET or d.pull > 0.0):
 			# hút về người chơi, càng gần càng nhanh
+			if d.pull <= 0.0:
+				dr.pull()
 			d.pull = minf(d.pull + delta * 30.0, 22.0)
-			var to := lp3 + Vector3.UP * 0.6
-			sp.position = sp.position.move_toward(to, (4.0 + d.pull) * delta)
-			if sp.position.distance_to(to) < 0.45:
+			var to := Vector3(lp3.x, 0.0, lp3.z)
+			dr.position = dr.position.move_toward(to, (4.0 + d.pull) * delta)
+			if dr.position.distance_to(to) < 0.45:
 				d.asked = true
 				_claim_prime.rpc_id(1, id, me)
 			continue
-		# nảy lúc mới rơi (FX.drop_bounce), sau đó lơ lửng nhấp nhô
+		# trượt ngang lúc mới rơi; độ cao do AnimationPlayer của GroundDrop
 		var k := clampf(d.t / 0.45, 0.0, 1.0)
-		var b: Vector3 = d.base + d.slide * (1.0 - pow(1.0 - k, 2.0))
-		sp.position = Vector3(b.x, 0.45 + FX.drop_bounce(d.t) + (sin(d.t * 4.0) * 0.08 if d.t > 1.1 else 0.0), b.z)
+		dr.position = d.base + d.slide * (1.0 - pow(1.0 - k, 2.0))
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -1938,7 +1937,7 @@ func _prime_taken(id: int, peer: int) -> void:
 	var d: Dictionary = _primes[id]
 	_primes.erase(id)
 	var role_key: String = d.role
-	var wp: Vector3 = (d.node as Node3D).position
+	var wp: Vector3 = (d.node as Node3D).position + Vector3.UP * 0.5
 	FX.sparks(self, wp, Color(1, 0.85, 0.35), 16, 3.0, 0.4)
 	(d.node as Node).queue_free()
 	if peer != multiplayer.get_unique_id():

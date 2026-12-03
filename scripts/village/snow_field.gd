@@ -53,7 +53,7 @@ func _ready() -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = plane
 	mi.material_override = mat
-	mi.position = Vector3(area.get_center().x, 0.04, area.get_center().y)
+	mi.position = Vector3(area.get_center().x, 0.07, area.get_center().y)   # cao hơn sân đá + đường (0.04) để khỏi chồng hình
 	mi.layers = 1 | PRINT_LAYER
 	add_child(mi)
 	_scatter_animal_tracks()
@@ -173,7 +173,7 @@ func _make_print(tex: Texture2D, at: Vector2, angle: float) -> Decal:
 	d.lower_fade = 0.0
 	d.albedo_mix = 0.85
 	add_child(d)
-	d.global_position = Vector3(at.x, 0.04, at.y)
+	d.global_position = Vector3(at.x, 0.07, at.y)
 	d.rotation.y = angle
 	return d
 

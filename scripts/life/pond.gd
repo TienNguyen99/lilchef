@@ -12,8 +12,8 @@ func _ready() -> void:
 		$Life.visible = false
 		$Life.process_mode = Node.PROCESS_MODE_DISABLED
 		$Collider/Shape.disabled = true
-		# mặt băng nằm trên lớp tuyết (SnowField y 0.04)
-		$Water.position.y = 0.06
+		# mặt băng nằm trên lớp tuyết (SnowField y 0.07)
+		$Water.position.y = 0.09
 		($Water.material_override as ShaderMaterial).set_shader_parameter(&"frozen", 1.0)
 		return
 	for ext in ["ogg", "mp3", "wav"]:

@@ -1,6 +1,6 @@
 // Cảnh báo kỹ năng quái trên mặt đất: vòng tròn / vòng khuyên / đường thẳng / hình quạt.
 // Đọc chung: viền đỏ sáng = vùng nguy hiểm; phần tô lan dần (progress 0 -> 1) = còn bao lâu;
-// viền là băng trắng đen chạy dọc mép (nhìn rõ trên mọi nền); 25% cuối viền dày ra, chạy nhanh, chớp đỏ-trắng = sắp nổ;
+// viền: nét màu + nét tối mảnh + vạch đứt trắng trôi chậm; 25% cuối vạch đứt khép thành vòng trắng liền = sắp nổ (không chớp);
 // flash = chớp trắng lúc trúng đòn. Dùng chung cho mọi quái/boss, chỉ đổi màu.
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_mix, shadows_disabled;
@@ -65,21 +65,25 @@ void fragment() {
 	vec2 cc = (uvq - 0.5) * 2.0;
 	float along = shape == 2 ? (w.x + w.y) : atan(cc.y, cc.x) * size.x * 0.5;
 	if (shape == 3) along = (abs(atan(cc.y, cc.x)) + 1.0) * length(cc) * size.x * 0.5;   // quạt: chạy cả cạnh thẳng lẫn cung
-	// sắp nổ (25% thời gian cuối): viền dày ra, băng chạy nhanh, chớp đỏ-trắng
+	// Êm mắt: không nhấp nháy, không sọc chạy nhanh.
+	// Viền ngoài = một nét màu cảnh báo + nét tối mảnh bên ngoài cho nổi trên mọi nền.
+	// Ngay trong viền = vạch đứt trắng dài, trôi rất chậm. Sắp nổ (25% cuối): các vạch đứt dài ra,
+	// khép lại thành vòng trắng liền -> đọc được "sắp nổ" mà không chớp.
 	float near = smoothstep(0.75, 1.0, progress);
-	float band = mix(0.18, 0.3, near);
-	if (pixel_density > 0.0) band = max(band, 3.0 / pixel_density);
-	float rim = 1.0 - aastep(band, edge_d);
-	float tape = step(0.5, fract((along + edge_d) * 2.2 - TIME * mix(1.2, 7.0, near)));
-	vec3 rim_col = mix(vec3(0.07, 0.05, 0.08), vec3(1.0), tape);   // băng trắng đen
-	float blink = near * step(0.5, fract(TIME * mix(3.0, 12.0, near)));
-	rim_col = mix(rim_col, mix(color.rgb * 1.4, vec3(1.0), tape), blink);
-	// trong vòng: chỉ một màu, phần tô lan dần đậm hơn
+	float px = pixel_density > 0.0 ? 1.0 / pixel_density : 0.036;
+	float outline = 1.0 - aastep(px, edge_d);                         // nét tối 1 px ngoài cùng
+	float rim = 1.0 - aastep(px * 3.0, edge_d);                       // nét màu 3 px
+	float dash_band = (1.0 - aastep(px * 5.0, edge_d)) * aastep(px * 3.0, edge_d);   // 2 px vạch trắng
+	float duty = mix(0.55, 1.0, near);
+	float dash = step(fract(along * 1.2 - TIME * 0.15), duty) * dash_band;
+	// trong vòng: một màu nhạt, phần tô lan dần đậm vừa phải
 	vec3 base = color.rgb;
-	float a = mix(0.18, 0.45, fill) + 0.12 * near * (0.5 + 0.5 * sin(TIME * 30.0));
-	vec3 col = mix(base * 0.85, base * 1.2, fill);
-	col = mix(col, rim_col, rim);
-	a = max(a, rim * 0.95);
+	float a = mix(0.14, 0.32, fill);
+	vec3 col = mix(base * 0.9, base * 1.1, fill);
+	col = mix(col, base * 1.25, rim);
+	col = mix(col, vec3(1.0), dash * 0.9);
+	col = mix(col, vec3(0.08, 0.05, 0.08), outline);
+	a = max(a, max(rim * 0.95, dash * 0.85));
 	col = mix(col, vec3(1.0), flash);
 	a = mix(a, 0.9, flash);
 	ALBEDO = col;

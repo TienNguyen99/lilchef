@@ -63,11 +63,8 @@ img{image-rendering:pixelated}
 .v3 .bd.off{filter:grayscale(1) brightness(.45)}
 .v3 .kc{display:inline-block;min-width:12px;padding:1px 4px;font-size:12px;color:var(--cream);background:var(--ink);box-shadow:inset 0 0 0 1px #5a6988;text-align:center;line-height:14px}
 /* tim */
-.v3 .hearts{position:absolute;left:30px;top:26px;display:flex;gap:4px}
-.v3 .hearts i{width:24px;height:22px;background:url(v3/heart.png);position:relative}
-.v3 .hearts i.off{filter:grayscale(1) brightness(.35)}
-.v3 .hearts i.half{filter:grayscale(1) brightness(.35)}
-.v3 .hearts i.half::after{content:"";position:absolute;inset:0;width:12px;background:url(v3/heart.png);filter:grayscale(0) brightness(2.86)}
+.v3 .hpbar{position:absolute;left:36px;top:32px;width:196px;height:12px;background:rgba(24,20,37,.85);box-shadow:0 0 0 1px var(--g),0 0 0 3px var(--ink)}
+.v3 .hpbar i{display:block;height:100%;background:linear-gradient(#f6757a 0 2px,var(--red) 2px 8px,#a22633 8px)}
 /* minimap */
 .v3 .mm{position:absolute;right:30px;top:26px;width:150px;height:150px;border-radius:50%;background:radial-gradient(rgba(24,20,37,.55),rgba(24,20,37,.8));box-shadow:0 0 0 2px var(--g),0 0 0 4px var(--ink)}
 .v3 .mm i{position:absolute;width:14px;height:14px;background:#3a4466;box-shadow:0 0 0 2px var(--ink)}
@@ -110,15 +107,15 @@ img{image-rendering:pixelated}
 .v3 .r3.lock{opacity:.5}
 </style>
 
-<div class="note">Mockup 3 — HUD v3: không hộp. Tim trôi (trái trên), bản đồ tròn chỉ vàng + 4 hạt (phải trên), tên khu chữ serif, nhiệm vụ trên dải tối mờ dần, cụm kim cương vũ khí + món (phải dưới), dải phím Bag/Map/Menu (trái dưới). Giữa màn hình trống.</div>
+<div class="note">Mockup 3 — HUD v3: không hộp. Thanh máu mảnh trong chỉ vàng + hạt (trái trên), bản đồ tròn chỉ vàng + 4 hạt (phải trên), tên khu chữ serif, nhiệm vụ trên dải tối mờ dần, cụm kim cương vũ khí + món (phải dưới), dải phím Bag/Map/Menu (trái dưới). Giữa màn hình trống.</div>
 <div class="stage v3">
   <!-- trái trên: tim + lv + dash -->
-  <div class="hearts"><i></i><i></i><i></i><i class="half"></i><i class="off"></i></div>
-  <div class="rule" style="left:34px;top:60px;width:150px"></div>
-  <div class="bd" style="left:28px;top:56px"></div><div class="bd" style="left:182px;top:56px"></div>
-  <div class="t" style="position:absolute;left:30px;top:72px;font-size:14px;color:var(--cream)">Lv 2</div>
-  <div style="position:absolute;left:74px;top:78px;width:110px;height:4px;background:rgba(24,20,37,.8);box-shadow:0 0 0 1px var(--ink)"><i style="display:block;height:100%;width:35%;background:var(--cream)"></i></div>
-  <div class="bd" style="left:30px;top:94px"></div><div class="bd" style="left:44px;top:94px"></div><div class="bd off" style="left:58px;top:94px"></div>
+  <div class="hpbar"><i style="width:80%"></i></div>
+  <div class="bd" style="left:28px;top:33px"></div><div class="bd" style="left:232px;top:33px"></div>
+  <div class="t" style="position:absolute;left:250px;top:30px;font-size:14px;color:var(--cream)">8/10</div>
+  <div class="t" style="position:absolute;left:30px;top:58px;font-size:14px;color:var(--cream)">Lv 2</div>
+  <div style="position:absolute;left:74px;top:64px;width:110px;height:4px;background:rgba(24,20,37,.8);box-shadow:0 0 0 1px var(--ink)"><i style="display:block;height:100%;width:35%;background:var(--cream)"></i></div>
+  <div class="bd" style="left:30px;top:82px"></div><div class="bd" style="left:44px;top:82px"></div><div class="bd off" style="left:58px;top:82px"></div>
 
   <!-- phải trên -->
   <div class="mm">

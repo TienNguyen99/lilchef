@@ -52,6 +52,119 @@ img{image-rendering:pixelated}
 .btn{background:var(--gold);color:var(--ink);padding:8px 16px;font-size:16px}
 .note{font-family:system-ui;color:#ccc;font-size:14px;padding:6px 4px}
 </style></head><body>
+<!-- ===== v3: ít khung, hình riêng, 1 motif chỉ vàng + hạt tiêu ===== -->
+<style>
+@font-face{font-family:LSerif;src:url(v3/LilchefSerif.ttf)}
+:root{--cream:#ead4aa;--g:#feae34;--fill:rgba(24,20,37,.78)}
+.v3 .t{text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink)}
+.v3 .ser{font-family:LSerif,serif;color:var(--cream);font-size:24px;line-height:1}
+.v3 .rule{position:absolute;height:2px;background:var(--g);box-shadow:0 2px 0 var(--ink)}
+.v3 .bd{position:absolute;width:10px;height:10px;background:url(v3/bead.svg)}
+.v3 .bd.off{filter:grayscale(1) brightness(.45)}
+.v3 .kc{display:inline-block;min-width:12px;padding:1px 4px;font-size:12px;color:var(--cream);background:var(--ink);box-shadow:inset 0 0 0 1px #5a6988;text-align:center;line-height:14px}
+/* tim */
+.v3 .hearts{position:absolute;left:30px;top:26px;display:flex;gap:4px}
+.v3 .hearts i{width:24px;height:22px;background:url(v3/heart.png);position:relative}
+.v3 .hearts i.off{filter:grayscale(1) brightness(.35)}
+.v3 .hearts i.half{filter:grayscale(1) brightness(.35)}
+.v3 .hearts i.half::after{content:"";position:absolute;inset:0;width:12px;background:url(v3/heart.png);filter:grayscale(0) brightness(2.86)}
+/* minimap */
+.v3 .mm{position:absolute;right:30px;top:26px;width:150px;height:150px;border-radius:50%;background:radial-gradient(rgba(24,20,37,.55),rgba(24,20,37,.8));box-shadow:0 0 0 2px var(--g),0 0 0 4px var(--ink)}
+.v3 .mm i{position:absolute;width:14px;height:14px;background:#3a4466;box-shadow:0 0 0 2px var(--ink)}
+.v3 .mm i.me{background:var(--cream)}
+.v3 .mm i.boss{background:var(--red)}
+.v3 .mm s{position:absolute;background:#5a6988;height:2px}
+/* góc phải trên: tên khu + vàng + nhiệm vụ */
+.v3 .area{position:absolute;right:206px;top:36px;text-align:right}
+.v3 .coin{position:absolute;right:206px;top:78px;display:flex;gap:6px;align-items:center;font-size:16px;color:var(--g)}
+.v3 .quest{position:absolute;right:0;top:196px;width:380px;padding:10px 30px 12px 0;text-align:right;background:linear-gradient(90deg,transparent,rgba(24,20,37,.7) 45%)}
+.v3 .quest .h{font-size:14px;color:var(--g);letter-spacing:1px}
+.v3 .quest .b{font-size:16px;color:var(--cream);margin-top:6px}
+.v3 .quest .s{font-size:13px;color:var(--mist);margin-top:4px}
+/* góc phải dưới: cụm kim cương */
+.v3 .dia{position:absolute;display:grid;place-items:center;background-repeat:no-repeat;background-position:center}
+.v3 .dia.x{width:80px;height:80px;background-image:url(v3/diamond_xl.svg)}
+.v3 .dia.b{width:64px;height:64px;background-image:url(v3/diamond_big.svg)}
+.v3 .dia.s{width:30px;height:30px;background-image:url(v3/diamond_small.svg)}
+.v3 .dia img{display:block}
+.v3 .dia .kc{position:absolute}
+.v3 .dia b{position:absolute;right:12px;bottom:10px;font-size:13px}
+/* góc trái dưới */
+.v3 .pantry{position:absolute;left:30px;bottom:52px;display:flex;gap:14px}
+.v3 .pantry span{display:flex;align-items:flex-end;gap:2px;font-size:13px}
+.v3 .hint{position:absolute;left:0;bottom:0;width:420px;height:34px;padding-left:30px;display:flex;gap:18px;align-items:center;font-size:13px;color:var(--mist);background:linear-gradient(90deg,rgba(24,20,37,.75) 55%,transparent)}
+.v3 .hint .kc{margin-right:6px}
+/* bếp v3 */
+.v3 .cook3{position:absolute;left:440px;top:90px;width:720px;height:660px;background:radial-gradient(closest-side,rgba(24,20,37,.92) 72%,rgba(24,20,37,0) 100%)}
+.v3 .cook3 .in{position:absolute;left:100px;right:100px;top:90px;bottom:90px}
+.v3 .tabs3{display:flex;justify-content:center;gap:26px;margin:22px 0 18px;font-size:15px;color:var(--mist)}
+.v3 .tabs3 span{position:relative;display:flex;align-items:center;gap:6px}
+.v3 .tabs3 span.on{color:var(--cream)}
+.v3 .tabs3 span.on::after{content:"";position:absolute;left:50%;bottom:-12px;margin-left:-5px;width:10px;height:10px;background:url(v3/bead.svg)}
+.v3 .r3{display:flex;align-items:center;gap:14px;padding:6px 10px;margin-bottom:4px}
+.v3 .r3.sel{background:linear-gradient(90deg,rgba(234,212,170,.10),transparent 80%);box-shadow:inset 2px 0 0 var(--g)}
+.v3 .r3 .dia{position:relative;flex:none}
+.v3 .r3 .tx{flex:1}.v3 .r3 .nm{font-size:17px;color:var(--cream)}.v3 .r3 .ds{font-size:13px;color:var(--mist);margin-top:4px}
+.v3 .r3 .q{display:flex;gap:3px;margin-top:6px}.v3 .r3 .q .bd{position:static}
+.v3 .r3 .cost{display:flex;align-items:center;gap:2px;font-size:14px;color:var(--cream)}
+.v3 .r3.lock{opacity:.5}
+</style>
+
+<div class="note">Mockup 3 — HUD v3: không hộp. Tim trôi (trái trên), bản đồ tròn chỉ vàng + 4 hạt (phải trên), tên khu chữ serif, nhiệm vụ trên dải tối mờ dần, cụm kim cương vũ khí + món (phải dưới), dải phím Bag/Map/Menu (trái dưới). Giữa màn hình trống.</div>
+<div class="stage v3">
+  <!-- trái trên: tim + lv + dash -->
+  <div class="hearts"><i></i><i></i><i></i><i class="half"></i><i class="off"></i></div>
+  <div class="rule" style="left:34px;top:60px;width:150px"></div>
+  <div class="bd" style="left:28px;top:56px"></div><div class="bd" style="left:182px;top:56px"></div>
+  <div class="t" style="position:absolute;left:30px;top:72px;font-size:14px;color:var(--cream)">Lv 2</div>
+  <div style="position:absolute;left:74px;top:78px;width:110px;height:4px;background:rgba(24,20,37,.8);box-shadow:0 0 0 1px var(--ink)"><i style="display:block;height:100%;width:35%;background:var(--cream)"></i></div>
+  <div class="bd" style="left:30px;top:94px"></div><div class="bd" style="left:44px;top:94px"></div><div class="bd off" style="left:58px;top:94px"></div>
+
+  <!-- phải trên -->
+  <div class="mm">
+    <s style="left:72px;top:48px;width:2px;height:24px"></s><s style="left:48px;top:80px;width:56px"></s><s style="left:72px;top:88px;width:2px;height:20px"></s>
+    <i class="me" style="left:66px;top:40px"></i><i style="left:66px;top:74px"></i><i style="left:42px;top:74px"></i><i style="left:90px;top:74px"></i><i class="boss" style="left:66px;top:104px"></i>
+  </div>
+  <div class="bd" style="right:100px;top:21px"></div><div class="bd" style="right:100px;top:171px"></div><div class="bd" style="right:25px;top:96px"></div><div class="bd" style="right:175px;top:96px"></div>
+  <div class="area ser t">Trailhead</div>
+  <div class="rule" style="right:206px;top:70px;width:120px"></div><div class="bd" style="right:322px;top:66px"></div>
+  <div class="coin t"><img src="../../assets/icons/px/ui_coin.png">128</div>
+  <div class="quest"><div class="h">CLEAR THE TRAIL</div><div class="b t">Mobs 12 / 30</div><div class="s">Elite nearby</div></div>
+
+  <!-- phải dưới: cụm kim cương -->
+  <div class="dia x t" style="right:44px;bottom:36px"><img src="../../assets/icons/px/weapon_cleaver.png"><span class="kc" style="right:-14px;bottom:-4px">LMB</span></div>
+  <div class="dia b" style="right:124px;bottom:44px"><img src="../../assets/icons/px/weapon_whisk.png" style="opacity:.75"><span class="kc" style="left:-6px;top:4px">Q</span></div>
+  <div class="dia b t" style="right:52px;bottom:116px"><img src="../../assets/icons/px/dish_blast_cherry.png"><b style="color:var(--cream)">2</b><span class="kc" style="left:-22px;top:4px">Ctrl</span></div>
+  <div class="dia s" style="right:140px;bottom:120px"></div>
+  <div class="dia s" style="right:24px;bottom:138px"></div>
+
+  <!-- trái dưới -->
+  <div class="pantry t">
+    <span><img src="../../assets/icons/px/drop_blast_cherry.png">7</span>
+    <span><img src="../../assets/icons/px/drop_dragon_chili.png">2</span>
+    <span><img src="../../assets/icons/px/drop_lightning_corn.png">3</span>
+    <span><img src="../../assets/icons/px/drop_spore_cap.png">1</span>
+  </div>
+  <div class="rule" style="left:34px;bottom:40px;width:150px;height:1px"></div><div class="bd" style="left:28px;bottom:36px"></div>
+  <div class="hint"><span><span class="kc">Tab</span>Bag</span><span><span class="kc">M</span>Map</span><span><span class="kc">Esc</span>Menu</span></div>
+</div>
+
+<div class="note">Mockup 4 — Bếp v3: nền tối mờ dần, không viền. Tiêu đề serif giữa 2 chỉ vàng có hạt; tab là chữ, tab chọn có 1 hạt dưới; mỗi món trong kim cương; phẩm chất = 4 hạt; phím ở chân.</div>
+<div class="stage v3">
+  <div style="position:absolute;inset:0;background:rgba(13,11,20,.35)"></div>
+  <div class="cook3"><div class="in">
+    <div class="rule" style="left:40px;right:40px;top:0"></div><div class="bd" style="left:34px;top:-4px"></div><div class="bd" style="right:34px;top:-4px"></div><div class="bd" style="left:255px;top:-4px"></div>
+    <div class="ser t" style="text-align:center;margin-top:20px">Camp Stove</div>
+    <div class="tabs3"><span class="on">Boom</span><span>Spicy</span><span>Shock</span><span>Umami</span></div>
+    <div class="r3 sel"><div class="dia b"><img src="../../assets/icons/px/dish_blast_cherry.png"></div><div class="tx"><div class="nm">Blast Cherry Bombs</div><div class="ds">Kills explode.</div><div class="q"><i class="bd"></i><i class="bd"></i><i class="bd off"></i><i class="bd off"></i></div></div><div class="cost"><img src="../../assets/icons/px/drop_blast_cherry.png">x2</div></div>
+    <div class="r3"><div class="dia b"><img src="../../assets/icons/px/dish_fuse_salad.png"></div><div class="tx"><div class="nm">Sticky Fuse Salad</div><div class="ds">Hits plant a fuse.</div><div class="q"><i class="bd"></i><i class="bd off"></i><i class="bd off"></i><i class="bd off"></i></div></div><div class="cost"><img src="../../assets/icons/px/drop_blast_cherry.png">x2</div></div>
+    <div class="r3"><div class="dia b"><img src="../../assets/icons/px/dish_magma_meatball.png"></div><div class="tx"><div class="nm">Magma Meatball</div><div class="ds">Hits the biggest crowd.</div><div class="q"><i class="bd off"></i><i class="bd off"></i><i class="bd off"></i><i class="bd off"></i></div></div><div class="cost"><img src="../../assets/icons/px/drop_blast_cherry.png">x3</div></div>
+    <div class="r3 lock"><div class="dia b"><img src="../../assets/icons/px/ui_question.png"></div><div class="tx"><div class="nm">???</div><div class="ds">Find the recipe.</div></div></div>
+    <div class="rule" style="left:40px;right:40px;bottom:36px"></div><div class="bd" style="left:34px;bottom:32px"></div><div class="bd" style="right:34px;bottom:32px"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:24px;font-size:13px;color:var(--mist)"><span><span class="kc">E</span> Cook</span><span><span class="kc">C</span> Close</span><span style="color:var(--cream)">7 boom · 3 shock · 2 spicy</span></div>
+  </div></div>
+</div>
+<div class="note" style="margin-bottom:24px">— Bản cũ (v2) bên dưới —</div>
 <div class="note">Mockup 1 — HUD: khung hoa văn PixelLab (men xanh, chỉ vàng, góc dao + phới + ớt) cho cụm máu/vũ khí; phần còn lại gọn.</div>
 <div class="stage">
   <div class="orn" style="left:8px;top:8px;width:330px;height:96px"></div>

@@ -1,42 +1,71 @@
-// Nước kiểu HD-2D: ao tròn (UV 0..1 trên PlaneMesh), sâu dần vào giữa, bọt sóng chạy theo bờ,
-// gợn lấp lánh theo ô pixel (cùng mật độ 0.036 m) để khớp với art pixel.
+// Nước kiểu HD-2D: trong suốt (thấy đáy cát), khúc xạ lay theo sóng, phản chiếu trời theo góc nhìn (fresnel),
+// lóa nắng trên gợn sóng, bọt viền bờ. Sóng và vệt sáng chia theo ô pixel 0.036 m để khớp art pixel.
+// Ao tròn trên PlaneMesh (UV 0..1); độ sâu giả theo khoảng cách tới bờ.
 shader_type spatial;
-render_mode specular_schlick_ggx, cull_disabled;
+render_mode specular_schlick_ggx, cull_disabled, depth_draw_always;
 #include "res://shaders/cloud_shadow.gdshaderinc"
 
-uniform vec3 shallow : source_color = vec3(0.17, 0.91, 0.96);
-uniform vec3 deep : source_color = vec3(0.0, 0.6, 0.86);
-uniform vec3 deepest : source_color = vec3(0.07, 0.31, 0.54);
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+uniform vec3 shallow_tint : source_color = vec3(0.62, 1.0, 1.0);
+uniform vec3 turquoise : source_color = vec3(0.17, 0.85, 0.92);
+uniform vec3 deep : source_color = vec3(0.0, 0.45, 0.7);
+uniform vec3 sky : source_color = vec3(0.75, 0.9, 1.0);
 uniform vec3 foam : source_color = vec3(1.0, 1.0, 1.0);
-uniform float size_m = 8.0;          // đường kính ao (m)
+uniform float size_m = 8.0;
 uniform float texel_m = 0.036;
+uniform float refraction = 0.006;
+uniform float clarity = 0.75;      // gần bờ trong cỡ nào (1 = thấy rõ đáy)
 
 float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n2(vec2 p) {
+	vec2 i = floor(p), f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y);
+}
 
 void fragment() {
-	// ô pixel trong thế giới
-	vec2 px = floor(UV * size_m / texel_m) * texel_m / size_m;
-	float r = length(px - 0.5) * 2.0;               // 0 tâm .. 1 bờ
+	vec2 cells = UV * size_m / texel_m;
+	vec2 pc = floor(cells);                       // ô pixel
+	vec2 px = pc * texel_m / size_m;
+	float r = length(px - 0.5) * 2.0;
 	if (r > 1.0) discard;
 	float t = TIME;
-	// bậc màu kiểu pixel: nông -> sâu, mép bậc gợn theo góc
-	float a0 = atan(px.y - 0.5, px.x - 0.5);
-	float rr = r + 0.02 * sin(a0 * 5.0 + t * 0.4);
-	vec3 col = rr > 0.62 ? shallow : (rr > 0.32 ? deep : mix(deep, deepest, 0.55));
-	// bọt bờ: vệt sóng tiến vào rồi rút ra, mép răng cưa theo góc
+	vec2 wp = pc * texel_m;
+	// sóng: 2 lớp nhiễu trôi ngược chiều -> pháp tuyến (theo ô pixel)
+	float e = 0.6;
+	float w0 = n2(wp * 1.3 + vec2(t * 0.35, t * 0.2)) + 0.5 * n2(wp * 2.7 - vec2(t * 0.25, -t * 0.3));
+	float wx = n2((wp + vec2(e, 0)) * 1.3 + vec2(t * 0.35, t * 0.2)) + 0.5 * n2((wp + vec2(e, 0)) * 2.7 - vec2(t * 0.25, -t * 0.3));
+	float wz = n2((wp + vec2(0, e)) * 1.3 + vec2(t * 0.35, t * 0.2)) + 0.5 * n2((wp + vec2(0, e)) * 2.7 - vec2(t * 0.25, -t * 0.3));
+	// chia bậc -> gợn sóng ra mảng pixel
+	vec2 slope = round(vec2(wx - w0, wz - w0) * 6.0) / 6.0;
+	vec3 nw = normalize(vec3(-slope.x * 0.9, 1.0, -slope.y * 0.9));
+	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
+
+	// độ sâu giả: bờ nông -> giữa sâu
+	float depth = smoothstep(0.95, 0.15, r);
+	// khúc xạ: nhìn xuyên xuống đáy, lệch theo sóng (mạnh hơn ở chỗ sâu)
+	vec2 suv = SCREEN_UV + slope * refraction * (0.4 + depth);
+	vec3 under = textureLod(screen_tex, suv, 0.0).rgb;
+	vec3 col = mix(under * shallow_tint, turquoise, 0.35 + 0.25 * depth);
+	col = mix(col, deep, clamp(depth * (1.3 - clarity), 0.0, 0.85));
+	// lóa nắng: chấm pixel trắng ở đỉnh gợn
+	float glint = step(1.36, w0 + 0.25 * h21(pc + floor(t * 3.0)));
+	col = mix(col, vec3(1.0), glint * 0.9);
+	// phản chiếu trời theo góc nhìn (fresnel)
+	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
+	col = mix(col, sky, clamp(fres * 0.85 + 0.08, 0.0, 0.7));
+	// bọt bờ
 	float ang = atan(px.y - 0.5, px.x - 0.5);
 	float wob = 0.012 * sin(ang * 9.0 + t * 1.3) + 0.01 * sin(ang * 23.0 - t * 2.1);
-	float band1 = step(0.93 + wob, r);
-	float wave = 0.84 + 0.04 * sin(t * 1.1) + wob;
-	float band2 = step(wave, r) * step(r, wave + 0.018);
-	col = mix(col, foam, max(band1, band2 * 0.85));
-	// lấp lánh
-	vec2 cell = floor(UV * size_m / texel_m);
-	float sp = step(0.996, h21(cell + floor(t * 2.0)));
-	col = mix(col, vec3(1.0), sp * (1.0 - band1) * 0.8);
-	col *= 1.0 - 0.3 * cloud_cover((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz);
+	float band1 = step(0.94 + wob, r);
+	float wave = 0.85 + 0.035 * sin(t * 1.1) + wob;
+	float band2 = step(wave, r) * step(r, wave + 0.016);
+	float f = max(band1, band2 * 0.8);
+	col = mix(col, foam, f);
+	col *= 1.0 - 0.25 * cloud_cover((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz);
 	ALBEDO = col;
-	ROUGHNESS = 0.15;
+	ALPHA = 1.0;
+	ROUGHNESS = mix(0.04, 1.0, f);
+	SPECULAR = mix(0.9, 0.2, f);   // lóa nắng trên gợn sóng
 	METALLIC = 0.0;
-	SPECULAR = 0.6;
 }

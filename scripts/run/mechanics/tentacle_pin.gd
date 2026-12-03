@@ -166,7 +166,7 @@ func _show(peer: int, at: Vector2, on: bool) -> void:
 	var ink := Sprite3D.new()
 	ink.texture = INK_TEX
 	ink.axis = Vector3.AXIS_Y
-	ink.pixel_size = 0.06
+	ink.pixel_size = 0.036
 	ink.shaded = false
 	ink.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	ink.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
@@ -176,7 +176,7 @@ func _show(peer: int, at: Vector2, on: bool) -> void:
 		var tc := Sprite3D.new()
 		tc.texture = TENTACLE_TEX
 		tc.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		tc.pixel_size = 0.042
+		tc.pixel_size = 0.036
 		tc.shaded = false
 		tc.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		tc.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD

@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/soft_dot.png" id="8_mpyiq"]
 [ext_resource type="Script" path="res://scripts/world/interact_zone.gd" id="9_jcy4o"]
 [ext_resource type="Texture2D" path="res://assets/icons/buildings/kitchen.svg" id="ic_bld"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/plot.png" id="plot_art"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_al5o7"]
 size = Vector3(0.14, 0.7, 0.14)
@@ -126,40 +127,13 @@ script = ExtResource("1_rjeip")
 
 [node name="Plot" type="Node3D" parent="." unique_id=2111955595]
 
-[node name="Stake1" type="MeshInstance3D" parent="Plot" unique_id=911417246]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.35, -1.2)
-material_override = ExtResource("2_uo6w3")
-mesh = SubResource("BoxMesh_al5o7")
-
-[node name="Stake2" type="MeshInstance3D" parent="Plot" unique_id=1228183785]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.35, -1.2)
-material_override = ExtResource("2_uo6w3")
-mesh = SubResource("BoxMesh_52mcf")
-
-[node name="Stake3" type="MeshInstance3D" parent="Plot" unique_id=1836344395]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.35, 1.2)
-material_override = ExtResource("2_uo6w3")
-mesh = SubResource("BoxMesh_g5gqw")
-
-[node name="Stake4" type="MeshInstance3D" parent="Plot" unique_id=2030794824]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.35, 1.2)
-material_override = ExtResource("2_uo6w3")
-mesh = SubResource("BoxMesh_bl5lf")
-
-[node name="Dirt" type="MeshInstance3D" parent="Plot" unique_id=719790331]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
-material_override = ExtResource("3_2d6vc")
-mesh = SubResource("PlaneMesh_3gk4g")
-
-[node name="SignPost" type="MeshInstance3D" parent="Plot" unique_id=1082681987]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 1.5)
-material_override = ExtResource("2_uo6w3")
-mesh = SubResource("BoxMesh_akxbg")
-
-[node name="Sign" type="MeshInstance3D" parent="Plot" unique_id=1459191893]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 1.52)
-material_override = ExtResource("2_uo6w3")
-mesh = SubResource("BoxMesh_1xbmi")
+[node name="Art" type="Sprite3D" parent="Plot"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.03, 0)
+pixel_size = 0.036
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("plot_art")
 
 [node name="House" type="Node3D" parent="." unique_id=2086214071]
 

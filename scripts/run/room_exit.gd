@@ -10,7 +10,6 @@ extends Node3D
 @export var count := 3
 ## Khoảng cách giữa các tảng (mét)
 @export var spacing := 1.15
-@export var pixel_size := 0.045
 
 @onready var _label: Label3D = $Label
 @onready var _icon: Sprite3D = $Icon
@@ -23,14 +22,8 @@ var show_info := true
 
 func _ready() -> void:
 	for i in count:
-		var s := Sprite3D.new()
-		s.texture = boulders[i % boulders.size()] if not boulders.is_empty() else null
-		s.pixel_size = pixel_size
-		s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-		s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-		s.shaded = false
-		s.flip_h = i % 2 == 1
+		# cùng luật mọi vật đứng trên đất: 0.036, chân chạm đất (GroundSprite)
+		var s := GroundSprite.make(boulders[i % boulders.size()] if not boulders.is_empty() else null, i % 2 == 1)
 		s.position.x = (float(i) - (count - 1) * 0.5) * spacing
 		add_child(s)
 		_rocks.append(s)
@@ -58,7 +51,7 @@ func set_blocked(blocked: bool, animate := false) -> void:
 
 func _rock_y(s: Sprite3D, up: bool) -> float:
 	var h := (s.texture.get_height() if s.texture else 64) * s.pixel_size
-	return h * 0.5 if up else -h * 0.55
+	return 0.0 if up else -h * 1.05
 
 
 func _apply(blocked: bool, animate: bool) -> void:

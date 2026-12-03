@@ -4,6 +4,7 @@
 [ext_resource type="Material" path="res://assets/materials/village/stone.tres" id="2_p7ycp"]
 [ext_resource type="Material" path="res://assets/materials/village/gate_veil.tres" id="3_xucpe"]
 [ext_resource type="Script" path="res://scripts/world/interact_zone.gd" id="4_vx55h"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/gate.png" id="art_gate"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_2ujug"]
 size = Vector3(0.7, 3.4, 0.7)
@@ -29,20 +30,14 @@ size = Vector3(3, 2, 2.2)
 [node name="ExpeditionGate" type="Node3D" unique_id=778706661]
 script = ExtResource("1_25e5e")
 
-[node name="PillarL" type="MeshInstance3D" parent="." unique_id=1728263813]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.7, 0)
-material_override = ExtResource("2_p7ycp")
-mesh = SubResource("BoxMesh_2ujug")
-
-[node name="PillarR" type="MeshInstance3D" parent="." unique_id=1878122290]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.7, 0)
-material_override = ExtResource("2_p7ycp")
-mesh = SubResource("BoxMesh_2gv7d")
-
-[node name="Lintel" type="MeshInstance3D" parent="." unique_id=825526536]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 0)
-material_override = ExtResource("2_p7ycp")
-mesh = SubResource("BoxMesh_3ibug")
+[node name="Art" type="Sprite3D" parent="."]
+offset = Vector2(0, 36.0)
+pixel_size = 0.036
+billboard = 1
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("art_gate")
 
 [node name="Collider" type="StaticBody3D" parent="." unique_id=2130162435]
 
@@ -53,11 +48,6 @@ shape = SubResource("BoxShape3D_arukn")
 [node name="Shape2" type="CollisionShape3D" parent="Collider" unique_id=1041466430]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.5, 0)
 shape = SubResource("BoxShape3D_i6t4k")
-
-[node name="Veil" type="MeshInstance3D" parent="." unique_id=1881011715]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
-material_override = ExtResource("3_xucpe")
-mesh = SubResource("QuadMesh_rht3v")
 
 [node name="Light" type="OmniLight3D" parent="." unique_id=203943053]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.8)

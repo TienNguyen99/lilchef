@@ -2,6 +2,7 @@
 
 [ext_resource type="Material" path="res://assets/materials/village/stone.tres" id="1_a3e0d"]
 [ext_resource type="Material" path="res://assets/materials/village/water.tres" id="2_ljalb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/well.png" id="art_well"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_mqnmp"]
 size = Vector3(1.6, 0.8, 1.6)
@@ -14,15 +15,14 @@ size = Vector3(1.6, 2, 1.6)
 
 [node name="Well" type="Node3D" unique_id=804526989]
 
-[node name="Stone" type="MeshInstance3D" parent="." unique_id=131664928]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
-material_override = ExtResource("1_a3e0d")
-mesh = SubResource("BoxMesh_mqnmp")
-
-[node name="Water" type="MeshInstance3D" parent="." unique_id=1208490004]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
-material_override = ExtResource("2_ljalb")
-mesh = SubResource("PlaneMesh_jfq7y")
+[node name="Art" type="Sprite3D" parent="."]
+offset = Vector2(0, 23.0)
+pixel_size = 0.036
+billboard = 1
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("art_well")
 
 [node name="Collider" type="StaticBody3D" parent="." unique_id=1617472236]
 

@@ -199,20 +199,10 @@ func _dress_region() -> void:
 			var t3 := t as Node3D
 			if t3 == null:
 				continue
-			var sp := Sprite3D.new()
-			sp.texture = props[j % props.size()]
-			sp.pixel_size = 0.06 if n == "Forest" else 0.035
-			sp.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-			sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-			sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-			sp.offset = Vector2(0, 32)
+			# cùng luật mọi vật đứng trên đất: 0.036, chân chạm đất
+			var sp := GroundSprite.make(props[j % props.size()])
 			nd.add_child(sp)
-			sp.position = t3.position
-			# đung đưa theo gió, mỗi cây lệch pha
-			var tw := sp.create_tween().set_loops()
-			var amp := deg_to_rad(2.5)
-			tw.tween_property(sp, "rotation:z", amp, 1.4 + randf() * 0.6).set_trans(Tween.TRANS_SINE)
-			tw.tween_property(sp, "rotation:z", -amp, 1.4 + randf() * 0.6).set_trans(Tween.TRANS_SINE)
+			sp.position = Vector3(t3.position.x, 0.0, t3.position.z)
 			t3.visible = false
 			j += 1
 
@@ -234,19 +224,10 @@ func _room_decor(idx: int) -> void:
 	for n in rng.randi_range(3, 5):
 		var ang := rng.randf() * TAU
 		var p := Vector2(cos(ang) * 11.5 * ROOM_SCALE, sin(ang) * 8.0 * ROOM_SCALE)
-		var sp := Sprite3D.new()
-		sp.texture = texs[rng.randi() % texs.size()]
-		sp.pixel_size = 0.04
-		sp.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-		sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-		sp.offset = Vector2(0, 32)
+		var sp := GroundSprite.make(texs[rng.randi() % texs.size()])
 		sp.add_to_group(&"room_decor")
 		hg.add_child(sp)
 		sp.global_position = Vector3(p.x, 0, p.y)
-		var tw := sp.create_tween().set_loops()
-		tw.tween_property(sp, "rotation:z", 0.04, 1.5 + rng.randf()).set_trans(Tween.TRANS_SINE)
-		tw.tween_property(sp, "rotation:z", -0.04, 1.5 + rng.randf()).set_trans(Tween.TRANS_SINE)
 
 
 # =================================================================== BẢN ĐỒ
@@ -1178,15 +1159,10 @@ func _anomaly_done(id: String) -> void:
 ## Cột mốc dịch chuyển (PixelLab): tháp đá có pha lê; rise = trồi lên từ đất (vừa hạ boss)
 func _raise_waypoint(at: Vector3, rise: bool) -> void:
 	var lit := WorldData.has_waypoint(WorldData.cur())
-	var sp := Sprite3D.new()
-	sp.texture = preload("res://assets/icons/px/world/waypoint.png")
-	sp.pixel_size = 0.05
-	sp.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	var sp := GroundSprite.make(preload("res://assets/icons/px/world/waypoint.png"))
 	sp.modulate = Color.WHITE if lit else Color(0.55, 0.6, 0.7)
 	hg.add_child(sp)
-	sp.global_position = at + Vector3(0, 1.6, 0)
+	sp.global_position = Vector3(at.x, 0.0, at.z)
 	var glow := OmniLight3D.new()
 	glow.light_color = Color(1, 0.82, 0.4)
 	glow.omni_range = 4.0
@@ -1198,9 +1174,9 @@ func _raise_waypoint(at: Vector3, rise: bool) -> void:
 	tw.tween_property(glow, "light_energy", 2.2 if lit else 0.0, 0.8).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(glow, "light_energy", 1.0 if lit else 0.0, 0.8).set_trans(Tween.TRANS_SINE)
 	if rise:
-		sp.global_position.y = -2.0
+		sp.global_position.y = -3.5
 		var r := sp.create_tween()
-		r.tween_property(sp, "global_position:y", 1.6, 1.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		r.tween_property(sp, "global_position:y", 0.0, 1.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		GameState.shake(0.4)
 	# khu mới vào: xoá cột mốc cũ khi rời phòng
 	sp.add_to_group(&"room_waypoint")

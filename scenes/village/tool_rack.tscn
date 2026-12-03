@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/world/interact_zone.gd" id="3_sp20f"]
 [ext_resource type="Texture2D" path="res://assets/icons/weapons/cleaver.svg" id="ic_main"]
 [ext_resource type="Texture2D" path="res://assets/icons/weapons/pan.svg" id="ic_sub"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/tool_rack.png" id="art_rack"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_u8sgl"]
 size = Vector3(1.6, 0.1, 0.7)
@@ -27,25 +28,14 @@ size = Vector3(2.4, 2, 1.6)
 [node name="ToolRack" type="Node3D" unique_id=94731005]
 script = ExtResource("1_53jd6")
 
-[node name="Shelf" type="MeshInstance3D" parent="." unique_id=1524254554]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-material_override = ExtResource("2_cts6m")
-mesh = SubResource("BoxMesh_u8sgl")
-
-[node name="LegL" type="MeshInstance3D" parent="." unique_id=1755532563]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.45, 0)
-material_override = ExtResource("2_cts6m")
-mesh = SubResource("BoxMesh_4oybq")
-
-[node name="LegR" type="MeshInstance3D" parent="." unique_id=2030522689]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.45, 0)
-material_override = ExtResource("2_cts6m")
-mesh = SubResource("BoxMesh_qyyeg")
-
-[node name="Back" type="MeshInstance3D" parent="." unique_id=1446630491]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -0.3)
-material_override = ExtResource("2_cts6m")
-mesh = SubResource("BoxMesh_4t034")
+[node name="Art" type="Sprite3D" parent="."]
+offset = Vector2(0, 20.0)
+pixel_size = 0.036
+billboard = 1
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("art_rack")
 
 [node name="Collider" type="StaticBody3D" parent="." unique_id=1855240070]
 

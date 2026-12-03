@@ -15,8 +15,6 @@ const TEXTURES: Array[Texture2D] = [
 ]
 
 @export_range(-1, 7) var variant := -1
-## Mật độ điểm ảnh khớp với đầu bếp (0.045 m/px); cây 64px cao ~2.9 m
-@export var pixel_size := 0.05
 
 
 func _ready() -> void:
@@ -41,10 +39,6 @@ func _ready() -> void:
 				s.texture = TEXTURES[7]
 		"winter":
 			s.texture = PixelSwap.seasonal(TEXTURES[2 + i % 2], self)
-	s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	s.shaded = false
-	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-	s.pixel_size = pixel_size
-	s.position.y = 32 * pixel_size
+	# cây 84px ở 0.036 cao ~3 m, chân chạm đất (GroundSprite)
+	GroundSprite.apply(s, s.texture)
 	add_child(s)

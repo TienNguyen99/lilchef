@@ -21,8 +21,6 @@ extends Node3D
 	set(v):
 		roof_material = v
 		_apply_roof()
-## Mỗi cấp nhà to thêm bao nhiêu (3 cấp đầu), sau đó to chậm lại
-@export var grow_per_level := 0.13
 @export_range(0, 7) var preview_level := 1:
 	set(v):
 		preview_level = v
@@ -63,8 +61,8 @@ func show_level(lv: int) -> void:
 	_house.visible = lv > 0
 	_light.visible = lv > 0
 	_shape.disabled = lv == 0
-	var s := 1.0 + grow_per_level * mini(lv - 1, 2) + 0.04 * maxi(lv - 3, 0)
-	_house.scale = Vector3.ONE * maxf(s, 1.0)
+	# không phóng to sprite theo cấp: cấp hiện bằng nhãn + chi tiết mở theo min_level
+	_house.scale = Vector3.ONE
 	for n in _house.find_children("*", "Node3D", false):
 		var need := int(n.get_meta(&"min_level", 1))
 		n.visible = lv >= need
@@ -82,8 +80,7 @@ func play_build_fx() -> void:
 	show_level(level())
 	scale = Vector3(0.6, 0.2, 0.6)
 	var tw := create_tween()
-	tw.tween_property(self, "scale", Vector3.ONE * 1.08, 0.25).set_trans(Tween.TRANS_BACK)
-	tw.tween_property(self, "scale", Vector3.ONE, 0.15)
+	tw.tween_property(self, "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	var root := get_tree().current_scene
 	FX.sparks(root, global_position + Vector3.UP * 1.5, Color(1, 0.85, 0.5), 40, 5.0, 0.6)
 	FX.sparks(root, global_position + Vector3.UP * 0.3, Color(0.7, 0.6, 0.5), 30, 3.0, 0.8, true)
@@ -144,13 +141,9 @@ func _apply_art() -> void:
 	if spr == null:
 		spr = Sprite3D.new()
 		spr.name = "Art"
-		spr.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		spr.shaded = false
-		spr.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-		spr.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-		spr.pixel_size = 0.045
 		_house.add_child(spr)
-	spr.texture = tex
+	# nhà 84px ở 0.036 (~3 m), chân chạm đất như chef (GroundSprite)
+	GroundSprite.apply(spr, tex)
 	_fire_sound()
-	spr.position = Vector3(0, tex.get_height() * spr.pixel_size * 0.45, 0)
+	spr.position = Vector3.ZERO
 	spr.visible = true

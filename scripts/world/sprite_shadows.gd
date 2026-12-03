@@ -8,7 +8,7 @@ extends Node
 ## Bỏ qua sprite nằm phẳng (không billboard), sprite đã tắt bóng, và node trong nhóm "no_sprite_shadow".
 
 ## Bỏ qua sprite có đường dẫn khớp mẫu (String.match): lều vẽ nhìn từ trên xuống, icon nổi...
-@export var skip: Array[String] = ["*Icon", "*/House/Art", "*WeaponIcon"]
+@export var skip: Array[String] = ["*Icon", "*WeaponIcon"]
 
 var _pairs: Array = []   # [gốc, tấm bóng]
 

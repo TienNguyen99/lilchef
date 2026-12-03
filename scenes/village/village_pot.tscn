@@ -96,7 +96,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0, 0.4, 0.8),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector3(1, 1, 1), Vector3(1.03, 0.97, 1), Vector3(1, 1, 1)]
+"values": [Vector3(1, 1, 1), Vector3(1, 0.97, 1), Vector3(1, 1, 1)]
 }
 
 [sub_resource type="Animation" id="Anim_burst"]
@@ -112,7 +112,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0, 0.08, 0.22, 0.4, 0.6),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(1, 1, 1), Vector3(1.22, 0.82, 1), Vector3(0.9, 1.12, 1), Vector3(1.04, 0.97, 1), Vector3(1, 1, 1)]
+"values": [Vector3(1, 1, 1), Vector3(1, 0.8, 1), Vector3(0.9, 1, 1), Vector3(1, 0.95, 1), Vector3(1, 1, 1)]
 }
 tracks/1/type = "method"
 tracks/1/imported = false
@@ -141,21 +141,22 @@ process_mode = 3
 script = ExtResource("1_pot")
 
 [node name="Art" type="Sprite3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-pixel_size = 0.028
-billboard = 2
+offset = Vector2(0, 23.0)
+pixel_size = 0.036
+billboard = 1
+alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("2_art")
 
 [node name="Steam" type="GPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
 amount = 14
 lifetime = 1.6
 process_material = SubResource("PPM_steam")
 draw_pass_1 = SubResource("Quad_steam")
 
 [node name="Burst" type="GPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 emitting = false
 amount = 28
 lifetime = 0.9

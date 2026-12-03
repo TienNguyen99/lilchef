@@ -1400,7 +1400,7 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 			# cây xiên bay thật: sprite dụng cụ bay thẳng tới đích, cắm lại 2 giây rồi mờ đi
 			var spr := Sprite3D.new()
 			spr.texture = Icons.weapon("spear")
-			spr.pixel_size = 0.045
+			spr.pixel_size = 0.036
 			spr.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 			spr.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 			spr.axis = Vector3.AXIS_Y

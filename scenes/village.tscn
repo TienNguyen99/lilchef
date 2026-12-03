@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/village/village.gd" id="1_6chju"]
 [ext_resource type="Environment" path="res://assets/env/firework_grove_env.tres" id="2_jhek2"]
-[ext_resource type="Material" path="res://assets/materials/village/grass_ground.tres" id="3_lvn8r"]
-[ext_resource type="Material" path="res://assets/materials/village/stone_floor.tres" id="4_1g233"]
+[ext_resource type="Material" path="res://assets/materials/hd2d/ground_grass.tres" id="3_lvn8r"]
+[ext_resource type="Material" path="res://assets/materials/hd2d/ground_flagstone.tres" id="4_1g233"]
 [ext_resource type="PackedScene" path="res://scenes/village/well.tscn" id="5_lgsnk"]
 [ext_resource type="PackedScene" path="res://scenes/village/building.tscn" id="6_1grk4"]
 [ext_resource type="Material" path="res://assets/materials/village/roof_kitchen.tres" id="8_ga4m5"]
@@ -17,7 +17,8 @@
 [ext_resource type="PackedScene" path="res://scenes/nature/tree.tscn" id="18_csdd4"]
 [ext_resource type="PackedScene" path="res://scenes/nature/bush.tscn" id="19_2vb3e"]
 [ext_resource type="Script" path="res://scripts/world/grass_field.gd" id="20_ci1yp"]
-[ext_resource type="Material" path="res://assets/materials/nature/leaf_grass.tres" id="21_v06ig"]
+[ext_resource type="Shader" path="res://shaders/grass_blade.gdshader" id="21_v06ig"]
+[ext_resource type="Texture2D" path="res://assets/textures/hd2d/grass_blade.png" id="grass_blade_tex"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="22_beyr0"]
 [ext_resource type="Script" path="res://scripts/world/camera_rig.gd" id="24_l8n4v"]
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="25_o0j8d"]
@@ -130,7 +131,7 @@ dof_blur_far_transition = 6.0
 dof_blur_near_enabled = true
 dof_blur_near_distance = 16.0
 dof_blur_near_transition = 3.0
-dof_blur_amount = 0.08
+dof_blur_amount = 0.16
 
 [sub_resource type="Gradient" id="Gradient_ff"]
 offsets = PackedFloat32Array(0, 0.15, 0.3, 0.45, 0.6, 0.8, 1)
@@ -178,6 +179,10 @@ size = Vector3(1.5, 0.04, 4.23)
 
 [sub_resource type="BoxMesh" id="PathBox_Market"]
 size = Vector3(1.5, 0.04, 4.23)
+
+[sub_resource type="ShaderMaterial" id="grass_blade_mat"]
+shader = ExtResource("21_v06ig")
+shader_parameter/blade = ExtResource("grass_blade_tex")
 
 [node name="Village" type="Node3D" unique_id=900939618]
 script = ExtResource("1_6chju")
@@ -470,10 +475,12 @@ transform = Transform3D(1.0568316, 0, -0.11748778, 0, 1.0633421, 0, 0.11748778, 
 [node name="Bush22" type="Node3D" parent="Bushes" unique_id=1872895167 instance=ExtResource("19_2vb3e")]
 transform = Transform3D(0.4368203, 0, 1.1348205, 0, 1.2159891, 0, -1.1348205, 0, 0.4368203, -9.788249, 0, -5.9461865)
 
-[node name="Grass" type="Node3D" parent="." unique_id=1986806074]
+[node name="Grass" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("grass_blade_mat")
 script = ExtResource("20_ci1yp")
-avoid = Array[Rect2]([Rect2(-6.2, -6.2, 12.4, 12.4), Rect2(-1.4, -12, 2.8, 6.5), Rect2(-9.6, -6.2, 5.2, 4.6), Rect2(4.4, -6.2, 5.2, 4.6), Rect2(-11.1, 1.3999999, 5.2, 4.6), Rect2(5.9, 1.3999999, 5.2, 4.6)])
-material = ExtResource("21_v06ig")
+area = Vector2(32, 24)
+count = 9000
+holes = Array[Vector4]([Vector4(0, 0, 6.3, 6.3), Vector4(0, -8.75, 1.5, 3.3), Vector4(-7, -3.9, 2.6, 2.3), Vector4(7, -3.9, 2.6, 2.3), Vector4(-8.5, 3.7, 2.6, 2.3), Vector4(8.5, 3.7, 2.6, 2.3), Vector4(-6.0, -2.9, 0.9, 0), Vector4(6.0, -2.9, 0.9, 0), Vector4(-6.8, 1.9, 0.9, 0), Vector4(6.8, 1.9, 0.9, 0)])
 
 [node name="Fireflies" type="GPUParticles3D" parent="." unique_id=1338365109]
 cast_shadow = 0

@@ -1,0 +1,217 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/hd2d/door.png" id="t_door"]
+[ext_resource type="Texture2D" path="res://assets/textures/hd2d/beam.png" id="t_planks"]
+[ext_resource type="Texture2D" path="res://assets/textures/hd2d/stone.png" id="t_stone"]
+[ext_resource type="Texture2D" path="res://assets/textures/hd2d/thatch.png" id="t_thatch"]
+[ext_resource type="Texture2D" path="res://assets/textures/hd2d/window.png" id="t_window"]
+
+[sub_resource type="StandardMaterial3D" id="m_planks"]
+albedo_texture = ExtResource("t_planks")
+texture_filter = 0
+uv1_scale = Vector3(0.8681, 0.8681, 0.8681)
+uv1_triplanar = true
+uv1_world_triplanar = true
+cull_mode = 2
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="m_stone"]
+albedo_texture = ExtResource("t_stone")
+texture_filter = 0
+uv1_scale = Vector3(0.8681, 0.8681, 0.8681)
+uv1_triplanar = true
+uv1_world_triplanar = true
+cull_mode = 2
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="m_thatch"]
+albedo_texture = ExtResource("t_thatch")
+texture_filter = 0
+uv1_scale = Vector3(0.8681, 0.8681, 0.8681)
+uv1_triplanar = true
+uv1_world_triplanar = true
+cull_mode = 2
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="m_door"]
+albedo_texture = ExtResource("t_door")
+texture_filter = 0
+transparency = 2
+alpha_scissor_threshold = 0.5
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="m_window"]
+albedo_texture = ExtResource("t_window")
+texture_filter = 0
+transparency = 2
+alpha_scissor_threshold = 0.5
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="m_glow"]
+albedo_color = Color(1, 0.75, 0.4, 1)
+emission_enabled = true
+emission = Color(1, 0.6, 0.25, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="BoxMesh" id="b_Foundation"]
+size = Vector3(3.360, 0.300, 2.760)
+material = SubResource("m_stone")
+
+[sub_resource type="BoxMesh" id="b_Walls"]
+size = Vector3(3.200, 1.700, 2.600)
+material = SubResource("m_planks")
+
+[sub_resource type="BoxMesh" id="b_Post0"]
+size = Vector3(0.180, 1.700, 0.180)
+material = SubResource("m_planks")
+
+[sub_resource type="BoxMesh" id="b_Post1"]
+size = Vector3(0.180, 1.700, 0.180)
+material = SubResource("m_planks")
+
+[sub_resource type="BoxMesh" id="b_Post2"]
+size = Vector3(0.180, 1.700, 0.180)
+material = SubResource("m_planks")
+
+[sub_resource type="BoxMesh" id="b_Post3"]
+size = Vector3(0.180, 1.700, 0.180)
+material = SubResource("m_planks")
+
+[sub_resource type="BoxMesh" id="b_BeamFront"]
+size = Vector3(3.300, 0.160, 0.160)
+material = SubResource("m_planks")
+
+[sub_resource type="BoxMesh" id="b_BeamBack"]
+size = Vector3(3.300, 0.160, 0.160)
+material = SubResource("m_planks")
+
+[sub_resource type="QuadMesh" id="q_RoofFront"]
+size = Vector2(3.800, 2.207)
+material = SubResource("m_thatch")
+
+[sub_resource type="BoxMesh" id="b_RoofFrontEave"]
+size = Vector3(3.800, 0.100, 0.120)
+material = SubResource("m_planks")
+
+[sub_resource type="QuadMesh" id="q_RoofBack"]
+size = Vector2(3.800, 2.207)
+material = SubResource("m_thatch")
+
+[sub_resource type="BoxMesh" id="b_RoofBackEave"]
+size = Vector3(3.800, 0.100, 0.120)
+material = SubResource("m_planks")
+
+[sub_resource type="BoxMesh" id="b_Ridge"]
+size = Vector3(3.900, 0.160, 0.200)
+material = SubResource("m_planks")
+
+[sub_resource type="PrismMesh" id="p_GableL"]
+size = Vector3(2.600, 1.400, 0.06)
+material = SubResource("m_planks")
+
+[sub_resource type="PrismMesh" id="p_GableR"]
+size = Vector3(2.600, 1.400, 0.06)
+material = SubResource("m_planks")
+
+[sub_resource type="QuadMesh" id="q_Door"]
+size = Vector2(1.224, 1.584)
+material = SubResource("m_door")
+
+[sub_resource type="QuadMesh" id="q_WindowFGlow"]
+size = Vector2(0.605, 0.547)
+material = SubResource("m_glow")
+
+[sub_resource type="QuadMesh" id="q_WindowF"]
+size = Vector2(0.756, 0.684)
+material = SubResource("m_window")
+
+[sub_resource type="QuadMesh" id="q_WindowSGlow"]
+size = Vector2(0.605, 0.547)
+material = SubResource("m_glow")
+
+[sub_resource type="QuadMesh" id="q_WindowS"]
+size = Vector2(0.756, 0.684)
+material = SubResource("m_window")
+
+[node name="House_pantry" type="Node3D"]
+metadata/footprint = Vector2(3.20, 2.60)
+
+[node name="Foundation" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.000, 0.150, 0.000)
+mesh = SubResource("b_Foundation")
+
+[node name="Walls" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.000, 1.150, 0.000)
+mesh = SubResource("b_Walls")
+
+[node name="Post0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -1.600, 1.150, 1.300)
+mesh = SubResource("b_Post0")
+
+[node name="Post1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 1.600, 1.150, 1.300)
+mesh = SubResource("b_Post1")
+
+[node name="Post2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -1.600, 1.150, -1.300)
+mesh = SubResource("b_Post2")
+
+[node name="Post3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 1.600, 1.150, -1.300)
+mesh = SubResource("b_Post3")
+
+[node name="BeamFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.000, 1.950, 1.300)
+mesh = SubResource("b_BeamFront")
+
+[node name="BeamBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.000, 1.950, -1.300)
+mesh = SubResource("b_BeamBack")
+
+[node name="RoofFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.00000, 0.00000, -0.00000, 0.00000, 0.68875, 0.72500, 0.00000, -0.72500, 0.68875, 0.000, 2.640, 0.800)
+mesh = SubResource("q_RoofFront")
+
+[node name="RoofFrontEave" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.000, 1.860, 1.600)
+mesh = SubResource("b_RoofFrontEave")
+
+[node name="RoofBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1.00000, 0.00000, 0.00000, 0.00000, 0.68875, 0.72500, 0.00000, 0.72500, -0.68875, 0.000, 2.640, -0.800)
+mesh = SubResource("q_RoofBack")
+
+[node name="RoofBackEave" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.000, 1.860, -1.600)
+mesh = SubResource("b_RoofBackEave")
+
+[node name="Ridge" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.000, 3.420, 0.000)
+mesh = SubResource("b_Ridge")
+
+[node name="GableL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, -1.600, 2.680, 0.000)
+mesh = SubResource("p_GableL")
+
+[node name="GableR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, 1.600, 2.680, 0.000)
+mesh = SubResource("p_GableR")
+
+[node name="Door" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, -0.576, 1.092, 1.320)
+mesh = SubResource("q_Door")
+
+[node name="WindowFGlow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.768, 1.350, 1.310)
+mesh = SubResource("q_WindowFGlow")
+
+[node name="WindowF" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.768, 1.350, 1.320)
+mesh = SubResource("q_WindowF")
+
+[node name="WindowSGlow" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, 1.610, 1.350, 0.000)
+mesh = SubResource("q_WindowSGlow")
+
+[node name="WindowS" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.00000, 0.00000, 1.00000, 0.00000, 1.00000, 0.00000, -1.00000, 0.00000, 0.00000, 1.620, 1.350, 0.000)
+mesh = SubResource("q_WindowS")

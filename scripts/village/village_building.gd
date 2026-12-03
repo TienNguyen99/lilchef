@@ -124,7 +124,39 @@ func _season() -> String:
 	return gs.season() if gs and not Engine.is_editor_hint() else "summer"
 
 
+## Nhà 3D HD-2D (để trống = scenes/hd2d/house_<id>.tscn nếu có; không có thì dùng hình pixel)
+@export var model: PackedScene
+
+
+func _apply_model() -> bool:
+	var scn := model
+	if scn == null:
+		var p := "res://scenes/hd2d/house_%s.tscn" % id
+		if ResourceLoader.exists(p):
+			scn = load(p)
+	if scn == null:
+		return false
+	for n in _house.get_children():
+		if n is MeshInstance3D or n is GPUParticles3D or n is Sprite3D or n.name == "ChimneySmoke":
+			n.visible = false
+	var inst := _house.get_node_or_null("Model") as Node3D
+	if inst == null:
+		inst = scn.instantiate()
+		inst.name = "Model"
+		_house.add_child(inst)
+		# va chạm theo đúng nền nhà
+		var fp: Vector2 = inst.get_meta(&"footprint", Vector2(3.2, 2.6))
+		var box := BoxShape3D.new()
+		box.size = Vector3(fp.x, 3.0, fp.y)
+		_shape.shape = box
+	inst.visible = true
+	_fire_sound()
+	return true
+
+
 func _apply_art() -> void:
+	if _apply_model():
+		return
 	var tex := art
 	if tex == null:
 		# lều vẽ tay theo mùa (tools/gen_village.py): <id>_<mùa>.png, không có thì <id>.png

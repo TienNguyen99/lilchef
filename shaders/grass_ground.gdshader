@@ -14,7 +14,13 @@ uniform float cloud_shadow = 0.35;
 // Ô lát pixel PixelLab (Wang 4x4, 32px): có thì vẽ nền bằng ô lát, ghép theo 4 góc (cỏ / đường đất)
 uniform sampler2D tiles : source_color, filter_nearest;
 uniform bool use_tiles = false;
-uniform float detail_soften : hint_range(0.0, 1.0) = 0.35;   // kéo từng điểm ảnh về màu trung bình quanh nó: họa tiết cỏ dịu mắt hơn, vẫn sắc nét
+uniform float detail_soften : hint_range(0.0, 1.0) = 0.0;   // kéo từng điểm ảnh về màu trung bình quanh nó
+uniform bool remove_spots = true;   // bỏ đốm cỏ: điểm ảnh xanh đậm / xám xanh nằm giữa cỏ -> màu cỏ nền
+uniform vec3 grass_base : source_color = vec3(0.388, 0.780, 0.302);   // (99,199,77) màu cỏ chính của ground_meadow
+
+bool near_srgb(vec3 lin, vec3 srgb255) {
+	return distance(pow(lin, vec3(1.0 / 2.2)), srgb255 / 255.0) < 0.06;
+}
 uniform float tile_m = 1.44;          // 32px x 0.045 m/px = mật độ điểm ảnh của đầu bếp
 uniform float path_amount = 0.42;     // (cũ) tỉ lệ đường đất ngẫu nhiên, chỉ dùng khi không có lối ra
 // Đường mòn: từ giữa sân chạy tới khe của từng lối ra (x=N, y=E, z=S, w=W; 1 = có lối)
@@ -95,6 +101,19 @@ void fragment() {
 		f = clamp(f, 0.5 / 32.0, 1.0 - 0.5 / 32.0);
 		vec2 tuv = (ATLAS[idx] + f) / 4.0;
 		vec3 tc = texture(tiles, tuv).rgb;
+		if (remove_spots) {
+			if (near_srgb(tc, vec3(62.0, 137.0, 72.0)) || near_srgb(tc, vec3(38.0, 92.0, 66.0))) {
+				tc = grass_base;
+			} else if (near_srgb(tc, vec3(139.0, 155.0, 180.0)) || near_srgb(tc, vec3(90.0, 105.0, 136.0))) {
+				// xám xanh: giữa cỏ thì là đốm, trên đất là sỏi -> chỉ thay khi xung quanh là cỏ
+				float o = 2.0 / 128.0;
+				vec2 lo = ATLAS[idx] / 4.0 + 0.5 / 128.0;
+				vec2 hi = (ATLAS[idx] + 1.0) / 4.0 - 0.5 / 128.0;
+				vec3 nb = texture(tiles, clamp(tuv + vec2(o, 0.0), lo, hi)).rgb + texture(tiles, clamp(tuv - vec2(o, 0.0), lo, hi)).rgb
+						+ texture(tiles, clamp(tuv + vec2(0.0, o), lo, hi)).rgb + texture(tiles, clamp(tuv - vec2(0.0, o), lo, hi)).rgb;
+				if (nb.g > nb.r * 1.3) tc = grass_base;
+			}
+		}
 		if (detail_soften > 0.0) {
 			float o = 2.0 / 128.0;   // 2 texel trong atlas 4x4 ô 32 px
 			vec2 lo = ATLAS[idx] / 4.0 + 0.5 / 128.0;

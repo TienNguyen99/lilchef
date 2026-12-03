@@ -65,3 +65,8 @@ sun_dir_h={
 "type": "vec3",
 "value": Vector3(0, 0, 1)
 }
+
+night_amount={
+"type": "float",
+"value": 0.0
+}

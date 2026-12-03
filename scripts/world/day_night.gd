@@ -106,6 +106,7 @@ func _apply() -> void:
 	# bóng: trưa nắng gắt bóng đậm và sắc, sáng/chiều mềm hơn, đêm nhạt
 	_sun.shadow_opacity = lerpf(0.55, 0.85, clampf(energy / sun_energy, 0.0, 1.0)) if day else 0.5
 	var n := night_amount()
+	RenderingServer.global_shader_parameter_set(&"night_amount", n)
 	if _env:
 		_env.ambient_light_energy = lerpf(_amb0, _amb0 * 0.45, n)
 		# sáng sớm / chiều tà: ánh trời ngả cam; đêm: xanh lạnh

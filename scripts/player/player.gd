@@ -245,6 +245,10 @@ func is_local() -> bool:
 
 
 func _ready() -> void:
+	for a in OS.get_cmdline_user_args():   # kiểm thử: --spawn=x,z
+		if a.begins_with("--spawn="):
+			var v := a.trim_prefix("--spawn=").split_floats(",")
+			global_position = Vector3(v[0], global_position.y, v[1])
 	add_to_group(&"player")
 	net_pos = global_position
 	slash_fx = SlashFX.new()

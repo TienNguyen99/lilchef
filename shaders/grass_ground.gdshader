@@ -1,5 +1,6 @@
 // Nền cỏ ngoài trời: cỏ loang màu, mảng đất, hoa nhỏ, bóng mây trôi. Lượng tử hoá theo pixel thế giới.
 shader_type spatial;
+#include "res://shaders/cloud_shadow.gdshaderinc"
 
 uniform vec3 grass_a : source_color = vec3(0.38, 0.55, 0.24);
 uniform vec3 grass_b : source_color = vec3(0.22, 0.38, 0.15);
@@ -9,7 +10,7 @@ uniform vec3 flower_b : source_color = vec3(1.0, 0.45, 0.5);
 uniform float pixel_density = 16.0;
 uniform float seed = 0.0;
 uniform float dirt_amount = 0.35;
-uniform float cloud_shadow = 0.25;
+uniform float cloud_shadow = 0.35;
 // Ô lát pixel PixelLab (Wang 4x4, 32px): có thì vẽ nền bằng ô lát, ghép theo 4 góc (cỏ / đường đất)
 uniform sampler2D tiles : source_color, filter_nearest;
 uniform bool use_tiles = false;
@@ -94,8 +95,7 @@ void fragment() {
 		vec3 tc = texture(tiles, (ATLAS[idx] + f) / 4.0).rgb;
 		// biến sắc theo vùng lớn: mảng cỏ đậm/nhạt
 		tc *= 0.9 + 0.16 * fbm(wpos.xz * 0.05 + seed);
-		float cl0 = fbm(wpos.xz * 0.06 + vec2(TIME * 0.03, TIME * 0.015));
-		ALBEDO = tc * (1.0 - cloud_shadow * smoothstep(0.5, 0.75, cl0));
+		ALBEDO = tc * (1.0 - cloud_shadow * cloud_cover(wpos.xz));
 		ROUGHNESS = 1.0;
 	} else {
 	vec2 p = floor(wpos.xz * pixel_density) / pixel_density + seed;
@@ -116,7 +116,7 @@ void fragment() {
 	}
 	// bóng mây trôi chậm
 	float cl = fbm(wpos.xz * 0.06 + vec2(TIME * 0.03, TIME * 0.015));
-	col *= 1.0 - cloud_shadow * smoothstep(0.5, 0.75, cl);
+	col *= 1.0 - cloud_shadow * cloud_cover(wpos.xz);
 	ALBEDO = col;
 	ROUGHNESS = 1.0;
 }

@@ -147,3 +147,46 @@ func _apply_art() -> void:
 	_fire_sound()
 	spr.position = Vector3.ZERO
 	spr.visible = true
+	_place_smoke(tex)
+
+
+const SMOKE := preload("res://scenes/fx/chimney_smoke.tscn")
+## Nhà có ống khói (bếp, lò rèn): khói GPUParticles3D bốc ra từ đỉnh ống khói trên hình.
+const CHIMNEY_IDS := ["kitchen", "forge"]
+
+
+func _place_smoke(tex: Texture2D) -> void:
+	var old := _house.get_node_or_null("ChimneySmoke")
+	if not id in CHIMNEY_IDS:
+		if old:
+			old.queue_free()
+		return
+	var img := tex.get_image()
+	if img == null:
+		return
+	var r := img.get_used_rect()
+	# đỉnh hình (ống khói / hơi khói vẽ sẵn): tâm các pixel ở hàng trên cùng
+	var y0 := r.position.y
+	var xs := 0.0
+	var cnt := 0
+	for x in range(r.position.x, r.end.x):
+		if img.get_pixel(x, y0).a > 0.5:
+			xs += x
+			cnt += 1
+	if cnt == 0:
+		return
+	var w := img.get_width()
+	var dx := (xs / cnt - w / 2.0) * GroundSprite.PX
+	var dy := (r.end.y - y0) * GroundSprite.PX
+	# sprite là billboard: đặt theo trục ngang/dọc của camera để khói khớp đỉnh ống khói trên hình
+	var right := Vector3.RIGHT
+	var up := Vector3.UP
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam:
+		right = cam.global_basis.x
+		up = cam.global_basis.y
+	var smoke: Node3D = old if old else SMOKE.instantiate()
+	if not old:
+		smoke.name = "ChimneySmoke"
+		_house.add_child(smoke)
+	smoke.global_position = _house.global_position + right * dx + up * dy

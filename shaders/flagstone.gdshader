@@ -2,6 +2,7 @@
 // Độ lồi lõm được tính thành pháp tuyến nên đèn chiếu xiên sẽ bắt từng gờ đá.
 // Mọi thông số chỉnh trong vật liệu (assets/materials/run/arena_floor.tres).
 shader_type spatial;
+#include "res://shaders/cloud_shadow.gdshaderinc"
 render_mode diffuse_burley;
 
 group_uniforms Stone;
@@ -139,7 +140,7 @@ void fragment() {
 	float sc = (1.0 - smoothstep(0.0, scorch_radius, length(world_pos.xz) + (fbm(p * 0.7) - 0.5) * 4.0)) * scorch_amount;
 	c = mix(c, scorch, sc * 0.75);
 
-	ALBEDO = c;
+	ALBEDO = c * (1.0 - 0.35 * cloud_cover((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz));
 	ROUGHNESS = mix(0.95, 0.72, plate * (1.0 - d));
 	SPECULAR = 0.35;
 	AO = mix(0.35, 1.0, smoothstep(0.0, 0.4, h));

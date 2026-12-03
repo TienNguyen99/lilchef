@@ -965,11 +965,31 @@ Lễ Hội Pháo Hoa":
 
 ## 7. Vùng đất (mỗi vùng: 8 nguyên liệu với nguồn riêng như cây, thú, tổ, đầm, kèm 2 quái tinh anh, 1 boss, 8–12 trang thực đơn)
 
-1. Rừng Pháo Hoa (Nổ/Điện): Anh Đào Bùng Nổ, Bắp Sấm Sét, Ớt Hoả Long, Nấm Ru Ngủ · Boss: Anh Đào Dung Nham
-2. Vực Sâu San Hô (Chua/Umami): Nhím Biển Bong Bóng, Chanh Axit, Mực Đèn Lồng · Boss: Mực Vực Thẳm
-3. Đồng Cỏ Giông Bão (Điện/Ngọt): Lúa Mì Gió Lốc, Bạc Hà Tĩnh Điện, Trứng Chim Sấm · Boss: Bò Bão
-4. Núi Lò Rèn (Cay) · Boss: Bò Dung Nham Gầm Thét · 5. Lãnh Nguyên Trắng (Ngọt) · Boss: Gấu Kem
-6. Quần Đảo Lơ Lửng (Umami) · Boss: Cá Voi Mây · Cuối: Bàn Tiệc Cuối (Kẻ Nuốt Vị)
+### 7.1 Nguyên liệu rơi theo vùng (thiết kế 2026-12-03)
+
+Mỗi vùng rơi **3 vị**: vị chính 50%, vị phụ 35% (kề vị chính trên Bánh Xe Vị → ghép món ngay),
+vị hiếm 15% (thường là vị đối nghịch → món *Clash* mạnh nhưng khó gom). Không vùng nào có đủ 6 vị,
+nên mỗi ván chỉ phối được một nhóm món: muốn món khác thì đổi vùng hoặc xin đồng đội.
+
+| Vùng | Chính 50% | Phụ 35% | Hiếm 15% | Món ghép mở được |
+|---|---|---|---|---|
+| Rừng Pháo Hoa (Nổ) | Anh Đào Bùng Nổ *Blast Cherry* (Nổ) | Ớt Hoả Long *Dragon Chili* (Cay) | Bắp Sấm Sét *Lightning Corn* (Điện) | Firecracker, Popcorn Storm |
+| Vực Sâu San Hô (Umami) | Muối Biển Sâu *Abyss Salt* (Umami) | Chanh Axit *Acid Lime* (Chua) | Sứa Điện *Volt Jelly* (Điện) | Ceviche, Dashi Spark |
+| Đồng Cỏ Giông Bão (Điện) | Táo Sấm *Thunder Apple* (Điện) | Nấm Mây Giông *Stormcap* (Umami) | Kẹo Mưa Đá *Hail Candy* (Ngọt) | Dashi Spark, **Sugar Rush** |
+| Núi Lò Rèn (Cay) | Ớt Dung Nham *Magma Chili* (Cay) | Than Pháo *Blast Coal* (Nổ) | Tuỷ Nướng *Roast Marrow* (Umami) | Firecracker, **Maillard Crust** |
+| Lãnh Nguyên Trắng (Chua) | Chanh Băng *Frost Lime* (Chua) | Đường Tuyết *Snow Sugar* (Ngọt) | Quả Nổ Băng *Frostburst Berry* (Nổ) | Sweet & Sour, **Pickle Bomb** |
+| Quần Đảo Lơ Lửng (Ngọt) | Mật Mây *Cloud Honey* (Ngọt) | Ớt Hoàng Hôn *Sunset Pepper* (Cay) | Mơ Gió *Breeze Apricot* (Chua) | Caramel Chili, Sweet & Sour |
+| Bàn Tiệc Cuối | đủ 18 loại trên, mỗi vị ~17% | | | tất cả |
+
+- **Đủ 9 món ghép:** mỗi cặp kề nhau và mỗi cặp Clash đều có ít nhất một vùng kiếm được.
+- **Quái mang nguyên liệu:** mỗi loại quái của vùng rơi đúng một nguyên liệu (nhìn quái là biết săn gì).
+  Tinh anh rơi chắc 1 viên vị hiếm. Boss rơi 3 viên + 1 Sao + nguyên liệu huyền thoại của vùng.
+- **Vùng đầu dễ:** Rừng Pháo Hoa có 2 vị kề nhau (Nổ, Cay) cho người mới ghép được món ngay. Vị hiếm
+  Điện cũng kề Nổ, nên vùng đầu không có món Clash.
+- **Công thức thất lạc** dùng đúng tên nguyên liệu (vd. Muối Biển Sâu + Táo Sấm), không chỉ vị, nên
+  phải đi nhiều vùng hoặc chơi coop mới tìm đủ.
+- Boss từng vùng giữ như cũ (Anh Đào Dung Nham, Mực Vực Thẳm, Bò Bão, Bò Dung Nham Gầm Thét,
+  Gấu Kem, Cá Voi Mây, Kẻ Nuốt Vị).
 
 Cốt truyện từng vùng ở mục 11.
 

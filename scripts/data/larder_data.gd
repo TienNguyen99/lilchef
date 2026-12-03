@@ -1,7 +1,7 @@
 class_name LarderData
 extends RefCounted
 ## Nguyên liệu có tên (GAME_DESIGN 7.1) và công thức bí mật của Nồi Làng (7.2).
-## Quái rơi nguyên liệu theo vùng: vị chính 50%, vị phụ 35%, vị hiếm 15%.
+## Quái rơi nguyên liệu của chính loài đó (KIND_DROP); boss và loài chưa có thì roll theo vùng 50/35/15%.
 ## Nguyên liệu thừa cuối ván vào Kho (meta.larder), đem nấu ở Nồi Làng để tìm công thức thất lạc.
 
 const ING := {
@@ -29,7 +29,12 @@ const ING := {
 	"cloud_honey": {"name": "Cloud Honey", "flavor": "sweet", "region": 5},
 	"sunset_pepper": {"name": "Sunset Pepper", "flavor": "spicy", "region": 5},
 	"breeze_apricot": {"name": "Breeze Apricot", "flavor": "sour", "region": 5},
+	# Rừng Pháo Hoa (thêm sau, để cuối cho khỏi lệch thứ tự): chỉ Nấm Bào Tử rơi
+	"spore_cap": {"name": "Spore Cap", "flavor": "umami", "region": 0},
 }
+
+## Loài quái (HordeManager kind) -> nguyên liệu riêng của nó. Loài không có ở đây thì roll theo vùng.
+const KIND_DROP := {0: "blast_cherry", 1: "lightning_corn", 2: "dragon_chili", 3: "spore_cap"}
 
 ## Vùng -> [chính 50%, phụ 35%, hiếm 15%]. Bàn Tiệc Cuối (6) rơi đủ 18 loại.
 const REGION_DROPS := [
@@ -111,6 +116,11 @@ static func drop_icon(id: String) -> Texture2D:
 	if ResourceLoader.exists(p):
 		return load(p)
 	return Icons.ui("star") if id == "star" else icon(id)
+
+
+## Nguyên liệu riêng của loài vừa giết (không có thì roll theo vùng)
+static func kind_drop(kind: int, region: int) -> String:
+	return KIND_DROP.get(kind, roll(region))
 
 
 ## Một nguyên liệu ngẫu nhiên của vùng (theo tỉ lệ chính/phụ/hiếm). rare = chắc chắn vị hiếm (tinh anh).

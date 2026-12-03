@@ -208,7 +208,9 @@ func _ready() -> void:
 				if lp:
 					for k in 6:
 						var at := Vector2(lp.global_position.x, lp.global_position.z) + Vector2.from_angle(k * TAU / 6.0) * (3.2 + k * 0.3)
-						_host_spawn_prime("ing:" + String(LarderData.ING.keys()[k * 3]), Vector3(at.x, 0, at.y), 0))
+						_host_spawn_prime("ing:" + String(LarderData.ING.keys()[k * 3]), Vector3(at.x, 0, at.y), 0)
+					var sc := Vector2(lp.global_position.x, lp.global_position.z) + Vector2(0, 2.0)
+					_host_spawn_prime("ing:spore_cap", Vector3(sc.x, 0, sc.y), 0))
 		elif a == "--perf-log":
 			_perf_log = true
 		elif a.begins_with("--lag="):
@@ -2033,9 +2035,10 @@ func _ing_drop(p: Vector2, kind: int, big: float) -> void:
 		for k in 3:
 			keys.append("ing:" + LarderData.roll(reg))
 	elif big >= 1.4:
-		keys.append("ing:" + LarderData.roll(reg, true))   # tinh anh: chắc chắn vị hiếm của vùng
+		keys.append("ing:" + LarderData.kind_drop(kind, reg))   # tinh anh: chắc chắn nguyên liệu của loài
+		keys.append("ing:" + LarderData.roll(reg, true))        # + vị hiếm của vùng
 	elif randf() < 0.14:
-		keys.append("ing:" + LarderData.roll(reg))
+		keys.append("ing:" + LarderData.kind_drop(kind, reg))   # quái thường: nguyên liệu của chính loài đó
 	for key in keys:
 		var at := p + Vector2.from_angle(randf() * TAU) * randf_range(0.5, 1.6)
 		_host_spawn_prime(key, Vector3(at.x, 0, at.y), 0)

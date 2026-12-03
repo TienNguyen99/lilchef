@@ -7,64 +7,298 @@
     "region_roll": "LarderData.roll(vùng): 3 nguyên liệu của vùng, trọng số 50% / 35% / 15% (món thứ 3 là món hiếm)"
   },
   "tiers": {
-    "mob": {"status": "ingame", "drops": [
-      {"item": "nguyên liệu (region_roll)", "chance": 0.14, "qty": 1}
-    ]},
-    "elite": {"status": "ingame", "rule": "big >= 1.4", "drops": [
-      {"item": "nguyên liệu hiếm của vùng", "chance": 1.0, "qty": 1},
-      {"item": "Prime (role ngẫu nhiên trong 4)", "chance": 0.35, "qty": 1},
-      {"item": "hạt giống", "chance": "min(0.3 + 0.15*extra, 0.9)", "qty": 1}
-    ]},
-    "boss": {"status": "ingame", "rule": "big >= 2.4", "drops": [
-      {"item": "star", "chance": 1.0, "qty": 1},
-      {"item": "nguyên liệu (region_roll)", "chance": 1.0, "qty": 3},
-      {"item": "Prime", "chance": 1.0, "qty": "party_size"},
-      {"item": "hạt giống (hạt đầu là Premium)", "chance": 1.0, "qty": "3 + 2*extra"}
-    ]}
+    "mob": {
+      "status": "ingame",
+      "drops": [
+        {
+          "item": "nguyên liệu của chính loài đó (KIND_DROP)",
+          "chance": 0.14,
+          "qty": 1
+        }
+      ]
+    },
+    "elite": {
+      "status": "ingame",
+      "rule": "big >= 1.4",
+      "drops": [
+        {
+          "item": "nguyên liệu của loài + 1 vị hiếm của vùng",
+          "chance": 1.0,
+          "qty": 2
+        },
+        {
+          "item": "Prime (role ngẫu nhiên trong 4)",
+          "chance": 0.35,
+          "qty": 1
+        },
+        {
+          "item": "hạt giống",
+          "chance": "min(0.3 + 0.15*extra, 0.9)",
+          "qty": 1
+        }
+      ]
+    },
+    "boss": {
+      "status": "ingame",
+      "rule": "big >= 2.4",
+      "drops": [
+        {
+          "item": "star",
+          "chance": 1.0,
+          "qty": 1
+        },
+        {
+          "item": "nguyên liệu (region_roll)",
+          "chance": 1.0,
+          "qty": 3
+        },
+        {
+          "item": "Prime",
+          "chance": 1.0,
+          "qty": "party_size"
+        },
+        {
+          "item": "hạt giống (hạt đầu là Premium)",
+          "chance": 1.0,
+          "qty": "3 + 2*extra"
+        }
+      ]
+    }
   },
   "mobs": [
-    {"id": "blast_cherry", "region": 0, "own_item": "blast_cherry", "status": "ingame"},
-    {"id": "lightning_corn", "region": 0, "own_item": "lightning_corn", "status": "ingame"},
-    {"id": "fire_chili", "region": 0, "own_item": "dragon_chili", "status": "ingame"},
-    {"id": "spore_shroom", "region": 0, "own_item": "lullaby_shroom", "status": "ingame", "gap": "lullaby_shroom không có trong REGION_DROPS nên hiện KHÔNG BAO GIỜ rơi"},
-    {"id": "salt_crab", "region": 1, "own_item": "abyss_salt", "status": "design"},
-    {"id": "acid_lime", "region": 1, "own_item": "acid_lime", "status": "design"},
-    {"id": "volt_jelly", "region": 1, "own_item": "volt_jelly", "status": "design"},
-    {"id": "thunder_apple", "region": 2, "own_item": "thunder_apple", "status": "design"},
-    {"id": "stormcap", "region": 2, "own_item": "stormcap", "status": "design"},
-    {"id": "hail_candy", "region": 2, "own_item": "hail_candy", "status": "design"},
-    {"id": "magma_chili", "region": 3, "own_item": "magma_chili", "status": "design"},
-    {"id": "blast_coal_beetle", "region": 3, "own_item": "blast_coal", "status": "design"},
-    {"id": "marrow_boar", "region": 3, "own_item": "roast_marrow", "status": "design"},
-    {"id": "frost_lime", "region": 4, "own_item": "frost_lime", "status": "design"},
-    {"id": "sugar_hare", "region": 4, "own_item": "snow_sugar", "status": "design"},
-    {"id": "frostburst_berry", "region": 4, "own_item": "frostburst_berry", "status": "design"},
-    {"id": "cloud_bee", "region": 5, "own_item": "cloud_honey", "status": "design"},
-    {"id": "sunset_pepper", "region": 5, "own_item": "sunset_pepper", "status": "design"},
-    {"id": "breeze_apricot", "region": 5, "own_item": "breeze_apricot", "status": "design"}
+    {
+      "id": "blast_cherry",
+      "region": 0,
+      "own_item": "blast_cherry",
+      "status": "ingame"
+    },
+    {
+      "id": "lightning_corn",
+      "region": 0,
+      "own_item": "lightning_corn",
+      "status": "ingame"
+    },
+    {
+      "id": "fire_chili",
+      "region": 0,
+      "own_item": "dragon_chili",
+      "status": "ingame"
+    },
+    {
+      "id": "spore_shroom",
+      "region": 0,
+      "own_item": "spore_cap",
+      "status": "ingame"
+    },
+    {
+      "id": "salt_crab",
+      "region": 1,
+      "own_item": "abyss_salt",
+      "status": "design"
+    },
+    {
+      "id": "acid_lime",
+      "region": 1,
+      "own_item": "acid_lime",
+      "status": "design"
+    },
+    {
+      "id": "volt_jelly",
+      "region": 1,
+      "own_item": "volt_jelly",
+      "status": "design"
+    },
+    {
+      "id": "thunder_apple",
+      "region": 2,
+      "own_item": "thunder_apple",
+      "status": "design"
+    },
+    {
+      "id": "stormcap",
+      "region": 2,
+      "own_item": "stormcap",
+      "status": "design"
+    },
+    {
+      "id": "hail_candy",
+      "region": 2,
+      "own_item": "hail_candy",
+      "status": "design"
+    },
+    {
+      "id": "magma_chili",
+      "region": 3,
+      "own_item": "magma_chili",
+      "status": "design"
+    },
+    {
+      "id": "blast_coal_beetle",
+      "region": 3,
+      "own_item": "blast_coal",
+      "status": "design"
+    },
+    {
+      "id": "marrow_boar",
+      "region": 3,
+      "own_item": "roast_marrow",
+      "status": "design"
+    },
+    {
+      "id": "frost_lime",
+      "region": 4,
+      "own_item": "frost_lime",
+      "status": "design"
+    },
+    {
+      "id": "sugar_hare",
+      "region": 4,
+      "own_item": "snow_sugar",
+      "status": "design"
+    },
+    {
+      "id": "frostburst_berry",
+      "region": 4,
+      "own_item": "frostburst_berry",
+      "status": "design"
+    },
+    {
+      "id": "cloud_bee",
+      "region": 5,
+      "own_item": "cloud_honey",
+      "status": "design"
+    },
+    {
+      "id": "sunset_pepper",
+      "region": 5,
+      "own_item": "sunset_pepper",
+      "status": "design"
+    },
+    {
+      "id": "breeze_apricot",
+      "region": 5,
+      "own_item": "breeze_apricot",
+      "status": "design"
+    }
   ],
-  "gap_per_kind": "Thiết kế: mỗi loài rơi own_item của nó. Code: roll theo vùng, không theo loài giết.",
-  "bosses": {"rule": "dùng tier boss; 13 boss (3 ingame, 10 design) chưa có loot riêng", "ids": ["molten_blast_cherry", "rocket_gourd", "abyssal_squid", "brine_urchin_bloom", "thunder_hive", "storm_bull", "bellows_golem", "roaring_magma_bull", "frost_flan_colossus", "ice_cream_bear", "meringue_wyrm", "cloud_whale", "hollow_gourmand"]},
+  "gap_per_kind": "Đã sửa: quái vùng 1 rơi đúng nguyên liệu của loài. Quái vùng 2-6 chưa có trong game, khi thêm thì ghi vào LarderData.KIND_DROP.",
+  "bosses": {
+    "rule": "dùng tier boss; 13 boss (3 ingame, 10 design) chưa có loot riêng",
+    "ids": [
+      "molten_blast_cherry",
+      "rocket_gourd",
+      "abyssal_squid",
+      "brine_urchin_bloom",
+      "thunder_hive",
+      "storm_bull",
+      "bellows_golem",
+      "roaring_magma_bull",
+      "frost_flan_colossus",
+      "ice_cream_bear",
+      "meringue_wyrm",
+      "cloud_whale",
+      "hollow_gourmand"
+    ]
+  },
   "plants": {
-    "ingredient_tree": {"status": "ingame", "where": "mỗi phòng run từ độ sâu 2",
+    "ingredient_tree": {
+      "status": "ingame",
+      "where": "mỗi phòng run từ độ sâu 2",
       "spawn_chance": "min(0.3 + 0.12*(depth-2), 0.8)",
-      "kind": {"firework": 0.6, "thunder": 0.4},
-      "golden": "depth >= 4: 20% (cho bản vàng)"},
-    "garden": {"status": "ingame", "where": "vườn làng; lớn 1 nấc mỗi chuyến, chín sau 2 chuyến",
-      "harvest": {"produce": "3 + q (q = phẩm hạt 0-2)", "star": "q>=2 chắc chắn; q=1 50%"},
-      "hybrid": {"chance": 0.4, "when": "lúc vừa chín, cạnh cây vị ghép được", "gives": "5+q vị chính, 3 vị kia, +1 star"}}
+      "kind": {
+        "firework": 0.6,
+        "thunder": 0.4
+      },
+      "golden": "depth >= 4: 20% (cho bản vàng)"
+    },
+    "garden": {
+      "status": "ingame",
+      "where": "vườn làng; lớn 1 nấc mỗi chuyến, chín sau 2 chuyến",
+      "harvest": {
+        "produce": "3 + q (q = phẩm hạt 0-2)",
+        "star": "q>=2 chắc chắn; q=1 50%"
+      },
+      "hybrid": {
+        "chance": 0.4,
+        "when": "lúc vừa chín, cạnh cây vị ghép được",
+        "gives": "5+q vị chính, 3 vị kia, +1 star"
+      }
+    }
   },
   "animals": {
-    "ranch": {"status": "ingame", "rule": "mỗi chuyến thám hiểm: 2 nông sản theo vị, 15% thêm 1 star; tối đa 4 con", "list": [
-      {"id": "ember_hen", "cost": 40, "item": "Ember Eggs", "flavor": "boom"},
-      {"id": "thunder_pig", "cost": 60, "item": "Static Bacon", "flavor": "shock"},
-      {"id": "fluff_sheep", "cost": 60, "item": "Sweet Cream", "flavor": "sweet"},
-      {"id": "moo_cow", "cost": 80, "item": "Umami Beef", "flavor": "umami"}]},
-    "critters": {"status": "ingame", "list": [
-      {"id": "stone_frog", "item": "stone_frog", "chance": 1.0, "how": "cần vợt; tay không bị phun", "respawn_s": 60},
-      {"id": "thunder_dragonfly", "item": "thunder_wing", "chance": 1.0, "how": "cần vợt; tay không bị giật", "respawn_s": 50},
-      {"id": "ember_sparrow", "item": "ember_feather", "chance": 1.0, "how": "rình từ sau; bay đi thì 50% rơi lông", "respawn_s": 30},
-      {"id": "bug_net", "item": "bug_net", "chance": 1.0, "how": "nhặt 1 lần ở làng"}]},
-    "lake_fish": {"status": "design", "note": "6 loài chỉ để trang trí, chưa câu được", "species": ["ember_carp", "thunder_eel", "spike_puffer", "ink_squid", "mist_fish", "ice_perch"]}
+    "ranch": {
+      "status": "ingame",
+      "rule": "mỗi chuyến thám hiểm: 2 nông sản theo vị, 15% thêm 1 star; tối đa 4 con",
+      "list": [
+        {
+          "id": "ember_hen",
+          "cost": 40,
+          "item": "Ember Eggs",
+          "flavor": "boom"
+        },
+        {
+          "id": "thunder_pig",
+          "cost": 60,
+          "item": "Static Bacon",
+          "flavor": "shock"
+        },
+        {
+          "id": "fluff_sheep",
+          "cost": 60,
+          "item": "Sweet Cream",
+          "flavor": "sweet"
+        },
+        {
+          "id": "moo_cow",
+          "cost": 80,
+          "item": "Umami Beef",
+          "flavor": "umami"
+        }
+      ]
+    },
+    "critters": {
+      "status": "ingame",
+      "list": [
+        {
+          "id": "stone_frog",
+          "item": "stone_frog",
+          "chance": 1.0,
+          "how": "cần vợt; tay không bị phun",
+          "respawn_s": 60
+        },
+        {
+          "id": "thunder_dragonfly",
+          "item": "thunder_wing",
+          "chance": 1.0,
+          "how": "cần vợt; tay không bị giật",
+          "respawn_s": 50
+        },
+        {
+          "id": "ember_sparrow",
+          "item": "ember_feather",
+          "chance": 1.0,
+          "how": "rình từ sau; bay đi thì 50% rơi lông",
+          "respawn_s": 30
+        },
+        {
+          "id": "bug_net",
+          "item": "bug_net",
+          "chance": 1.0,
+          "how": "nhặt 1 lần ở làng"
+        }
+      ]
+    },
+    "lake_fish": {
+      "status": "design",
+      "note": "6 loài chỉ để trang trí, chưa câu được",
+      "species": [
+        "ember_carp",
+        "thunder_eel",
+        "spike_puffer",
+        "ink_squid",
+        "mist_fish",
+        "ice_perch"
+      ]
+    }
   }
 }

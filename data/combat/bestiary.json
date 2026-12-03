@@ -112,7 +112,7 @@
     {
       "id": "spore_shroom", "name_vi": "Nấm Bào Tử", "name_en": "Spore Shroom", "region": "firework_grove", "status": "ingame",
       "sprite": "res://assets/sprites/spore_shroom.png", "stats": { "hp": 55, "speed": 1.3, "radius": 0.4, "spawn_ratio": 0.11 },
-      "drop": "lullaby_shroom", "behavior": "chậm, trâu, đứng xa 5.5-7.5 m",
+      "drop": "spore_cap", "behavior": "chậm, trâu, đứng xa 5.5-7.5 m",
       "anims": {
         "idle":  { "frames": 4, "fps": 5, "loop": true, "desc": "mũ nấm phập phồng, bụi bào tử lơ lửng" },
         "walk":  { "frames": 4, "fps": 6, "loop": true, "desc": "lê chân rễ" },

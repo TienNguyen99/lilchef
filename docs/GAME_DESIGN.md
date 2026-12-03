@@ -1091,9 +1091,9 @@ Game RPG thường thất bại vì làm quá nhiều nội dung trước khi bi
   vòng khuyên, đường thẳng, hình quạt**.
 - Cách đọc chung cho mọi hình: **viền đỏ sáng** cho biết vùng nguy hiểm, **phần tô màu lan dần từ
   ngoài vào** (hoặc từ boss ra theo đường thẳng) cho biết còn bao lâu. Tô kín = trúng đòn.
-- **Viền là băng trắng đen** sọc chéo chạy dọc mép (nhìn rõ trên cả cỏ xanh lẫn đá tối); trong vòng
-  chỉ một màu. **25% thời gian cuối = sắp nổ:** viền dày ra, băng chạy nhanh, chớp màu cảnh báo-trắng
-  nhanh dần. Ngay lúc trúng: chớp trắng rồi tắt.
+- **Viền êm mắt:** nét màu cảnh báo + nét tối mảnh ngoài cùng + vạch đứt trắng trôi rất chậm; trong
+  vòng một màu nhạt. Không nhấp nháy, không sọc chạy (boss tung nhiều chiêu cùng lúc vẫn dễ nhìn).
+  **25% thời gian cuối = sắp nổ:** vạch đứt khép dần thành vòng trắng liền. Lúc trúng: chớp trắng rồi tắt.
 - Dùng **chung một kiểu cho mọi quái/boss**, chỉ đổi màu (vàng nhẹ / đỏ nặng / xanh lá đứng chụm /
   xanh ngọc tản ra / tím dính người) và hình. Không có hoa văn riêng từng con.
 - Cảnh báo luôn nằm **trên cùng mặt đất** (không bị cỏ, bụi che) và kích thước khớp đúng vùng sát

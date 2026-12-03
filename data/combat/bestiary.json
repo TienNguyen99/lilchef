@@ -4,8 +4,8 @@
   "units": { "time": "giây", "dist": "mét (1 ô pixel = 0.036 m)", "dmg_player": "tim", "dmg_enemy": "điểm máu" },
 
   "telegraph": {
-    "_doc": "Cảnh báo trên đất, dùng chung một kiểu cho mọi quái/boss (shaders/telegraph.gdshader), chỉ đổi màu và hình. Viền = băng trắng đen chạy dọc mép. Trong vòng một màu, phần tô lan dần theo 'fill' = thời gian còn lại; tô kín = trúng, chớp trắng.",
-    "border": { "look": "băng trắng đen sọc chéo chạy dọc mép", "width": 0.18, "speed": 1.2, "near_explode": { "from_progress": 0.75, "width": 0.3, "speed": 7.0, "blink_hz": [3, 12], "blink": "băng đổi trắng đen -> màu cảnh báo + trắng, nhanh dần", "fill_pulse": "phần tô nhấp nháy nhẹ" } },
+    "_doc": "Cảnh báo trên đất, dùng chung một kiểu cho mọi quái/boss (shaders/telegraph.gdshader), chỉ đổi màu và hình. Viền gọn, êm mắt, không nhấp nháy. Trong vòng một màu, phần tô lan dần theo 'fill' = thời gian còn lại; tô kín = trúng, chớp trắng.",
+    "border": { "look": "nét màu cảnh báo 3 px + nét tối 1 px ngoài cùng + vạch đứt trắng 2 px ngay trong, trôi rất chậm (0.15 m/s); không chớp, không sọc", "fill_alpha": [0.14, 0.32], "near_explode": { "from_progress": 0.75, "effect": "vạch đứt dài dần, khép thành vòng trắng liền khi tới lúc nổ" } },
     "colors": {
       "yellow": { "hex": "#feae34", "meaning": "cảnh báo nhẹ: sát thương 0-1 tim, đỡ được bằng Chảo, hoặc báo sớm vị trí đòn sắp tới" },
       "red":    { "hex": "#e43b44", "meaning": "đòn nặng: chắc chắn mất tim, phải né ra ngoài" },

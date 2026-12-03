@@ -211,6 +211,11 @@ func _ready() -> void:
 						_host_spawn_prime("ing:" + String(LarderData.ING.keys()[k * 3]), Vector3(at.x, 0, at.y), 0)
 					var sc := Vector2(lp.global_position.x, lp.global_position.z) + Vector2(0, 2.0)
 					_host_spawn_prime("ing:spore_cap", Vector3(sc.x, 0, sc.y), 0))
+		elif a == "--no-hud":
+			# chụp cảnh sạch (làm mockup UI): ẩn mọi CanvasLayer
+			get_tree().create_timer(1.0).timeout.connect(func():
+				for cl in find_children("*", "CanvasLayer", true, false):
+					cl.visible = false)
 		elif a == "--perf-log":
 			_perf_log = true
 		elif a.begins_with("--lag="):

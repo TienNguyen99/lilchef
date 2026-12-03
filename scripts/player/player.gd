@@ -194,10 +194,12 @@ var _icon_px := 0.0015
 ## Art vũ khí vẽ chéo 45° (chuôi dưới trái, mũi trên phải).
 const SWING_THRUST := ["spear", "sushi"]
 const SWING_HEAVY := ["pan", "rolling_pin", "ladle"]
-var _swing_t := 99.0      # thời gian từ lúc vung
-var _swing_dur := 0.16
-var _swing_dir := 1.0     # đảo chiều mỗi nhát (trên xuống / dưới lên)
-var _swing_kind := ""     # "" quét, "thrust" đâm, "heavy" quét rộng
+var _swing_dir := 1.0     # đảo chiều mỗi nhát (trên xuống / dưới lên): slash_a / slash_b
+## Góc vũ khí so với hướng ngắm (độ) và độ đâm tới (m). Do WeaponAnim ghi, WeaponTree chọn state:
+## hold, hold_thrust, slash_a/b, heavy_a/b, thrust. Chỉnh nhịp vung trong player.tscn.
+@export var swing_angle := 35.0
+@export var swing_reach := 0.0
+@onready var _swing_pb: AnimationNodeStateMachinePlayback = $WeaponTree.get(&"parameters/playback")
 ## Dao Phay "Nhịp Băm": giữ chuột thì băm nhanh dần; thả rồi bấm lại ngay = Băm Nát
 var chop_hold := 0.0
 var chop_count := 0
@@ -1156,6 +1158,7 @@ func _update_weapon_label() -> void:
 	if _weapon_label:
 		_weapon_label.texture = Icons.weapon_cur_held(weapon())
 		_fit_held_icon()
+		_hold_pose(weapon())
 
 
 ## Hình ảnh: bình rung khi lắc, chảo đỏ dần theo nhiệt, giơ chảo khi đỡ.
@@ -1209,14 +1212,21 @@ func _update_weapon_visual(_delta: float) -> void:
 
 
 func _start_swing(performer: String, slam := false) -> void:
-	_swing_kind = "thrust" if performer in SWING_THRUST else ("heavy" if performer in SWING_HEAVY or slam else "")
-	_swing_dur = {"thrust": 0.18, "heavy": 0.26}.get(_swing_kind, 0.16)
 	_swing_dir = -_swing_dir
-	_swing_t = 0.0
+	var st := "thrust"
+	if not performer in SWING_THRUST:
+		st = ("heavy_" if performer in SWING_HEAVY or slam else "slash_") + ("a" if _swing_dir > 0.0 else "b")
+	_swing_pb.start(StringName(st), true)
+
+
+## Tư thế cầm khi đổi dụng cụ: xiên / sushi cầm thẳng, còn lại chếch lên
+func _hold_pose(w: String) -> void:
+	if _swing_pb:
+		_swing_pb.start(&"hold_thrust" if w in SWING_THRUST else &"hold", true)
 
 
 ## Đặt vũ khí: chuôi ở tay, mặt phẳng sprite hướng về camera, xoay trong mặt phẳng màn hình theo hướng ngắm.
-func _aim_weapon(jitter: Vector3, delta: float) -> void:
+func _aim_weapon(jitter: Vector3, _delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
@@ -1230,22 +1240,8 @@ func _aim_weapon(jitter: Vector3, delta: float) -> void:
 	var s1 := cam.unproject_position(hand + aim)
 	var th := atan2(-(s1.y - s0.y), s1.x - s0.x)   # góc trên màn hình, ngược chiều kim đồng hồ
 	var sd := 1.0 if cos(th) >= 0.0 else -1.0       # ngắm phải / trái
-	_swing_t += delta
-	var k := clampf(_swing_t / _swing_dur, 0.0, 1.0)
-	var e := 1.0 - pow(1.0 - k, 3.0)               # nhanh đầu, chậm cuối
-	var ang := th + sd * deg_to_rad(35.0)           # tư thế cầm: mũi hơi chếch lên
-	var reach := 0.0
-	if k < 1.0:
-		match _swing_kind:
-			"thrust":
-				ang = th
-				reach = sin(k * PI) * 0.9
-			"heavy":
-				ang = th + sd * _swing_dir * deg_to_rad(lerpf(130.0, -80.0, e))
-			_:
-				ang = th + sd * _swing_dir * deg_to_rad(lerpf(100.0, -70.0, e))
-	elif _swing_kind == "thrust":
-		ang = th
+	var ang := th + sd * deg_to_rad(swing_angle)
+	var reach := swing_reach
 	if weapon() == "pan" and guarding:
 		ang = th + sd * deg_to_rad(80.0)
 		reach = 0.25

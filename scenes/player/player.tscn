@@ -298,6 +298,261 @@ states/run/node = SubResource("AnimationNodeAnimation_28m0y")
 states/run/position = Vector2(300, 260)
 transitions = ["Start", "idle", SubResource("AnimationNodeStateMachineTransition_uniwh"), "idle", "run", SubResource("AnimationNodeStateMachineTransition_iqsei"), "run", "idle", SubResource("AnimationNodeStateMachineTransition_tffgl"), "idle", "attack_1", SubResource("AnimationNodeStateMachineTransition_pk8ii"), "run", "attack_1", SubResource("AnimationNodeStateMachineTransition_5mf0n"), "attack_1", "attack_2", SubResource("AnimationNodeStateMachineTransition_4hvnv"), "attack_2", "attack_3", SubResource("AnimationNodeStateMachineTransition_bbmj2"), "attack_1", "idle", SubResource("AnimationNodeStateMachineTransition_kxw46"), "attack_2", "idle", SubResource("AnimationNodeStateMachineTransition_8qxvo"), "attack_3", "idle", SubResource("AnimationNodeStateMachineTransition_5q8fn"), "roll", "idle", SubResource("AnimationNodeStateMachineTransition_wva7c"), "hurt", "idle", SubResource("AnimationNodeStateMachineTransition_7obkq"), "idle", "roll", SubResource("AnimationNodeStateMachineTransition_vo27k"), "idle", "hurt", SubResource("AnimationNodeStateMachineTransition_genst"), "run", "roll", SubResource("AnimationNodeStateMachineTransition_niom3"), "run", "hurt", SubResource("AnimationNodeStateMachineTransition_ttakn"), "attack_1", "roll", SubResource("AnimationNodeStateMachineTransition_rw8a5"), "attack_1", "hurt", SubResource("AnimationNodeStateMachineTransition_iwuka"), "attack_2", "roll", SubResource("AnimationNodeStateMachineTransition_hyqqp"), "attack_2", "hurt", SubResource("AnimationNodeStateMachineTransition_ds1xl"), "attack_3", "roll", SubResource("AnimationNodeStateMachineTransition_1u1sw"), "attack_3", "hurt", SubResource("AnimationNodeStateMachineTransition_2t3bg")]
 
+[sub_resource type="Animation" id="WAnim_hold"]
+resource_name = "hold"
+length = 0.1
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:swing_angle")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [35.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:swing_reach")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="WAnim_hold_thrust"]
+resource_name = "hold_thrust"
+length = 0.1
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:swing_angle")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:swing_reach")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="WAnim_slash_a"]
+resource_name = "slash_a"
+length = 0.16
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:swing_angle")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0,0.16),
+"transitions": PackedFloat32Array(0.35,1),
+"update": 0,
+"values": [100.0, -70.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:swing_reach")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="WAnim_slash_b"]
+resource_name = "slash_b"
+length = 0.16
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:swing_angle")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0,0.16),
+"transitions": PackedFloat32Array(0.35,1),
+"update": 0,
+"values": [-100.0, 70.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:swing_reach")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="WAnim_heavy_a"]
+resource_name = "heavy_a"
+length = 0.26
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:swing_angle")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0,0.26),
+"transitions": PackedFloat32Array(0.35,1),
+"update": 0,
+"values": [130.0, -80.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:swing_reach")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="WAnim_heavy_b"]
+resource_name = "heavy_b"
+length = 0.26
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:swing_angle")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0,0.26),
+"transitions": PackedFloat32Array(0.35,1),
+"update": 0,
+"values": [-130.0, 80.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:swing_reach")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="WAnim_thrust"]
+resource_name = "thrust"
+length = 0.18
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:swing_angle")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:swing_reach")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0,0.09,0.18),
+"transitions": PackedFloat32Array(0.5,2.0,1),
+"update": 0,
+"values": [0.0, 0.9, 0.0]
+}
+
+[sub_resource type="AnimationLibrary" id="WAnimLib"]
+_data = {
+&"hold": SubResource("WAnim_hold"),
+&"hold_thrust": SubResource("WAnim_hold_thrust"),
+&"slash_a": SubResource("WAnim_slash_a"),
+&"slash_b": SubResource("WAnim_slash_b"),
+&"heavy_a": SubResource("WAnim_heavy_a"),
+&"heavy_b": SubResource("WAnim_heavy_b"),
+&"thrust": SubResource("WAnim_thrust")
+}
+
+[sub_resource type="AnimationNodeAnimation" id="WNode_hold"]
+animation = &"hold"
+
+[sub_resource type="AnimationNodeAnimation" id="WNode_hold_thrust"]
+animation = &"hold_thrust"
+
+[sub_resource type="AnimationNodeAnimation" id="WNode_slash_a"]
+animation = &"slash_a"
+
+[sub_resource type="AnimationNodeAnimation" id="WNode_slash_b"]
+animation = &"slash_b"
+
+[sub_resource type="AnimationNodeAnimation" id="WNode_heavy_a"]
+animation = &"heavy_a"
+
+[sub_resource type="AnimationNodeAnimation" id="WNode_heavy_b"]
+animation = &"heavy_b"
+
+[sub_resource type="AnimationNodeAnimation" id="WNode_thrust"]
+animation = &"thrust"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="WT_start"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="WT_end"]
+xfade_time = 0.06
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachine" id="WSM"]
+states/hold/node = SubResource("WNode_hold")
+states/hold/position = Vector2(300, 0)
+states/hold_thrust/node = SubResource("WNode_hold_thrust")
+states/hold_thrust/position = Vector2(300, 300)
+states/slash_a/node = SubResource("WNode_slash_a")
+states/slash_a/position = Vector2(600, -150)
+states/slash_b/node = SubResource("WNode_slash_b")
+states/slash_b/position = Vector2(600, -50)
+states/heavy_a/node = SubResource("WNode_heavy_a")
+states/heavy_a/position = Vector2(600, 50)
+states/heavy_b/node = SubResource("WNode_heavy_b")
+states/heavy_b/position = Vector2(600, 150)
+states/thrust/node = SubResource("WNode_thrust")
+states/thrust/position = Vector2(600, 300)
+transitions = ["Start", "hold", SubResource("WT_start"), "slash_a", "hold", SubResource("WT_end"), "slash_b", "hold", SubResource("WT_end"), "heavy_a", "hold", SubResource("WT_end"), "heavy_b", "hold", SubResource("WT_end"), "thrust", "hold_thrust", SubResource("WT_end")]
+
 [node name="Player" type="CharacterBody3D" unique_id=2060583252]
 collision_layer = 2
 script = ExtResource("1_p47bc")
@@ -361,6 +616,13 @@ billboard = 1
 alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("ic_cleaver")
+
+[node name="WeaponAnim" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("WAnimLib")
+
+[node name="WeaponTree" type="AnimationTree" parent="."]
+tree_root = SubResource("WSM")
+anim_player = NodePath("../WeaponAnim")
 
 [node name="Lantern" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.4)

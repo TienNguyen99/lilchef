@@ -919,8 +919,15 @@ func _req_hit(origin: Vector2, facing: Vector2, radius: float, damage: float, kn
 ## Chủ phòng: tính nhát chém + mọi hiệu ứng món ăn kèm theo.
 func _apply_hit(origin: Vector2, facing: Vector2, radius: float, damage: float, knock: float, mods: Dictionary) -> void:
 	horde.boss_poise_k = (1.6 if mods.get("crit", false) else 1.0) * (1.4 if mods.get("third", false) else 1.0)
+	var _hp0 := {}
+	if "--dmg-log" in OS.get_cmdline_user_args():
+		for j in horde.nearest_alive(origin, 4, radius + 1.0, PackedInt32Array()):
+			_hp0[j] = horde.hp[j]
 	horde.apply_hit(origin, facing, radius, damage, knock, mods.get("burn", 0.0), mods.get("slow", 0.0))
 	var hit_ids := horde.last_hits.duplicate()
+	if "--dmg-log" in OS.get_cmdline_user_args():
+		for j in _hp0:
+			print("DMG hit=%.1f crit=%s hp %.0f -> %.0f elite=%s" % [damage, mods.get("crit", false), _hp0[j], horde.hp[j] if horde.state[j] == 1 else 0.0, floor_run != null and floor_run._elites.has(j)])
 	var kills := horde.last_kills.duplicate()
 	if mods.get("dice", false):
 		kills.append_array(_cleaver_marks(hit_ids, damage, int(mods.get("peer", 1))))
@@ -3687,9 +3694,9 @@ func _cleaver_marks(ids: PackedInt32Array, damage: float, peer: int) -> PackedVe
 			horde.slice_n[i] = 0
 			var p: Vector2 = horde.pos[i]
 			if not dead:
-				horde.hit_one(i, damage * 2.5)
+				horde.hit_one(i, damage * 1.8)
 				kills.append_array(horde.last_kills)
-			horde.apply_hit(p, Vector2.ZERO, DICE_RADIUS, damage * 1.2, 3.5)
+			horde.apply_hit(p, Vector2.ZERO, DICE_RADIUS, damage * 0.8, 3.5)
 			kills.append_array(horde.last_kills)
 			_fx.rpc(&"dice", p, Vector2.ZERO)
 			diced += 1

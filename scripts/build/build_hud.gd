@@ -66,7 +66,6 @@ func _ready() -> void:
 	v.add_child(_wheel)
 	_tray_box = VBoxContainer.new()
 	_tray_box.size_flags_horizontal = Control.SIZE_SHRINK_END
-	_tray_box.visible = false   # HUD gọn: món đang có xem trong Sổ Menu (B)
 	v.add_child(_tray_box)
 	# cụm kim cương: ô to = dụng cụ đang cầm (LMB), ô vừa bên trái = dụng cụ phụ (Q)
 	_wpn_box = Control.new()
@@ -135,51 +134,37 @@ func refresh(build: RunBuild) -> void:
 		c.queue_free()
 	for c in _wheel.get_children():
 		c.queue_free()
-	# khay món: mỗi món một ô (viền theo màu nhóm món), ô trống mờ = còn chỗ
-	for course in ["appetizer", "main", "drink", "dessert"]:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override(&"separation", 3)
-		var cc: Color = COURSE_COLOR[course]
-		var cap: int = DishDB.COURSE_SLOTS[course]
-		var n := 0
-		for id in build.order:
-			var d := DishDB.get_dish(id)
-			if d.course != course:
-				continue
-			n += 1
-			var lv: int = build.tray[id].level
-			var tip: Dictionary = Tips.dish_tip(build, id)
-			var cell := PanelContainer.new()
-			cell.add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())
-			var ov := Control.new()
-			ov.custom_minimum_size = Vector2(32, 32)
-			ov.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			var ic := Icons.rect(Icons.dish(id), 32)
-			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			ov.add_child(ic)
-			var st := _label("★".repeat(lv + 1), 10, Color(1, 0.85, 0.3))
-			st.position = Vector2(-2, 18)
-			ov.add_child(st)
-			cell.add_child(ov)
-			var did: String = id
-			RichTip.attach(cell, func(): return Tips.dish_tip(build, did))
-			row.add_child(cell)
-		# ô trống không vẽ nữa: trông như ô vũ khí/đồ, gây hiểu nhầm. Chỉ món đã có mới hiện.
-		for k in 0:
-			var empty := PanelContainer.new()
-			empty.add_theme_stylebox_override(&"panel", UISkin.slot(cc.darkened(0.55), 5))
-			var sp := Control.new()
-			sp.custom_minimum_size = Vector2(26, 26)
-			empty.add_child(sp)
-			empty.modulate.a = 0.6
-			var cn: String = course
-			RichTip.attach(empty, func(): return {"title": "Empty %s slot" % cn.capitalize(), "rarity": 0,
-					"body": "[color=#8a8070]Fill it from the Cloche when Inspiration is full[/color]"})
-			row.add_child(empty)
-		if n > 0:
-			_tray_box.add_child(row)
-		else:
-			row.queue_free()
+	# khay món theo thứ tự ăn: hai món kề nhau mà là cặp vị kề nhau trên Bánh Xe Vị thì nối bằng chỉ vàng + hạt
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 0)
+	row.alignment = BoxContainer.ALIGNMENT_END
+	for k in build.order.size():
+		var id: String = build.order[k]
+		if k > 0:
+			var prev: String = build.order[k - 1]
+			var link := Control.new()
+			link.custom_minimum_size = Vector2(16, 32)
+			link.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			if build.paired(id) and build.paired(prev) and RunBuild._wheel_neighbors(
+					DishDB.get_dish(id).flavor, DishDB.get_dish(prev).flavor):
+				link.draw.connect(func():
+					UISkin.draw_rule(link, Vector2(0, 15), 16, 0)
+					UISkin.draw_bead(link, Vector2(8, 16)))
+			row.add_child(link)
+		var lv: int = build.tray[id].level
+		var cell := Control.new()
+		cell.custom_minimum_size = Vector2(32, 40)
+		var ic := Icons.rect(Icons.dish(id), 32)
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cell.add_child(ic)
+		var st := _label("★".repeat(lv + 1), 10, Color(1, 0.85, 0.3))
+		st.position = Vector2(0, 24)
+		st.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cell.add_child(st)
+		var did: String = id
+		RichTip.attach(cell, func(): return Tips.dish_tip(build, did))
+		row.add_child(cell)
+	_tray_box.add_child(row)
 	_fill_wheel(build)
 
 

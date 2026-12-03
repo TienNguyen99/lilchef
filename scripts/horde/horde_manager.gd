@@ -128,6 +128,8 @@ var fuse_pops: Array = []
 var boss_idx := -1
 ## thử nghiệm (--hp-mult=): nhân máu quái thường
 var test_hp_mult := 1.0
+## Cân bằng (docs/balance.md): máu mọi quái x2.2 -> quái thường 4-6 nhát, tinh anh ~25-35 nhát với build đầu ván
+const HP_SCALE := 2.2
 var boss_dmg_mult := 1.0
 ## Boss gục (thanh Thế đầy): nhân sát thương thêm; 0 = bất tử (chuyển phase)
 var boss_stagger_mult := 1.0
@@ -294,7 +296,7 @@ func _spawn(i: int, anywhere := false) -> void:
 	atk_cd[i] = randf_range(2.0, 4.5)
 	atk_wind[i] = 0.0
 	kind[i] = k
-	hp[i] = TYPES[k].hp * test_hp_mult
+	hp[i] = TYPES[k].hp * HP_SCALE * test_hp_mult
 	state[i] = 1
 	flash[i] = 0.0
 	timer[i] = randf()
@@ -620,7 +622,7 @@ func spawn_group(count: int, corn_ratio := 0.3, scale := 1.0, hp_mult := 1.0) ->
 			_spawn(i)
 			kind[i] = pick_kind(corn_ratio)
 			big[i] = scale
-			hp[i] = TYPES[kind[i]].hp * hp_mult
+			hp[i] = TYPES[kind[i]].hp * HP_SCALE * hp_mult
 			flash[i] = 1.0
 			out.append(i)
 			high = maxi(high, i + 1)

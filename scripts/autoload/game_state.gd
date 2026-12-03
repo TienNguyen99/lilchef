@@ -467,6 +467,7 @@ func fix_loadout() -> void:
 ## Camp Stove và Cloche chỉ dùng các món đó. Nấu món trong ván cho điểm thành thạo vĩnh viễn.
 const CARRY_SLOTS := 6
 const RUN_MIN_PRIMES := 2
+const TASTED_CAP := 15   # +1% / món đã nếm, tối đa +15%
 var _run_primes0 := 0
 
 
@@ -479,7 +480,7 @@ func _prime_total() -> int:
 
 ## Chỉ số "lần ăn đầu": mỗi món từng nếm cho +1% sát thương vĩnh viễn
 func tasted_bonus() -> int:
-	return (meta.get("tasted", {}) as Dictionary).size()
+	return mini((meta.get("tasted", {}) as Dictionary).size(), TASTED_CAP)
 const MASTERY_NEED := [0, 6, 20]   # điểm cần cho cấp vĩnh viễn 0 / 1 / 2
 
 

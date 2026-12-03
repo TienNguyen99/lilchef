@@ -134,29 +134,96 @@ def particle_mat_quad(sc, rid, tex, hframes=1, billboard=3, unshaded=False, alph
 
 
 # =============================== POND ===============================
-R = 2.3
+R = 3.4
+AMP, SEED = 0.3, 1.3          # bờ méo (khớp shaders/blob_shape.gdshaderinc)
+DOCK_A = math.atan2(-9.4, -10.0)   # cầu gỗ chĩa về phía sân làng (hồ đặt ở (10, 0, 9.4) trong village)
+DOCK_W, DOCK_IN, DOCK_OUT = 1.0, 2.3, 0.6
+
+
+def blob(a):
+    s = 0.5 + 0.5 * (0.5 * math.sin(2 * a + SEED) + 0.3 * math.sin(3 * a + 1.7 * SEED) + 0.2 * math.sin(5 * a + 2.3 * SEED))
+    return R * (1 - AMP * s)
+
+
+def shore(a, off=0.0):
+    r = blob(a) + off
+    return (r * math.cos(a), r * math.sin(a))
+
+
 sc = Scene()
 water_sh = sc.res("Shader", "res://shaders/water_hd2d.gdshader", "water")
 ground_sh = sc.res("Shader", "res://shaders/pixel_ground.gdshader", "ground")
 sc.res("Script", "res://scripts/life/pond.gd", "pond_sc")
-water_mat = sc.add_sub("ShaderMaterial", "water_mat", "shader = %s\nshader_parameter/size_m = %.2f" % (water_sh, 2 * R))
-bed_mat = sc.add_sub("ShaderMaterial", "bed_mat", "shader = %s\nshader_parameter/tex_a = %s\nshader_parameter/tex_b = %s\nshader_parameter/b_amount = 0.4\nshader_parameter/vary_tiles = true"
-                     % (ground_sh, sc.tex("sand", "res://assets/textures/hd2d/sand.png"), sc.tex("pebbles", "res://assets/textures/hd2d/tiles/pebbles.png")))
+SHAPE = "\nshader_parameter/shape_amp = %.2f\nshader_parameter/shape_seed = %.2f" % (AMP, SEED)
+water_mat = sc.add_sub("ShaderMaterial", "water_mat", "shader = %s\nshader_parameter/size_m = %.2f%s" % (water_sh, 2 * R, SHAPE))
+bed_mat = sc.add_sub("ShaderMaterial", "bed_mat", "shader = %s\nshader_parameter/tex_a = %s\nshader_parameter/tex_b = %s\nshader_parameter/b_amount = 0.4\nshader_parameter/vary_tiles = true%s"
+                     % (ground_sh, sc.tex("sand", "res://assets/textures/hd2d/sand.png"), sc.tex("pebbles", "res://assets/textures/hd2d/tiles/pebbles.png"), SHAPE))
 sc.node("Pond", "Node3D", None, 'script = ExtResource("pond_sc")')
-bed = sc.add_sub("CylinderMesh", "bed_mesh", "top_radius = %.2f\nbottom_radius = %.2f\nheight = 0.01\nradial_segments = 48\nrings = 1" % (R + 0.35, R + 0.35))
+# lòng hồ cát: cùng hình bờ, rộng hơn 15% -> viền cát quanh bờ
+bed = sc.add_sub("PlaneMesh", "bed_mesh", "size = Vector2(%.2f, %.2f)" % (2 * R * 1.15, 2 * R * 1.15))
 sc.node("Bed", "MeshInstance3D", ".", "transform = %s\nmaterial_override = %s\nmesh = %s" % (pos(0, 0.006, 0), bed_mat, bed))
 wmesh = sc.add_sub("PlaneMesh", "water_mesh", "size = Vector2(%.2f, %.2f)" % (2 * R, 2 * R))
 sc.node("Water", "MeshInstance3D", ".", "transform = %s\nmaterial_override = %s\nmesh = %s\ncast_shadow = 0" % (pos(0, 0.03, 0), water_mat, wmesh))
-shape = sc.add_sub("CylinderShape3D", "pond_shape", "height = 2.0\nradius = %.2f" % (R - 0.25))
+# va chạm theo đúng bờ, chừa hành lang cầu gỗ (đi ra được tới đầu cầu)
+ux, uz = -math.cos(DOCK_A), -math.sin(DOCK_A)          # hướng vào tâm hồ
+px_, pz_ = -uz * DOCK_W / 2, ux * DOCK_W / 2           # nửa bề rộng cầu
+rs = blob(DOCK_A)
+poly = []
+N = 72
+for i in range(N):
+    a = DOCK_A + 2 * math.pi * i / N
+    if i == 0:
+        s0 = (rs * math.cos(DOCK_A), rs * math.sin(DOCK_A))
+        e = (s0[0] + ux * DOCK_IN, s0[1] + uz * DOCK_IN)
+        poly += [(s0[0] - px_ * 1.0 - ux * 0.2, s0[1] - pz_ - uz * 0.2), (e[0] - px_, e[1] - pz_), (e[0] + px_, e[1] + pz_), (s0[0] + px_ - ux * 0.2, s0[1] + pz_ - uz * 0.2)]
+        continue
+    if abs(math.remainder(a - DOCK_A, 2 * math.pi)) < 0.2:
+        continue
+    poly.append(shore(a, -0.2))
+cshape = "PackedVector2Array(%s)" % ", ".join("%.3f, %.3f" % p for p in poly)
 sc.node("Collider", "StaticBody3D", ".")
-sc.node("Shape", "CollisionShape3D", "Collider", "transform = %s\nshape = %s" % (pos(0, 1, 0), shape))
+sc.node("Shape", "CollisionPolygon3D", "Collider", "transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)\ndepth = 2.0\npolygon = %s" % cshape)
 sc.node("Life", "Node3D", ".")
+
+# --- cầu gỗ câu cá (ván PixelLab, cọc chìm xuống nước) ---
+plank_tex = sc.tex("planks", "res://assets/textures/hd2d/beam.png")
+plank_m = sc.add_sub("StandardMaterial3D", "plank_m", "albedo_texture = %s\ntexture_filter = 0\nuv1_scale = Vector3(0.868, 0.868, 0.868)\nuv1_triplanar = true\nuv1_world_triplanar = true\nroughness = 1.0" % plank_tex)
+dock_len = DOCK_IN + DOCK_OUT
+cx, cz = (rs - (DOCK_IN - DOCK_OUT) / 2) * math.cos(DOCK_A), (rs - (DOCK_IN - DOCK_OUT) / 2) * math.sin(DOCK_A)
+yaw = math.atan2(ux, uz)
+cy, sy = math.cos(yaw), math.sin(yaw)
+
+
+def rot_tf(x, y, z):
+    return "Transform3D(%.5f, 0, %.5f, 0, 1, 0, %.5f, 0, %.5f, %.3f, %.3f, %.3f)" % (cy, sy, -sy, cy, x, y, z)
+
+
+deck = sc.add_sub("BoxMesh", "deck_mesh", "material = %s\nsize = Vector3(%.2f, 0.06, %.2f)" % (plank_m, DOCK_W, dock_len))
+sc.node("Dock", "Node3D", ".", "transform = %s" % rot_tf(cx, 0, cz))
+sc.node("Deck", "MeshInstance3D", "Dock", "transform = %s\nmesh = %s" % (pos(0, 0.05, 0), deck))
+post = sc.add_sub("BoxMesh", "post_mesh", "material = %s\nsize = Vector3(0.14, 0.5, 0.14)" % plank_m)
+for i, zz in enumerate([-dock_len / 2 + 0.1, -dock_len / 6, dock_len / 6, dock_len / 2 - 0.1]):
+    for j, xx in enumerate([-DOCK_W / 2, DOCK_W / 2]):
+        sc.node("Post%d%d" % (i, j), "MeshInstance3D", "Dock", "transform = %s\nmesh = %s" % (pos(xx, -0.12, zz), post))
+# đồ câu cá ở đầu cầu (+Z của Dock = hướng ra giữa hồ)
+end = dock_len / 2
+for name, tex, x, z in [("Stool", "log_stool", 0.15, end - 0.45), ("Bait", "bait_bucket", -0.3, end - 0.3), ("Rod", "fishing_rod", 0.38, end - 0.15),
+                        ("Basket", "fish_basket", -0.32, end - 0.75), ("Sign", "fishing_sign", -0.75, -end + 0.1), ("Lamp", "pole_lantern", 0.75, -end + 0.2),
+                        ("Mooring", "mooring_post", 0.58, end - 0.05), ("Crate", "fish_crate", -0.9, -end + 0.6), ("Net", "fishing_net", 0.95, -end + 0.75)]:
+    prop(sc, name, "Dock", tex, x, z, y=0.08 if z > -end + 0.4 else 0.0)
+sc.node("LampLight", "OmniLight3D", "Dock", "transform = %s\nlight_color = Color(1, 0.72, 0.4, 1)\nlight_energy = 0.9\nomni_range = 3.5\nshadow_enabled = true" % pos(0.75, 1.1, -end + 0.2))
+# phao câu nổi trước đầu cầu, nhấp nhô; chỗ người chơi ngồi câu (dùng cho tính năng câu cá sau này)
+sc.node("Bobber", "Node3D", "Dock", "transform = %s" % pos(0.4, 0, end + 0.9))
+prop(sc, "Float", "Dock/Bobber", "bobber", 0, 0, y=0.0)
+a = anim(sc, "a_bobber", 2.4, [("value", "Float:position", [(0, "Vector3(0, -0.02, 0)"), (1.2, "Vector3(0, 0.03, 0)"), (2.4, "Vector3(0, -0.02, 0)")])])
+anim_player(sc, "Anim", "Dock/Bobber", {"bob": a}, "bob")
+sc.node("FishingSpot", "Marker3D", "Dock", "transform = %s" % pos(0.1, 0, end - 0.4))
 
 # --- cá bơi dưới nước: mỗi con một vòng Path3D, AnimationPlayer chạy progress_ratio ---
 FISH = [("koi", 1.5, 1.0, 14.0, 0), ("koi_white", 1.1, 1.4, 18.0, 1.3), ("carp", 0.8, 0.6, 11.0, 2.1), ("fish_grey", 1.6, 1.2, 22.0, 4.0)]
 for i, (tex, rx, rz, period, seed) in enumerate(FISH):
     cname = "Fish%d" % i
-    curve = loop_curve(sc, "fish_curve%d" % i, ellipse(0.1 * i, -0.1 * i, rx, rz, 0.012, 9, 0.18, seed))
+    curve = loop_curve(sc, "fish_curve%d" % i, ellipse(0.1 * i, -0.1 * i, rx * 1.25, rz * 1.25, 0.012, 9, 0.18, seed))
     sc.node(cname, "Path3D", "Life", "curve = %s" % curve)
     sc.node("Follow", "PathFollow3D", "Life/" + cname, "rotation_mode = 1\nloop = true")
     flat_sprite(sc, "Body", "Life/%s/Follow" % cname, tex, 0.0)
@@ -164,7 +231,7 @@ for i, (tex, rx, rz, period, seed) in enumerate(FISH):
     anim_player(sc, "Anim", "Life/" + cname, {"swim": a}, "swim")
 
 # --- lá sen (nổi, lắc nhẹ) ---
-PADS = [(-1.2, 0.6, "lilypad"), (-0.7, 1.1, "lily_lotus"), (1.3, -0.9, "lilypad"), (0.9, 1.2, "lilypad"), (-1.4, -0.5, "lily_lotus"), (1.6, 0.3, "lilypad")]
+PADS = [(-1.6, 0.8, "lilypad"), (-0.9, 1.45, "lily_lotus"), (1.7, -1.2, "lilypad"), (1.15, 1.55, "lilypad"), (0.4, 1.9, "lily_lotus"), (2.0, 0.4, "lilypad"), (1.3, 0.9, "lilypad")]
 for i, (x, z, tex) in enumerate(PADS):
     sc.node("Pad%d" % i, "Node3D", "Life", "transform = %s" % pos(x, 0, z))
     flat_sprite(sc, "Leaf", "Life/Pad%d" % i, tex, 0.036)
@@ -186,7 +253,7 @@ ring_pm = sc.add_sub("ParticleProcessMaterial", "ring_pm",
                      "gravity = Vector3(0, 0, 0)\nscale_curve = %s\ncolor_ramp = %s" % (ring_ct, ring_gt))
 ring_m = sc.add_sub("StandardMaterial3D", "ring_m", "transparency = 1\nshading_mode = 0\nvertex_color_use_as_albedo = true\nalbedo_texture = %s\ntexture_filter = 0" % sc.tex("ripple"))
 ring_mesh = sc.add_sub("QuadMesh", "ring_mesh", "material = %s\nsize = Vector2(0.576, 0.576)\norientation = 1" % ring_m)
-VIS = "visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)"
+VIS = "visibility_aabb = AABB(-5, -1, -5, 10, 4, 10)"
 
 
 def splash(parent, x, z):
@@ -197,7 +264,7 @@ def splash(parent, x, z):
 
 
 # --- ếch: ngồi trên lá sen, thỉnh thoảng nhảy xuống nước (splash) rồi trèo lại ---
-for i, (pad, land, period, delay) in enumerate([(0, (-0.4, 0.2), 9.0, 2.0), (3, (0.3, 0.5), 12.0, 6.5)]):
+for i, (pad, land, period, delay) in enumerate([(0, (-0.6, 0.3), 9.0, 2.0), (3, (0.5, 0.7), 12.0, 6.5)]):
     px_, pz_ = PADS[pad][0], PADS[pad][1]
     fname = "Frog%d" % i
     sc.node(fname, "Node3D", "Life")
@@ -235,7 +302,7 @@ sc.node("Ripples", "GPUParticles3D", "Life", "transform = %s\namount = 3\nlifeti
 # --- chuồn chuồn: bay lượn, lao rồi dừng ---
 for i, (tex, rx, rz, y, period) in enumerate([("dragonfly_blue", 1.6, 1.1, 0.8, 9.0), ("dragonfly_red", 1.0, 1.5, 1.1, 12.0)]):
     cname = "Dragonfly%d" % i
-    curve = loop_curve(sc, "fly_curve%d" % i, ellipse(0.3 - 0.6 * i, 0.2, rx, rz, y, 7, 0.35, i * 2.0))
+    curve = loop_curve(sc, "fly_curve%d" % i, ellipse(0.4 - 0.8 * i, 0.3, rx * 1.3, rz * 1.3, y, 7, 0.35, i * 2.0))
     sc.node(cname, "Path3D", "Life", "curve = %s" % curve)
     sc.node("Follow", "PathFollow3D", "Life/" + cname, "rotation_mode = 1\nloop = true")
     flat_sprite(sc, "Body", "Life/%s/Follow" % cname, tex, 0.0)
@@ -254,7 +321,7 @@ for i, (tex, rx, rz, y, period) in enumerate([("dragonfly_blue", 1.6, 1.1, 0.8, 
 
 # --- vịt mẹ + 2 vịt con bơi vòng, để lại gợn ---
 wake_pm = sc.add_sub("ParticleProcessMaterial", "wake_pm", "gravity = Vector3(0, 0, 0)\nscale_curve = %s\ncolor_ramp = %s" % (ring_ct, ring_gt))
-duck_curve = loop_curve(sc, "duck_curve", ellipse(0, 0, 1.5, 1.2, 0.03, 10, 0.1, 1.0))
+duck_curve = loop_curve(sc, "duck_curve", ellipse(0.3, 0.3, 1.9, 1.5, 0.03, 10, 0.1, 1.0))
 sc.node("Ducks", "Path3D", "Life", "curve = %s" % duck_curve)
 for j, (tex, off) in enumerate([("duck", 0.0), ("duckling", 0.05), ("duckling", 0.09)]):
     sc.node("Follow%d" % j, "PathFollow3D", "Life/Ducks", "rotation_mode = 0\nloop = true")
@@ -265,14 +332,27 @@ tracks = [("value", "Follow%d:progress_ratio" % j, [(0, "%.3f" % (-off % 1.0)), 
 anim_player(sc, "Anim", "Life/Ducks", {"paddle": anim(sc, "a_paddle", 30.0, tracks)}, "paddle")
 
 # --- bờ: đá + rùa, sậy, bồn bồn, hoa diên vĩ (đung đưa) ---
-prop(sc, "Rocks", "Life", "pond_rocks", R * 0.75, -R * 0.55)
-prop(sc, "Turtle", "Life", "turtle", R * 0.75, -R * 0.55 + 0.02, y=0.22)
-EDGE = [("cattail", -2.2, -0.6), ("reeds", -2.0, 0.9), ("iris", -1.5, 1.8), ("cattail", 2.1, 0.9), ("reeds", 1.4, 1.9),
-        ("iris", -1.9, -1.4), ("cattail", 0.4, 2.35), ("reeds", 2.35, -0.2), ("iris", 1.0, -2.2), ("reeds", -0.6, -2.3)]
-for i, (tex, x, z) in enumerate(EDGE):
-    prop(sc, "Edge%d" % i, "Life", tex, x, z, sway=0.6, flip=bool(i % 2))
-prop(sc, "Snail", "Life", "snail", -2.55, 0.2)
-prop(sc, "Toad", "Life", "toad", 2.5, 1.4, flip=True)
+def near_dock(a):
+    return abs(math.remainder(a - DOCK_A, 2 * math.pi)) < 0.45
+
+
+ra = 0.35   # đá + rùa ở bờ phía trong
+rx_, rz_ = shore(ra, -0.15)
+prop(sc, "Rocks", "Life", "pond_rocks", rx_, rz_)
+prop(sc, "Turtle", "Life", "turtle", rx_, rz_ + 0.02, y=0.22)
+# sậy / bồn bồn / diên vĩ mọc theo bờ thật, chừa lối cầu
+k = 0
+for i in range(22):
+    a = DOCK_A + 0.6 + i * (2 * math.pi - 1.2) / 21
+    if near_dock(a) or abs(math.remainder(a - ra, 2 * math.pi)) < 0.25:
+        continue
+    x, z = shore(a, 0.05 + 0.25 * ((i * 7) % 3) / 2)
+    prop(sc, "Edge%d" % k, "Life", ["cattail", "reeds", "iris"][i % 3], x, z, sway=0.6, flip=bool(i % 2))
+    k += 1
+sx, sz = shore(DOCK_A + 1.2, 0.5)
+prop(sc, "Snail", "Life", "snail", sx, sz)
+tx, tz = shore(DOCK_A - 1.0, 0.35)
+prop(sc, "Toad", "Life", "toad", tx, tz, flip=True)
 
 # --- âm thanh: nạp file nếu có (assets/sfx/pond_ambience.* ) ---
 sc.node("Ambience", "AudioStreamPlayer3D", ".", "unit_size = 3.0\nmax_distance = 16.0\nvolume_db = -8.0")

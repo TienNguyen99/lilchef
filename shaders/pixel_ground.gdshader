@@ -3,6 +3,7 @@
 shader_type spatial;
 render_mode specular_disabled;
 #include "res://shaders/cloud_shadow.gdshaderinc"
+#include "res://shaders/blob_shape.gdshaderinc"
 
 uniform sampler2D tex_a : source_color, filter_nearest, repeat_enable;
 uniform sampler2D tex_b : source_color, filter_nearest, repeat_enable;
@@ -14,6 +15,9 @@ uniform float patch_scale = 0.18;
 uniform float cloud_strength = 0.35;
 // lật ngẫu nhiên từng ô texture -> bớt lộ lưới lặp
 uniform bool vary_tiles = false;
+// lòng hồ: chỉ vẽ trong hình bờ hồ (shape_amp > 0), nới rộng thêm blob_margin
+uniform float blob_margin = 0.0;
+varying vec2 v_uv;
 varying vec3 wpos;
 
 float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -25,10 +29,12 @@ float n2(vec2 p) {
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_uv = UV;
 }
 
 void fragment() {
 	vec2 cell = floor(wpos.xz / texel_m);          // ô pixel
+	if (shape_amp > 0.0 && blob_r(v_uv - 0.5) > 1.0 + blob_margin) discard;
 	vec2 local = mod(cell, tile_px);
 	if (vary_tiles) {
 		float r = h21(floor(cell / tile_px) + 17.0);

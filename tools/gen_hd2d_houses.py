@@ -50,7 +50,7 @@ def build(hid, W, D, HW, HR, wall, roof, chimney, OH=0.3):
     used = {wall, roof, "planks", "stone", "door", "window"}
     ext = ['[ext_resource type="Texture2D" path="%s" id="t_%s"]' % (TEX[n], n) for n in sorted(used)]
     mats, meshes = [], []
-    nodes = ['[node name="House_%s" type="Node3D"]\nmetadata/footprint = Vector2(%.2f, %.2f)' % (hid, W, D)]
+    nodes = ['[node name="House_%s" type="Node3D"]\nmetadata/footprint = Vector2(%.2f, %.2f)\nmetadata/roof = "%s"' % (hid, W, D, roof)]
     for n in sorted(used - {"door", "window"}):
         mats.append('[sub_resource type="StandardMaterial3D" id="m_%s"]\nalbedo_texture = ExtResource("t_%s")\ntexture_filter = 0\n'
                     'uv1_scale = Vector3(%.4f, %.4f, %.4f)\nuv1_triplanar = true\nuv1_world_triplanar = true\ncull_mode = 2\nroughness = 1.0\n' % (n, n, TILE, TILE, TILE))

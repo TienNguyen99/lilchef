@@ -4,6 +4,7 @@
 shader_type spatial;
 render_mode specular_schlick_ggx, cull_disabled, depth_draw_always;
 #include "res://shaders/cloud_shadow.gdshaderinc"
+#include "res://shaders/blob_shape.gdshaderinc"
 
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
 uniform vec3 shallow_tint : source_color = vec3(0.62, 1.0, 1.0);
@@ -29,7 +30,7 @@ void fragment() {
 	vec2 cells = UV * size_m / texel_m;
 	vec2 pc = floor(cells);                       // ô pixel
 	vec2 px = pc * texel_m / size_m;
-	float r = length(px - 0.5) * 2.0;
+	float r = blob_r(px - 0.5);
 	if (r > 1.0) discard;
 	float t = TIME * (1.0 - frozen);
 	vec2 wp = pc * texel_m;

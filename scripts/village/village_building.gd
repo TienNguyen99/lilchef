@@ -150,8 +150,30 @@ func _apply_model() -> bool:
 		box.size = Vector3(fp.x, 3.0, fp.y)
 		_shape.shape = box
 	inst.visible = true
+	if _season() == "winter":
+		_snow_roof(inst)
 	_fire_sound()
 	return true
+
+
+## Mùa đông: mái phủ tuyết (texture PixelLab assets/textures/hd2d/winter/snow_<mái>.png)
+func _snow_roof(inst: Node3D) -> void:
+	var roof := str(inst.get_meta(&"roof", "thatch")).trim_prefix("roof_")
+	var p := "res://assets/textures/hd2d/winter/snow_%s.png" % roof
+	if not ResourceLoader.exists(p):
+		return
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load(p)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE * (1.0 / 1.152)
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.roughness = 1.0
+	for n in ["RoofFront", "RoofBack"]:
+		var mi := inst.get_node_or_null(n) as MeshInstance3D
+		if mi:
+			mi.material_override = m
 
 
 func _apply_art() -> void:

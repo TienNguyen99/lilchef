@@ -5,6 +5,18 @@
 [ext_resource type="Script" path="res://scripts/life/pond.gd" id="pond_sc"]
 [ext_resource type="Texture2D" path="res://assets/textures/hd2d/sand.png" id="t_sand"]
 [ext_resource type="Texture2D" path="res://assets/textures/hd2d/tiles/pebbles.png" id="t_pebbles"]
+[ext_resource type="Texture2D" path="res://assets/textures/hd2d/beam.png" id="t_planks"]
+[ext_resource type="PackedScene" path="res://scenes/village/prop.tscn" id="prop"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/log_stool.png" id="t_log_stool"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/bait_bucket.png" id="t_bait_bucket"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/fishing_rod.png" id="t_fishing_rod"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/fish_basket.png" id="t_fish_basket"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/fishing_sign.png" id="t_fishing_sign"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/pole_lantern.png" id="t_pole_lantern"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/mooring_post.png" id="t_mooring_post"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/fish_crate.png" id="t_fish_crate"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/fishing_net.png" id="t_fishing_net"]
+[ext_resource type="Texture2D" path="res://assets/sprites/life/bobber.png" id="t_bobber"]
 [ext_resource type="Texture2D" path="res://assets/sprites/life/koi.png" id="t_koi"]
 [ext_resource type="Texture2D" path="res://assets/sprites/life/koi_white.png" id="t_koi_white"]
 [ext_resource type="Texture2D" path="res://assets/sprites/life/carp.png" id="t_carp"]
@@ -12,7 +24,6 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/life/lilypad.png" id="t_lilypad"]
 [ext_resource type="Texture2D" path="res://assets/sprites/life/lily_lotus.png" id="t_lily_lotus"]
 [ext_resource type="Texture2D" path="res://assets/sprites/life/ripple.png" id="t_ripple"]
-[ext_resource type="PackedScene" path="res://scenes/village/prop.tscn" id="prop"]
 [ext_resource type="Texture2D" path="res://assets/sprites/life/frog.png" id="t_frog"]
 [ext_resource type="Texture2D" path="res://assets/sprites/life/frog_leap.png" id="t_frog_leap"]
 [ext_resource type="Texture2D" path="res://assets/sprites/life/dragonfly_blue.png" id="t_dragonfly_blue"]
@@ -29,7 +40,9 @@
 
 [sub_resource type="ShaderMaterial" id="water_mat"]
 shader = ExtResource("water")
-shader_parameter/size_m = 4.60
+shader_parameter/size_m = 6.80
+shader_parameter/shape_amp = 0.30
+shader_parameter/shape_seed = 1.30
 
 [sub_resource type="ShaderMaterial" id="bed_mat"]
 shader = ExtResource("ground")
@@ -37,24 +50,56 @@ shader_parameter/tex_a = ExtResource("t_sand")
 shader_parameter/tex_b = ExtResource("t_pebbles")
 shader_parameter/b_amount = 0.4
 shader_parameter/vary_tiles = true
+shader_parameter/shape_amp = 0.30
+shader_parameter/shape_seed = 1.30
 
-[sub_resource type="CylinderMesh" id="bed_mesh"]
-top_radius = 2.65
-bottom_radius = 2.65
-height = 0.01
-radial_segments = 48
-rings = 1
+[sub_resource type="PlaneMesh" id="bed_mesh"]
+size = Vector2(7.82, 7.82)
 
 [sub_resource type="PlaneMesh" id="water_mesh"]
-size = Vector2(4.60, 4.60)
+size = Vector2(6.80, 6.80)
 
-[sub_resource type="CylinderShape3D" id="pond_shape"]
-height = 2.0
-radius = 2.05
+[sub_resource type="StandardMaterial3D" id="plank_m"]
+albedo_texture = ExtResource("t_planks")
+texture_filter = 0
+uv1_scale = Vector3(0.868, 0.868, 0.868)
+uv1_triplanar = true
+uv1_world_triplanar = true
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="deck_mesh"]
+material = SubResource("plank_m")
+size = Vector3(1.00, 0.06, 2.90)
+
+[sub_resource type="BoxMesh" id="post_mesh"]
+material = SubResource("plank_m")
+size = Vector3(0.14, 0.5, 0.14)
+
+[sub_resource type="Animation" id="a_bobber"]
+resource_name = "bobber"
+length = 2.400
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Float:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.000, 1.200, 2.400),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -0.02, 0), Vector3(0, 0.03, 0), Vector3(0, -0.02, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_Anim"]
+_data = {
+&"bob": SubResource("a_bobber")
+}
 
 [sub_resource type="Curve3D" id="fish_curve0"]
 _data = {
-"points": PackedVector3Array(-0.060, -0.000, -0.214, 0.060, 0.000, 0.214, 1.500, 0.012, 0.000, 0.213, -0.000, -0.139, -0.213, 0.000, 0.139, 1.328, 0.012, 0.743, 0.346, -0.000, -0.021, -0.346, 0.000, 0.021, 0.220, 0.012, 0.831, 0.308, -0.000, 0.073, -0.308, 0.000, -0.073, -0.750, 0.012, 0.866, 0.073, -0.000, 0.192, -0.073, 0.000, -0.192, -1.629, 0.012, 0.395, -0.147, -0.000, 0.210, 0.147, 0.000, -0.210, -1.190, 0.012, -0.289, -0.248, -0.000, 0.142, 0.248, 0.000, -0.142, -0.750, 0.012, -0.866, -0.287, -0.000, -0.054, 0.287, 0.000, 0.054, 0.301, 0.012, -1.138, -0.200, -0.000, -0.190, 0.200, 0.000, 0.190, 0.970, 0.012, -0.543, -0.060, -0.000, -0.214, 0.060, 0.000, 0.214, 1.500, 0.012, 0.000),
+"points": PackedVector3Array(-0.075, -0.000, -0.268, 0.075, 0.000, 0.268, 1.875, 0.012, 0.000, 0.267, -0.000, -0.173, -0.267, 0.000, 0.173, 1.660, 0.012, 0.929, 0.433, -0.000, -0.026, -0.433, 0.000, 0.026, 0.275, 0.012, 1.039, 0.385, -0.000, 0.091, -0.385, 0.000, -0.091, -0.937, 0.012, 1.083, 0.092, -0.000, 0.241, -0.092, 0.000, -0.241, -2.037, 0.012, 0.494, -0.183, -0.000, 0.263, 0.183, 0.000, -0.263, -1.487, 0.012, -0.361, -0.311, -0.000, 0.177, 0.311, 0.000, -0.177, -0.938, 0.012, -1.083, -0.358, -0.000, -0.067, 0.358, 0.000, 0.067, 0.376, 0.012, -1.423, -0.250, -0.000, -0.237, 0.250, 0.000, 0.237, 1.212, 0.012, -0.678, -0.075, -0.000, -0.268, 0.075, 0.000, 0.268, 1.875, 0.012, 0.000),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 10
@@ -83,7 +128,7 @@ _data = {
 
 [sub_resource type="Curve3D" id="fish_curve1"]
 _data = {
-"points": PackedVector3Array(-0.012, -0.000, -0.274, 0.012, 0.000, 0.274, 1.391, 0.012, -0.100, 0.187, -0.000, -0.200, -0.187, 0.000, 0.200, 0.905, 0.012, 0.759, 0.242, -0.000, -0.094, -0.242, 0.000, 0.094, 0.266, 0.012, 1.102, 0.192, -0.000, 0.124, -0.192, 0.000, -0.124, -0.545, 0.012, 1.323, 0.043, -0.000, 0.307, -0.043, 0.000, -0.307, -0.887, 0.012, 0.357, -0.057, -0.000, 0.313, 0.057, 0.000, -0.313, -0.801, 0.012, -0.517, -0.181, -0.000, 0.150, 0.181, 0.000, -0.150, -0.545, 0.012, -1.523, -0.230, -0.000, -0.106, 0.230, 0.000, 0.106, 0.282, 0.012, -1.417, -0.185, -0.000, -0.219, 0.185, 0.000, 0.219, 0.834, 0.012, -0.884, -0.012, -0.000, -0.274, 0.012, 0.000, 0.274, 1.391, 0.012, -0.100),
+"points": PackedVector3Array(-0.015, -0.000, -0.342, 0.015, 0.000, 0.342, 1.713, 0.012, -0.100, 0.234, -0.000, -0.250, -0.234, 0.000, 0.250, 1.106, 0.012, 0.974, 0.302, -0.000, -0.117, -0.302, 0.000, 0.117, 0.308, 0.012, 1.402, 0.240, -0.000, 0.155, -0.240, 0.000, -0.155, -0.707, 0.012, 1.678, 0.053, -0.000, 0.383, -0.053, 0.000, -0.383, -1.134, 0.012, 0.472, -0.071, -0.000, 0.392, 0.071, 0.000, -0.392, -1.026, 0.012, -0.622, -0.226, -0.000, 0.187, 0.226, 0.000, -0.187, -0.707, 0.012, -1.878, -0.287, -0.000, -0.133, 0.287, 0.000, 0.133, 0.328, 0.012, -1.746, -0.231, -0.000, -0.274, 0.231, 0.000, 0.274, 1.018, 0.012, -1.080, -0.015, -0.000, -0.342, 0.015, 0.000, 0.342, 1.713, 0.012, -0.100),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 10
@@ -112,7 +157,7 @@ _data = {
 
 [sub_resource type="Curve3D" id="fish_curve2"]
 _data = {
-"points": PackedVector3Array(0.016, -0.000, -0.119, -0.016, 0.000, 0.119, 1.124, 0.012, -0.200, 0.131, -0.000, -0.099, -0.131, 0.000, 0.099, 0.717, 0.012, 0.125, 0.163, -0.000, -0.046, -0.163, 0.000, 0.046, 0.339, 0.012, 0.391, 0.129, -0.000, 0.070, -0.129, 0.000, -0.070, -0.262, 0.012, 0.400, 0.048, -0.000, 0.134, -0.048, 0.000, -0.134, -0.434, 0.012, -0.027, -0.029, -0.000, 0.129, 0.029, 0.000, -0.129, -0.553, 0.012, -0.405, -0.145, -0.000, 0.049, 0.145, 0.000, -0.049, -0.262, 0.012, -0.800, -0.179, -0.000, -0.036, 0.179, 0.000, 0.036, 0.317, 0.012, -0.698, -0.135, -0.000, -0.083, 0.135, 0.000, 0.083, 0.813, 0.012, -0.586, 0.016, -0.000, -0.119, -0.016, 0.000, 0.119, 1.124, 0.012, -0.200),
+"points": PackedVector3Array(0.020, -0.000, -0.148, -0.020, 0.000, 0.148, 1.355, 0.012, -0.200, 0.164, -0.000, -0.123, -0.164, 0.000, 0.123, 0.846, 0.012, 0.207, 0.204, -0.000, -0.057, -0.204, 0.000, 0.057, 0.374, 0.012, 0.539, 0.161, -0.000, 0.087, -0.161, 0.000, -0.087, -0.378, 0.012, 0.550, 0.060, -0.000, 0.168, -0.060, 0.000, -0.168, -0.593, 0.012, 0.016, -0.036, -0.000, 0.161, 0.036, 0.000, -0.161, -0.741, 0.012, -0.457, -0.181, -0.000, 0.061, 0.181, 0.000, -0.061, -0.378, 0.012, -0.950, -0.224, -0.000, -0.045, 0.224, 0.000, 0.045, 0.346, 0.012, -0.823, -0.168, -0.000, -0.104, 0.168, 0.000, 0.104, 0.967, 0.012, -0.683, 0.020, -0.000, -0.148, -0.020, 0.000, 0.148, 1.355, 0.012, -0.200),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 10
@@ -141,7 +186,7 @@ _data = {
 
 [sub_resource type="Curve3D" id="fish_curve3"]
 _data = {
-"points": PackedVector3Array(0.042, -0.000, -0.275, -0.042, 0.000, 0.275, 1.682, 0.012, -0.300, 0.176, -0.000, -0.230, -0.176, 0.000, 0.230, 1.484, 0.012, 0.445, 0.313, -0.000, -0.025, -0.313, 0.000, 0.025, 0.625, 0.012, 1.083, 0.296, -0.000, 0.164, -0.296, 0.000, -0.164, -0.391, 0.012, 0.598, 0.178, -0.000, 0.230, -0.178, 0.000, -0.230, -1.153, 0.012, 0.097, -0.127, -0.000, 0.216, 0.127, 0.000, -0.216, -1.459, 0.012, -0.780, -0.338, -0.000, 0.110, 0.338, 0.000, -0.110, -0.391, 0.012, -1.198, -0.354, -0.000, 0.001, 0.354, 0.000, -0.001, 0.568, 0.012, -1.442, -0.186, -0.000, -0.190, 0.186, 0.000, 0.190, 1.734, 0.012, -1.202, 0.042, -0.000, -0.275, -0.042, 0.000, 0.275, 1.682, 0.012, -0.300),
+"points": PackedVector3Array(0.052, -0.000, -0.343, -0.052, 0.000, 0.343, 2.028, 0.012, -0.300, 0.220, -0.000, -0.288, -0.220, 0.000, 0.288, 1.780, 0.012, 0.632, 0.391, -0.000, -0.032, -0.391, 0.000, 0.032, 0.706, 0.012, 1.428, 0.370, -0.000, 0.205, -0.370, 0.000, -0.205, -0.564, 0.012, 0.822, 0.223, -0.000, 0.287, -0.223, 0.000, -0.287, -1.516, 0.012, 0.196, -0.159, -0.000, 0.270, 0.159, 0.000, -0.270, -1.899, 0.012, -0.900, -0.422, -0.000, 0.138, 0.422, 0.000, -0.138, -0.564, 0.012, -1.422, -0.443, -0.000, 0.001, 0.443, 0.000, -0.001, 0.636, 0.012, -1.727, -0.232, -0.000, -0.238, 0.232, 0.000, 0.238, 2.093, 0.012, -1.428, 0.052, -0.000, -0.343, -0.052, 0.000, 0.343, 2.028, 0.012, -0.300),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 10
@@ -300,6 +345,28 @@ _data = {
 &"bob": SubResource("a_bob5")
 }
 
+[sub_resource type="Animation" id="a_bob6"]
+resource_name = "bob6"
+length = 12.000
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Leaf:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.000, 6.000, 12.000),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, -0.0698, 0), Vector3(0, 0.0873, 0), Vector3(0, -0.0698, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="lib_Anim"]
+_data = {
+&"bob": SubResource("a_bob6")
+}
+
 [sub_resource type="StandardMaterial3D" id="drop_m"]
 shading_mode = 0
 albedo_color = Color(0.92, 1, 1, 1)
@@ -364,7 +431,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0.000, 2.000, 2.200, 2.400, 4.600, 4.700),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(-1.200, 0.040, 0.600), Vector3(-1.200, 0.040, 0.600), Vector3(-0.800, 0.450, 0.400), Vector3(-0.400, 0.000, 0.200), Vector3(-0.400, -0.200, 0.200), Vector3(-1.200, 0.040, 0.600)]
+"values": [Vector3(-1.600, 0.040, 0.800), Vector3(-1.600, 0.040, 0.800), Vector3(-1.100, 0.450, 0.550), Vector3(-0.600, 0.000, 0.300), Vector3(-0.600, -0.200, 0.300), Vector3(-1.600, 0.040, 0.800)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -432,7 +499,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0.000, 6.500, 6.700, 6.900, 9.100, 9.200),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0.900, 0.040, 1.200), Vector3(0.900, 0.040, 1.200), Vector3(0.600, 0.450, 0.850), Vector3(0.300, 0.000, 0.500), Vector3(0.300, -0.200, 0.500), Vector3(0.900, 0.040, 1.200)]
+"values": [Vector3(1.150, 0.040, 1.550), Vector3(1.150, 0.040, 1.550), Vector3(0.825, 0.450, 1.125), Vector3(0.500, 0.000, 0.700), Vector3(0.500, -0.200, 0.700), Vector3(1.150, 0.040, 1.550)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -544,14 +611,14 @@ _data = {
 
 [sub_resource type="ParticleProcessMaterial" id="amb_pm"]
 emission_shape = 3
-emission_box_extents = Vector3(1.26, 0, 1.26)
+emission_box_extents = Vector3(1.87, 0, 1.87)
 gravity = Vector3(0, 0, 0)
 scale_curve = SubResource("ring_ct")
 color_ramp = SubResource("ring_gt")
 
 [sub_resource type="Curve3D" id="fly_curve0"]
 _data = {
-"points": PackedVector3Array(-0.050, -0.000, -0.287, 0.050, 0.000, 0.287, 1.900, 0.800, 0.200, 0.310, -0.000, -0.130, -0.310, 0.000, 0.130, 1.449, 0.800, 1.191, 0.514, -0.000, 0.058, -0.514, 0.000, -0.058, 0.041, 0.800, 0.979, 0.115, -0.000, 0.182, -0.115, 0.000, -0.182, -1.633, 0.800, 0.840, -0.247, -0.000, 0.334, 0.247, 0.000, -0.334, -0.650, 0.800, -0.114, -0.299, -0.000, 0.069, 0.299, 0.000, -0.069, -0.153, 0.800, -1.166, -0.342, -0.000, -0.228, 0.342, 0.000, 0.228, 1.146, 0.800, -0.529, -0.050, -0.000, -0.287, 0.050, 0.000, 0.287, 1.900, 0.800, 0.200),
+"points": PackedVector3Array(-0.066, -0.000, -0.373, 0.066, 0.000, 0.373, 2.480, 0.800, 0.300, 0.403, -0.000, -0.169, -0.403, 0.000, 0.169, 1.894, 0.800, 1.588, 0.668, -0.000, 0.076, -0.668, 0.000, -0.076, 0.064, 0.800, 1.313, 0.150, -0.000, 0.237, -0.150, 0.000, -0.237, -2.113, 0.800, 1.132, -0.321, -0.000, 0.435, 0.321, 0.000, -0.435, -0.835, 0.800, -0.109, -0.389, -0.000, 0.090, 0.389, 0.000, -0.090, -0.189, 0.800, -1.476, -0.445, -0.000, -0.296, 0.445, 0.000, 0.296, 1.500, 0.800, -0.648, -0.066, -0.000, -0.373, 0.066, 0.000, 0.373, 2.480, 0.800, 0.300),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 8
@@ -602,7 +669,7 @@ _data = {
 
 [sub_resource type="Curve3D" id="fly_curve1"]
 _data = {
-"points": PackedVector3Array(0.013, -0.000, -0.279, -0.013, 0.000, 0.279, 1.018, 1.100, 0.200, 0.268, -0.000, -0.320, -0.268, 0.000, 0.320, 0.105, 1.100, 0.962, 0.186, -0.000, 0.042, -0.186, 0.000, -0.042, -0.592, 1.100, 2.119, 0.112, -0.000, 0.436, -0.112, 0.000, -0.436, -1.009, 1.100, 0.712, -0.078, -0.000, 0.350, 0.078, 0.000, -0.350, -1.265, 1.100, -0.497, -0.242, -0.000, 0.036, 0.242, 0.000, -0.036, -0.541, 1.100, -1.386, -0.260, -0.000, -0.264, 0.260, 0.000, 0.264, 0.184, 1.100, -0.711, 0.013, -0.000, -0.279, -0.013, 0.000, 0.279, 1.018, 1.100, 0.200),
+"points": PackedVector3Array(0.017, -0.000, -0.362, -0.017, 0.000, 0.362, 1.314, 1.100, 0.300, 0.349, -0.000, -0.416, -0.349, 0.000, 0.416, 0.127, 1.100, 1.291, 0.241, -0.000, 0.054, -0.241, 0.000, -0.054, -0.780, 1.100, 2.795, 0.146, -0.000, 0.567, -0.146, 0.000, -0.567, -1.322, 1.100, 0.966, -0.101, -0.000, 0.455, 0.101, 0.000, -0.455, -1.655, 1.100, -0.606, -0.314, -0.000, 0.046, 0.314, 0.000, -0.046, -0.714, 1.100, -1.762, -0.338, -0.000, -0.344, 0.338, 0.000, 0.344, 0.229, 1.100, -0.884, 0.017, -0.000, -0.362, -0.017, 0.000, 0.362, 1.314, 1.100, 0.300),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 8
@@ -658,7 +725,7 @@ color_ramp = SubResource("ring_gt")
 
 [sub_resource type="Curve3D" id="duck_curve"]
 _data = {
-"points": PackedVector3Array(-0.021, -0.000, -0.229, 0.021, 0.000, 0.229, 1.626, 0.030, 0.000, 0.201, -0.000, -0.171, -0.201, 0.000, 0.171, 1.244, 0.030, 0.723, 0.287, -0.000, -0.077, -0.287, 0.000, 0.077, 0.417, 0.030, 1.027, 0.287, -0.000, 0.045, -0.287, 0.000, -0.045, -0.480, 0.030, 1.183, 0.149, -0.000, 0.197, -0.149, 0.000, -0.197, -1.307, 0.030, 0.760, -0.021, -0.000, 0.241, 0.021, 0.000, -0.241, -1.374, 0.030, 0.000, -0.144, -0.000, 0.209, 0.144, 0.000, -0.209, -1.183, 0.030, -0.687, -0.272, -0.000, 0.069, 0.272, 0.000, -0.069, -0.510, 0.030, -1.255, -0.272, -0.000, -0.101, 0.272, 0.000, 0.101, 0.447, 0.030, -1.100, -0.197, -0.000, -0.183, 0.197, 0.000, 0.183, 1.120, 0.030, -0.651, -0.021, -0.000, -0.229, 0.021, 0.000, 0.229, 1.626, 0.030, 0.000),
+"points": PackedVector3Array(-0.026, -0.000, -0.286, 0.026, 0.000, 0.286, 2.360, 0.030, 0.300, 0.255, -0.000, -0.214, -0.255, 0.000, 0.214, 1.876, 0.030, 1.204, 0.364, -0.000, -0.096, -0.364, 0.000, 0.096, 0.829, 0.030, 1.584, 0.364, -0.000, 0.056, -0.364, 0.000, -0.056, -0.308, 0.030, 1.778, 0.189, -0.000, 0.246, -0.189, 0.000, -0.246, -1.356, 0.030, 1.250, -0.026, -0.000, 0.302, 0.026, 0.000, -0.302, -1.440, 0.030, 0.300, -0.182, -0.000, 0.262, 0.182, 0.000, -0.262, -1.198, 0.030, -0.559, -0.344, -0.000, 0.086, 0.344, 0.000, -0.086, -0.346, 0.030, -1.269, -0.344, -0.000, -0.126, 0.344, 0.000, 0.126, 0.866, 0.030, -1.075, -0.249, -0.000, -0.229, 0.249, 0.000, 0.229, 1.718, 0.030, -0.513, -0.026, -0.000, -0.286, 0.026, 0.000, 0.286, 2.360, 0.030, 0.300),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
 point_count = 11
@@ -726,12 +793,111 @@ cast_shadow = 0
 [node name="Collider" type="StaticBody3D" parent="."]
 
 
-[node name="Shape" type="CollisionShape3D" parent="Collider"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 1.000, 0.000)
-shape = SubResource("pond_shape")
+[node name="Shape" type="CollisionPolygon3D" parent="Collider"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+depth = 2.0
+polygon = PackedVector2Array(-1.774, -2.354, 0.047, -0.642, -0.638, 0.087, -2.459, -1.625, -1.425, -2.302, -1.242, -2.461, -1.037, -2.595, -0.815, -2.705, -0.582, -2.793, -0.340, -2.861, -0.090, -2.912, 0.166, -2.947, 0.428, -2.962, 0.694, -2.954, 0.960, -2.914, 1.217, -2.836, 1.458, -2.716, 1.672, -2.552, 1.850, -2.348, 1.986, -2.113, 2.080, -1.858, 2.135, -1.595, 2.159, -1.337, 2.166, -1.093, 2.168, -0.866, 2.176, -0.656, 2.198, -0.458, 2.236, -0.265, 2.286, -0.071, 2.342, 0.132, 2.391, 0.346, 2.423, 0.570, 2.428, 0.800, 2.400, 1.030, 2.337, 1.254, 2.241, 1.468, 2.118, 1.668, 1.973, 1.855, 1.813, 2.030, 1.641, 2.196, 1.458, 2.355, 1.264, 2.505, 1.056, 2.644, 0.834, 2.766, 0.596, 2.862, 0.347, 2.925, 0.091, 2.947, -0.165, 2.928, -0.415, 2.867, -0.651, 2.771, -0.872, 2.649, -1.077, 2.510, -1.269, 2.364, -1.453, 2.217, -1.633, 2.073, -1.813, 1.928, -1.992, 1.780, -2.168, 1.620, -2.332, 1.444, -2.474, 1.248, -2.585, 1.032, -2.655, 0.800, -2.682, 0.559, -2.664, 0.316, -2.609, 0.081, -2.527, -0.143, -2.428, -0.351, -2.326, -0.547, -2.229, -0.734, -2.142, -0.919, -2.064, -1.108)
 
 [node name="Life" type="Node3D" parent="."]
 
+
+[node name="Dock" type="Node3D" parent="."]
+transform = Transform3D(0.68491, 0, 0.72863, 0, 1, 0, -0.72863, 0, 0.68491, -1.352, 0.000, -1.271)
+
+[node name="Deck" type="MeshInstance3D" parent="Dock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.050, 0.000)
+mesh = SubResource("deck_mesh")
+
+[node name="Post00" type="MeshInstance3D" parent="Dock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.500, -0.120, -1.350)
+mesh = SubResource("post_mesh")
+
+[node name="Post01" type="MeshInstance3D" parent="Dock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.500, -0.120, -1.350)
+mesh = SubResource("post_mesh")
+
+[node name="Post10" type="MeshInstance3D" parent="Dock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.500, -0.120, -0.483)
+mesh = SubResource("post_mesh")
+
+[node name="Post11" type="MeshInstance3D" parent="Dock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.500, -0.120, -0.483)
+mesh = SubResource("post_mesh")
+
+[node name="Post20" type="MeshInstance3D" parent="Dock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.500, -0.120, 0.483)
+mesh = SubResource("post_mesh")
+
+[node name="Post21" type="MeshInstance3D" parent="Dock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.500, -0.120, 0.483)
+mesh = SubResource("post_mesh")
+
+[node name="Post30" type="MeshInstance3D" parent="Dock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.500, -0.120, 1.350)
+mesh = SubResource("post_mesh")
+
+[node name="Post31" type="MeshInstance3D" parent="Dock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.500, -0.120, 1.350)
+mesh = SubResource("post_mesh")
+
+[node name="Stool" parent="Dock" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.150, 0.080, 1.000)
+art = ExtResource("t_log_stool")
+
+[node name="Bait" parent="Dock" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.300, 0.080, 1.150)
+art = ExtResource("t_bait_bucket")
+
+[node name="Rod" parent="Dock" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.380, 0.080, 1.300)
+art = ExtResource("t_fishing_rod")
+
+[node name="Basket" parent="Dock" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.320, 0.080, 0.700)
+art = ExtResource("t_fish_basket")
+
+[node name="Sign" parent="Dock" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.750, 0.000, -1.350)
+art = ExtResource("t_fishing_sign")
+
+[node name="Lamp" parent="Dock" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.750, 0.000, -1.250)
+art = ExtResource("t_pole_lantern")
+
+[node name="Mooring" parent="Dock" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.580, 0.080, 1.400)
+art = ExtResource("t_mooring_post")
+
+[node name="Crate" parent="Dock" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.900, 0.080, -0.850)
+art = ExtResource("t_fish_crate")
+
+[node name="Net" parent="Dock" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.950, 0.080, -0.700)
+art = ExtResource("t_fishing_net")
+
+[node name="LampLight" type="OmniLight3D" parent="Dock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.750, 1.100, -1.250)
+light_color = Color(1, 0.72, 0.4, 1)
+light_energy = 0.9
+omni_range = 3.5
+shadow_enabled = true
+
+[node name="Bobber" type="Node3D" parent="Dock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.400, 0.000, 2.350)
+
+[node name="Float" parent="Dock/Bobber" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.000, 0.000)
+art = ExtResource("t_bobber")
+
+[node name="Anim" type="AnimationPlayer" parent="Dock/Bobber"]
+libraries = {
+&"": SubResource("lib_Anim")
+}
+autoplay = &"bob"
+
+[node name="FishingSpot" type="Marker3D" parent="Dock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.100, 0.000, 1.050)
 
 [node name="Fish0" type="Path3D" parent="Life"]
 curve = SubResource("fish_curve0")
@@ -826,7 +992,7 @@ libraries = {
 autoplay = &"swim"
 
 [node name="Pad0" type="Node3D" parent="Life"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.200, 0.000, 0.600)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.600, 0.000, 0.800)
 
 [node name="Leaf" type="Sprite3D" parent="Life/Pad0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.036, 0.000)
@@ -845,7 +1011,7 @@ libraries = {
 autoplay = &"bob"
 
 [node name="Pad1" type="Node3D" parent="Life"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.700, 0.000, 1.100)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.900, 0.000, 1.450)
 
 [node name="Leaf" type="Sprite3D" parent="Life/Pad1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.036, 0.000)
@@ -864,7 +1030,7 @@ libraries = {
 autoplay = &"bob"
 
 [node name="Pad2" type="Node3D" parent="Life"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.300, 0.000, -0.900)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.700, 0.000, -1.200)
 
 [node name="Leaf" type="Sprite3D" parent="Life/Pad2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.036, 0.000)
@@ -883,7 +1049,7 @@ libraries = {
 autoplay = &"bob"
 
 [node name="Pad3" type="Node3D" parent="Life"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.900, 0.000, 1.200)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.150, 0.000, 1.550)
 
 [node name="Leaf" type="Sprite3D" parent="Life/Pad3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.036, 0.000)
@@ -902,7 +1068,7 @@ libraries = {
 autoplay = &"bob"
 
 [node name="Pad4" type="Node3D" parent="Life"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.400, 0.000, -0.500)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.400, 0.000, 1.900)
 
 [node name="Leaf" type="Sprite3D" parent="Life/Pad4"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.036, 0.000)
@@ -921,7 +1087,7 @@ libraries = {
 autoplay = &"bob"
 
 [node name="Pad5" type="Node3D" parent="Life"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.600, 0.000, 0.300)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.000, 0.000, 0.400)
 
 [node name="Leaf" type="Sprite3D" parent="Life/Pad5"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.036, 0.000)
@@ -939,33 +1105,52 @@ libraries = {
 }
 autoplay = &"bob"
 
+[node name="Pad6" type="Node3D" parent="Life"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.300, 0.000, 0.900)
+
+[node name="Leaf" type="Sprite3D" parent="Life/Pad6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.036, 0.000)
+axis = 1
+pixel_size = 0.036
+texture_filter = 0
+alpha_cut = 1
+shaded = true
+cast_shadow = 0
+texture = ExtResource("t_lilypad")
+
+[node name="Anim" type="AnimationPlayer" parent="Life/Pad6"]
+libraries = {
+&"": SubResource("lib_Anim")
+}
+autoplay = &"bob"
+
 [node name="Frog0" type="Node3D" parent="Life"]
 
 
 [node name="Frog" parent="Life/Frog0" instance=ExtResource("prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.200, 0.040, 0.600)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.600, 0.040, 0.800)
 art = ExtResource("t_frog")
 
 [node name="Splash" type="GPUParticles3D" parent="Life/Frog0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.400, 0.040, 0.200)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.600, 0.040, 0.300)
 emitting = false
 amount = 14
 lifetime = 0.7
 one_shot = true
 explosiveness = 0.95
-visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)
+visibility_aabb = AABB(-5, -1, -5, 10, 4, 10)
 process_material = SubResource("drop_pm")
 draw_pass_1 = SubResource("drop_mesh")
 cast_shadow = 0
 
 [node name="Ring" type="GPUParticles3D" parent="Life/Frog0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.400, 0.038, 0.200)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.600, 0.038, 0.300)
 emitting = false
 amount = 2
 lifetime = 1.4
 one_shot = true
 explosiveness = 0.6
-visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)
+visibility_aabb = AABB(-5, -1, -5, 10, 4, 10)
 process_material = SubResource("ring_pm")
 draw_pass_1 = SubResource("ring_mesh")
 cast_shadow = 0
@@ -980,30 +1165,30 @@ autoplay = &"hop"
 
 
 [node name="Frog" parent="Life/Frog1" instance=ExtResource("prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.900, 0.040, 1.200)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.150, 0.040, 1.550)
 art = ExtResource("t_frog")
 flip = true
 
 [node name="Splash" type="GPUParticles3D" parent="Life/Frog1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.300, 0.040, 0.500)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.500, 0.040, 0.700)
 emitting = false
 amount = 14
 lifetime = 0.7
 one_shot = true
 explosiveness = 0.95
-visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)
+visibility_aabb = AABB(-5, -1, -5, 10, 4, 10)
 process_material = SubResource("drop_pm")
 draw_pass_1 = SubResource("drop_mesh")
 cast_shadow = 0
 
 [node name="Ring" type="GPUParticles3D" parent="Life/Frog1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.300, 0.038, 0.500)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.500, 0.038, 0.700)
 emitting = false
 amount = 2
 lifetime = 1.4
 one_shot = true
 explosiveness = 0.6
-visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)
+visibility_aabb = AABB(-5, -1, -5, 10, 4, 10)
 process_material = SubResource("ring_pm")
 draw_pass_1 = SubResource("ring_mesh")
 cast_shadow = 0
@@ -1028,7 +1213,7 @@ amount = 14
 lifetime = 0.7
 one_shot = true
 explosiveness = 0.95
-visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)
+visibility_aabb = AABB(-5, -1, -5, 10, 4, 10)
 process_material = SubResource("drop_pm")
 draw_pass_1 = SubResource("drop_mesh")
 cast_shadow = 0
@@ -1040,7 +1225,7 @@ amount = 2
 lifetime = 1.4
 one_shot = true
 explosiveness = 0.6
-visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)
+visibility_aabb = AABB(-5, -1, -5, 10, 4, 10)
 process_material = SubResource("ring_pm")
 draw_pass_1 = SubResource("ring_mesh")
 cast_shadow = 0
@@ -1056,7 +1241,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.037, 0.000)
 amount = 3
 lifetime = 2.2
 randomness = 0.8
-visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)
+visibility_aabb = AABB(-5, -1, -5, 10, 4, 10)
 process_material = SubResource("amb_pm")
 draw_pass_1 = SubResource("ring_mesh")
 cast_shadow = 0
@@ -1135,7 +1320,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.008, 0.000)
 amount = 4
 lifetime = 1.6
 local_coords = false
-visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)
+visibility_aabb = AABB(-5, -1, -5, 10, 4, 10)
 process_material = SubResource("wake_pm")
 draw_pass_1 = SubResource("ring_mesh")
 cast_shadow = 0
@@ -1153,7 +1338,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.008, 0.000)
 amount = 4
 lifetime = 1.6
 local_coords = false
-visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)
+visibility_aabb = AABB(-5, -1, -5, 10, 4, 10)
 process_material = SubResource("wake_pm")
 draw_pass_1 = SubResource("ring_mesh")
 cast_shadow = 0
@@ -1171,7 +1356,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.008, 0.000)
 amount = 4
 lifetime = 1.6
 local_coords = false
-visibility_aabb = AABB(-3, -1, -3, 6, 4, 6)
+visibility_aabb = AABB(-5, -1, -5, 10, 4, 10)
 process_material = SubResource("wake_pm")
 draw_pass_1 = SubResource("ring_mesh")
 cast_shadow = 0
@@ -1183,74 +1368,129 @@ libraries = {
 autoplay = &"paddle"
 
 [node name="Rocks" parent="Life" instance=ExtResource("prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.725, 0.000, -1.265)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.469, 0.000, 0.901)
 art = ExtResource("t_pond_rocks")
 
 [node name="Turtle" parent="Life" instance=ExtResource("prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.725, 0.220, -1.245)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.469, 0.220, 0.921)
 art = ExtResource("t_turtle")
 
 [node name="Edge0" parent="Life" instance=ExtResource("prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.200, 0.000, -0.600)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.665, 0.000, -3.027)
 art = ExtResource("t_cattail")
 sway = 0.60
 
 [node name="Edge1" parent="Life" instance=ExtResource("prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.000, 0.000, 0.900)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.085, 0.000, -3.311)
 art = ExtResource("t_reeds")
 sway = 0.60
 flip = true
 
 [node name="Edge2" parent="Life" instance=ExtResource("prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.500, 0.000, 1.800)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.939, 0.000, -3.423)
 art = ExtResource("t_iris")
 sway = 0.60
 
 [node name="Edge3" parent="Life" instance=ExtResource("prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.100, 0.000, 0.900)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.624, 0.000, -2.905)
 art = ExtResource("t_cattail")
 sway = 0.60
 flip = true
 
 [node name="Edge4" parent="Life" instance=ExtResource("prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.400, 0.000, 1.900)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.239, 0.000, -2.394)
 art = ExtResource("t_reeds")
 sway = 0.60
 
 [node name="Edge5" parent="Life" instance=ExtResource("prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.900, 0.000, -1.400)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.574, 0.000, -1.675)
 art = ExtResource("t_iris")
 sway = 0.60
 flip = true
 
 [node name="Edge6" parent="Life" instance=ExtResource("prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.400, 0.000, 2.350)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.407, 0.000, -0.837)
 art = ExtResource("t_cattail")
 sway = 0.60
 
 [node name="Edge7" parent="Life" instance=ExtResource("prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.350, 0.000, -0.200)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.623, 0.000, -0.244)
 art = ExtResource("t_reeds")
 sway = 0.60
 flip = true
 
 [node name="Edge8" parent="Life" instance=ExtResource("prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.000, 0.000, -2.200)
-art = ExtResource("t_iris")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.471, 0.000, 1.814)
+art = ExtResource("t_reeds")
 sway = 0.60
 
 [node name="Edge9" parent="Life" instance=ExtResource("prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.600, 0.000, -2.300)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.068, 0.000, 2.479)
+art = ExtResource("t_iris")
+sway = 0.60
+flip = true
+
+[node name="Edge10" parent="Life" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.341, 0.000, 2.753)
+art = ExtResource("t_cattail")
+sway = 0.60
+
+[node name="Edge11" parent="Life" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.691, 0.000, 3.223)
 art = ExtResource("t_reeds")
 sway = 0.60
 flip = true
 
+[node name="Edge12" parent="Life" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.106, 0.000, 3.438)
+art = ExtResource("t_iris")
+sway = 0.60
+
+[node name="Edge13" parent="Life" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.827, 0.000, 2.955)
+art = ExtResource("t_cattail")
+sway = 0.60
+flip = true
+
+[node name="Edge14" parent="Life" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.501, 0.000, 2.653)
+art = ExtResource("t_reeds")
+sway = 0.60
+
+[node name="Edge15" parent="Life" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.161, 0.000, 2.287)
+art = ExtResource("t_iris")
+sway = 0.60
+flip = true
+
+[node name="Edge16" parent="Life" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.511, 0.000, 1.616)
+art = ExtResource("t_cattail")
+sway = 0.60
+
+[node name="Edge17" parent="Life" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.986, 0.000, 1.021)
+art = ExtResource("t_reeds")
+sway = 0.60
+flip = true
+
+[node name="Edge18" parent="Life" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.147, 0.000, 0.276)
+art = ExtResource("t_iris")
+sway = 0.60
+
+[node name="Edge19" parent="Life" instance=ExtResource("prop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.663, 0.000, -0.415)
+art = ExtResource("t_cattail")
+sway = 0.60
+flip = true
+
 [node name="Snail" parent="Life" instance=ExtResource("prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.550, 0.000, 0.200)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.416, 0.000, -3.508)
 art = ExtResource("t_snail")
 
 [node name="Toad" parent="Life" instance=ExtResource("prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.500, 0.000, 1.400)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.209, 0.000, 0.804)
 art = ExtResource("t_toad")
 flip = true
 

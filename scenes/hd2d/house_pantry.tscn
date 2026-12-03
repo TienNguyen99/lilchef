@@ -135,6 +135,7 @@ material = SubResource("m_window")
 
 [node name="House_pantry" type="Node3D"]
 metadata/footprint = Vector2(3.20, 2.60)
+metadata/roof = "thatch"
 
 [node name="Foundation" type="MeshInstance3D" parent="."]
 transform = Transform3D(1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.00000, 0.00000, 0.00000, 1.00000, 0.000, 0.150, 0.000)

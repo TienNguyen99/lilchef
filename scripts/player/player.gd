@@ -39,6 +39,8 @@ var dash_max := DASH_BASE
 var dash_charges := float(DASH_BASE)
 ## Giáp (món Frost Brûlée): mỗi tấm đỡ 1 đòn trước khi mất tim; 8 giây không bị đánh thì mọc lại 1 tấm.
 const ARMOR_REGEN := 8.0
+## Khiên ban đầu: mỗi tấm chặn trọn 1 đòn, hồi lại sau ARMOR_REGEN giây
+const BASE_ARMOR := 2
 var armor_max := 0
 var armor := 0
 var _armor_t := 0.0
@@ -404,7 +406,7 @@ func _tick_dash_armor(delta: float) -> void:
 	if b:
 		dash_max = DASH_BASE + int(b.stat("dash"))
 		rate = 1.0 + b.stat("dash_slow") / 100.0
-		var am := int(b.stat("armor"))
+		var am := BASE_ARMOR + int(b.stat("armor"))
 		if am > armor_max:
 			armor += am - armor_max  # vừa ăn món giáp: có ngay tấm mới
 		armor_max = am

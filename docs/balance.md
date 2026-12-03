@@ -21,5 +21,6 @@ Mục tiêu: ván dài và khó hơn. Đo bằng `--auto-swing --dmg-log` (in s�
 | Boss vùng 1 | 60-90 giây đánh liên tục |
 
 ## Chưa làm
-- Quái gây sát thương theo loại (tinh anh / boss đánh 2 tim), hiện mọi đòn chạm đều 1 tim.
+- Quái gây sát thương theo loại (tinh anh / boss đánh mạnh hơn), hiện mọi đòn chạm trừ 1 HP.
+- Khiên ban đầu: 2 tấm (BASE_ARMOR), mỗi tấm chặn trọn 1 đòn, hồi sau 8 giây.
 - Rà lại sát thương món (nổ, sét, lửa) theo cùng thước đo.

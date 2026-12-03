@@ -11,7 +11,7 @@ const PAD_Y := 12.0
 const HP_COL := Color(0.894, 0.231, 0.267)   # #e43b44
 const HP_HI := Color(0.965, 0.459, 0.478)
 const HP_LO := Color(0.635, 0.149, 0.2)
-const ARMOR_COL := Color(0.6, 0.66, 0.74)   # bạc xanh: nổi trên giấy
+const ARMOR_COL := Color(0.753, 0.796, 0.863)   # bạc xanh: nổi trên giấy
 const EDGE_COL := Color(0.08, 0.04, 0.03)
 
 var _hp := 0
@@ -38,7 +38,7 @@ func _rows() -> int:
 
 
 func _height() -> float:
-	return PAD_Y + HP_H + 8 + (10.0 if _armor_max > 0 else 0.0) + 30 + 12
+	return PAD_Y + HP_H + 8 + (28.0 if _armor_max > 0 else 0.0) + 30 + 12
 
 
 func _resize() -> void:
@@ -100,10 +100,14 @@ func _draw() -> void:
 	_value(font, fsz, Vector2(x + bw + 18, y - 1), "%d/%d" % [_hp, _hp_max], UISkin.CREAM)
 	y += HP_H + 8
 	if _armor_max > 0:
-		var ar := Rect2(x, y, bw * 0.7, 4)
-		draw_rect(ar.grow(1.0), UISkin.INK)
-		draw_rect(Rect2(x, y, ar.size.x * float(_armor) / _armor_max, 4), ARMOR_COL)
-		y += 10
+		# khiên: hàng hình thoi bạc, tấm đã vỡ thì tối
+		for i in _armor_max:
+			var c := Vector2(x + 6 + i * 26, y + 10)
+			var pts := PackedVector2Array([c + Vector2(0, -12), c + Vector2(10, 0), c + Vector2(0, 12), c + Vector2(-10, 0)])
+			draw_colored_polygon(pts, UISkin.INK)
+			var inner := PackedVector2Array([c + Vector2(0, -9), c + Vector2(7, 0), c + Vector2(0, 9), c + Vector2(-7, 0)])
+			draw_colored_polygon(inner, ARMOR_COL if i < _armor else Color(0.25, 0.26, 0.32))
+		y += 28
 	# cấp + Cảm Hứng
 	var lv := "Lv %d" % _level
 	_value(font, fsz, Vector2(x - 6, y - 4), lv, UISkin.CREAM)

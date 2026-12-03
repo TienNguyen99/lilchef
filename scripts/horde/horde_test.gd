@@ -2755,7 +2755,7 @@ func _build_weapon_hud() -> void:
 	# góc trên trái, ngay dưới khung máu: thông tin nhân vật gom một chỗ, góc dưới trái dành cho Túi
 	v.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	v.offset_left = 16
-	v.offset_top = 112
+	v.offset_top = 142
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var wp := PanelContainer.new()
 	wp.add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())   # HUD v3: không khung

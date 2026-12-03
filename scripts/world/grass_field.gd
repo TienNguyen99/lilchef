@@ -35,7 +35,7 @@ func _build() -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	var q := QuadMesh.new()
-	q.size = Vector2(12, 16) * 0.036
+	q.size = Vector2(16, 16) * 0.036
 	q.center_offset = Vector3(0, 8 * 0.036, 0)
 	mm.mesh = q
 	var pts: Array[Transform3D] = []

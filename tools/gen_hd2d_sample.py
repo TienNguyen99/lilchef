@@ -71,9 +71,9 @@ for name, x in (("GableL", -W / 2), ("GableR", W / 2)):
         name, tf((0, 0, -1), (0, 1, 0), (1, 0, 0), (x, HW + HR / 2 - 0.02, 0)), name))
 box("Chimney", (0.5, 1.4, 0.5), "stone", (W / 2 - 0.7, HW + HR * 0.6, -0.5))
 # cửa + cửa sổ (đúng mật độ texel)
-quad("Door", (26 * 0.036, 44 * 0.036), "door", tf(*I, (-0.5, 0.3 + 22 * 0.036, D / 2 + 0.02)))
-quad("WindowF", (22 * 0.036, 18 * 0.036), "window", tf(*I, (0.85, 1.35, D / 2 + 0.02)))
-quad("WindowS", (22 * 0.036, 18 * 0.036), "window", tf((0, 0, -1), (0, 1, 0), (1, 0, 0), (W / 2 + 0.02, 1.35, 0)))
+quad("Door", (34 * 0.036, 44 * 0.036), "door", tf(*I, (-0.5, 0.3 + 22 * 0.036, D / 2 + 0.02)))
+quad("WindowF", (21 * 0.036, 19 * 0.036), "window", tf(*I, (0.85, 1.35, D / 2 + 0.02)))
+quad("WindowS", (21 * 0.036, 19 * 0.036), "window", tf((0, 0, -1), (0, 1, 0), (1, 0, 0), (W / 2 + 0.02, 1.35, 0)))
 nodes.append('[node name="Smoke" parent="." instance=ExtResource("smoke")]\ntransform = %s' % tf(*I, (W / 2 - 0.7, HW + HR * 0.6 + 0.75, -0.5)))
 ext.append('[ext_resource type="PackedScene" path="res://scenes/fx/chimney_smoke.tscn" id="smoke"]')
 open(os.path.join(ROOT, "scenes", "hd2d", "cottage.tscn"), "w", encoding="utf-8").write(

@@ -119,15 +119,15 @@ size = Vector3(0.500, 1.400, 0.500)
 material = SubResource("m_stone")
 
 [sub_resource type="QuadMesh" id="q_Door"]
-size = Vector2(0.936, 1.584)
+size = Vector2(1.224, 1.584)
 material = SubResource("m_door")
 
 [sub_resource type="QuadMesh" id="q_WindowF"]
-size = Vector2(0.792, 0.648)
+size = Vector2(0.756, 0.684)
 material = SubResource("m_window")
 
 [sub_resource type="QuadMesh" id="q_WindowS"]
-size = Vector2(0.792, 0.648)
+size = Vector2(0.756, 0.684)
 material = SubResource("m_window")
 
 [node name="Cottage" type="Node3D"]

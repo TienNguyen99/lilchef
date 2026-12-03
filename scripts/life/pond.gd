@@ -79,14 +79,12 @@ func _build_basin() -> void:
 				st.set_normal(Vector3.UP)
 				st.add_vertex(v)
 	st.generate_normals()
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = load("res://assets/textures/hd2d/sand.png")
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	mat.uv1_triplanar = true
-	mat.uv1_world_triplanar = true
-	mat.uv1_scale = Vector3.ONE * (1.0 / 1.152)
-	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 1.0
+	# vật liệu theo độ cao: cát khô -> cát ướt -> sỏi mép nước -> cát -> bùn (shaders/lakebed.gdshader)
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/lakebed.gdshader")
+	mat.set_shader_parameter(&"sand_tex", load("res://assets/textures/hd2d/sand.png"))
+	mat.set_shader_parameter(&"pebble_tex", load("res://assets/textures/hd2d/tiles/pebbles.png"))
+	mat.set_shader_parameter(&"water_y", global_position.y + water_y)
 	var mi := $Bed as MeshInstance3D
 	mi.position = Vector3.ZERO
 	mi.mesh = st.commit()

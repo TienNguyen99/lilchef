@@ -43,6 +43,14 @@ vec3 tile(sampler2D t, vec2 cell, bool vary) {
 	return texture(t, (local + 0.5) / tile_px).rgb;
 }
 
+vec3 map_k(vec2 w) {
+	vec2 muv = (w - map_origin) / (map_cell * vec2(textureSize(map_tex, 0)));
+	if (muv.x < 0.0 || muv.y < 0.0 || muv.x > 1.0 || muv.y > 1.0) return vec3(0.0);
+	return texture(map_tex, muv).rgb;
+}
+
+bool is_water(vec3 k) { return near(k, vec3(0.0, 0.6, 0.859)) || near(k, vec3(0.071, 0.306, 0.537)); }
+
 void fragment() {
 	if (hole.z > 0.0 && blob_r((wpos.xz - hole.xy) / (2.0 * hole.z)) < 1.0) discard;
 	vec2 cell = floor(wpos.xz / texel_m);
@@ -59,8 +67,26 @@ void fragment() {
 	else if (near(k, vec3(0.722, 0.435, 0.314))) c = tile(dirt_tex, cell, true);       // đường chính
 	else if (near(k, vec3(0.761, 0.522, 0.412))) c = tile(pebble_tex, cell, true);     // lối mòn / sân nhà
 	else if (near(k, vec3(0.545, 0.608, 0.706))) c = tile(stone_tex, cell, true);      // sân đá
-	else if (near(k, vec3(0.894, 0.651, 0.447)) || near(k, vec3(0.910, 0.718, 0.588))) c = tile(sand_tex, cell, true);   // bờ cát / dưới cầu
-	else if (near(k, vec3(0.0, 0.6, 0.859)) || near(k, vec3(0.071, 0.306, 0.537))) c = tile(sand_tex, cell, true) * 0.8; // lòng suối
+	else if (near(k, vec3(0.894, 0.651, 0.447)) || near(k, vec3(0.910, 0.718, 0.588))) {   // bờ cát / dưới cầu
+		// sát nước: cát ướt sẫm, sát hơn nữa: sỏi (nước đánh trôi cát)
+		vec2 wq = wpos.xz + jit;
+		float wet = 0.0;
+		for (int i = 0; i < 8; i++) {
+			float an = float(i) * 0.785;
+			wet = max(wet, is_water(map_k(wq + vec2(cos(an), sin(an)) * 0.22)) ? 2.0 : 0.0);
+			wet = max(wet, is_water(map_k(wq + vec2(cos(an), sin(an)) * 0.5)) ? 1.0 : 0.0);
+		}
+		c = tile(sand_tex, cell, true);
+		if (wet > 1.5) c = tile(pebble_tex, cell, true) * vec3(0.6, 0.6, 0.6);   // sỏi ướt (sẫm, khỏi lẫn với bọt)
+		else if (wet > 0.5) c *= vec3(0.76, 0.72, 0.7);
+	}
+	else if (near(k, vec3(0.071, 0.306, 0.537))) {                                      // lòng suối sâu: sỏi đá to, sẫm
+		c = tile(pebble_tex, cell, true) * 0.7;
+		if (mj_h21(floor(cell / 4.0) + 2.7) > 0.8) c = tile(stone_tex, cell, true) * 0.62;
+	}
+	else if (near(k, vec3(0.0, 0.6, 0.859))) {                                          // lòng suối nông: sỏi lẫn cát
+		c = mj_n2(wpos.xz * 2.2) > 0.42 ? tile(pebble_tex, cell, true) * 0.82 : tile(sand_tex, cell, true) * 0.78;
+	}
 	else if (near(k, vec3(0.243, 0.153, 0.192))) c = tile(floor_tex, cell, false);     // nền nhà
 	else if (near(k, vec3(0.996, 0.682, 0.204))) {                                      // ruộng: luống đất
 		c = tile(dirt_tex, cell, true) * (mod(floor(wpos.z / 0.36), 2.0) < 1.0 ? 0.8 : 1.0);

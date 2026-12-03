@@ -66,12 +66,14 @@ void fragment() {
 		float m = map_water(wc);
 		if (m < 0.5) discard;
 		// gần bờ (ô bên cạnh không phải nước) -> r lớn: bọt + nông
+		// bọt chỉ là một vạch mảnh trên mép cong (wm); chấm lởm chởm ngoài mép cong = nước nông trong, không bọt
 		float e = 0.0;
 		for (int i = 0; i < 4; i++) {
-			vec2 o = vec2(float(i == 0) - float(i == 1), float(i == 2) - float(i == 3)) * 0.3;
+			vec2 o = vec2(float(i == 0) - float(i == 1), float(i == 2) - float(i == 3)) * 0.12;
 			e = max(e, 1.0 - step(0.5, map_water(wm + o)));
 		}
 		r = m > 1.5 ? 0.35 : mix(0.75, 0.97, e);
+		if (map_water(wm) < 0.5) r = 0.9;
 	}
 	if (r > 1.0) discard;
 	float t = TIME * (1.0 - frozen);

@@ -24,7 +24,7 @@ var mat: ShaderMaterial
 
 ## Đọc bởi advance_expression trong AnimationTree
 var is_moving := false
-var facing := Vector3.RIGHT
+var facing := Vector3.BACK  # (0,0,1) = nhìn về camera
 var input_locked := false
 ## Bị xúc tu ghim (Abyssal Squid): đứng yên tại chỗ nhưng vẫn chém / xoay hướng được
 var pinned := false

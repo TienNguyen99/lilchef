@@ -8,10 +8,14 @@
 [ext_resource type="Texture2D" path="res://assets/icons/weapons/cleaver.svg" id="ic_cleaver"]
 [ext_resource type="Script" path="res://scripts/fx/cloak.gd" id="cloak_gd"]
 [ext_resource type="Shader" path="res://shaders/cloak.gdshader" id="cloak_sh"]
+[ext_resource type="Script" path="res://scripts/fx/chef_eyes.gd" id="chef_eyes_gd"]
 
 [sub_resource type="ShaderMaterial" id="CloakMat"]
 render_priority = 2
 shader = ExtResource("cloak_sh")
+shader_parameter/main_color = Color(0.227, 0.267, 0.4, 1)
+shader_parameter/fold_color = Color(0.149, 0.169, 0.267, 1)
+shader_parameter/lining_color = Color(0.353, 0.412, 0.533, 1)
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_h17s1"]
 radius = 0.3
@@ -570,9 +574,17 @@ texture = ExtResource("3_0owmy")
 hframes = 8
 vframes = 7
 
+[node name="Eyes" type="Sprite3D" parent="Sprite3D"]
+script = ExtResource("chef_eyes_gd")
+
 [node name="Cloak" type="MeshInstance3D" parent="."]
 material_override = SubResource("CloakMat")
 script = ExtResource("cloak_gd")
+anchor = Vector3(0, 0.42, -0.06)
+segments = 5
+length = 0.42
+width_top = 0.5
+width_bottom = 0.62
 
 [node name="ShadowDecal" type="Decal" parent="." unique_id=1628168757]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)

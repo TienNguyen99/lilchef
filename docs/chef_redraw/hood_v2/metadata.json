@@ -1,0 +1,36 @@
+{
+  "group_id": "21d3105d-9978-4340-9ff7-2c7a2fdc31c1",
+  "states": [
+    {
+      "character": {
+        "id": "5f2c4719-1651-4e15-88ea-9172250cc44c",
+        "name": "Idle",
+        "prompt": "tiny chibi hero in a closed dark slate hooded cloak covering the whole body like a poncho, no arms visible, hood shadows a pitch-black empty void face with no eyes, short legs and small dark boots peek out below",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-04T10:24:11.591693+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-04T10:25:27.427438"
+}

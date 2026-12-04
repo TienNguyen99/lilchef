@@ -976,11 +976,11 @@ func _do_hit(damage: int, knockback: float, step: int) -> void:
 		else:
 			play_weapon_swing(w, step, false, false)
 		return
-	var col := Color(1.0, 0.75, 0.4) if step == 3 else Color(0.75, 0.92, 1.0)
+	var col := Color(0.92, 0.97, 1.0) if step == 3 else Color(0.75, 0.92, 1.0)
 	FX.slash(_fx_root(), global_position + facing * 0.3, facing,
 			1.9 if step == 3 else 1.5, step == 2, col)
 	slash_fx.swing(global_position + facing * 0.15, facing, 1.75 if step == 3 else 1.4,
-			step == 2, col, 0.75 if step == 3 else 0.35, 200.0 if step == 3 else 150.0)
+			step == 2, col, 0.2 if step == 3 else 0.0, 200.0 if step == 3 else 150.0)
 	if not is_local():
 		return  # chỉ máy sở hữu nhân vật mới tính sát thương
 	var horde_game := get_tree().get_first_node_in_group(&"horde_game")
@@ -1288,7 +1288,7 @@ func play_weapon_swing(performer: String, step: int, slam: bool, native: bool) -
 			FX.sparks(_fx_root(), global_position + facing * 1.3 + Vector3.UP * 0.5, Color(1.0, 0.85, 0.5), 18, 4.0, 0.4)
 			GameState.shake(0.14)
 		"rolling_pin":
-			slash_fx.swing(global_position + facing * 0.15, facing, 1.9, step == 2, Color(1.0, 0.88, 0.65), 0.9, 190.0)
+			slash_fx.swing(global_position + facing * 0.15, facing, 1.9, step == 2, Color(1.0, 0.88, 0.65), 0.0, 190.0)
 			FX.debris(_fx_root(), global_position + facing * 1.0, 3, 1.0, Color(0.9, 0.8, 0.6))
 			GameState.shake(0.2)
 		"whisk":
@@ -1313,11 +1313,11 @@ func play_weapon_swing(performer: String, step: int, slam: bool, native: bool) -
 				GameState.hitstop(0.05)
 			GameState.shake(0.1 if not perfect else 0.25)
 		_:
-			var col := Color(1.0, 0.75, 0.4) if step == 3 else Color(0.75, 0.92, 1.0)
+			var col := Color(0.92, 0.97, 1.0) if step == 3 else Color(0.75, 0.92, 1.0)
 			FX.slash(_fx_root(), global_position + facing * 0.3, facing, 1.9 if step == 3 else 1.5, step == 2, col)
 			FX.play(_fx_root(), "speed_lines", global_position + facing * 0.6, facing)
 			slash_fx.swing(global_position + facing * 0.15, facing, 1.75 if step == 3 else 1.4,
-					step == 2, col, 0.75 if step == 3 else 0.35, 200.0 if step == 3 else 150.0)
+					step == 2, col, 0.2 if step == 3 else 0.0, 200.0 if step == 3 else 150.0)
 			GameState.shake(0.1 if step < 3 else 0.25)
 	if native:
 		FX.sparks(_fx_root(), global_position + facing * 0.8 + Vector3.UP * 0.8, Color(1.0, 0.85, 0.3), 10, 3.0, 0.35)

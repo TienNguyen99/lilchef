@@ -511,8 +511,9 @@ func _chain_strike(origin: Vector2, facing: Vector2, radius: float, damage: floa
 	# chiêu riêng của dụng cụ đang cầm (Chuỗi Nấu đã bỏ)
 	var info := _tool_info(String(lp.call(&"weapon")) if lp else "cleaver")
 	# hiệu ứng ngay trên máy mình: hạt lửa theo kỹ thuật + tia lửa tại quái bị trúng
-	var fire := 0.35
-	if info.tech in ["sear", "flambe"] or info.flavor == "spicy":
+	# chỉ đòn lửa mới có vệt / hạt lửa: kỹ thuật lửa, vị Cay, hoặc dụng cụ lửa
+	var fire := 0.0
+	if info.tech in ["sear", "flambe"] or info.flavor == "spicy" or String(info.get("performer", "")) in ["pan", "blowtorch", "spear"]:
 		fire = 1.0
 	if lp and lp.get(&"slash_fx"):
 		lp.slash_fx.set_fire(fire)

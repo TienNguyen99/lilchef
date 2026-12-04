@@ -109,12 +109,18 @@ func swing(center: Vector3, facing: Vector3, radius := 1.5, reverse := false,
 	_points.clear()
 	_mat.set_shader_parameter("color", col)
 	# tia lửa / hạt lửa chỉ văng ra khi lưỡi dao TRÚNG quái (xem FX.hit_burst), chém hụt chỉ có vệt sáng
-	_fire = clampf(fire, 0.0, 1.0)
+	set_fire(fire)
 
 
 ## Kỹ thuật lửa (Áp Chảo, Flambé, vị Cay): nhát đang chém văng nhiều hạt lửa hơn.
 func set_fire(amount: float) -> void:
 	_fire = clampf(amount, 0.0, 1.0)
+	# đuôi vệt: chỉ đòn lửa mới đỏ cam; dao thường đuôi xanh thép (không có vệt lửa)
+	_mat.set_shader_parameter("hot_color", HOT_FIRE if _fire >= 0.5 else HOT_STEEL)
+
+
+const HOT_FIRE := Color(1.0, 0.55, 0.2)
+const HOT_STEEL := Color(0.353, 0.412, 0.533)
 
 
 ## Lượng hạt lửa của nhát đang chém (0..1), dùng khi trúng quái.

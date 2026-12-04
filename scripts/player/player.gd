@@ -916,22 +916,19 @@ func _dash_fx(delta: float) -> void:
 	var rolling: bool = playback.get_current_node() == &"roll"
 	var p := global_position
 	if rolling and not _was_roll:
-		FX.sparks(_fx_root(), p + Vector3(0, 0.45, 0), Color(0.86, 0.78, 0.64), 18, 3.5, 0.45, true)
-		FX.sparks(_fx_root(), p + Vector3(0, 0.6, 0), Color(1, 1, 1), 8, 5.0, 0.2)
+		FX.play(_fx_root(), "dust_kick", Vector3(p.x, 0.0, p.z), _roll_dir if _roll_dir != Vector3.ZERO else facing)
 		_dust_t = 0.0
 	if rolling:
 		sprite.visible = false
 		_weapon_label.visible = false
 		_dust_t -= delta
 		if _dust_t <= 0.0:
-			_dust_t = 0.035
-			FX.sparks(_fx_root(), p + Vector3(randf_range(-0.15, 0.15), 0.25, randf_range(-0.15, 0.15)),
-					Color(0.78, 0.7, 0.58), 6, 1.2, 0.5, true)
+			_dust_t = 0.06
+			FX.play(_fx_root(), "dust_trail", Vector3(p.x, 0.0, p.z))
 	elif _was_roll:
 		sprite.visible = true
 		_weapon_label.visible = true
-		FX.sparks(_fx_root(), p + Vector3(0, 0.5, 0), Color(1, 0.95, 0.85), 14, 4.0, 0.3)
-		FX.sparks(_fx_root(), p + Vector3(0, 0.3, 0), Color(0.86, 0.78, 0.64), 12, 2.5, 0.4, true)
+		FX.play(_fx_root(), "dust_land", Vector3(p.x, 0.0, p.z))
 		sprite.scale = _sprite_scale0 * Vector3(0.6, 1.0, 1.0)   # chỉ bóp ngang, không kéo dài (không phóng to pixel)
 		create_tween().tween_property(sprite, "scale", _sprite_scale0, 0.22) 				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_was_roll = rolling

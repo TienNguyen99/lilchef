@@ -1,19 +1,22 @@
-"""Sinh cảnh hiệu ứng đợt 1 (docs/vfx_design.md) vào scenes/fx/.
+"""Sinh cảnh hiệu ứng vào scenes/fx/ (docs/vfx_design.md).
 
-Mỗi cảnh: Node3D gốc + GPUParticles3D (ô pixel, màu bảng Endesga 32, ramp CONSTANT)
-+ vòng đất tuỳ chọn + AnimationPlayer tự chạy rồi queue_free. Code chỉ gọi FX.play().
+Kỹ thuật: hạt = hình xói mòn alpha trên lưới pixel 1:1 (shaders/fx_cell.gdshader),
+sóng đất = toạ độ cực + nhiễu, vỡ dần (shaders/fx_ring.gdshader). Màu bảng Endesga 32,
+ramp CONSTANT, hạt cập nhật 12 khung/giây như hoạt hoạ vẽ tay. Code chỉ gọi FX.play().
 Chạy lại sau khi sửa: python tools/gen_fx_scenes.py
 """
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "scenes" / "fx"
 PX = 0.036  # mét / pixel thế giới
+SQUARE, BLOB, SHARD, BUBBLE = 0, 1, 2, 3
 
 E = {  # Endesga 32
-    "white": "ffffff", "mist": "c0cbdc", "slate": "8b9bb4", "ink": "3a4466", "night": "262b44",
-    "char": "3e2731", "red": "e43b44", "blood": "a22633", "rust": "be4a2f", "orange": "f77622",
-    "amber": "feae34", "yellow": "fee761", "lime": "63c74d", "green": "3e8948", "pink": "f6757a",
-    "plum": "b55088", "peach": "e8b796", "cream": "ead4aa", "cyan": "2ce8f5", "sky": "0099db",
+    "white": "ffffff", "mist": "c0cbdc", "slate": "8b9bb4", "steel": "5a6988", "ink": "3a4466",
+    "night": "262b44", "char": "3e2731", "red": "e43b44", "blood": "a22633", "rust": "be4a2f",
+    "orange": "f77622", "amber": "feae34", "yellow": "fee761", "lime": "63c74d", "green": "3e8948",
+    "pink": "f6757a", "plum": "b55088", "grape": "68386c", "peach": "e8b796", "cream": "ead4aa",
+    "cyan": "2ce8f5", "sky": "0099db", "navy": "124e89",
 }
 
 
@@ -35,20 +38,19 @@ class Scene:
         self.subs.append(f'[sub_resource type="{typ}" id="{sid}"]\n{body}\n')
         return sid
 
-    def gradient(self, stops, constant=True):
+    def gradient(self, stops):
         offs = ", ".join(f"{o}" for o, _ in stops)
         cols = ", ".join(c.replace("Color(", "").replace(")", "") for _, c in stops)
-        g = self.sub("Gradient", f"interpolation_mode = {1 if constant else 0}\n"
+        g = self.sub("Gradient", f"interpolation_mode = 1\n"
                      f"offsets = PackedFloat32Array({offs})\ncolors = PackedColorArray({cols})")
         return self.sub("GradientTexture1D", f'gradient = SubResource("{g}")\nwidth = 64')
 
     def particles(self, node, *, amount, life, pos=(0, 0.5, 0), shape="point", extents=(0, 0, 0),
                   radius=0.0, inner=0.0, direction=(0, 1, 0), spread=45.0, vel=(2.0, 3.0),
-                  gravity=(0, -9.8, 0), damping=(0.0, 0.0), size_px=(2, 3), colors=("white",),
-                  ramp=(("white", 0.0),), fade=0.85, bubble=False, explosive=1.0):
+                  gravity=(0, -9.8, 0), damping=(0.0, 0.0), px=2, form=SQUARE, colors=("white",),
+                  ramp=(("white", 0.0),), erode=0.8, core=None, rim="night", explosive=1.0, fps=12):
         init = self.gradient([(round(i / len(colors), 3), col(c)) for i, c in enumerate(colors)])
-        stops = [(o, col(c)) for c, o in ramp] + [(fade, col("white", 0.0))]
-        over = self.gradient(stops)
+        over = self.gradient([(o, col(c)) for c, o in ramp])
         shp = {"point": 0, "sphere": 1, "box": 3, "ring": 6}[shape]
         extra = ""
         if shape == "box":
@@ -58,23 +60,27 @@ class Scene:
         elif shape == "ring":
             extra = (f"emission_ring_axis = Vector3(0, 1, 0)\nemission_ring_height = 0.05\n"
                      f"emission_ring_radius = {radius}\nemission_ring_inner_radius = {inner}\n")
-        s0, s1 = size_px
         pm = self.sub("ParticleProcessMaterial",
                       f"emission_shape = {shp}\n{extra}"
                       f"direction = Vector3({direction[0]}, {direction[1]}, {direction[2]})\n"
                       f"spread = {spread}\ninitial_velocity_min = {vel[0]}\ninitial_velocity_max = {vel[1]}\n"
                       f"gravity = Vector3({gravity[0]}, {gravity[1]}, {gravity[2]})\n"
                       f"damping_min = {damping[0]}\ndamping_max = {damping[1]}\n"
-                      f"scale_min = 1.0\nscale_max = {s1 / s0:.3f}\n"
                       f'color_ramp = SubResource("{over}")\ncolor_initial_ramp = SubResource("{init}")')
-        mat = self.sub("ShaderMaterial", 'shader = ExtResource("cell")\n'
-                       f"shader_parameter/bubble = {1.0 if bubble else 0.0}")
-        mesh = self.sub("QuadMesh", f'material = SubResource("{mat}")\nsize = Vector2({s0 * PX:.4f}, {s0 * PX:.4f})')
+        mat = self.sub("ShaderMaterial",
+                       'shader = ExtResource("cell")\n'
+                       f"shader_parameter/shape = {form}\nshader_parameter/cells = {float(px)}\n"
+                       f"shader_parameter/erode = {erode}\n"
+                       f"shader_parameter/core_color = {col(core or 'white')}\n"
+                       f"shader_parameter/core_amt = {1.0 if core else 0.0}\n"
+                       f"shader_parameter/rim_color = {col(rim or 'night')}\n"
+                       f"shader_parameter/rim_amt = {1.0 if rim else 0.0}")
+        mesh = self.sub("QuadMesh", f'material = SubResource("{mat}")\nsize = Vector2({px * PX:.4f}, {px * PX:.4f})')
         self.nodes.append(
             f'[node name="{node}" type="GPUParticles3D" parent="."]\n'
             f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {pos[0]}, {pos[1]}, {pos[2]})\n"
             f"cast_shadow = 0\nemitting = true\namount = {amount}\nlifetime = {life}\none_shot = true\n"
-            f"explosiveness = {explosive}\nfixed_fps = 30\n"
+            f"explosiveness = {explosive}\nfixed_fps = {fps}\ninterpolate = false\n"
             f"visibility_aabb = AABB(-4, -2, -6, 8, 6, 12)\n"
             f'process_material = SubResource("{pm}")\ndraw_pass_1 = SubResource("{mesh}")\n')
 
@@ -82,7 +88,7 @@ class Scene:
         mat = self.sub("ShaderMaterial", 'shader = ExtResource("ring")\n'
                        f"shader_parameter/col_a = {col(a)}\nshader_parameter/col_b = {col(b)}\n"
                        f"shader_parameter/arc = {arc}\nshader_parameter/fill = {fill}\n"
-                       f"shader_parameter/px = {round(size / PX / 2)}\n"
+                       f"shader_parameter/px = {round(size / PX)}\n"
                        f"shader_parameter/r0 = {r0}\nshader_parameter/r1 = {r1}")
         mesh = self.sub("PlaneMesh", f"size = Vector2({size}, {size})")
         self.nodes.append(
@@ -90,15 +96,14 @@ class Scene:
             f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)\n"
             f'cast_shadow = 0\ninstance_shader_parameters/t = 0.0\nmesh = SubResource("{mesh}")\n'
             f'material_override = SubResource("{mat}")\n')
-        # bước 1/12 giây kiểu hoạt hoạ pixel (discrete)
-        steps = max(2, round(dur * 12))
+        steps = max(2, round(dur * 12))   # bước 1/12 giây
         times = ", ".join(f"{dur * k / steps:.4f}" for k in range(steps + 1))
         vals = ", ".join(f"{k / steps:.4f}" for k in range(steps + 1))
-        self.tracks.append(("value", f"{node}:instance_shader_parameters/t", times, vals, steps + 1))
+        self.tracks.append((f"{node}:instance_shader_parameters/t", times, vals, steps + 1))
 
     def write(self):
         tr = []
-        for i, (kind, path, times, vals, n) in enumerate(self.tracks):
+        for i, (path, times, vals, n) in enumerate(self.tracks):
             tr.append(f'tracks/{i}/type = "value"\ntracks/{i}/imported = false\ntracks/{i}/enabled = true\n'
                       f'tracks/{i}/path = NodePath("{path}")\ntracks/{i}/interp = 0\ntracks/{i}/loop_wrap = true\n'
                       f'tracks/{i}/keys = {{\n"times": PackedFloat32Array({times}),\n'
@@ -120,197 +125,221 @@ class Scene:
         (OUT / f"{self.name}.tscn").write_text(head + "\n".join(self.subs) + "\n" + body, encoding="utf-8", newline="\n")
 
 
+# ---- mẫu dùng lại
+FIRE_RAMP = (("yellow", 0.0), ("amber", 0.2), ("orange", 0.4), ("red", 0.6), ("char", 0.8))
+
+
+def flames(s, node, *, amount=14, pos=(0, 0.15, 0), shape="sphere", radius=0.4, inner=0.0, px=9,
+           life=0.6, vel=(1.2, 2.2), ramp=FIRE_RAMP, core="white", rim="char", explosive=0.7):
+    s.particles(node, amount=amount, life=life, pos=pos, shape=shape, radius=radius, inner=inner,
+                spread=12, vel=vel, gravity=(0, 1.5, 0), damping=(1.0, 2.0), px=px, form=BLOB,
+                colors=("white",), ramp=ramp, erode=1.0, core=core, rim=rim, explosive=explosive)
+
+
+def smoke(s, node, *, amount=8, pos=(0, 0.5, 0), radius=0.4, px=12, life=0.9, tone=("mist", "slate", "steel")):
+    s.particles(node, amount=amount, life=life, pos=pos, shape="sphere", radius=radius, spread=25,
+                vel=(0.4, 0.9), gravity=(0, 0.8, 0), damping=(1.0, 2.0), px=px, form=BLOB,
+                colors=("white",), ramp=((tone[0], 0.0), (tone[1], 0.4), (tone[2], 0.7)), erode=1.0,
+                rim=None, explosive=0.6)
+
+
+def drops(s, node, colors, *, amount=12, pos=(0, 0.45, 0), vel=(2.5, 4.2), spread=55, px=4, rim="night"):
+    s.particles(node, amount=amount, life=0.55, pos=pos, spread=spread, vel=vel, gravity=(0, -12, 0),
+                px=px, form=BLOB, colors=colors, erode=0.6, rim=rim)
+
+
+def sparks(s, node, colors, *, amount=10, pos=(0, 0.6, 0), vel=(4.0, 7.0), life=0.22, spread=180,
+           direction=(0, 1, 0), gravity=(0, -4, 0)):
+    s.particles(node, amount=amount, life=life, pos=pos, direction=direction, spread=spread, vel=vel,
+                gravity=gravity, px=2, form=SQUARE, colors=colors, rim=None)
+
+
+def shards(s, node, colors, *, amount=10, px=6, vel=(3.0, 5.5), rim="ink", pos=(0, 0.5, 0)):
+    s.particles(node, amount=amount, life=0.5, pos=pos, spread=70, vel=vel, gravity=(0, -13, 0),
+                px=px, form=SHARD, colors=colors, erode=0.7, rim=rim)
+
+
+def bubbles(s, node, colors, *, amount=10, px=7, radius=0.6, shape="sphere", inner=0.0, pos=(0, 0.3, 0),
+            life=0.9, vel=(0.4, 1.0)):
+    s.particles(node, amount=amount, life=life, pos=pos, shape=shape, radius=radius, inner=inner, spread=20,
+                vel=vel, gravity=(0, 0.5, 0), damping=(0.5, 1.0), px=px, form=BUBBLE, colors=colors,
+                explosive=0.6)
+
+
 def build():
-    # --- quái chết: vỡ ô pixel (màu nhân theo loại quái qua FX.play tint)
+    # --- quái chết: mảnh vụn theo màu loại quái (FX.play tint) + bụi
     s = Scene("dissolve_cells", 0.65)
-    s.particles("Cells", amount=14, life=0.6, pos=(0, 0.55, 0), shape="box", extents=(0.25, 0.3, 0.05),
-                spread=70, vel=(1.5, 3.2), gravity=(0, -12, 0), size_px=(2, 3),
-                colors=("white", "white", "mist"), ramp=(("white", 0.0), ("slate", 0.6)))
+    s.particles("Bits", amount=10, life=0.55, pos=(0, 0.5, 0), shape="box", extents=(0.25, 0.3, 0.05),
+                spread=70, vel=(1.5, 3.2), gravity=(0, -12, 0), px=4, form=BLOB, colors=("white", "mist"),
+                erode=0.7, rim="char")
+    smoke(s, "Dust", amount=4, pos=(0, 0.3, 0), px=10, life=0.5, tone=("mist", "slate", "steel"))
     s.write()
 
-    # --- Cleaver: khối thịt vuông văng ra phía trước + vụn trắng của nhát chém
+    # --- Cleaver: thịt vuông văng + vụn thép
     s = Scene("cleaver_chunks", 0.55)
-    s.particles("Chunks", amount=8, life=0.5, pos=(0, 0.5, -0.4), direction=(0, 0.7, -1), spread=35,
-                vel=(3.0, 5.0), gravity=(0, -14, 0), size_px=(3, 4),
-                colors=("red", "pink", "cream", "red"), ramp=(("white", 0.0), ("blood", 0.7)))
-    s.particles("Nicks", amount=6, life=0.18, pos=(0, 0.6, -0.4), direction=(0, 0.2, -1), spread=60,
-                vel=(5.0, 8.0), gravity=(0, 0, 0), size_px=(2, 2), colors=("white",), ramp=(("white", 0.0),))
+    s.particles("Chunks", amount=7, life=0.5, pos=(0, 0.5, -0.4), direction=(0, 0.7, -1), spread=35,
+                vel=(3.0, 5.0), gravity=(0, -14, 0), px=5, form=SHARD, colors=("red", "pink", "red"),
+                erode=0.5, core="cream", rim="blood")
+    sparks(s, "Nicks", ("white", "mist"), amount=6, pos=(0, 0.6, -0.4), direction=(0, 0.2, -1), spread=60,
+           vel=(5.0, 8.0), life=0.15, gravity=(0, 0, 0))
     s.write()
 
-    # --- Iron Pan: quét nửa vòng lửa cam, mép cháy xém, tàn lửa bay lên
+    # --- Iron Pan: nửa vòng lửa phía trước, lưỡi lửa liếm lên
     s = Scene("pan_sweep", 0.6)
-    s.ring("Sweep", size=4.4, dur=0.3, a="orange", b="char", arc=0.5, r0=0.35, r1=0.9)
-    s.particles("Embers", amount=26, life=0.55, pos=(0, 0.3, -1.1), shape="box", extents=(1.3, 0.15, 0.6),
-                spread=25, vel=(0.8, 2.2), gravity=(0, 1.5, 0), size_px=(2, 3),
-                colors=("amber", "orange", "red", "yellow"), ramp=(("white", 0.0), ("char", 0.65)))
+    s.ring("Sweep", size=4.4, dur=0.3, a="orange", b="char", arc=0.5, r0=0.35, r1=0.85)
+    flames(s, "Flames", amount=12, pos=(0, 0.15, -1.1), shape="box", radius=0, px=8, life=0.45)
+    s.nodes[-1] = s.nodes[-1].replace("emitting = true", "emitting = true")
     s.write()
 
-    # --- Grill Spear: đâm thẳng, vệt than đỏ rồi thành khói
-    s = Scene("spear_thrust", 0.55)
-    s.particles("Coals", amount=22, life=0.45, pos=(0, 0.55, -2.4), shape="box", extents=(0.06, 0.04, 2.0),
-                spread=30, vel=(0.2, 0.7), gravity=(0, 0.9, 0), size_px=(2, 2),
-                colors=("rust", "red", "orange"), ramp=(("white", 0.0), ("ink", 0.5)), fade=0.9)
-    s.particles("Tip", amount=8, life=0.25, pos=(0, 0.55, -4.5), direction=(0, 0.3, -1), spread=60,
-                vel=(2.0, 4.0), gravity=(0, -4, 0), size_px=(2, 2), colors=("yellow", "amber"),
-                ramp=(("white", 0.0),))
+    # --- Grill Spear: than đỏ dọc đường đâm, khói mỏng
+    s = Scene("spear_thrust", 0.6)
+    s.particles("Coals", amount=16, life=0.45, pos=(0, 0.55, -2.4), shape="box", extents=(0.05, 0.04, 2.0),
+                spread=30, vel=(0.2, 0.6), gravity=(0, 0.8, 0), px=4, form=BLOB,
+                colors=("white",), ramp=(("yellow", 0.0), ("orange", 0.25), ("red", 0.5), ("char", 0.75)),
+                erode=1.0, rim=None)
+    sparks(s, "Tip", ("yellow", "amber"), amount=7, pos=(0, 0.55, -4.5), direction=(0, 0.3, -1), spread=60,
+           vel=(2.0, 4.0), life=0.25)
     s.write()
 
-    # --- 6 vị khi món kích hoạt
+    # --- 6 vị
     s = Scene("flavor_boom", 0.9)
     s.ring("Blast", size=4.0, dur=0.25, a="amber", b="rust", r0=0.15, r1=0.8)
-    s.particles("Confetti", amount=24, life=0.85, pos=(0, 0.5, 0), spread=65, vel=(3.5, 6.0),
-                gravity=(0, -6, 0), damping=(2.0, 3.0), size_px=(2, 3),
-                colors=("orange", "amber", "yellow", "white", "red"), ramp=(("white", 0.0),))
+    flames(s, "Fire", amount=8, pos=(0, 0.3, 0), radius=0.3, px=12, life=0.4, vel=(0.5, 1.2), explosive=1.0)
+    s.particles("Confetti", amount=18, life=0.85, pos=(0, 0.5, 0), spread=65, vel=(3.5, 6.0),
+                gravity=(0, -6, 0), damping=(2.0, 3.0), px=3, form=SQUARE,
+                colors=("orange", "amber", "yellow", "white", "red"), rim=None)
     s.write()
 
     s = Scene("flavor_spicy", 0.85)
-    s.particles("Flames", amount=26, life=0.7, pos=(0, 0.2, 0), shape="sphere", radius=0.45, spread=15,
-                vel=(1.5, 3.0), gravity=(0, 2.0, 0), size_px=(3, 4), colors=("white",),
-                ramp=(("yellow", 0.0), ("orange", 0.25), ("red", 0.5), ("char", 0.75)), explosive=0.6)
+    flames(s, "Flames", amount=14, pos=(0, 0.1, 0), radius=0.4, px=10, life=0.7, vel=(1.5, 2.6))
+    sparks(s, "Embers", ("amber", "orange"), amount=6, vel=(1.5, 3.0), life=0.6, spread=25, gravity=(0, 1.5, 0))
     s.write()
 
     s = Scene("flavor_sweet", 1.1)
-    s.particles("Bubbles", amount=12, life=1.0, pos=(0, 0.4, 0), shape="sphere", radius=0.6, spread=20,
-                vel=(0.5, 1.1), gravity=(0, 0.6, 0), size_px=(4, 6), colors=("pink", "white", "peach"),
-                ramp=(("white", 0.0),), fade=0.9, bubble=True, explosive=0.7)
-    s.particles("Glints", amount=8, life=0.5, pos=(0, 0.8, 0), shape="sphere", radius=0.7, spread=180,
-                vel=(0.3, 0.8), gravity=(0, 0, 0), size_px=(2, 2), colors=("white", "yellow"),
-                ramp=(("white", 0.0),))
+    bubbles(s, "Bubbles", ("pink", "white", "peach"), amount=9, px=8, life=1.0)
+    sparks(s, "Glints", ("white", "yellow"), amount=6, pos=(0, 0.8, 0), vel=(0.3, 0.8), life=0.5, gravity=(0, 0, 0))
     s.write()
 
     s = Scene("flavor_sour", 0.9)
-    s.ring("Pool", size=2.4, dur=0.4, a="lime", b="green", fill=1.0, r0=0.2, r1=0.75)
-    s.particles("Drops", amount=16, life=0.6, pos=(0, 0.5, 0), spread=50, vel=(3.0, 4.5),
-                gravity=(0, -12, 0), size_px=(2, 3), colors=("lime", "yellow", "white", "lime"),
-                ramp=(("white", 0.0),))
+    s.ring("Pool", size=2.4, dur=0.4, a="lime", b="green", fill=1.0, r0=0.2, r1=0.7)
+    drops(s, "Drops", ("lime", "yellow", "lime"), amount=12, px=5, rim="green")
     s.write()
 
     s = Scene("flavor_umami", 1.0)
-    s.ring("Wave", size=5.0, dur=0.45, a="cream", b="slate", r0=0.1, r1=0.95)
-    s.particles("Foam", amount=14, life=0.9, pos=(0, 0.15, 0), shape="ring", radius=1.0, inner=0.6,
-                spread=15, vel=(0.4, 0.9), gravity=(0, 0.5, 0), size_px=(3, 5), colors=("cream", "white", "mist"),
-                ramp=(("white", 0.0),), fade=0.9, bubble=True, explosive=0.8)
+    s.ring("Wave", size=5.0, dur=0.45, a="cream", b="steel", r0=0.1, r1=0.95)
+    bubbles(s, "Foam", ("cream", "white", "mist"), amount=10, px=7, shape="ring", radius=1.0, inner=0.6,
+            pos=(0, 0.15, 0))
     s.write()
 
     s = Scene("flavor_shock", 0.45)
     s.ring("Flash", size=3.2, dur=0.17, a="yellow", b="white", r0=0.2, r1=0.9)
-    s.particles("Sparks", amount=20, life=0.22, pos=(0, 0.6, 0), spread=180, vel=(5.0, 8.0),
-                gravity=(0, 0, 0), size_px=(2, 2), colors=("yellow", "white", "cyan", "yellow"),
-                ramp=(("white", 0.0),))
+    sparks(s, "Sparks", ("yellow", "white", "cyan", "yellow"), amount=16, vel=(5.0, 8.0), gravity=(0, 0, 0))
     s.write()
 
-    # ===== mỗi hiệu ứng một hình riêng (thay cho sprite nổ / tia sét dùng chung) =====
-    # vệt thẳng dài 4 m dọc -Z, FX.streak() co giãn theo độ dài và nhân màu (dao bay, xiên ném, tiêu, bát...)
-    s = Scene("line_streak", 0.4)
-    s.particles("Trail", amount=44, life=0.3, pos=(0, 0.5, -2.0), shape="box", extents=(0.04, 0.03, 2.0),
-                spread=180, vel=(0.1, 0.4), gravity=(0, 0, 0), size_px=(2, 3), colors=("white",),
-                ramp=(("white", 0.0), ("mist", 0.4)), fade=0.8)
+    # ===== mỗi hiệu ứng một hình riêng =====
+    s = Scene("line_streak", 0.4)   # FX.streak co giãn theo độ dài, nhân màu
+    s.particles("Trail", amount=30, life=0.3, pos=(0, 0.5, -2.0), shape="box", extents=(0.04, 0.03, 2.0),
+                spread=180, vel=(0.1, 0.4), gravity=(0, 0, 0), px=4, form=BLOB, colors=("white",),
+                ramp=(("white", 0.0), ("mist", 0.5)), erode=1.0, rim=None)
     s.write()
 
-    # sét: ô điện vàng trắng ở điểm chạm
     s = Scene("zap_hit", 0.3)
-    s.particles("Sparks", amount=10, life=0.18, pos=(0, 0.6, 0), spread=180, vel=(3.0, 6.0),
-                gravity=(0, 0, 0), size_px=(2, 2), colors=("yellow", "white", "yellow", "cyan"),
-                ramp=(("white", 0.0),))
+    sparks(s, "Sparks", ("yellow", "white", "yellow", "cyan"), amount=10, vel=(3.0, 6.0), life=0.18, gravity=(0, 0, 0))
     s.write()
 
-    # băng: đông cứng (vòng sương + tinh thể bay lên) và vỡ băng (mảnh nhọn văng)
     s = Scene("ice_freeze", 0.8)
     s.ring("Frost", size=1.8, dur=0.25, a="cyan", b="white", fill=1.0, r0=0.3, r1=0.8)
-    s.particles("Crystals", amount=10, life=0.7, pos=(0, 0.3, 0), shape="sphere", radius=0.35, spread=20,
-                vel=(0.4, 1.0), gravity=(0, 0.3, 0), size_px=(2, 3), colors=("white", "cyan", "sky"),
-                ramp=(("white", 0.0),))
+    shards(s, "Crystals", ("white", "cyan", "sky"), amount=6, px=6, vel=(0.5, 1.2), rim="navy")
     s.write()
     s = Scene("ice_shatter", 0.6)
     s.ring("Crack", size=2.4, dur=0.17, a="white", b="sky", r0=0.2, r1=0.9)
-    s.particles("Shards", amount=16, life=0.5, pos=(0, 0.5, 0), spread=70, vel=(3.5, 6.0),
-                gravity=(0, -12, 0), size_px=(2, 4), colors=("white", "cyan", "sky", "mist"),
-                ramp=(("white", 0.0),))
+    shards(s, "Shards", ("white", "cyan", "sky", "mist"), amount=12, px=7, vel=(3.5, 6.0), rim="navy")
     s.write()
 
-    # rượu Bình Lắc: giọt tím bắn + vũng tím
     s = Scene("splash_wine", 0.8)
-    s.ring("Pool", size=3.0, dur=0.3, a="plum", b="char", fill=1.0, r0=0.2, r1=0.8)
-    s.particles("Drops", amount=18, life=0.55, pos=(0, 0.4, 0), spread=55, vel=(2.5, 4.5),
-                gravity=(0, -12, 0), size_px=(2, 3), colors=("plum", "pink", "white"), ramp=(("white", 0.0),))
+    s.ring("Pool", size=3.0, dur=0.3, a="plum", b="grape", fill=1.0, r0=0.2, r1=0.75)
+    drops(s, "Drops", ("plum", "pink", "plum"), amount=14, px=5, rim="grape")
     s.write()
 
-    # Chảo đỡ đòn: vòng thép loé + tia bật ra
     s = Scene("guard_flash", 0.35)
-    s.particles("Sparks", amount=12, life=0.2, pos=(0, 0.7, 0), spread=180, vel=(4.0, 7.0),
-                gravity=(0, -6, 0), size_px=(2, 2), colors=("white", "mist", "yellow"), ramp=(("white", 0.0),))
+    s.ring("Ring", size=3.0, dur=0.17, a="white", b="slate", arc=0.5, r0=0.35, r1=0.8)
+    sparks(s, "Sparks", ("white", "mist", "yellow"), amount=12, pos=(0, 0.7, 0), vel=(4.0, 7.0), life=0.2,
+           gravity=(0, -6, 0))
     s.write()
 
-    # vỏ đường cháy vỡ (CRACK!): mảnh hổ phách
     s = Scene("caramel_shatter", 0.6)
-    s.particles("Shards", amount=14, life=0.5, pos=(0, 0.5, 0), spread=75, vel=(3.0, 5.5),
-                gravity=(0, -14, 0), size_px=(3, 4), colors=("amber", "orange", "yellow"),
-                ramp=(("white", 0.0), ("rust", 0.6)))
+    shards(s, "Shards", ("amber", "orange", "yellow"), amount=12, px=7, rim="rust")
     s.write()
 
-    # nước dùng (lẩu, shabu): giọt vàng kem + gợn
     s = Scene("broth_splash", 0.7)
-    s.particles("Drops", amount=14, life=0.5, pos=(0, 0.4, 0), spread=50, vel=(2.0, 3.8),
-                gravity=(0, -12, 0), size_px=(2, 3), colors=("amber", "cream", "white"), ramp=(("white", 0.0),))
+    s.ring("Ripple", size=2.8, dur=0.3, a="cream", b="amber", r0=0.2, r1=0.85)
+    drops(s, "Drops", ("amber", "cream", "amber"), amount=12, px=5, rim="rust")
     s.write()
 
-    # hơi nước (kho, sôi)
     s = Scene("steam_puff", 1.1)
-    s.particles("Steam", amount=14, life=1.0, pos=(0, 0.3, 0), shape="sphere", radius=0.6, spread=15,
-                vel=(0.6, 1.2), gravity=(0, 0.6, 0), damping=(0.5, 1.0), size_px=(3, 5), colors=("white", "mist"),
-                ramp=(("white", 0.0), ("mist", 0.5), ("slate", 0.75)), explosive=0.6)
+    smoke(s, "Steam", amount=9, pos=(0, 0.4, 0), radius=0.5, px=12, life=1.0, tone=("white", "mist", "slate"))
     s.write()
     s = Scene("boil_bubbles", 1.0)
-    s.particles("Bubbles", amount=16, life=0.8, pos=(0, 0.1, 0), shape="sphere", radius=0.9, spread=10,
-                vel=(0.4, 1.0), gravity=(0, 0.4, 0), size_px=(3, 4), colors=("white", "cream"),
-                ramp=(("white", 0.0),), bubble=True, explosive=0.5)
+    bubbles(s, "Bubbles", ("white", "cream"), amount=12, px=6, radius=0.9, pos=(0, 0.1, 0), life=0.8)
+    smoke(s, "Steam", amount=5, pos=(0, 0.6, 0), radius=0.6, px=10, life=0.9, tone=("white", "mist", "slate"))
     s.write()
 
-    # bột (Cán Bột): bụi bột trắng kem bay thấp
     s = Scene("flour_puff", 0.9)
-    s.ring("Dust", size=3.6, dur=0.3, a="cream", b="mist", r0=0.15, r1=0.9)
-    s.particles("Flour", amount=22, life=0.8, pos=(0, 0.2, 0), shape="ring", radius=0.6, inner=0.2,
-                direction=(0, 0.3, 0), spread=90, vel=(1.5, 3.0), gravity=(0, -1, 0), damping=(3.0, 4.0),
-                size_px=(2, 4), colors=("white", "cream", "peach"), ramp=(("white", 0.0), ("mist", 0.6)))
+    s.particles("Flour", amount=12, life=0.8, pos=(0, 0.2, 0), shape="ring", radius=0.6, inner=0.2,
+                direction=(0, 0.3, 0), spread=90, vel=(1.5, 3.0), gravity=(0, -0.5, 0), damping=(3.0, 4.0),
+                px=11, form=BLOB, colors=("white",), ramp=(("white", 0.0), ("cream", 0.35), ("mist", 0.7)),
+                erode=1.0, rim=None, explosive=0.9)
     s.write()
 
-    # kem (Phới Lồng, bọt): bong bóng kem trắng hồng
     s = Scene("cream_puff", 1.0)
-    s.particles("Foam", amount=18, life=0.85, pos=(0, 0.3, 0), shape="ring", radius=1.0, inner=0.4,
-                spread=30, vel=(0.5, 1.2), gravity=(0, 0.3, 0), size_px=(3, 5), colors=("white", "pink", "peach"),
-                ramp=(("white", 0.0),), bubble=True, explosive=0.8)
+    s.particles("Cream", amount=10, life=0.7, pos=(0, 0.3, 0), shape="ring", radius=0.8, inner=0.3,
+                direction=(0, 0.4, 0), spread=90, vel=(1.5, 2.8), gravity=(0, -2, 0), damping=(2.0, 3.0),
+                px=8, form=BLOB, colors=("white", "pink", "white"), erode=0.9, core=None, rim="pink")
+    bubbles(s, "Foam", ("white", "pink", "peach"), amount=8, px=7, shape="ring", radius=1.0, inner=0.4)
     s.write()
 
-    # lửa: vòng lửa (flambé, vòng lửa, xiên bùng) và lửa xanh (đèn khò)
     s = Scene("fire_ring", 0.8)
-    s.ring("Ring", size=4.4, dur=0.3, a="orange", b="char", r0=0.2, r1=0.9)
-    s.particles("Flames", amount=28, life=0.6, pos=(0, 0.15, 0), shape="ring", radius=1.3, inner=0.6,
-                spread=15, vel=(1.2, 2.6), gravity=(0, 2.0, 0), size_px=(3, 4), colors=("white",),
-                ramp=(("yellow", 0.0), ("orange", 0.25), ("red", 0.5), ("char", 0.75)))
+    s.ring("Ring", size=4.4, dur=0.3, a="orange", b="char", r0=0.2, r1=0.85)
+    flames(s, "Flames", amount=16, shape="ring", radius=1.3, inner=0.7, px=9, life=0.6)
     s.write()
     s = Scene("blue_flame", 0.8)
-    s.particles("Flames", amount=26, life=0.6, pos=(0, 0.15, 0), shape="sphere", radius=0.7, spread=15,
-                vel=(1.5, 3.0), gravity=(0, 2.0, 0), size_px=(3, 4), colors=("white",),
-                ramp=(("white", 0.0), ("cyan", 0.25), ("sky", 0.5), ("ink", 0.75)))
+    flames(s, "Flames", amount=14, radius=0.5, px=10, life=0.6,
+           ramp=(("white", 0.0), ("cyan", 0.2), ("sky", 0.45), ("navy", 0.7)), core="white", rim="ink")
     s.write()
 
-    # dọn xong khu: giấy vàng + vòng sáng (ăn mừng, không phải nổ)
     s = Scene("clear_burst", 1.2)
-    s.ring("Ring", size=5.0, dur=0.4, a="yellow", b="white", r0=0.1, r1=0.95)
-    s.particles("Confetti", amount=30, life=1.1, pos=(0, 0.6, 0), spread=50, vel=(4.0, 6.5),
-                gravity=(0, -5, 0), damping=(2.0, 3.0), size_px=(2, 3),
-                colors=("yellow", "amber", "white", "cyan", "pink"), ramp=(("white", 0.0),))
+    s.ring("Ring", size=5.0, dur=0.4, a="yellow", b="amber", r0=0.1, r1=0.95)
+    s.particles("Confetti", amount=26, life=1.1, pos=(0, 0.6, 0), spread=50, vel=(4.0, 6.5),
+                gravity=(0, -5, 0), damping=(2.0, 3.0), px=3, form=SQUARE,
+                colors=("yellow", "amber", "white", "cyan", "pink"), rim=None)
     s.write()
 
-    # boss choáng: sao vàng xoay quanh đầu
     s = Scene("stagger_stars", 1.0)
-    s.particles("Stars", amount=8, life=0.9, pos=(0, 1.6, 0), shape="ring", radius=0.8, inner=0.7,
-                direction=(0, 1, 0), spread=5, vel=(0.1, 0.3), gravity=(0, 0, 0), size_px=(3, 3),
-                colors=("yellow", "white"), ramp=(("white", 0.0),), explosive=0.0)
-    s.ring("Ring", size=4.0, dur=0.25, a="yellow", b="amber", r0=0.2, r1=0.9)
+    s.particles("Stars", amount=6, life=0.9, pos=(0, 1.6, 0), shape="ring", radius=0.8, inner=0.7,
+                spread=5, vel=(0.1, 0.3), gravity=(0, 0, 0), px=5, form=SHARD, colors=("yellow", "white"),
+                erode=0.0, rim="amber", explosive=0.0)
+    s.write()
+
+    # --- bụi đất khi lướt: tung về phía sau và hai bên, sát mặt đất
+    s = Scene("dust_kick", 0.7)
+    s.particles("Kick", amount=9, life=0.6, pos=(0, 0.12, 0.2), shape="box", extents=(0.25, 0.02, 0.1),
+                direction=(0, 0.25, 1), spread=55, vel=(1.8, 3.2), gravity=(0, 0, 0), damping=(5.0, 7.0),
+                px=10, form=BLOB, colors=("white",), ramp=(("cream", 0.0), ("mist", 0.35), ("slate", 0.7)),
+                erode=1.0, rim=None, explosive=1.0)
+    s.write()
+    s = Scene("dust_trail", 0.5)
+    s.particles("Puff", amount=2, life=0.45, pos=(0, 0.1, 0), shape="box", extents=(0.12, 0.02, 0.12),
+                spread=90, vel=(0.2, 0.6), gravity=(0, 0.3, 0), damping=(2.0, 3.0), px=8, form=BLOB,
+                colors=("white",), ramp=(("mist", 0.0), ("slate", 0.5)), erode=1.0, rim=None)
+    s.write()
+    s = Scene("dust_land", 0.7)
+    s.particles("Ring", amount=10, life=0.55, pos=(0, 0.1, 0), shape="ring", radius=0.25, inner=0.1,
+                direction=(0, 0.1, 0), spread=90, vel=(2.0, 3.0), gravity=(0, 0, 0), damping=(6.0, 8.0),
+                px=9, form=BLOB, colors=("white",), ramp=(("cream", 0.0), ("mist", 0.35), ("slate", 0.7)),
+                erode=1.0, rim=None)
     s.write()
 
 
 if __name__ == "__main__":
     build()
-    print("ok", sorted(p.name for p in OUT.glob("*.tscn")))
+    print("ok", len(list(OUT.glob("*.tscn"))))

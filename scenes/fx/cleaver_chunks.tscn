@@ -5,8 +5,8 @@
 
 [sub_resource type="Gradient" id="Gradient_1"]
 interpolation_mode = 1
-offsets = PackedFloat32Array(0.0, 0.25, 0.5, 0.75)
-colors = PackedColorArray(0.894, 0.231, 0.267, 1.0, 0.965, 0.459, 0.478, 1.0, 0.918, 0.831, 0.667, 1.0, 0.894, 0.231, 0.267, 1.0)
+offsets = PackedFloat32Array(0.0, 0.333, 0.667)
+colors = PackedColorArray(0.894, 0.231, 0.267, 1.0, 0.965, 0.459, 0.478, 1.0, 0.894, 0.231, 0.267, 1.0)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_2"]
 gradient = SubResource("Gradient_1")
@@ -14,8 +14,8 @@ width = 64
 
 [sub_resource type="Gradient" id="Gradient_3"]
 interpolation_mode = 1
-offsets = PackedFloat32Array(0.0, 0.7, 0.85)
-colors = PackedColorArray(1.000, 1.000, 1.000, 1.0, 0.635, 0.149, 0.200, 1.0, 1.000, 1.000, 1.000, 0.0)
+offsets = PackedFloat32Array(0.0)
+colors = PackedColorArray(1.000, 1.000, 1.000, 1.0)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_4"]
 gradient = SubResource("Gradient_3")
@@ -30,23 +30,27 @@ initial_velocity_max = 5.0
 gravity = Vector3(0, -14, 0)
 damping_min = 0.0
 damping_max = 0.0
-scale_min = 1.0
-scale_max = 1.333
 color_ramp = SubResource("GradientTexture1D_4")
 color_initial_ramp = SubResource("GradientTexture1D_2")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_6"]
 shader = ExtResource("cell")
-shader_parameter/bubble = 0.0
+shader_parameter/shape = 2
+shader_parameter/cells = 5.0
+shader_parameter/erode = 0.5
+shader_parameter/core_color = Color(0.918, 0.831, 0.667, 1.0)
+shader_parameter/core_amt = 1.0
+shader_parameter/rim_color = Color(0.635, 0.149, 0.200, 1.0)
+shader_parameter/rim_amt = 1.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_7"]
 material = SubResource("ShaderMaterial_6")
-size = Vector2(0.1080, 0.1080)
+size = Vector2(0.1800, 0.1800)
 
 [sub_resource type="Gradient" id="Gradient_8"]
 interpolation_mode = 1
-offsets = PackedFloat32Array(0.0)
-colors = PackedColorArray(1.000, 1.000, 1.000, 1.0)
+offsets = PackedFloat32Array(0.0, 0.5)
+colors = PackedColorArray(1.000, 1.000, 1.000, 1.0, 0.753, 0.796, 0.863, 1.0)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_9"]
 gradient = SubResource("Gradient_8")
@@ -54,8 +58,8 @@ width = 64
 
 [sub_resource type="Gradient" id="Gradient_10"]
 interpolation_mode = 1
-offsets = PackedFloat32Array(0.0, 0.85)
-colors = PackedColorArray(1.000, 1.000, 1.000, 1.0, 1.000, 1.000, 1.000, 0.0)
+offsets = PackedFloat32Array(0.0)
+colors = PackedColorArray(1.000, 1.000, 1.000, 1.0)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_11"]
 gradient = SubResource("Gradient_10")
@@ -70,14 +74,18 @@ initial_velocity_max = 8.0
 gravity = Vector3(0, 0, 0)
 damping_min = 0.0
 damping_max = 0.0
-scale_min = 1.0
-scale_max = 1.000
 color_ramp = SubResource("GradientTexture1D_11")
 color_initial_ramp = SubResource("GradientTexture1D_9")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_13"]
 shader = ExtResource("cell")
-shader_parameter/bubble = 0.0
+shader_parameter/shape = 0
+shader_parameter/cells = 2.0
+shader_parameter/erode = 0.8
+shader_parameter/core_color = Color(1.000, 1.000, 1.000, 1.0)
+shader_parameter/core_amt = 0.0
+shader_parameter/rim_color = Color(0.149, 0.169, 0.267, 1.0)
+shader_parameter/rim_amt = 0.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_14"]
 material = SubResource("ShaderMaterial_13")
@@ -110,11 +118,12 @@ _data = {
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.4)
 cast_shadow = 0
 emitting = true
-amount = 8
+amount = 7
 lifetime = 0.5
 one_shot = true
 explosiveness = 1.0
-fixed_fps = 30
+fixed_fps = 12
+interpolate = false
 visibility_aabb = AABB(-4, -2, -6, 8, 6, 12)
 process_material = SubResource("ParticleProcessMaterial_5")
 draw_pass_1 = SubResource("QuadMesh_7")
@@ -124,10 +133,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -0.4)
 cast_shadow = 0
 emitting = true
 amount = 6
-lifetime = 0.18
+lifetime = 0.15
 one_shot = true
 explosiveness = 1.0
-fixed_fps = 30
+fixed_fps = 12
+interpolate = false
 visibility_aabb = AABB(-4, -2, -6, 8, 6, 12)
 process_material = SubResource("ParticleProcessMaterial_12")
 draw_pass_1 = SubResource("QuadMesh_14")

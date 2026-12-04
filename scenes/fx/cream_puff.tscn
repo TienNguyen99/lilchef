@@ -6,7 +6,7 @@
 [sub_resource type="Gradient" id="Gradient_1"]
 interpolation_mode = 1
 offsets = PackedFloat32Array(0.0, 0.333, 0.667)
-colors = PackedColorArray(1.000, 1.000, 1.000, 1.0, 0.965, 0.459, 0.478, 1.0, 0.910, 0.718, 0.588, 1.0)
+colors = PackedColorArray(1.000, 1.000, 1.000, 1.0, 0.965, 0.459, 0.478, 1.0, 1.000, 1.000, 1.000, 1.0)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_2"]
 gradient = SubResource("Gradient_1")
@@ -14,8 +14,8 @@ width = 64
 
 [sub_resource type="Gradient" id="Gradient_3"]
 interpolation_mode = 1
-offsets = PackedFloat32Array(0.0, 0.85)
-colors = PackedColorArray(1.000, 1.000, 1.000, 1.0, 1.000, 1.000, 1.000, 0.0)
+offsets = PackedFloat32Array(0.0)
+colors = PackedColorArray(1.000, 1.000, 1.000, 1.0)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_4"]
 gradient = SubResource("Gradient_3")
@@ -25,29 +25,81 @@ width = 64
 emission_shape = 6
 emission_ring_axis = Vector3(0, 1, 0)
 emission_ring_height = 0.05
-emission_ring_radius = 1.0
-emission_ring_inner_radius = 0.4
-direction = Vector3(0, 1, 0)
-spread = 30
-initial_velocity_min = 0.5
-initial_velocity_max = 1.2
-gravity = Vector3(0, 0.3, 0)
-damping_min = 0.0
-damping_max = 0.0
-scale_min = 1.0
-scale_max = 1.667
+emission_ring_radius = 0.8
+emission_ring_inner_radius = 0.3
+direction = Vector3(0, 0.4, 0)
+spread = 90
+initial_velocity_min = 1.5
+initial_velocity_max = 2.8
+gravity = Vector3(0, -2, 0)
+damping_min = 2.0
+damping_max = 3.0
 color_ramp = SubResource("GradientTexture1D_4")
 color_initial_ramp = SubResource("GradientTexture1D_2")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_6"]
 shader = ExtResource("cell")
-shader_parameter/bubble = 1.0
+shader_parameter/shape = 1
+shader_parameter/cells = 8.0
+shader_parameter/erode = 0.9
+shader_parameter/core_color = Color(1.000, 1.000, 1.000, 1.0)
+shader_parameter/core_amt = 0.0
+shader_parameter/rim_color = Color(0.965, 0.459, 0.478, 1.0)
+shader_parameter/rim_amt = 1.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_7"]
 material = SubResource("ShaderMaterial_6")
-size = Vector2(0.1080, 0.1080)
+size = Vector2(0.2880, 0.2880)
 
-[sub_resource type="Animation" id="Animation_8"]
+[sub_resource type="Gradient" id="Gradient_8"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0.0, 0.333, 0.667)
+colors = PackedColorArray(1.000, 1.000, 1.000, 1.0, 0.965, 0.459, 0.478, 1.0, 0.910, 0.718, 0.588, 1.0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_9"]
+gradient = SubResource("Gradient_8")
+width = 64
+
+[sub_resource type="Gradient" id="Gradient_10"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0.0)
+colors = PackedColorArray(1.000, 1.000, 1.000, 1.0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_11"]
+gradient = SubResource("Gradient_10")
+width = 64
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_12"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.05
+emission_ring_radius = 1.0
+emission_ring_inner_radius = 0.4
+direction = Vector3(0, 1, 0)
+spread = 20
+initial_velocity_min = 0.4
+initial_velocity_max = 1.0
+gravity = Vector3(0, 0.5, 0)
+damping_min = 0.5
+damping_max = 1.0
+color_ramp = SubResource("GradientTexture1D_11")
+color_initial_ramp = SubResource("GradientTexture1D_9")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_13"]
+shader = ExtResource("cell")
+shader_parameter/shape = 3
+shader_parameter/cells = 7.0
+shader_parameter/erode = 0.8
+shader_parameter/core_color = Color(1.000, 1.000, 1.000, 1.0)
+shader_parameter/core_amt = 0.0
+shader_parameter/rim_color = Color(0.149, 0.169, 0.267, 1.0)
+shader_parameter/rim_amt = 1.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_14"]
+material = SubResource("ShaderMaterial_13")
+size = Vector2(0.2520, 0.2520)
+
+[sub_resource type="Animation" id="Animation_15"]
 resource_name = "play"
 length = 1.0
 tracks/0/type = "method"
@@ -63,28 +115,43 @@ tracks/0/keys = {
 }
 
 
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_9"]
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_16"]
 _data = {
-&"play": SubResource("Animation_8")
+&"play": SubResource("Animation_15")
 }
 
 [node name="cream_puff" type="Node3D"]
+
+[node name="Cream" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+cast_shadow = 0
+emitting = true
+amount = 10
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 12
+interpolate = false
+visibility_aabb = AABB(-4, -2, -6, 8, 6, 12)
+process_material = SubResource("ParticleProcessMaterial_5")
+draw_pass_1 = SubResource("QuadMesh_7")
 
 [node name="Foam" type="GPUParticles3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 cast_shadow = 0
 emitting = true
-amount = 18
-lifetime = 0.85
+amount = 8
+lifetime = 0.9
 one_shot = true
-explosiveness = 0.8
-fixed_fps = 30
+explosiveness = 0.6
+fixed_fps = 12
+interpolate = false
 visibility_aabb = AABB(-4, -2, -6, 8, 6, 12)
-process_material = SubResource("ParticleProcessMaterial_5")
-draw_pass_1 = SubResource("QuadMesh_7")
+process_material = SubResource("ParticleProcessMaterial_12")
+draw_pass_1 = SubResource("QuadMesh_14")
 
 [node name="Anim" type="AnimationPlayer" parent="."]
 libraries = {
-&"": SubResource("AnimationLibrary_9")
+&"": SubResource("AnimationLibrary_16")
 }
 autoplay = &"play"

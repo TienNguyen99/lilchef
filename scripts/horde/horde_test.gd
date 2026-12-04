@@ -1713,8 +1713,9 @@ func _update_build(delta: float) -> void:
 	var heal_every := build.stat("heal_every", 0.0)
 	if heal_every > 0.0:
 		_heal_acc += gained
-		if _heal_acc >= heal_every:
-			_heal_acc = 0.0
+		# một nổ giết nhiều quái thì hồi đủ số lần (trước đây dư kill bị xoá mất)
+		while _heal_acc >= heal_every:
+			_heal_acc -= heal_every
 			if GameState.hp < GameState.max_hp:
 				GameState.heal(1)
 			elif build.mech.has("heal_every"):

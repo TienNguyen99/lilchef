@@ -139,12 +139,9 @@ static func slash(parent: Node, pos: Vector3, facing: Vector3, radius := 1.6, re
 	mi.rotation.y = atan2(-facing.z, facing.x)
 	var mat: ShaderMaterial = mi.material_override
 	mat.set_shader_parameter("reverse", 1.0 if reverse else 0.0)
-	mat.set_shader_parameter("color", Color(0.753, 0.796, 0.863))   # thân mist, mép trắng
-	mat.set_shader_parameter("intensity", 1.0)
-	mat.set_shader_parameter("px_count", radius * 2.0 / 0.036)
+	mat.set_shader_parameter("color", Color(1, 1, 1))
 	var tw := mi.create_tween()
-	# quét nhanh (0.16 s) = cảm giác lực; đi theo bậc 1/30 s như hoạt hoạ
-	tw.tween_method(func(v: float): mat.set_shader_parameter("progress", floor(v * 5.0) / 5.0), 0.0, 1.0, 0.16)
+	tw.tween_method(func(v: float): mat.set_shader_parameter("progress", v), 0.0, 1.0, 0.22)
 	tw.tween_callback(mi.queue_free)
 
 

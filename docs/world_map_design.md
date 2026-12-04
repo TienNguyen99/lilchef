@@ -1,11 +1,14 @@
-# Bản đồ thế giới: Bánh Xe Vị + phiếu gọi món
+# Bản đồ thế giới: Đĩa Thế Giới (Bánh Xe Vị) + phiếu gọi món
 
 Bản thiết kế (2026-12-04). Chưa làm code, cần duyệt trước. Mockup: `docs/ui_mockup/world_map.html`.
 
 ## Cốt truyện
 
-- **Bánh Xe Vị** từng giữ hương vị cho cả thế giới. Một đêm nó vỡ thành 6 mảnh.
-- **Sáu Bếp Trưởng** mỗi người giữ một mảnh, mỗi người một vùng:
+- **Thế giới là một chiếc đĩa sứ khổng lồ (Đĩa Thế Giới).** Bánh Xe Vị là món đặt trên đĩa, giữ hương vị cho muôn loài. Một đêm chiếc đĩa nứt làm 6 mảnh theo 6 vị.
+  - Vết nứt chính là ranh giới giữa các vùng.
+  - Làng nằm ở lòng đĩa. Vành sứ là mép thế giới, nơi các Bếp Trưởng ngồi.
+  - Bản đồ nhỏ trên HUD cũng là một chiếc đĩa sứ, nên HUD và bản đồ cùng một hình ảnh.
+- **Sáu Bếp Trưởng** mỗi người chiếm một mảnh, mỗi người một vùng:
   - Bếp Trưởng Pháo (Nổ), Bà Hoả (Cay), Ông Mật (Ngọt)
   - Mụ Giấm (Chua), Lão Tương (Umami), Thầy Sấm (Sét)
 - **Sương Vô Vị** tràn ra từ chỗ vỡ: món ăn nhạt dần, nguyên liệu hoá quái. Vì vậy quái là rau củ, nấm, ớt sống dậy.
@@ -14,7 +17,7 @@ Bản thiết kế (2026-12-04). Chưa làm code, cần duyệt trước. Mockup
   - đẩy sương lùi một vùng, mở vòng ngoài;
   - làng có lại một màu và một ngôi nhà (Làng Đầu Bếp lớn dần như đã có);
   - người đầu bếp nhớ lại một mảnh ký ức, kể qua một món ăn.
-- **Kết:** ghép đủ 6 mảnh thì nấu Đại Tiệc. Ký ức cuối cùng hé lộ chính người đầu bếp là người đã làm vỡ Bánh Xe năm xưa.
+- **Kết:** gắn lại đủ 6 mảnh đĩa thì nấu Đại Tiệc. Ký ức cuối cùng hé lộ chính người đầu bếp là người đã làm vỡ Bánh Xe năm xưa.
 
 ### Kể chuyện bằng gì (ít chữ)
 

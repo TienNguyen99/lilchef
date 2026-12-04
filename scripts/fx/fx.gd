@@ -29,12 +29,8 @@ const BOLT_SHADER := preload("res://shaders/lightning.gdshader")
 
 ## Cảnh hiệu ứng trong scenes/fx/ (hạt + AnimationPlayer tự chạy rồi tự xoá; xem tools/gen_fx_scenes.py).
 ## dir: hướng "trước mặt" (-Z của cảnh). tint: nhân màu hạt (vd. màu loại quái).
-static var _fx_scenes := {}
 static func play(parent: Node, fx_name: String, pos: Vector3, dir := Vector3.ZERO, tint := Color.WHITE) -> Node3D:
-	var ps: PackedScene = _fx_scenes.get(fx_name)
-	if ps == null:
-		ps = load("res://scenes/fx/%s.tscn" % fx_name)
-		_fx_scenes[fx_name] = ps
+	var ps: PackedScene = load("res://scenes/fx/%s.tscn" % fx_name)   # ResourceLoader tự giữ bộ nhớ đệm
 	var n: Node3D = ps.instantiate()
 	parent.add_child(n)
 	n.global_position = pos
@@ -49,6 +45,16 @@ static func play(parent: Node, fx_name: String, pos: Vector3, dir := Vector3.ZER
 		for c in n.find_children("*", "MeshInstance3D", true, false):
 			(c as MeshInstance3D).set_instance_shader_parameter(&"tint", tint)
 	return n
+
+
+## Vệt thẳng từ from tới to (dao bay, xiên ném, tiêu, bát lăn...): ô pixel nhân màu tint.
+## Không dùng tia sét cho thứ không phải sét.
+static func streak(parent: Node, from: Vector3, to: Vector3, tint := Color.WHITE) -> void:
+	var d := Vector3(to.x - from.x, 0.0, to.z - from.z)
+	if d.length() < 0.05:
+		return
+	var n := play(parent, "line_streak", Vector3(from.x, from.y - 0.5, from.z), d, tint)
+	n.scale = Vector3(1.0, 1.0, d.length() / 4.0)
 
 
 static func _plane(size: Vector2, shader: Shader) -> MeshInstance3D:
@@ -460,8 +466,13 @@ static func lightning(parent: Node, from: Vector3, to: Vector3, duration := 0.3,
 	var tw := mi.create_tween()
 	tw.tween_method(func(v: float): mat.set_shader_parameter("fade", v), 1.0, 0.0, duration)
 	tw.tween_callback(mi.queue_free)
-	_flash_light(parent, (from + to) * 0.5, Color(0.5, 0.8, 1.0), 10.0, from.distance_to(to) + 3.0, duration)
-	sparks(parent, to, Color(0.6, 0.9, 1.0), 20, 6.0, 0.4)
+	# sét theo bảng màu: lõi trắng, viền vàng (màu vị Sét), bám lưới pixel
+	mat.set_shader_parameter("core_color", Color(1, 1, 1))
+	mat.set_shader_parameter("glow_color", Color(0.996, 0.906, 0.380))
+	mat.set_shader_parameter("intensity", 1.6)
+	mat.set_shader_parameter("px_m", 0.036)
+	_flash_light(parent, (from + to) * 0.5, Color(1.0, 0.9, 0.5), 6.0, from.distance_to(to) + 3.0, duration)
+	play(parent, "zap_hit", Vector3(to.x, to.y - 0.6, to.z))
 
 
 ## Vạch cảnh báo trước khi bắn sét. Trả về node để bên gọi cập nhật/xoá.

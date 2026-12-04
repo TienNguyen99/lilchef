@@ -1,7 +1,7 @@
 // Tia sét procedural vẽ trên một PlaneMesh nằm ngang: UV.x chạy dọc tia.
 // telegraph = 1 -> vẽ vạch cảnh báo đỏ chạy nét đứt trước khi bắn.
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 
 uniform vec4 core_color : source_color = vec4(0.88, 0.98, 1.0, 1.0);
 uniform vec4 glow_color : source_color = vec4(0.25, 0.65, 1.0, 1.0);
@@ -40,12 +40,11 @@ void fragment() {
 				+ (noise1(x * 25.0 - t * 5.1) - 0.5) * 0.18;
 		off *= sin(x * 3.14159);
 		float d = abs(uv.y - 0.5 - off);
-		float core = smoothstep(width, width * 0.25, d);
-		float glow = px_step(exp(-d * 10.0) * 0.7);
-		core = px_step(core);
-		vec3 col = core_color.rgb * core + glow_color.rgb * glow;
-		float a = clamp(core + glow, 0.0, 1.0) * fade;
-		ALBEDO = col * intensity * fade;
-		ALPHA = a;
+		// dải cứng kiểu pixel: lõi trắng, viền màu, không mờ dần mà tắt hẳn ở cuối
+		float core = step(d, width * 0.6);
+		float glow = step(d, width * 1.6);
+		vec3 col = mix(glow_color.rgb, core_color.rgb, core);
+		ALBEDO = col * intensity;
+		ALPHA = glow * step(0.15, fade);
 	}
 }

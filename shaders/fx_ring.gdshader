@@ -20,7 +20,7 @@ void fragment() {
 	float r = length(q);
 	float a = abs(atan(q.x, -q.y)) / PI;   // PlaneMesh: UV.y = 0 ở phía -Z
 	float rad = mix(r0, r1, t);
-	float w = 0.07 * (1.0 - t) + 1.5 / px;
+	float w = 1.5 / px;   // nét mảnh 1-2 px: sóng, không phải đĩa đặc
 	float band = step(abs(r - rad), w);
 	float edge = step(abs(r - (rad + w + 1.5 / px)), 1.5 / px);
 	float inner = fill * step(r, rad);

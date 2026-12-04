@@ -1210,13 +1210,14 @@ func _dish_fx(peer: int, mods: Dictionary, origin: Vector2, facing: Vector2, dmg
 					var tp: Vector2 = horde.pos[j]
 					horde.apply_hit(tp, Vector2.ZERO, 0.5, dmg * 0.4, 2.0, 0.0, 0.4)
 					kills.append_array(horde.last_kills)
-					_fx.rpc(&"blade", ip, tp)
+					_fx.rpc(&"ice_shard", ip, tp)
 				_dlog("frost SHATTER shards=%d" % shards)
 			else:
 				horde.frost_n[i] += 1
 				if horde.frost_n[i] >= 3:
 					horde.frost_n[i] = 0
 					horde.frozen_t[i] = 1.5
+					_fx.rpc(&"freeze", horde.pos[i], Vector2.ZERO)
 	# --- Swordfish Flakes: kết liễu con dưới ngưỡng máu
 	if dm.has("swordfish_flakes"):
 		for i in alive:
@@ -1415,9 +1416,14 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 		&"zap":
 			FX.lightning(self, pa + Vector3.UP * 0.6, pb + Vector3.UP * 0.6, 0.2, 0.8)
 		&"blade":
-			FX.lightning(self, pa + Vector3.UP * 0.5, pb + Vector3.UP * 0.5, 0.15, 0.5)
+			FX.streak(self, pa + Vector3.UP * 0.5, pb + Vector3.UP * 0.5, Color(0.75, 0.8, 0.86))
+		&"ice_shard":
+			FX.streak(self, pa + Vector3.UP * 0.5, pb + Vector3.UP * 0.5, Color(0.17, 0.91, 0.96))
+			FX.play(self, "ice_shatter", pb)
+		&"freeze":
+			FX.play(self, "ice_freeze", pa)
 		&"ring":
-			FX.explosion(self, pa, b.x, Color(1.0, 0.8, 0.4), Color(1.0, 0.35, 0.1))
+			FX.play(self, "fire_ring", pa)
 			_scar(pa, b.x * 0.8, Color(1.0, 0.45, 0.12), 10, 0.3)
 		&"storm":
 			FX.lightning(self, pa + Vector3(0, 7, 0), pa, 0.3, 1.2)
@@ -1457,7 +1463,7 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 				FX.sparks(self, pa + dir * d + Vector3.UP * 0.5, Color(1.0, 0.9, 0.7), 4, 3.0, 0.2)
 		&"skewer":
 			var f3 := Vector3(b.x, 0, b.y)
-			FX.lightning(self, pa + Vector3.UP * 0.5, pa + f3 * 5.5 + Vector3.UP * 0.5, 0.25, 0.9)
+			FX.play(self, "spear_thrust", pa, f3)
 			for d in [1.5, 3.0, 4.5]:
 				FX.sparks(self, pa + f3 * d + Vector3.UP * 0.5, Color(1.0, 0.9, 0.7), 8, 4.0, 0.25)
 		&"sear":
@@ -1493,27 +1499,26 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 			FX.ground_impact(self, pa, r * 0.7, Color(1.0, 0.8, 0.9), 0.0)
 			FX.sparks(self, pa + Vector3.UP * 0.5, Color(1, 0.9, 0.95), 18, 6.0, 0.3)
 		&"pool":
-			FX.explosion(self, pa, b.x, Color(0.9, 1.0, 0.5), Color(1.0, 0.4, 0.1))
+			FX.play(self, "fire_ring", pa)
 		# --- vũ khí
 		&"pan":
 			FX.slash(self, pa, Vector3(b.x, 0, b.y), 2.1, false, Color(1.0, 0.85, 0.6))
 		&"ember":
-			FX.explosion(self, pa, 1.2, Color(1.0, 0.75, 0.3), Color(0.95, 0.25, 0.05))
+			FX.play(self, "flavor_spicy", pa)
 		&"sugar":
-			FX.explosion(self, pa, b.x, Color(1.0, 0.85, 0.95), Color(1.0, 0.45, 0.7))
+			FX.play(self, "flavor_sweet", pa)
 		&"splash":
-			FX.explosion(self, pa, maxf(b.x, 1.4), Color(0.95, 0.8, 1.0), Color(0.6, 0.25, 0.9))
+			FX.play(self, "splash_wine", pa)
 		&"flambe_burst":
-			FX.explosion(self, pa, 2.4, Color(1.0, 0.95, 0.5), Color(1.0, 0.35, 0.05))
-			FX.sparks(self, pa + Vector3.UP * 0.6, Color(1.0, 0.6, 0.2), 40, 7.0, 0.7)
+			FX.play(self, "fire_ring", pa)
+			FX.play(self, "flavor_spicy", pa)
 			_scar(pa, 2.2, Color(1.0, 0.4, 0.08), 9, 0.35)
 		&"acid":
-			FX.explosion(self, pa, 1.6, Color(0.9, 1.0, 0.6), Color(0.5, 0.9, 0.2))
+			FX.play(self, "flavor_sour", pa)
 		&"guard":
-			FX.explosion(self, pa, 1.6, Color(0.9, 0.95, 1.0), Color(0.6, 0.7, 0.9))
+			FX.play(self, "guard_flash", pa)
 		&"smash":
-			FX.explosion(self, pa, 2.5, Color(1.0, 1.0, 0.9), Color(1.0, 0.5, 0.2))
-			FX.sparks(self, pa + Vector3.UP * 0.6, Color(1, 1, 0.8), 30, 8.0, 0.35)
+			FX.ground_impact(self, pa, 2.5, Color(1.0, 0.75, 0.35), 0.0)
 			_scar(pa, 2.3, Color(1.0, 0.75, 0.35), 12, 0.45)
 		&"dice":
 			# hạt lựu: khối vuông nhỏ văng tung + vòng chém thép
@@ -1522,27 +1527,26 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 			GameState.shake(0.15)
 			Sfx.play(&"swing", -4.0, 1.4)
 		&"shabu":
-			FX.explosion(self, pa, 1.3, Color(1.0, 0.9, 0.6), Color(0.9, 0.55, 0.2))
+			FX.play(self, "broth_splash", pa)
 		&"braise":
-			FX.explosion(self, pa, 1.4, Color(1.0, 0.8, 0.5), Color(0.6, 0.3, 0.1))
-			FX.sparks(self, pa + Vector3.UP * 0.4, Color(0.9, 0.9, 1.0), 14, 1.5, 0.9, true)
+			FX.play(self, "steam_puff", pa)
 		&"fresh":
 			FX.sparks(self, pa + Vector3.UP * 0.7, Color(0.6, 1.0, 1.0), 24, 5.0, 0.4)
 			FX.damage_number(self, pa, "FRESH!", Color(0.6, 1.0, 1.0), true)
 		&"boil":
-			FX.explosion(self, pa, maxf(b.x, 1.5), Color(1.0, 0.95, 0.7), Color(1.0, 0.6, 0.2))
-			FX.sparks(self, pa + Vector3.UP * 0.3, Color(1.0, 1.0, 0.9), 30, 2.5, 0.9, true)
+			FX.play(self, "boil_bubbles", pa)
+			FX.play(self, "steam_puff", pa)
 			_scar(pa, maxf(b.x, 1.5) * 0.8, Color(1.0, 0.7, 0.3), 4, 0.15)
 		&"homing":
 			var bt := Bottle.throw(self, pa + Vector3.UP * 1.0, pb, 1)
 			bt.landed.connect(func(lp3: Vector3):
-				FX.explosion(self, lp3, 1.4, Color(0.95, 0.8, 1.0), Color(0.6, 0.25, 0.9)))
+				FX.play(self, "splash_wine", lp3))
 		# --- 4 dụng cụ mới
 		&"dough":
-			FX.explosion(self, pa, maxf(b.x, 1.0), Color(1.0, 0.95, 0.8), Color(0.85, 0.65, 0.4))
+			FX.play(self, "flour_puff", pa)
 			_scar(pa, maxf(b.x, 1.0) * 0.7, Color(0.9, 0.7, 0.4), 5, 0.15)
 		&"bowl":
-			FX.lightning(self, pa + Vector3.UP * 0.3, pb + Vector3.UP * 0.3, 0.3, 1.6)
+			FX.streak(self, pa + Vector3.UP * 0.3, pb + Vector3.UP * 0.3, Color(0.92, 0.83, 0.67))
 			FX.debris(self, pb, 6, 1.4, Color(0.9, 0.8, 0.6))
 		&"vortex":
 			_vortex_vis(pa, b.x)
@@ -1550,16 +1554,15 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 			FX.slash(self, pa + Vector3(b.x, 0, b.y) * 0.4, Vector3(b.x, 0, b.y), 3.2, false, Color(1.0, 0.55, 0.15))
 			for k in 3:
 				var dd := Vector3(b.x, 0, b.y).rotated(Vector3.UP, deg_to_rad(-45.0 + k * 45.0))
-				FX.explosion(self, pa + dd * 2.2, 1.0, Color(1, 0.9, 0.5), Color(1, 0.35, 0.05))
+				FX.play(self, "flavor_spicy", pa + dd * 2.2)
 			_scar(pa + Vector3(b.x, 0, b.y) * 2.0, 1.5, Color(1.0, 0.45, 0.1), 3, 0.15)
 		&"pepper_cloud":
 			FX.sparks(self, pa + Vector3.UP * 0.6, Color(0.28, 0.24, 0.2), 40, 2.0, 1.0, true)
 			FX.sparks(self, pa + Vector3.UP * 0.6, Color(0.9, 0.3, 0.15), 14, 3.0, 0.5)
 		&"pepper_hit":
-			FX.lightning(self, pa + Vector3.UP * 0.6, pb + Vector3.UP * 0.5, 0.12, 0.35)
+			FX.streak(self, pa + Vector3.UP * 0.6, pb + Vector3.UP * 0.5, Color(0.24, 0.17, 0.2))
 		&"shatter":
-			FX.explosion(self, pa, 1.5, Color(1.0, 0.85, 0.4), Color(0.9, 0.5, 0.1))
-			FX.debris(self, pa, 8, 1.6, Color(1.0, 0.65, 0.2))
+			FX.play(self, "caramel_shatter", pa)
 			FX.damage_number(self, pa, "CRACK!", Color(1.0, 0.75, 0.3), false)
 		&"bump":
 			FX.sparks(self, pa + Vector3.UP * 0.4, Color(1.0, 0.9, 0.7), 10, 4.0, 0.3)
@@ -1570,14 +1573,12 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 			_vortex_vis(pa, 1.2)
 			FX.sparks(self, pa + Vector3.UP * 0.8, Color(0.3, 0.25, 0.2), 50, 5.0, 0.8, true)
 		&"foam":
-			FX.explosion(self, pa, maxf(b.x, 2.0), Color(1, 1, 1), Color(1.0, 0.85, 0.75))
-			FX.sparks(self, pa + Vector3.UP * 0.5, Color(1, 1, 1), 40, 2.0, 1.2, true)
+			FX.play(self, "cream_puff", pa)
 		&"bluefire":
-			FX.explosion(self, pa, 2.0, Color(0.8, 0.9, 1.0), Color(0.2, 0.4, 1.0))
-			FX.sparks(self, pa + Vector3.UP * 0.6, Color(0.5, 0.7, 1.0), 30, 6.0, 0.6)
+			FX.play(self, "blue_flame", pa)
 			_scar(pa, 1.6, Color(0.35, 0.55, 1.0), 6, 0.25)
 		&"lance":
-			FX.explosion(self, pa, 2.2, Color(1.0, 0.85, 0.5), Color(1.0, 0.45, 0.1))
+			FX.play(self, "fire_ring", pa)
 			_scar(pa, 1.8, Color(1.0, 0.5, 0.15), 8, 0.3)
 
 
@@ -1892,7 +1893,7 @@ func room_clear_burst(coins: int) -> void:
 	if lp == null or _orbs == null:
 		return
 	var at: Vector3 = lp.global_position
-	FX.explosion(self, at, 2.3, Color(1, 1, 0.85), Color(1.0, 0.8, 0.3))
+	FX.play(self, "clear_burst", at)
 	FX._flash_light(self, at, Color(1, 0.9, 0.6), 14.0, 9.0, 0.6)
 	GameState.shake(0.35)
 	GameState.hitstop(0.06)

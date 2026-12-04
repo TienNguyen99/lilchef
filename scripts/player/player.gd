@@ -491,8 +491,9 @@ func _alt_action(w: String, dir: Vector3) -> void:
 	match w:
 		"spear":
 			_alt_cd = 0.9
-			FX.lightning(_fx_root(), global_position + Vector3.UP * 0.6,
-					global_position + facing * 8.0 + Vector3.UP * 0.6, 0.25, 1.0)
+			FX.play(_fx_root(), "spear_thrust", global_position, facing)
+			FX.streak(_fx_root(), global_position + Vector3.UP * 0.6,
+					global_position + facing * 8.0 + Vector3.UP * 0.6, Color(0.9, 0.46, 0.13))
 			slash_fx.swing(global_position, facing, 1.6, false, Color(1, 0.7, 0.35), 0.9, 60.0)
 			FX.damage_number(_fx_root(), global_position, "KEBAB LANCE!", Color(1, 0.7, 0.35), true)
 			GameState.shake(0.3)
@@ -508,8 +509,8 @@ func _alt_action(w: String, dir: Vector3) -> void:
 		"rolling_pin":
 			# ném cán bột lăn dọc mặt đất như quả bowling
 			_alt_cd = 1.1
-			FX.lightning(_fx_root(), global_position + Vector3.UP * 0.3,
-					global_position + facing * 7.0 + Vector3.UP * 0.3, 0.3, 1.6)
+			FX.streak(_fx_root(), global_position + Vector3.UP * 0.3,
+					global_position + facing * 7.0 + Vector3.UP * 0.3, Color(0.92, 0.83, 0.67))
 			FX.damage_number(_fx_root(), global_position, "PIN BOWL!", Color(1.0, 0.85, 0.6), true)
 			GameState.shake(0.25)
 			if hg:
@@ -662,7 +663,7 @@ func _tool_release(w: String, hg: Node) -> void:
 		"rolling_pin":
 			# thả: cục bột đập bẹp mọi thứ quanh nó -> Cán Dẹt
 			var at := _dough_at()
-			FX.explosion(_fx_root(), at, dough_r + 1.0, Color(1.0, 0.95, 0.8), Color(0.85, 0.65, 0.4))
+			FX.play(_fx_root(), "flour_puff", at)
 			FX.debris(_fx_root(), at, 6, dough_r + 0.8, Color(0.9, 0.8, 0.6))
 			GameState.shake(0.2 + dough_r * 0.25)
 			GameState.hitstop(0.05)
@@ -672,7 +673,7 @@ func _tool_release(w: String, hg: Node) -> void:
 		"whisk":
 			# thả: vòng kem văng ra -> Đánh Bông
 			var lv := maxi(whisk_lv, 1)
-			FX.explosion(_fx_root(), global_position, 1.8 + lv * 0.4, Color(1, 1, 1), Color(1.0, 0.75, 0.9))
+			FX.play(_fx_root(), "cream_puff", global_position)
 			FX.sparks(_fx_root(), global_position + Vector3.UP * 0.6, Color(1, 0.95, 1), 20 + lv * 8, 5.0, 0.5)
 			GameState.shake(0.12 + lv * 0.06)
 			playback.travel(&"attack_3")
@@ -683,12 +684,12 @@ func _tool_release(w: String, hg: Node) -> void:
 			var perfect := torch_heat >= 55.0 and torch_heat <= 90.0
 			var at := global_position + facing * 2.2
 			if perfect:
-				FX.explosion(_fx_root(), at, 2.6, Color(1.0, 0.95, 0.6), Color(0.3, 0.5, 1.0))
+				FX.play(_fx_root(), "blue_flame", at)
 				FX.damage_number(_fx_root(), global_position, "FLARE!", Color(0.6, 0.8, 1.0), true)
 				GameState.hitstop(0.06)
 				GameState.shake(0.35)
 			else:
-				FX.explosion(_fx_root(), at, 1.8, Color(1.0, 0.85, 0.4), Color(1.0, 0.35, 0.05))
+				FX.play(_fx_root(), "flavor_spicy", at)
 				GameState.shake(0.15)
 			if hg and is_local():
 				hg.request_custom("blowtorch", at, facing, 1.7 if perfect else 0.8, 2.2)
@@ -1117,7 +1118,7 @@ func _pan_hit() -> void:
 			1.0 if slam else 0.5, 220.0 if slam else 170.0)
 	if slam:
 		pan_heat = 0.0
-		FX.explosion(_fx_root(), global_position + facing * 0.8, 3.3, Color(1, 0.85, 0.4), Color(1, 0.3, 0.05))
+		FX.ground_impact(_fx_root(), global_position + facing * 0.8, 3.0, Color(1.0, 0.45, 0.12)); FX.play(_fx_root(), "fire_ring", global_position + facing * 0.8)
 		GameState.shake(0.5)
 		GameState.hitstop(0.08)
 		if hg:
@@ -1273,7 +1274,7 @@ func play_weapon_swing(performer: String, step: int, slam: bool, native: bool) -
 			FX.play(_fx_root(), "pan_sweep", global_position, facing)
 			GameState.shake_level(GameState.Shake.HEAVY if slam else GameState.Shake.LIGHT)
 			if slam:
-				FX.explosion(_fx_root(), global_position + facing * 0.8, 3.3, Color(1, 0.85, 0.4), Color(1, 0.3, 0.05))
+				FX.ground_impact(_fx_root(), global_position + facing * 0.8, 3.0, Color(1.0, 0.45, 0.12)); FX.play(_fx_root(), "fire_ring", global_position + facing * 0.8)
 				FX.damage_number(_fx_root(), global_position, "PAN SLAM!", Color(1, 0.6, 0.2), true)
 				GameState.hitstop_frames(GameState.HITSTOP_FINISH)
 		"spear":
@@ -1298,7 +1299,7 @@ func play_weapon_swing(performer: String, step: int, slam: bool, native: bool) -
 			FX.sparks(_fx_root(), global_position + Vector3.UP * 0.6, Color(1, 0.95, 1), 14, 4.0, 0.4)
 			GameState.shake(0.12)
 		"blowtorch":
-			FX.explosion(_fx_root(), global_position + facing * 1.6, 1.4, Color(1.0, 0.9, 0.5), Color(1.0, 0.4, 0.05))
+			FX.play(_fx_root(), "blue_flame", global_position + facing * 1.6)
 			GameState.shake(0.15)
 		"pepper_mill":
 			for k in 4:

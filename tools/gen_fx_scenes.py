@@ -199,6 +199,117 @@ def build():
                 ramp=(("white", 0.0),))
     s.write()
 
+    # ===== mỗi hiệu ứng một hình riêng (thay cho sprite nổ / tia sét dùng chung) =====
+    # vệt thẳng dài 4 m dọc -Z, FX.streak() co giãn theo độ dài và nhân màu (dao bay, xiên ném, tiêu, bát...)
+    s = Scene("line_streak", 0.4)
+    s.particles("Trail", amount=44, life=0.3, pos=(0, 0.5, -2.0), shape="box", extents=(0.04, 0.03, 2.0),
+                spread=180, vel=(0.1, 0.4), gravity=(0, 0, 0), size_px=(2, 3), colors=("white",),
+                ramp=(("white", 0.0), ("mist", 0.4)), fade=0.8)
+    s.write()
+
+    # sét: ô điện vàng trắng ở điểm chạm
+    s = Scene("zap_hit", 0.3)
+    s.particles("Sparks", amount=10, life=0.18, pos=(0, 0.6, 0), spread=180, vel=(3.0, 6.0),
+                gravity=(0, 0, 0), size_px=(2, 2), colors=("yellow", "white", "yellow", "cyan"),
+                ramp=(("white", 0.0),))
+    s.write()
+
+    # băng: đông cứng (vòng sương + tinh thể bay lên) và vỡ băng (mảnh nhọn văng)
+    s = Scene("ice_freeze", 0.8)
+    s.ring("Frost", size=1.8, dur=0.25, a="cyan", b="white", fill=1.0, r0=0.3, r1=0.8)
+    s.particles("Crystals", amount=10, life=0.7, pos=(0, 0.3, 0), shape="sphere", radius=0.35, spread=20,
+                vel=(0.4, 1.0), gravity=(0, 0.3, 0), size_px=(2, 3), colors=("white", "cyan", "sky"),
+                ramp=(("white", 0.0),))
+    s.write()
+    s = Scene("ice_shatter", 0.6)
+    s.ring("Crack", size=2.4, dur=0.17, a="white", b="sky", r0=0.2, r1=0.9)
+    s.particles("Shards", amount=16, life=0.5, pos=(0, 0.5, 0), spread=70, vel=(3.5, 6.0),
+                gravity=(0, -12, 0), size_px=(2, 4), colors=("white", "cyan", "sky", "mist"),
+                ramp=(("white", 0.0),))
+    s.write()
+
+    # rượu Bình Lắc: giọt tím bắn + vũng tím
+    s = Scene("splash_wine", 0.8)
+    s.ring("Pool", size=3.0, dur=0.3, a="plum", b="char", fill=1.0, r0=0.2, r1=0.8)
+    s.particles("Drops", amount=18, life=0.55, pos=(0, 0.4, 0), spread=55, vel=(2.5, 4.5),
+                gravity=(0, -12, 0), size_px=(2, 3), colors=("plum", "pink", "white"), ramp=(("white", 0.0),))
+    s.write()
+
+    # Chảo đỡ đòn: vòng thép loé + tia bật ra
+    s = Scene("guard_flash", 0.35)
+    s.particles("Sparks", amount=12, life=0.2, pos=(0, 0.7, 0), spread=180, vel=(4.0, 7.0),
+                gravity=(0, -6, 0), size_px=(2, 2), colors=("white", "mist", "yellow"), ramp=(("white", 0.0),))
+    s.write()
+
+    # vỏ đường cháy vỡ (CRACK!): mảnh hổ phách
+    s = Scene("caramel_shatter", 0.6)
+    s.particles("Shards", amount=14, life=0.5, pos=(0, 0.5, 0), spread=75, vel=(3.0, 5.5),
+                gravity=(0, -14, 0), size_px=(3, 4), colors=("amber", "orange", "yellow"),
+                ramp=(("white", 0.0), ("rust", 0.6)))
+    s.write()
+
+    # nước dùng (lẩu, shabu): giọt vàng kem + gợn
+    s = Scene("broth_splash", 0.7)
+    s.particles("Drops", amount=14, life=0.5, pos=(0, 0.4, 0), spread=50, vel=(2.0, 3.8),
+                gravity=(0, -12, 0), size_px=(2, 3), colors=("amber", "cream", "white"), ramp=(("white", 0.0),))
+    s.write()
+
+    # hơi nước (kho, sôi)
+    s = Scene("steam_puff", 1.1)
+    s.particles("Steam", amount=14, life=1.0, pos=(0, 0.3, 0), shape="sphere", radius=0.6, spread=15,
+                vel=(0.6, 1.2), gravity=(0, 0.6, 0), damping=(0.5, 1.0), size_px=(3, 5), colors=("white", "mist"),
+                ramp=(("white", 0.0), ("mist", 0.5), ("slate", 0.75)), explosive=0.6)
+    s.write()
+    s = Scene("boil_bubbles", 1.0)
+    s.particles("Bubbles", amount=16, life=0.8, pos=(0, 0.1, 0), shape="sphere", radius=0.9, spread=10,
+                vel=(0.4, 1.0), gravity=(0, 0.4, 0), size_px=(3, 4), colors=("white", "cream"),
+                ramp=(("white", 0.0),), bubble=True, explosive=0.5)
+    s.write()
+
+    # bột (Cán Bột): bụi bột trắng kem bay thấp
+    s = Scene("flour_puff", 0.9)
+    s.ring("Dust", size=3.6, dur=0.3, a="cream", b="mist", r0=0.15, r1=0.9)
+    s.particles("Flour", amount=22, life=0.8, pos=(0, 0.2, 0), shape="ring", radius=0.6, inner=0.2,
+                direction=(0, 0.3, 0), spread=90, vel=(1.5, 3.0), gravity=(0, -1, 0), damping=(3.0, 4.0),
+                size_px=(2, 4), colors=("white", "cream", "peach"), ramp=(("white", 0.0), ("mist", 0.6)))
+    s.write()
+
+    # kem (Phới Lồng, bọt): bong bóng kem trắng hồng
+    s = Scene("cream_puff", 1.0)
+    s.particles("Foam", amount=18, life=0.85, pos=(0, 0.3, 0), shape="ring", radius=1.0, inner=0.4,
+                spread=30, vel=(0.5, 1.2), gravity=(0, 0.3, 0), size_px=(3, 5), colors=("white", "pink", "peach"),
+                ramp=(("white", 0.0),), bubble=True, explosive=0.8)
+    s.write()
+
+    # lửa: vòng lửa (flambé, vòng lửa, xiên bùng) và lửa xanh (đèn khò)
+    s = Scene("fire_ring", 0.8)
+    s.ring("Ring", size=4.4, dur=0.3, a="orange", b="char", r0=0.2, r1=0.9)
+    s.particles("Flames", amount=28, life=0.6, pos=(0, 0.15, 0), shape="ring", radius=1.3, inner=0.6,
+                spread=15, vel=(1.2, 2.6), gravity=(0, 2.0, 0), size_px=(3, 4), colors=("white",),
+                ramp=(("yellow", 0.0), ("orange", 0.25), ("red", 0.5), ("char", 0.75)))
+    s.write()
+    s = Scene("blue_flame", 0.8)
+    s.particles("Flames", amount=26, life=0.6, pos=(0, 0.15, 0), shape="sphere", radius=0.7, spread=15,
+                vel=(1.5, 3.0), gravity=(0, 2.0, 0), size_px=(3, 4), colors=("white",),
+                ramp=(("white", 0.0), ("cyan", 0.25), ("sky", 0.5), ("ink", 0.75)))
+    s.write()
+
+    # dọn xong khu: giấy vàng + vòng sáng (ăn mừng, không phải nổ)
+    s = Scene("clear_burst", 1.2)
+    s.ring("Ring", size=5.0, dur=0.4, a="yellow", b="white", r0=0.1, r1=0.95)
+    s.particles("Confetti", amount=30, life=1.1, pos=(0, 0.6, 0), spread=50, vel=(4.0, 6.5),
+                gravity=(0, -5, 0), damping=(2.0, 3.0), size_px=(2, 3),
+                colors=("yellow", "amber", "white", "cyan", "pink"), ramp=(("white", 0.0),))
+    s.write()
+
+    # boss choáng: sao vàng xoay quanh đầu
+    s = Scene("stagger_stars", 1.0)
+    s.particles("Stars", amount=8, life=0.9, pos=(0, 1.6, 0), shape="ring", radius=0.8, inner=0.7,
+                direction=(0, 1, 0), spread=5, vel=(0.1, 0.3), gravity=(0, 0, 0), size_px=(3, 3),
+                colors=("yellow", "white"), ramp=(("white", 0.0),), explosive=0.0)
+    s.ring("Ring", size=4.0, dur=0.25, a="yellow", b="amber", r0=0.2, r1=0.9)
+    s.write()
+
 
 if __name__ == "__main__":
     build()

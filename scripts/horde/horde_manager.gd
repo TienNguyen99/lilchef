@@ -1071,6 +1071,8 @@ func render() -> void:
 				cr *= dk; cg *= dk; cb *= dk     # lấm tấm tiêu đen
 			if sneeze_t[i] > 0.0:
 				cr = 1.3; cg = 1.4; cb = 0.8
+			if frozen_t[i] > 0.0 and asleep[i] == 0:
+				cr = 0.75; cg = 1.15; cb = 1.45   # đóng băng: lạnh xanh
 			b[o + 12] = cr; b[o + 13] = cg; b[o + 14] = cb; b[o + 15] = 1.0
 			b[o + 16] = _elite_frame(frame[i], anim_t[i]) if el else frame[i]
 			b[o + 17] = flash[i] + float(flash_fl[i]) * 2.0

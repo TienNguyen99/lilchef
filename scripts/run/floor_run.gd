@@ -994,7 +994,6 @@ func _impact(at: Vector2, r: float, kind: int) -> void:
 		FX.bomb(hg, p, r, Color(1.0, 0.9, 0.55), glow)
 		GameState.shake(0.3)
 	else:
-		FX.explosion(hg, p, r, Color(1.0, 0.9, 0.55), glow)
 		FX.ground_impact(hg, p, r, glow, 0.55)
 	if kind == 0:
 		GameState.hitstop(0.07, 0.1)
@@ -1031,7 +1030,7 @@ func _boss_phase_fx(banner: String, line: String, col: Color, enrage: bool, at: 
 	GameState.shake(1.0)
 	GameState.hitstop(0.12, 0.05)
 	var p := Vector3(at.x, 0, at.y)
-	FX.explosion(hg, p, 4.5, Color(1.0, 0.95, 0.7), col)
+	FX.ground_impact(hg, p, 4.5, col, 0.0)
 	FX.ground_impact(hg, p, 4.0, col, 0.6)
 	_boss_bar.pulse = 1.0
 	get_tree().create_timer(1.2).timeout.connect(func(): _boss_bar.pulse = 0.0)
@@ -1050,7 +1049,7 @@ func _stagger_fx(at: Vector2, start: bool) -> void:
 		_show_banner("STAGGERED!", Color(1.0, 0.85, 0.3))
 		GameState.shake(0.7)
 		GameState.hitstop(0.15, 0.05)
-		FX.explosion(hg, Vector3(at.x, 0.5, at.y), 2.6, Color(1, 1, 0.85), Color(1.0, 0.8, 0.25))
+		FX.play(hg, "stagger_stars", Vector3(at.x, 0.0, at.y))
 		FX.damage_number(hg, p, "STAGGERED!", Color(1.0, 0.85, 0.3), true)
 
 
@@ -1974,13 +1973,13 @@ func _tree_burst(i: int) -> void:
 		var cols := [Color(1, 0.3, 0.3), Color(1, 0.85, 0.3), Color(0.5, 0.8, 1.0), Color(1, 0.5, 0.9)]
 		for k in 5:
 			var off := Vector3(randf_range(-1.6, 1.6), 0, randf_range(-1.6, 1.6))
-			FX.explosion(hg, base + off, 1.3, cols[k % 4], cols[(k + 1) % 4])
+			FX.play(hg, "flavor_boom", base + off)
 			FX.sparks(hg, base + off + Vector3.UP * (2.0 + k * 0.4), cols[k % 4], 24, 6.0, 0.8)
 	else:
 		for k in 4:
 			var off := Vector3(randf_range(-2.0, 2.0), 0, randf_range(-2.0, 2.0))
 			FX.lightning(hg, base + off + Vector3(0, 8, 0), base + off, 0.3, 1.2)
-		FX.explosion(hg, base, 2.0, Color(0.8, 0.95, 1.0), Color(0.4, 0.7, 1.0))
+		FX.play(hg, "flavor_shock", base)
 	var n := 7 if tr.golden else 5
 	for k in n:
 		_spawn_drop(base + Vector3.UP * 1.6, tr.kind, tr.golden)

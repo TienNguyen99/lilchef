@@ -94,6 +94,8 @@ func _process(delta: float) -> void:
 
 ## Bấm lần đầu: hiện hết chữ. Lần sau: câu tiếp theo.
 func _next() -> void:
+	if _i >= _lines.size():
+		return   # đã xong, đang chờ xoá: không phát finished lần nữa
 	if _text.visible_ratio < 1.0:
 		_text.visible_ratio = 1.0
 		return
@@ -112,6 +114,8 @@ func _input(e: InputEvent) -> void:
 
 
 func _draw_box() -> void:
+	if _i < 0 or _i >= _lines.size():
+		return   # câu cuối đã qua, hộp đang chờ queue_free: không vẽ nữa
 	var sp: Dictionary = StoryData.SPEAKERS.get(String(_lines[_i][0]), StoryData.SPEAKERS.memory)
 	var r := Rect2(Vector2.ZERO, Vector2(W, H))
 	_box.draw_rect(r.grow(4.0), UISkin.INK)

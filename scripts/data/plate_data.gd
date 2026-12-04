@@ -120,6 +120,16 @@ static func zone(reg: int, rng_i: int) -> int:
 	return RING_SLOT[rng_i] * 6 + posmod(reg, 6)
 
 
+## Vùng trên Bản Đồ Thế Giới (WorldData) -> khu vào đầu tiên trên Đĩa: lửa trại đã thắp của vùng, không thì vòng 1
+static func entry_zone(world_region: int) -> int:
+	for f in LOOK:
+		if int(LOOK[f]) == world_region:
+			var r := DishDB.WHEEL.find(f)
+			var camp := _at(r, 7)
+			return camp if camp_lit(camp) else zone(r, 1)
+	return 0
+
+
 static func _at(reg: int, s: int) -> int:
 	return s * 6 + posmod(reg, 6)
 

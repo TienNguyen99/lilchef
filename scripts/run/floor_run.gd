@@ -21,7 +21,7 @@ const ROOM_INFO := {
 	"harvest": {"name": "Harvest Grove", "color": Color(0.5, 1.0, 0.6)},
 }
 ## Đĩa Thế Giới: mục tiêu của khu (hiện khi vào khu)
-const OBJ_TEXT := {"hunt": "Clear the zone", "elite": "Hunt the elites", "harvest": "Chop every tree", "boss": "Defeat the Head Chef"}
+const OBJ_TEXT := {"hunt": "Clear the zone", "elite": "Hunt the elites", "harvest": "Chop every tree", "boss": "Defeat the boss", "camp": "Rest by the fire"}
 ## Bắc, Đông, Nam, Tây (trên bản đồ: y âm = Bắc = phía xa camera)
 const DIRS := [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 ## Phòng rộng hơn sân gốc bao nhiêu lần (tường, cửa, rừng, vùng quái đều giãn theo)
@@ -1144,10 +1144,7 @@ func _on_cleared(idx: int, coins: int) -> void:
 		_maybe_anomaly(t)
 	if zone >= 0 and t != "boss":
 		if PlateData.has_camp(zone):
-			var fire := preload("res://scenes/run/props/campfire.tscn").instantiate()
-			fire.add_to_group(&"room_decor")
-			hg.add_child(fire)
-			fire.global_position = Vector3(1.6, 0.0, -1.2)
+			# lửa đã đặt lúc vào khu (t == "camp")
 			GameState.heal(3)
 			_show_banner("Campfire lit  ·  +3 hearts", ROOM_INFO.camp.color)
 		else:
@@ -1767,7 +1764,7 @@ func _draw_map() -> void:
 		# Đĩa Thế Giới thu nhỏ: khu đã dọn, khu đang đứng, chỉ vàng
 		var pr := 100.0 * k
 		PlateMap.draw_plate(_minimap, mc, pr, zone, PlateData.route)
-		for z in PlateData.BOSS0 + 6:
+		for z in PlateData.COUNT:
 			var p := PlateMap.pos(z, mc, pr)
 			var col := Color(0.996, 0.906, 0.38) if z == zone else (UISkin.CREAM if PlateData.cleared(z) else Color(UISkin.MIST, 0.25))
 			_minimap.draw_circle(p, 6.0 * k + 1.5, UISkin.INK)

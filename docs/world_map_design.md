@@ -31,8 +31,12 @@ Bản thiết kế (2026-12-04). **Đã duyệt 2026-12-04.** Bước 1–3 đã
 ## Ý chính
 
 - **Thế giới chính là Bánh Xe Vị.** Làng nằm ở tâm. Quanh làng là 6 vùng theo đúng thứ tự trên bánh xe: Nổ, Cay, Ngọt, Chua, Umami, Sét.
-- **3 vòng độ khó.** Vòng 1 sát làng thì dễ, vòng 3 ở rìa thì khó. Tổng cộng 18 khu, cộng thêm 6 Bếp Trưởng (boss) ở mép ngoài, mỗi vùng một boss.
-- **Mỗi khu là một vùng mở, đánh trọn một lần,** có mục tiêu riêng (dọn quái, hạ tinh anh, hái cây nguyên liệu). Không còn chuỗi phòng nhỏ như bây giờ.
+- **5 vòng độ khó (mở rộng, duyệt 2026-12-04).** Mỗi vùng 8 điểm, đi từ làng ra vành:
+  - vòng 1 → vòng 2 (khu mở) → *hang ẩn* (tuỳ chọn, mini boss) → **boss gác cổng** (vòng 3) → vòng 4 → *trại lửa* (tuỳ chọn) → vòng 5 → **Bếp Trưởng** (vành).
+  - 6 vùng × 8 = 48 điểm, cộng Làng ở tâm và Bàn Tiệc Cuối (mở khi hạ đủ 6 Bếp Trưởng, Cloud Whale gác đường).
+  - Khu mở (vòng 1, 2, 4, 5) sang được vùng bên cạnh cùng vòng (Đường Ghép). Hang ẩn, gác cổng, trại lửa chỉ đi thẳng.
+- **Boss gác cổng / mini boss hang ẩn:** Nổ: Molten Blast Cherry / Rocket Gourd · Cay: Roaring Magma Bull / Bellows Golem · Ngọt: Ice Cream Bear / Meringue Wyrm · Chua: Frost Flan Colossus / Brine Urchin Bloom · Umami: Abyssal Squid / Tổ Nấm (elite) · Sét: Storm Bull / Thunder Hive.
+- **Mỗi khu mở gồm 3–4 bãi nối nhau, đi tự do, không cửa khoá:** bãi vào → bãi giữa → bãi mục tiêu → lối ra; từ bãi giữa rẽ được sang bãi bí mật (anomaly, rương) và bãi sự kiện (nhân vật, phiếu món). Mục tiêu khu: dọn quái, hạ tinh anh, hái cây nguyên liệu.
 - **Vùng nào rơi nguyên liệu vị đó.** Đi đường nào là định build theo hướng đó.
 
 ## Chuyến đi
@@ -83,9 +87,10 @@ Luật cặp vị đang dùng trên khay món cũng là luật của đường �
 
 ## Cần làm (khi duyệt)
 
-1. Dữ liệu bản đồ: 6 vùng × 3 vòng + 6 boss, khu kề nhau, khu đã dọn, lửa trại, lưu vào `meta`.
+1. Dữ liệu bản đồ: 6 vùng × 5 vòng, hang ẩn, trại lửa, gác cổng, Bếp Trưởng (48 điểm, `PlateData`), khu kề nhau, khu đã dọn, lửa trại, lưu vào `meta` (save cũ tự chuyển). **Xong.**
 2. Màn chọn khu sau mỗi khu (mở bản đồ bánh xe, chọn khu kề).
-3. Đổi floor_run: một khu = một vùng mở có mục tiêu, thay cho chuỗi phòng.
+3. Đổi floor_run: một khu = 3–4 bãi nối nhau (bãi vào, giữa, mục tiêu, bí mật, sự kiện), làm vùng Nổ trước.
+3b. Cơ chế cho boss gác cổng và mini boss hang ẩn còn thiếu; Bàn Tiệc Cuối.
 4. Đường Ghép: cộng vào `RunBuild.paired` / sức mạnh cặp vị.
 5. Bảng đơn ở làng và phần thưởng danh tiếng.
 6. Cầu Tương Phản và 6 Bếp Trưởng.

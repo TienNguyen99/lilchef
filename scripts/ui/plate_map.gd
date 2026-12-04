@@ -11,10 +11,9 @@ signal home
 const WELL := Color(0.149, 0.169, 0.267)
 const SUN := Color(0.996, 0.906, 0.38)
 const SAUCE := Color(0.894, 0.231, 0.267)
-## bán kính (tỉ lệ R): làng, ranh vòng 1/2, 2/3, mép lòng đĩa; tâm đĩa khu theo vòng
+## bán kính (tỉ lệ R): làng, ranh 5 vòng, mép lòng đĩa. Tâm điểm theo PlateData.polar.
 const R_VILLAGE := 0.15
-const R_RINGS := [0.17, 0.4, 0.62, 0.82]
-const R_ZONE := [0.29, 0.51, 0.72, 0.925]
+const R_RINGS := [0.17, 0.3, 0.43, 0.56, 0.69, 0.82]
 
 var _canvas: Control
 var _cur := -1
@@ -113,7 +112,8 @@ static func angle(reg: int) -> float:
 
 
 static func pos(z: int, c: Vector2, r: float) -> Vector2:
-	return c + Vector2.from_angle(angle(PlateData.region(z))) * r * R_ZONE[PlateData.ring(z) - 1]
+	var pp := PlateData.polar(z)
+	return c + Vector2.from_angle(angle(PlateData.region(z)) + pp.y) * r * pp.x
 
 
 # =================================================================== VẼ
@@ -127,9 +127,10 @@ func _draw() -> void:
 	draw_plate(ci, c, r, _cur, PlateData.route)
 	# đĩa khu
 	var selz: int = _opts[_sel] if not _opts.is_empty() else -1
-	for z in PlateData.BOSS0 + 6:
+	for z in PlateData.COUNT:
 		var p := pos(z, c, r)
-		var pr := r * (0.06 if PlateData.is_boss(z) else 0.052)
+		var k := PlateData.kind(z)
+		var pr := r * (0.06 if k == "chef" else (0.055 if k == "gate" else (0.04 if k in ["side", "camp"] else 0.048)))
 		var col: Color = DishDB.FLAVORS[PlateData.flavor(z)].color
 		var opt := z in _opts
 		var fill := WELL.lightened(0.12)
@@ -150,7 +151,7 @@ func _draw() -> void:
 			var isz := Vector2(20, 20)
 			ci.draw_texture_rect(ic, Rect2((p - isz * 0.5).round(), isz), false,
 					Color(1, 1, 1, 1.0 if (opt or z == _cur or PlateData.cleared(z)) else 0.4))
-		if opt or z == _cur:
+		if z == selz:   # chỉ ghi tên khu đang chọn (đĩa dày, ghi hết sẽ chồng chữ)
 			var nm := PlateData.zone_name(z)
 			_text(ci, font, p + Vector2(0, pr + 18), nm, 15, UISkin.CREAM if z != selz else SUN)
 	# làng ở giữa
@@ -180,7 +181,7 @@ func _info(ci: Control, font: Font, z: int) -> void:
 	elif z >= 0:
 		var f := PlateData.flavor(z)
 		_text(ci, font, Vector2(x, y), PlateData.zone_name(z), 26, UISkin.CREAM)
-		var rs := "Rim" if PlateData.is_boss(z) else "Ring %d" % PlateData.ring(z)
+		var rs: String = {"chef": "Rim  ·  Head Chef", "gate": "Ring 3  ·  Gate boss", "side": "Hidden cave", "camp": "Campfire"}.get(PlateData.kind(z), "Ring %d" % PlateData.ring(z))
 		_text(ci, font, Vector2(x, y + 30), "%s  ·  %s" % [DishDB.FLAVORS[f].name, rs], 16, DishDB.FLAVORS[f].color)
 		_text(ci, font, Vector2(x, y + 54), FloorRun.OBJ_TEXT.get(PlateData.objective(z), ""), 15, UISkin.MIST)
 		var tags: Array[String] = []
@@ -199,6 +200,8 @@ func _icon(z: int) -> Texture2D:
 	if PlateData.is_boss(z):
 		return Icons.ui("crown")
 	match PlateData.objective(z):
+		"camp":
+			return Icons.room("camp")
 		"elite":
 			return Icons.ui("star")
 		"harvest":
@@ -218,12 +221,12 @@ static func draw_plate(ci: CanvasItem, c: Vector2, r: float, _cur_z: int, route:
 	ci.draw_circle(c, r, UISkin.CREAM)
 	for i in 96:
 		ci.draw_circle(c + Vector2.from_angle(TAU * i / 96) * r * 0.965, maxf(1.0, r * 0.005), Color(UISkin.MIST, 0.8))
-	ci.draw_circle(c, r * R_RINGS[3] + 4, UISkin.MIST)
-	ci.draw_circle(c, r * R_RINGS[3], WELL)
+	ci.draw_circle(c, r * R_RINGS[5] + 4, UISkin.MIST)
+	ci.draw_circle(c, r * R_RINGS[5], WELL)
 	# lòng đĩa nhuộm màu vị, vòng ngoài tối dần (Sương Vô Vị)
 	for k in 6:
 		var col: Color = DishDB.FLAVORS[DishDB.WHEEL[k]].color
-		for ring in 3:
+		for ring in 5:
 			var pts := PackedVector2Array()
 			var a0 := angle(k) - PI / 6.0
 			var r0: float = r * R_RINGS[ring]
@@ -232,8 +235,8 @@ static func draw_plate(ci: CanvasItem, c: Vector2, r: float, _cur_z: int, route:
 				pts.append(c + Vector2.from_angle(a0 + PI / 3.0 * i / 12.0) * r1)
 			for i in 13:
 				pts.append(c + Vector2.from_angle(a0 + PI / 3.0 * (12 - i) / 12.0) * r0)
-			ci.draw_colored_polygon(pts, Color(col, 0.26 - ring * 0.07))
-	for ring in [1, 2]:
+			ci.draw_colored_polygon(pts, Color(col, 0.26 - ring * 0.045))
+	for ring in [1, 2, 3, 4]:
 		var rr: float = r * R_RINGS[ring]
 		for i in 64:
 			ci.draw_circle(c + Vector2.from_angle(TAU * i / 64) * rr, maxf(1.0, r * 0.004), Color(UISkin.MIST, 0.3))

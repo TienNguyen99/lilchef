@@ -1,6 +1,6 @@
 extends Sprite3D
 ## Mắt chef vẽ bằng code trên khoảng mặt đen (sprite không có mắt).
-## Mỗi ô của sheet: tìm vùng đen lớn nhất phần trên (mặt trong mũ trùm) -> toạ độ mắt; quay lưng thì ẩn.
+## Toạ độ mặt mỗi ô đọc từ chef_eyes.json (tính sẵn lúc đóng gói); quay lưng thì ẩn.
 ## Biểu cảm đổi ngẫu nhiên vài giây một lần, chớp mắt xen kẽ.
 
 const EYE_COL := Color("fee761")
@@ -57,66 +57,22 @@ func set_face(f: String, hold := 1.2) -> void:
 		_t = hold
 
 
+## Vị trí mặt mỗi ô, tính sẵn bởi tools/pack_chef_hood.py --eyes (không quét pixel lúc chạy).
+const ANCHORS_PATH := "res://assets/sprites/chef/chef_eyes.json"
+static var _anchor_db := {}
+
+
 func _anchors(tex: Texture2D) -> Array:
 	if _tex_cache.has(tex):
 		return _tex_cache[tex]
-	var img := tex.get_image()
-	if img.is_compressed():
-		img = img.duplicate()
-		img.decompress()
+	if _anchor_db.is_empty() and FileAccess.file_exists(ANCHORS_PATH):
+		_anchor_db = JSON.parse_string(FileAccess.get_file_as_string(ANCHORS_PATH))
+	var key := tex.resource_path.get_file().get_basename().trim_prefix("chef_")
 	var out := []
-	for fy in img.get_height() / CELL:
-		for fx in img.get_width() / CELL:
-			out.append(_find_face(img, fx * CELL, fy * CELL))
+	for v in _anchor_db.get(key, []):
+		out.append(Vector3i(int(v[0]), int(v[1]), int(v[2])))
 	_tex_cache[tex] = out
 	return out
-
-
-## Khoảng mặt = vùng đen liền lớn nhất phần trên ô, chỉ tính pixel đen không sát nền trong suốt
-## (bỏ viền ngoài). Trả (cx, cy, số pixel): nhìn thẳng ~130, nghiêng ~35, quay lưng < 10.
-func _find_face(img: Image, ox: int, oy: int) -> Vector3i:
-	var seen := {}
-	var best := Vector3i(0, 0, 0)
-	for y in range(6, 32):
-		for x in range(6, 42):
-			var p := Vector2i(x, y)
-			if seen.has(p) or not _face_px(img, ox, oy, p):
-				continue
-			var stack := [p]
-			seen[p] = true
-			var n := 0
-			var sx := 0
-			var sy := 0
-			while not stack.is_empty():
-				var q: Vector2i = stack.pop_back()
-				n += 1
-				sx += q.x
-				sy += q.y
-				for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-					var r: Vector2i = q + d
-					if r.x >= 6 and r.x < 42 and r.y >= 6 and r.y < 32 and not seen.has(r) and _face_px(img, ox, oy, r):
-						seen[r] = true
-						stack.append(r)
-			if n > best.z:
-				best = Vector3i(sx / n, sy / n, n)
-	return best
-
-
-func _face_px(img: Image, ox: int, oy: int, p: Vector2i) -> bool:
-	if not _dark(img, ox + p.x, oy + p.y):
-		return false
-	for dy in range(-1, 2):
-		for dx in range(-1, 2):
-			var x := p.x + dx
-			var y := p.y + dy
-			if x < 0 or y < 0 or x >= CELL or y >= CELL or img.get_pixel(ox + x, oy + y).a < 0.5:
-				return false
-	return true
-
-
-func _dark(img: Image, x: int, y: int) -> bool:
-	var c := img.get_pixel(x, y)
-	return c.a > 0.5 and c.r + c.g + c.b < 0.42
 
 
 func _process(delta: float) -> void:

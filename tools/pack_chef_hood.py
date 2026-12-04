@@ -42,5 +42,52 @@ def main(src):
         print(d, [len(v) for v in rows.values()])
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "--eyes" not in sys.argv:
     main(sys.argv[1])
+
+
+# ---------- vị trí mắt tính sẵn (game chỉ đọc, không quét pixel lúc chạy) ----------
+def face_anchor(img, ox, oy):
+    """Vùng đen liền lớn nhất phần trên ô, bỏ pixel sát nền trong suốt. Trả [cx, cy, size]."""
+    def op(x, y):
+        return 0 <= x < C and 0 <= y < C and img.getpixel((ox + x, oy + y))[3] > 127
+
+    def face(x, y):
+        c = img.getpixel((ox + x, oy + y))
+        if c[3] < 128 or (c[0] + c[1] + c[2]) / 255 >= 0.42:
+            return False
+        return all(op(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+
+    seen, best = set(), [0, 0, 0]
+    for y in range(6, 32):
+        for x in range(6, 42):
+            if (x, y) in seen or not face(x, y):
+                continue
+            st, n, sx, sy = [(x, y)], 0, 0, 0
+            seen.add((x, y))
+            while st:
+                qx, qy = st.pop()
+                n, sx, sy = n + 1, sx + qx, sy + qy
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    r = (qx + dx, qy + dy)
+                    if 6 <= r[0] < 42 and 6 <= r[1] < 32 and r not in seen and face(*r):
+                        seen.add(r)
+                        st.append(r)
+            if n > best[2]:
+                best = [sx // n, sy // n, n]
+    return best
+
+
+def write_eyes():
+    import json
+    data = {}
+    for d in DIRS:
+        im = Image.open(os.path.join(OUT, f"chef_{d}.png")).convert("RGBA")
+        data[d] = [face_anchor(im, c * C, r * C) for r in range(im.height // C) for c in range(im.width // C)]
+    with open(os.path.join(OUT, "chef_eyes.json"), "w") as f:
+        json.dump(data, f)
+    print("eyes ->", os.path.join(OUT, "chef_eyes.json"))
+
+
+if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[2] == "--eyes":
+    write_eyes()

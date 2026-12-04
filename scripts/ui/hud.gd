@@ -130,23 +130,26 @@ func _build() -> void:
 	mm.add_child(strip)
 	strip.add_child(_menu_label)
 
-	# đáy trái: dải phím mảnh, nền mờ dần sang phải
-	var hint := PanelContainer.new()
-	var hsb := UISkin.fade(false, 0.75)
-	hsb.content_margin_left = 30
-	hsb.content_margin_right = 120
-	hsb.content_margin_top = 7
-	hsb.content_margin_bottom = 7
-	hint.add_theme_stylebox_override(&"panel", hsb)
-	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hint.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	add_child(hint)
+	# đáy trái (HUD v4): túi nguyên liệu ở trên, dải phím ở dưới, cùng lề 28, không nền
+	var run := GameState.run_active or "--run" in OS.get_cmdline_user_args()
+	mm.visible = not run   # trong ván: Menu nằm trên phiếu gọi món dưới bản đồ (floor_run)
+	var bl := VBoxContainer.new()
+	bl.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	bl.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bl.offset_left = 28
+	bl.offset_bottom = -28
+	bl.add_theme_constant_override(&"separation", 12)
+	bl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bl)
+	_inv_box = HBoxContainer.new()
+	_inv_box.add_theme_constant_override(&"separation", 14)
+	bl.add_child(_inv_box)
 	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override(&"separation", 16)
-	hint.add_child(hb)
+	hb.add_theme_constant_override(&"separation", 18)
+	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bl.add_child(hb)
 	var keys := [["B", "Menu"], ["Esc", "Settings"]]
-	if GameState.run_active or "--run" in OS.get_cmdline_user_args():
+	if run:
 		keys.push_front(["C", "Cook"])
 	for k in keys:
 		var kh := HBoxContainer.new()
@@ -156,18 +159,10 @@ func _build() -> void:
 		kl.text = k[1]
 		kl.add_theme_font_size_override(&"font_size", 20)
 		kl.add_theme_color_override(&"font_color", UISkin.MIST)
+		kl.add_theme_color_override(&"font_outline_color", UISkin.INK)
+		kl.add_theme_constant_override(&"outline_size", 5)
 		kh.add_child(kl)
 		hb.add_child(kh)
-
-	# dưới trái: túi đồ + phím
-	var bl := VBoxContainer.new()
-	bl.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	bl.size_flags_vertical = Control.SIZE_SHRINK_END
-	root.add_child(bl)
-	_inv_box = HBoxContainer.new()
-	_inv_box.add_theme_constant_override(&"separation", 14)
-	bl.add_child(_inv_box)
-	# phím: xem/đổi trong Settings (Esc)
 
 	# thông báo giữa màn hình
 	_toast_box = VBoxContainer.new()

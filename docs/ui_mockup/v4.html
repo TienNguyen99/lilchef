@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Lilchef HUD v4</title>
+<style>
+@font-face{font-family:Chunky;src:url(../../assets/fonts/LilchefChunky.ttf)}
+@font-face{font-family:LSerif;src:url(../../assets/fonts/LilchefSerif.ttf)}
+:root{--ink:#181425;--cream:#ead4aa;--mist:#c0cbdc;--gold:#feae34;--red:#e43b44;--cyan:#2ce8f5;--off:#5d6680;--m:24px}
+body{margin:0;background:#0d0b14;font-family:Chunky,monospace;color:#fff}
+.note{font-family:system-ui;color:#ccc;font-size:14px;padding:6px 4px}
+.stage{position:relative;width:1600px;height:900px;background:url(bg.png) center/cover;overflow:hidden}
+img{image-rendering:pixelated;display:block}
+.t{text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink)}
+.kc{display:inline-block;padding:0 5px;font-size:15px;color:var(--cream);background:var(--ink);box-shadow:inset 0 0 0 1px #5a6988;line-height:20px;text-shadow:none}
+svg{display:block}
+
+/* Lưới: lề 24 mọi phía. Trái căn theo tâm đĩa HP. Phải căn giữa theo trục đĩa bản đồ (rộng 200). */
+.colL{position:absolute;left:var(--m);top:var(--m)}
+.colR{position:absolute;right:var(--m);top:var(--m);width:200px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.colRB{position:absolute;right:var(--m);bottom:var(--m);width:200px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.botL{position:absolute;left:var(--m);bottom:var(--m);display:flex;flex-direction:column;gap:12px}
+
+.hpwrap{position:relative;width:420px;height:96px}
+.hpwrap svg{position:absolute;left:0;top:0;z-index:1}
+.hpn{position:absolute;left:0;top:0;width:96px;height:96px;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;line-height:1;box-sizing:border-box}
+.rim{position:absolute;left:80px;width:340px;height:26px;box-sizing:border-box;display:flex;align-items:center;padding:0 14px 0 26px;background:var(--cream);border-radius:0 13px 13px 0;
+  box-shadow:0 0 0 2px var(--ink),inset 0 0 0 4px var(--cream),inset 0 0 0 6px var(--mist)}
+.rim.hp{top:20px}.rim.ds{top:50px}
+/* hai thanh cùng dài 240, cùng cao 12; số căn phải cùng cột. Nhiều ô thì ô hẹp lại */
+.bar{display:flex;gap:4px;width:240px}
+.bar i{flex:1;height:12px;background:#f5f5f5;box-shadow:0 0 0 2px var(--ink);transform:skewX(-14deg)}
+.bar i.off{background:var(--off)}.bar i.sh{background:var(--gold)}.ds .bar i:not(.off){background:var(--cyan)}
+.num{margin-left:auto;font-size:15px;color:var(--ink);line-height:1;transform:translateY(1px)}
+.lvtag{position:absolute;left:30px;top:82px;z-index:3;width:36px;text-align:center;font-size:15px;line-height:18px;color:var(--ink);background:var(--gold);box-shadow:0 0 0 2px var(--ink);border-radius:4px}
+
+.area{font-family:LSerif;font-size:32px;color:var(--cream);line-height:1}
+.coin{display:flex;gap:6px;align-items:center;font-size:20px;color:var(--gold);margin-top:-6px}
+.pinw{position:relative;width:200px}
+.pin{position:absolute;left:94px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--ink);z-index:2}
+.ticket{width:200px;box-sizing:border-box;padding:12px 14px 18px;background:var(--cream);color:var(--ink);
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat,conic-gradient(from 135deg at 50% 0,#000 90deg,#0000 0) bottom/16px 8px repeat-x}
+.ticket .h{font-size:15px;border-bottom:2px dashed rgba(24,20,37,.35);padding-bottom:6px;margin-bottom:6px;display:flex;justify-content:space-between}
+.ticket .l{font-size:15px;margin:4px 0;display:flex;justify-content:space-between;white-space:nowrap}
+.ticket .l.r{color:var(--red)}
+
+.tray{display:flex;align-items:center}
+.sau{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle,#262b44 0 22px,#c0cbdc 23px 25px,#ead4aa 26px);box-shadow:0 0 0 2px var(--ink);display:flex;align-items:center;justify-content:center}
+.link{width:16px;height:2px;background:var(--gold);position:relative}
+.link::after{content:"";position:absolute;left:3px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 1.5px var(--ink)}
+.gap{width:16px}
+.wname{text-align:center;font-size:20px;line-height:1.15}
+.wname div+div{color:var(--red);font-size:15px}
+.boardw{position:relative}
+.boardw .kc{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);white-space:nowrap}
+
+.bag{display:flex;gap:16px;font-size:15px}
+.bag span{display:flex;align-items:flex-end;gap:3px}
+.hint{display:flex;gap:18px;align-items:center;font-size:20px;color:var(--mist)}
+.hint>span{display:flex;align-items:center;gap:6px}
+</style></head><body>
+<div class="note">HUD v4 — lưới lề 24px. Trái: đĩa Level (vòng vàng = kinh nghiệm), hai vành kem: HP+khiên+số máu / dash. Phải: một trục giữa — bản đồ, tên khu, xu, phiếu gọi món; dưới: khay, tên vũ khí, thớt.</div>
+<div class="stage">
+
+  <div class="colL"><div class="hpwrap">
+    <div class="rim hp"><span class="bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i><i class="sh"></i><i class="sh"></i></span><span class="num">8/10</span></div>
+    <div class="rim ds"><span class="bar"><i></i><i></i><i class="off"></i></span><span class="num">2/3</span></div>
+    <svg width="96" height="96" viewBox="0 0 96 96">
+      <circle cx="48" cy="48" r="47" fill="#181425"/><circle cx="48" cy="48" r="44" fill="#ead4aa"/>
+      <circle cx="48" cy="48" r="39.5" fill="none" stroke="#c0cbdc" stroke-width="4"/>
+      <circle cx="48" cy="48" r="39.5" fill="none" stroke="#feae34" stroke-width="4" pathLength="100" stroke-dasharray="35 100" transform="rotate(-90 48 48)"/>
+      <circle cx="48" cy="48" r="34" fill="#c0cbdc"/><circle cx="48" cy="48" r="31" fill="#262b44"/>
+    </svg>
+    <div class="hpn t"><span style="transform:translate(2px,3px)">2</span></div><span class="lvtag">LV</span>
+  </div></div>
+
+  <div class="colR">
+    <svg width="200" height="200" viewBox="0 0 210 210">
+      <circle cx="105" cy="105" r="102" fill="#181425"/>
+      <circle cx="105" cy="105" r="98" fill="#ead4aa"/>
+      <circle cx="105" cy="105" r="89" fill="none" stroke="#c0cbdc" stroke-width="1.5" stroke-dasharray="2 5"/>
+      <circle cx="105" cy="105" r="80" fill="#c0cbdc"/>
+      <circle cx="105" cy="105" r="76" fill="#262b44"/>
+      <g stroke="#e43b44" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7" fill="none"><path d="M105 72 V105 M72 105 H138 M105 105 V140"/></g>
+      <g fill="#ead4aa" stroke="#181425" stroke-width="2">
+        <circle cx="105" cy="68" r="14"/><circle cx="105" cy="105" r="14" fill="#fee761"/><circle cx="68" cy="105" r="14"/><circle cx="142" cy="105" r="14"/><circle cx="105" cy="142" r="14"/></g>
+      <image href="../../assets/icons/rooms/camp.svg" x="97" y="60" width="16" height="16"/>
+      <image href="../../assets/icons/rooms/start.svg" x="97" y="97" width="16" height="16"/>
+      <image href="../../assets/icons/rooms/hunt.svg" x="60" y="97" width="16" height="16"/>
+      <image href="../../assets/icons/rooms/pantry.svg" x="134" y="97" width="16" height="16"/>
+      <image href="../../assets/icons/rooms/elite.svg" x="97" y="134" width="16" height="16"/>
+    </svg>
+    <div class="area t">Trailhead</div>
+    <div class="coin t"><img src="../../assets/icons/px/ui_coin.png">128</div>
+    <div class="pinw"><div class="pin"></div>
+      <div class="ticket"><div class="h"><span>ORDER</span><span>Menu 0/19</span></div>
+        <div class="l"><span>Clear trail</span><span>12/30</span></div>
+        <div class="l r"><span>Elite nearby</span></div></div></div>
+  </div>
+
+  <div class="colRB">
+    <div class="tray">
+      <div class="sau"><img src="../../assets/icons/px/dish_blast_cherry.png"></div><div class="link"></div><div class="sau"><img src="../../assets/icons/px/dish_dragon_chili.png"></div><div class="gap"></div><div class="sau"><img src="../../assets/icons/px/dish_flan.png"></div>
+    </div>
+    <div class="wname t"><div>Cleaver</div><div>Butcher · Boom</div></div>
+    <div class="boardw">
+      <svg width="112" height="112" viewBox="0 0 112 112">
+        <circle cx="56" cy="56" r="54" fill="#181425"/>
+        <circle cx="56" cy="56" r="51" fill="#8b9bb4"/>
+        <circle cx="56" cy="56" r="44" fill="#c0cbdc"/>
+        <path d="M30 40 Q56 30 82 44 M28 64 Q50 58 84 70" stroke="#8b9bb4" stroke-width="1.5" fill="none" opacity=".7"/>
+        <image href="../../assets/icons/px/weapon_cleaver.png" x="40" y="40" width="32" height="32" style="image-rendering:pixelated"/>
+      </svg>
+      <span class="kc">LMB · Shift</span>
+    </div>
+  </div>
+
+  <div class="botL">
+    <div class="bag t">
+      <span><img src="../../assets/icons/px/drop_blast_cherry.png">7</span><span><img src="../../assets/icons/px/drop_dragon_chili.png">2</span><span><img src="../../assets/icons/px/drop_lightning_corn.png">3</span>
+    </div>
+    <div class="hint t"><span><span class="kc">C</span>Cook</span><span><span class="kc">B</span>Menu</span><span><span class="kc">Esc</span>Settings</span></div>
+  </div>
+</div>
+</body></html>

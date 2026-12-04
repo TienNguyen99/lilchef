@@ -49,28 +49,37 @@ func _ready() -> void:
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	panel.offset_right = -24
-	panel.offset_bottom = -24
+	panel.offset_right = -28
+	panel.offset_bottom = -28
+	panel.custom_minimum_size.x = 240   # HUD v4: cột 240, mọi thứ căn giữa cùng trục với đĩa bản đồ
 	panel.add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())   # HUD v3: không khung, nổi trên cảnh
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(panel)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override(&"separation", 6)
+	v.add_theme_constant_override(&"separation", 12)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(v)
 	_wheel = Control.new()
 	_wheel.custom_minimum_size = Vector2(WHEEL_SIZE, WHEEL_SIZE)
-	_wheel.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_wheel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_wheel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_wheel.draw.connect(_draw_wheel)
 	v.add_child(_wheel)
 	_tray_box = VBoxContainer.new()
-	_tray_box.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_tray_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_tray_box.add_theme_constant_override(&"separation", 8)
 	v.add_child(_tray_box)
-	# cụm kim cương: ô to = dụng cụ đang cầm (LMB), ô vừa bên trái = dụng cụ phụ (Q)
+	# chỗ tên vũ khí + thanh nhiệt (horde_test gắn vào đây)
+	var ws := VBoxContainer.new()
+	ws.size_flags_horizontal = Control.SIZE_FILL
+	ws.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ws.add_to_group(&"weapon_slot")
+	v.add_child(ws)
+	# thớt đá tròn: vũ khí đang cầm (icon 1:1), phím ở mép dưới
 	_wpn_box = Control.new()
-	_wpn_box.custom_minimum_size = Vector2(140, 112)
-	_wpn_box.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_wpn_box.custom_minimum_size = Vector2(134, 134)
+	_wpn_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_wpn_box.draw.connect(_draw_board)
 	_wpn_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(_wpn_box)
 
@@ -103,28 +112,37 @@ func _refresh_weapons() -> void:
 		return
 	for c in _wpn_box.get_children():
 		c.queue_free()
-	for i in _weapons.size():
-		if i != _held:
-			continue   # mỗi nhân vật chỉ cầm 1 vũ khí
-		var w: String = _weapons[i]
-		var held := true
-		var cell := UISkin.diamond("xl" if held else "big", Icons.weapon_cur(w), 32)
-		cell.position = Vector2(30, 6)
-		(cell.get_node(^"Icon") as Control).scale = Vector2.ONE   # icon giữ 1:1
-		if not held:
-			(cell.get_node(^"Icon") as CanvasItem).modulate = Color(0.75, 0.75, 0.8)
-		var kc := UISkin.keycap("LMB" if held else "Q")
-		kc.position = Vector2(70, 80)
-		cell.add_child(kc)
-		RichTip.attach(cell, func(): return Tips.weapon_tip(w, held, _build))
-		if held and "--tip-test" in OS.get_cmdline_user_args():
-			get_tree().create_timer(4.0).timeout.connect(func():
-				if is_instance_valid(cell):
-					RichTip.get_inst().pin = cell.global_position
-					RichTip.get_inst().show_tip(cell, Tips.weapon_tip(w, true, _build)))
-		_wpn_box.add_child(cell)
-		if held:
-			_wpn_box.move_child(cell, -1)
+	if _held >= _weapons.size():
+		return
+	var w: String = _weapons[_held]   # mỗi nhân vật chỉ cầm 1 vũ khí
+	var ic := Icons.rect(Icons.weapon_cur(w), 32)
+	ic.size = Vector2(32, 32)
+	ic.position = Vector2(51, 51)
+	_wpn_box.add_child(ic)
+	var alt := w in ["pan", "spear", "ladle", "sushi", "rolling_pin", "whisk", "blowtorch", "pepper_mill"]
+	var kc := UISkin.keycap("LMB · Shift" if alt else "LMB")
+	_wpn_box.add_child(kc)
+	kc.reset_size()
+	kc.position = Vector2(roundf((134.0 - kc.size.x) * 0.5), 134.0 - kc.size.y + 6.0)
+	var hz := Control.new()
+	hz.size = Vector2(134, 134)
+	RichTip.attach(hz, func(): return Tips.weapon_tip(w, true, _build))
+	_wpn_box.add_child(hz)
+	if "--tip-test" in OS.get_cmdline_user_args():
+		get_tree().create_timer(4.0).timeout.connect(func():
+			if is_instance_valid(hz):
+				RichTip.get_inst().pin = hz.global_position
+				RichTip.get_inst().show_tip(hz, Tips.weapon_tip(w, true, _build)))
+
+
+func _draw_board() -> void:
+	var c := Vector2(67, 67)
+	_wpn_box.draw_circle(c, 65.0, UISkin.INK)
+	_wpn_box.draw_circle(c, 61.0, Color(0.545, 0.608, 0.706))   # #8b9bb4
+	_wpn_box.draw_circle(c, 53.0, UISkin.MIST)
+	var grain := Color(0.545, 0.608, 0.706, 0.7)
+	_wpn_box.draw_polyline(PackedVector2Array([Vector2(36, 48), Vector2(67, 38), Vector2(98, 53)]), grain, 1.5, true)
+	_wpn_box.draw_polyline(PackedVector2Array([Vector2(34, 77), Vector2(60, 70), Vector2(101, 84)]), grain, 1.5, true)
 
 
 func refresh(build: RunBuild) -> void:
@@ -134,37 +152,51 @@ func refresh(build: RunBuild) -> void:
 		c.queue_free()
 	for c in _wheel.get_children():
 		c.queue_free()
-	# khay món theo thứ tự ăn: hai món kề nhau mà là cặp vị kề nhau trên Bánh Xe Vị thì nối bằng chỉ vàng + hạt
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 0)
-	row.alignment = BoxContainer.ALIGNMENT_END
+	# khay món theo thứ tự ăn, mỗi món trên một đĩa lót; hàng 3 đĩa. Hai món kề nhau mà là cặp vị kề nhau
+	# trên Bánh Xe Vị thì nối bằng chỉ vàng + hạt
+	var row: HBoxContainer = null
 	for k in build.order.size():
 		var id: String = build.order[k]
-		if k > 0:
+		if k % 3 == 0:
+			row = HBoxContainer.new()
+			row.add_theme_constant_override(&"separation", 0)
+			row.alignment = BoxContainer.ALIGNMENT_CENTER
+			row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_tray_box.add_child(row)
+		else:
 			var prev: String = build.order[k - 1]
 			var link := Control.new()
-			link.custom_minimum_size = Vector2(16, 32)
+			link.custom_minimum_size = Vector2(21, 66)
 			link.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			if build.paired(id) and build.paired(prev) and RunBuild._wheel_neighbors(
 					DishDB.get_dish(id).flavor, DishDB.get_dish(prev).flavor):
 				link.draw.connect(func():
-					UISkin.draw_rule(link, Vector2(0, 15), 16, 0)
-					UISkin.draw_bead(link, Vector2(8, 16)))
+					link.draw_rect(Rect2(0, 32, 21, 2), UISkin.GOLD)
+					UISkin.draw_bead(link, Vector2(10.5, 33)))
 			row.add_child(link)
 		var lv: int = build.tray[id].level
 		var cell := Control.new()
-		cell.custom_minimum_size = Vector2(32, 40)
+		cell.custom_minimum_size = Vector2(66, 66)
+		cell.draw.connect(func():
+			var c := Vector2(33, 33)
+			cell.draw_circle(c, 33.0, UISkin.INK)
+			cell.draw_circle(c, 31.0, UISkin.CREAM)
+			cell.draw_circle(c, 28.0, UISkin.MIST)
+			cell.draw_circle(c, 25.5, Color(0.149, 0.169, 0.267)))
 		var ic := Icons.rect(Icons.dish(id), 32)
+		ic.size = Vector2(32, 32)
+		ic.position = Vector2(17, 15)
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cell.add_child(ic)
-		var st := _label("★".repeat(lv + 1), 10, Color(1, 0.85, 0.3))
-		st.position = Vector2(0, 24)
+		var st := _label("★".repeat(lv + 1), 10, UISkin.GOLD)
 		st.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		st.position = Vector2(0, 42)
+		st.size = Vector2(66, 14)
 		cell.add_child(st)
 		var did: String = id
 		RichTip.attach(cell, func(): return Tips.dish_tip(build, did))
 		row.add_child(cell)
-	_tray_box.add_child(row)
 	_fill_wheel(build)
 
 

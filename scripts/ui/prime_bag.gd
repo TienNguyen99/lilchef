@@ -19,8 +19,8 @@ func _ready() -> void:
 	frame.add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())   # HUD v3: không khung
 	frame.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	frame.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	frame.offset_left = 24
-	frame.offset_bottom = -40   # trên dải phím
+	frame.offset_left = 28
+	frame.offset_bottom = -64   # trên dải phím (HUD v4: lề 28)
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(frame)
 	var rows := VBoxContainer.new()

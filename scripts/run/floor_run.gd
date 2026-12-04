@@ -98,6 +98,10 @@ var _minimap: Control
 var _banner: Label
 var _room_label: RichTextLabel
 var _coin_label: Label
+var _ticket: Control
+var _ticket_menu: Label
+var _ticket_rooms: Label
+var _ticket_dash_y := 40.0
 var _fade: ColorRect
 var _boss_bar: TrailBar
 var _boss_poise: TrailBar
@@ -350,7 +354,8 @@ func _enter_room(map: Array, idx: int, from_dir: int) -> void:
 		lp.global_position = walk_from
 		lp.set(&"net_pos", walk_from)
 		lp.set(&"velocity", Vector3.ZERO)
-	_room_label.text = "[right]%s[/right]" % info.name
+	_room_label.text = "[center]%s[/center]" % info.name
+	_update_ticket()
 	if "--perf-log" in OS.get_cmdline_user_args():
 		print("ROOM enter ", idx, " ", t, " cleared=", rooms[idx].cleared)
 	_minimap.queue_redraw()
@@ -1398,48 +1403,40 @@ func _build_ui() -> void:
 	_ui = CanvasLayer.new()
 	_ui.layer = 7
 	add_child(_ui)
-	# bản đồ nhỏ góc trên phải
-	# góc trên phải: bản đồ tròn khung gỗ bếp, dưới là tấm biển tên khu + xu
-	# HUD v3: bản đồ tròn nền tối, chỉ vàng mảnh + 4 hạt tiêu; bên trái là tên khu (chữ serif) + xu
+	# HUD v4 (docs/ui_mockup/v4.html): cột phải rộng 240, lề 28, mọi thứ căn giữa theo trục đĩa bản đồ:
+	# bản đồ = đĩa sứ, tên khu (serif), xu, phiếu gọi món (Menu + số phòng)
+	var col := VBoxContainer.new()
+	col.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	col.offset_left = -268
+	col.offset_right = -28
+	col.offset_top = 28
+	col.add_theme_constant_override(&"separation", 12)
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.add_child(col)
 	_minimap = Control.new()
-	_minimap.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_minimap.offset_left = -230
-	_minimap.offset_top = 28
-	_minimap.offset_right = -30
-	_minimap.offset_bottom = 228
+	_minimap.custom_minimum_size = Vector2(240, 240)
 	_minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_minimap.draw.connect(_draw_map)
-	_ui.add_child(_minimap)
-	var title := Control.new()
-	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	title.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	title.offset_left = -640
-	title.offset_right = -256
-	title.offset_top = 34
-	title.offset_bottom = 130
-	title.draw.connect(func(): UISkin.draw_rule(title, Vector2(title.size.x - 160, 54), 160, 1))
-	_ui.add_child(title)
+	col.add_child(_minimap)
 	_room_label = RichTextLabel.new()
 	_room_label.bbcode_enabled = true
 	_room_label.fit_content = true
 	_room_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_room_label.scroll_active = false
-	_room_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	_room_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_room_label.add_theme_font_override(&"normal_font", UISkin.serif())
-	_room_label.add_theme_font_size_override(&"normal_font_size", 36)
+	_room_label.add_theme_font_size_override(&"normal_font_size", 38)
 	_room_label.add_theme_color_override(&"default_color", UISkin.CREAM)
 	_room_label.add_theme_color_override(&"font_outline_color", UISkin.INK)
 	_room_label.add_theme_constant_override(&"outline_size", 6)
-	title.add_child(_room_label)
+	col.add_child(_room_label)
 	var coin_row := HBoxContainer.new()
-	coin_row.alignment = BoxContainer.ALIGNMENT_END
+	coin_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	coin_row.add_theme_constant_override(&"separation", 6)
-	coin_row.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	coin_row.offset_top = 66
 	coin_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	title.add_child(coin_row)
+	col.add_child(coin_row)
 	var coin_ic := Icons.rect(Icons.ui("coin"), 16)
+	coin_ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	coin_row.add_child(coin_ic)
 	_coin_label = Label.new()
 	_coin_label.add_theme_font_size_override(&"font_size", UISkin.fs(20))
@@ -1447,6 +1444,10 @@ func _build_ui() -> void:
 	_coin_label.add_theme_color_override(&"font_outline_color", UISkin.INK)
 	_coin_label.add_theme_constant_override(&"outline_size", 4)
 	coin_row.add_child(_coin_label)
+	var pin_gap := Control.new()
+	pin_gap.custom_minimum_size = Vector2(0, 4)   # chừa chỗ ghim đỏ nhô lên trên phiếu
+	col.add_child(pin_gap)
+	col.add_child(_build_ticket())
 	_update_coins()
 	_banner = _mk_label(34, Color.WHITE)
 	_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
@@ -1551,6 +1552,78 @@ func _mk_label(size: int, col: Color) -> Label:
 func _update_coins() -> void:
 	if _coin_label:
 		_coin_label.text = str(GameState.run_coins)
+	_update_ticket()
+
+
+## Phiếu gọi món ghim đỏ: giấy kem, mép dưới răng cưa, dòng đầu ORDER + Menu, dưới là số phòng đã dọn
+func _build_ticket() -> Control:
+	var pc := PanelContainer.new()
+	var sb := StyleBoxEmpty.new()
+	sb.content_margin_left = 17
+	sb.content_margin_right = 17
+	sb.content_margin_top = 14
+	sb.content_margin_bottom = 22
+	pc.add_theme_stylebox_override(&"panel", sb)
+	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pc.draw.connect(func():
+		var w := pc.size.x
+		var h := pc.size.y - 10.0
+		pc.draw_rect(Rect2(0, 0, w, h), UISkin.CREAM)
+		var teeth := int(w / 19.0)
+		var tw := w / teeth
+		for k in teeth:
+			pc.draw_colored_polygon(PackedVector2Array([Vector2(k * tw, h), Vector2((k + 1) * tw, h),
+					Vector2((k + 0.5) * tw, h + 10.0)]), UISkin.CREAM)
+		var dy := _ticket_dash_y
+		var x := 17.0
+		while x < w - 17.0:
+			pc.draw_rect(Rect2(x, dy, minf(6.0, w - 17.0 - x), 2), Color(UISkin.INK, 0.35))
+			x += 10.0
+		pc.draw_circle(Vector2(w * 0.5, 0), 9.0, UISkin.INK)
+		pc.draw_circle(Vector2(w * 0.5, 0), 7.0, Color(0.894, 0.231, 0.267)))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override(&"separation", 14)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pc.add_child(v)
+	var head := HBoxContainer.new()
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(head)
+	head.add_child(_ticket_label("ORDER", true))
+	_ticket_menu = _ticket_label("", false)
+	head.add_child(_ticket_menu)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(row)
+	row.add_child(_ticket_label("Rooms", true))
+	_ticket_rooms = _ticket_label("", false)
+	row.add_child(_ticket_rooms)
+	head.resized.connect(func():
+		_ticket_dash_y = 14.0 + head.size.y + 6.0
+		pc.queue_redraw())
+	_ticket = pc
+	return pc
+
+
+func _ticket_label(text: String, grow: bool) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override(&"font_size", UISkin.fs(20))
+	l.add_theme_color_override(&"font_color", UISkin.INK)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if grow:
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return l
+
+
+func _update_ticket() -> void:
+	if _ticket_menu == null:
+		return
+	_ticket_menu.text = "Menu %d/%d" % [MenuBookData.found_count(), MenuBookData.total_recipes()]
+	var done := 0
+	for r in rooms:
+		if r.cleared:
+			done += 1
+	_ticket_rooms.text = "%d/%d" % [done, rooms.size()]
 
 
 func _show_banner(text: String, col: Color) -> void:
@@ -1568,22 +1641,27 @@ func _fade_to(a: float, t: float) -> void:
 	await tw.finished
 
 
-## Vẽ bản đồ nhỏ: phòng đã đi (sáng), phòng kề cạnh (mờ, thấy loại phòng), phòng hiện tại (viền trắng).
+## Bản đồ = đĩa sứ (HUD v4): vành kem, vòng chấm, lòng tối. Phòng = đĩa nhỏ kem (phòng hiện tại vàng),
+## đường nối = vệt sốt đỏ chấm. Phòng kề chưa đi: đĩa mờ. Icon phòng vẽ cỡ 20 (svg).
 func _draw_map() -> void:
-	var rad := _minimap.size.x * 0.5
 	var mc := _minimap.size * 0.5
-	_minimap.draw_circle(mc, rad + 4.0, UISkin.INK)
-	_minimap.draw_circle(mc, rad, Color(0.094, 0.078, 0.145, 0.72))
-	_minimap.draw_arc(mc, rad, 0.0, TAU, 64, UISkin.GOLD, 2.0)
-	for k in 4:
-		UISkin.draw_bead(_minimap, mc + Vector2.from_angle(k * PI * 0.5) * rad)
+	var k := _minimap.size.x / 210.0
+	_minimap.draw_circle(mc, 102.0 * k, UISkin.INK)
+	_minimap.draw_circle(mc, 98.0 * k, UISkin.CREAM)
+	var dots := 72
+	for i in dots:
+		var a := TAU * i / dots
+		_minimap.draw_circle(mc + Vector2.from_angle(a) * 89.0 * k, 1.2, UISkin.MIST)
+	_minimap.draw_circle(mc, 80.0 * k, UISkin.MIST)
+	_minimap.draw_circle(mc, 76.0 * k, Color(0.149, 0.169, 0.267))
 	if rooms.is_empty() or cur < 0:
 		return
-	var font := ThemeDB.fallback_font
-	var cs := 30.0
-	var center := _minimap.size * 0.5
+	var cs := 37.0 * k
+	var pr := 14.0 * k
 	var origin: Vector2i = rooms[cur].cell
-	var inner := _minimap.size.x * 0.5 - 16.0   # trong vòng vàng
+	var inner := 76.0 * k - pr
+	var sauce := Color(0.894, 0.231, 0.267)
+	var shown: Array = []
 	for i in rooms.size():
 		var r: Dictionary = rooms[i]
 		var known: bool = r.visited
@@ -1592,29 +1670,36 @@ func _draw_map() -> void:
 				for j in rooms.size():
 					if rooms[j].visited and rooms[j].cell == r.cell + d:
 						known = true
-		if not known:
-			continue
-		var rel: Vector2 = Vector2(r.cell - origin) * cs + center
-		if rel.distance_to(center) > inner:
-			continue
-		# đường nối tới các phòng kề đã đi
+		var rel: Vector2 = Vector2(r.cell - origin) * cs + mc
+		if known and rel.distance_to(mc) <= inner:
+			shown.append([i, rel])
+	# vệt sốt trước, đĩa phòng đè lên
+	for e in shown:
+		var r: Dictionary = rooms[e[0]]
 		for d in DIRS:
 			for j in rooms.size():
 				if rooms[j].cell == r.cell + d and (rooms[j].visited or r.visited):
-					_minimap.draw_line(rel, rel + Vector2(d) * cs * 0.5, Color(0.8, 0.62, 0.4, 0.85), 2.0)
-		var info: Dictionary = ROOM_INFO[r.type]
-		var col: Color = info.color
+					var a: Vector2 = e[1]
+					var b: Vector2 = a + Vector2(d) * cs * 0.5
+					var n := int(a.distance_to(b) / 8.0)
+					for t in range(1, n + 1):
+						_minimap.draw_circle(a.lerp(b, float(t) / n), 1.8, sauce)
+	for e in shown:
+		var i: int = e[0]
+		var r: Dictionary = rooms[i]
+		var rel: Vector2 = e[1]
+		var fill := Color(0.996, 0.906, 0.38) if i == cur else UISkin.CREAM
 		if not r.visited:
-			col = col.darkened(0.6)
-		elif r.cleared:
-			col = col.lerp(Color(0.4, 0.4, 0.4), 0.35)
-		var box := Rect2(rel - Vector2(cs, cs) * 0.38, Vector2(cs, cs) * 0.76)
-		_minimap.draw_rect(box, col)
-		if i == cur:
-			_minimap.draw_rect(box.grow(2.0), Color.WHITE, false, 2.0)
+			fill = UISkin.CREAM.darkened(0.45)
+		_minimap.draw_circle(rel, pr + 2.0, UISkin.INK)
+		_minimap.draw_circle(rel, pr, fill)
+		if i != cur:
+			_minimap.draw_arc(rel, pr - 4.0, 0.0, TAU, 32, Color(UISkin.MIST, 0.8), 1.0, true)
 		var ic := Icons.room(r.type)
 		if ic:
-			_minimap.draw_texture_rect(ic, box.grow(-2.0), false, Color(1, 1, 1, 1.0 if r.visited else 0.55))
+			var isz := Vector2(20, 20)
+			_minimap.draw_texture_rect(ic, Rect2((rel - isz * 0.5).round(), isz), false,
+					Color(1, 1, 1, 1.0 if r.visited else 0.55))
 
 
 # =================================================================== CÂY NGUYÊN LIỆU

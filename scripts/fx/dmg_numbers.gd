@@ -30,7 +30,7 @@ func _ready() -> void:
 	# góc trái, ngay dưới hàng tim: chỗ trống, không đè quái / bản đồ / sổ công thức bên phải
 	_box.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_box.offset_left = 24
-	_box.offset_top = 116   # dưới bảng máu/giáp/dash (StatusBars)
+	_box.offset_top = 172   # dưới bảng máu/giáp/dash (StatusBars, HUD v4)
 	_box.alignment = BoxContainer.ALIGNMENT_BEGIN
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_box.add_theme_constant_override(&"separation", -4)

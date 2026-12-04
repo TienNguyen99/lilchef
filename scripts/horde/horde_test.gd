@@ -2765,27 +2765,38 @@ func _build_weapon_hud() -> void:
 	wp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(v)
 	v.add_child(wp)
-	var wm := MarginContainer.new()
-	wm.add_theme_constant_override("margin_left", 8)
-	wp.add_child(wm)
 	var wv := VBoxContainer.new()
-	wm.add_child(wv)
+	wv.add_theme_constant_override(&"separation", 4)
+	wp.add_child(wv)
+	# HUD v4: tên vũ khí nằm giữa khay và thớt, cùng trục cột phải (build_hud)
+	var slot := get_tree().get_first_node_in_group(&"weapon_slot")
+	if slot:
+		v.remove_child(wp)
+		slot.add_child(wp)
+		v.queue_free()
 	_weapon_label = RichTextLabel.new()
 	_weapon_label.bbcode_enabled = true
 	_weapon_label.fit_content = true
 	_weapon_label.scroll_active = false
 	_weapon_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_weapon_label.custom_minimum_size.x = 290
+	_weapon_label.custom_minimum_size.x = 240
 	_weapon_label.add_theme_font_size_override(&"normal_font_size", UISkin.fs(20))
 	_weapon_label.add_theme_color_override(&"font_outline_color", Color(0.05, 0.03, 0.06))
 	_weapon_label.add_theme_constant_override(&"outline_size", 6)
 	wv.add_child(_weapon_label)
 	_heat_bar = ProgressBar.new()
 	_heat_bar.custom_minimum_size = Vector2(180, 15)
+	# ô giữ chỗ cố định: thanh ẩn/hiện không làm khay phía trên nhảy lên xuống
+	var hold := Control.new()
+	hold.custom_minimum_size = Vector2(180, 15)
+	hold.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	hold.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_heat_bar.show_percentage = false
 	_heat_bar.add_theme_stylebox_override(&"fill", UISkin.bar_fill(Color(1.0, 0.45, 0.15)))
 	_heat_bar.add_theme_stylebox_override(&"background", StyleBoxEmpty.new())   # rỗng thì không thấy vệt đen
-	wv.add_child(_heat_bar)
+	_heat_bar.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hold.add_child(_heat_bar)
+	wv.add_child(hold)
 
 
 func _update_weapon_hud() -> void:
@@ -2797,15 +2808,12 @@ func _update_weapon_hud() -> void:
 	var ws: Array = lp.weapons
 	var info: Dictionary = lp.WEAPON_INFO
 	var main: String = ws[lp.weapon_idx]
-	var alt: String = {"pan": "Guard", "spear": "Throw skewer", "ladle": "Stir", "sushi": "Dash slice",
-			"rolling_pin": "Pin bowl", "whisk": "Whipped vortex", "blowtorch": "Flame sweep",
-			"pepper_mill": "Pepper cloud"}.get(main, "")
-	_weapon_label.text = "[right]%s%s" % [info[main].name, ("  [color=#c0cbdc][lb]Shift] " + alt + "[/color]") if alt != "" else ""]
+	_weapon_label.text = "[center]%s" % info[main].name   # phím phụ (Shift) nằm trên nhãn phím dưới thớt
 	var sty := GameState.active_style(main)
 	if not sty.is_empty():
 		var fc: Color = DishDB.FLAVORS[sty.flavor].color
 		_weapon_label.text += "
-[color=#%s]%s style · %s[/color]" % [fc.to_html(false), sty.name,
+[font_size=15][color=#%s]%s · %s[/color][/font_size]" % [fc.to_html(false), sty.name,
 				DishDB.FLAVORS[sty.flavor].name]
 	if main == "cleaver":
 		_heat_bar.visible = lp.chop_hold > 0.05 or lp.chop_count > 0

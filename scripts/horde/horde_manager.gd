@@ -604,6 +604,10 @@ func _kill(i: int) -> void:
 
 
 ## Loại quái ngẫu nhiên: 0 anh đào, 1 bắp, 2 ớt, 3 nấm.
+## Đĩa Thế Giới: loài quái của khu đang đứng (rỗng = trộn theo tỉ lệ cũ)
+var kind_pool := PackedInt32Array()
+
+
 static func pick_kind(corn_ratio: float) -> int:
 	var r := randf()
 	if r < CHILI_RATIO:
@@ -620,7 +624,7 @@ func spawn_group(count: int, corn_ratio := 0.3, scale := 1.0, hp_mult := 1.0) ->
 	while out.size() < count and i < MAX:
 		if state[i] == 0:
 			_spawn(i)
-			kind[i] = pick_kind(corn_ratio)
+			kind[i] = kind_pool[randi() % kind_pool.size()] if not kind_pool.is_empty() else pick_kind(corn_ratio)
 			big[i] = scale
 			hp[i] = TYPES[kind[i]].hp * HP_SCALE * hp_mult
 			flash[i] = 1.0

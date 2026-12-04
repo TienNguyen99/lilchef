@@ -18,7 +18,10 @@ const ROOM_INFO := {
 	"camp": {"name": "Campfire", "color": Color(1.0, 0.8, 0.35)},
 	"pantry": {"name": "Hidden Grove", "color": Color(0.5, 1.0, 0.6)},
 	"boss": {"name": "Boss Clearing", "color": Color(1.0, 0.3, 0.25)},
+	"harvest": {"name": "Harvest Grove", "color": Color(0.5, 1.0, 0.6)},
 }
+## Đĩa Thế Giới: mục tiêu của khu (hiện khi vào khu)
+const OBJ_TEXT := {"hunt": "Clear the zone", "elite": "Hunt the elites", "harvest": "Chop every tree", "boss": "Defeat the Head Chef"}
 ## Bắc, Đông, Nam, Tây (trên bản đồ: y âm = Bắc = phía xa camera)
 const DIRS := [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 ## Phòng rộng hơn sân gốc bao nhiêu lần (tường, cửa, rừng, vùng quái đều giãn theo)
@@ -35,6 +38,11 @@ const ICONS := {"firework": preload("res://assets/sprites/icon_blast_cherry.png"
 		"thunder": preload("res://assets/sprites/icon_lightning_corn.png")}
 const ITEM_IDS := {"firework": &"blast_cherry", "thunder": &"lightning_corn"}
 var region: RunRegion
+## Đĩa Thế Giới: khu đang đứng (PlateData), -1 = chế độ chuỗi phòng cũ
+var zone := -1
+var _plate: PlateMap
+var _look := -1   # vùng (WorldData) đang dựng hình
+var _props: Array[Node3D] = []
 var _ground_mat: ShaderMaterial
 var _layout: RoomLayout
 ## Màu trời / sương / cỏ bình thường của vùng (để trả lại sau sân boss)
@@ -101,6 +109,7 @@ var _coin_label: Label
 var _ticket: Control
 var _ticket_menu: Label
 var _ticket_rooms: Label
+var _ticket_rooms_t: Label
 var _ticket_dash_y := 40.0
 var _fade: ColorRect
 var _boss_bar: TrailBar
@@ -145,6 +154,15 @@ func _outdoor_setup() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--region="):
 			WorldData.w().cur = arg.trim_prefix("--region=").to_int()
+	_apply_look()
+	var sun := hg.get_node_or_null("MoonLight") as DirectionalLight3D
+	if sun:
+		sun.rotation_degrees = region.sun_rotation
+
+
+## Màu trời / cỏ / đất / vật trang trí theo vùng WorldData.cur(). Gọi lại khi sang khu thuộc vùng khác.
+func _apply_look() -> void:
+	_look = WorldData.cur()
 	var wr := WorldData.region()
 	region.region_name = wr.name
 	if _sky_mat:
@@ -155,6 +173,8 @@ func _outdoor_setup() -> void:
 		_ground_mat.set_shader_parameter(&"grass_b", wr.grass[1])
 	_dress_region.call_deferred()
 	_region_ambient.call_deferred()
+	if _env:
+		_env.adjustment_enabled = WorldData.cur() > 0
 	if _env and WorldData.cur() > 0:
 		# nền cỏ là texture: nhuộm cả cảnh bằng ánh sáng môi trường + chỉnh màu
 		_env.ambient_light_color = Color(wr.grass[1])
@@ -170,15 +190,25 @@ func _outdoor_setup() -> void:
 	if _ground_mat:
 		for k in ["grass_a", "grass_b", "dirt_amount"]:
 			_mood[k] = _ground_mat.get_shader_parameter(k)
-	var sun := hg.get_node_or_null("MoonLight") as DirectionalLight3D
-	if sun:
-		sun.rotation_degrees = region.sun_rotation
 
 
 ## Vùng khác Firework Grove: nền đất Wang riêng (PixelLab) + cây rừng thay bằng vật trang trí của vùng
 ## (Sprite3D đung đưa nhẹ theo gió). Firework Grove giữ nguyên scene gốc.
 func _dress_region() -> void:
 	var c := WorldData.cur()
+	# dỡ đồ của vùng trước (sang khu khác vùng)
+	for sp in _props:
+		if is_instance_valid(sp):
+			sp.queue_free()
+	_props.clear()
+	for n in ["Forest", "Bushes"]:
+		var nd := region.get_node_or_null(n)
+		if nd:
+			for t in nd.get_children():
+				if t is Node3D and not t is Sprite3D:
+					t.visible = true
+	if _ground_mat:
+		_ground_mat.set_shader_parameter(&"use_tiles", false)
 	if c <= 0:
 		return
 	if _ground_mat:
@@ -206,6 +236,7 @@ func _dress_region() -> void:
 			# cùng luật mọi vật đứng trên đất: 0.036, chân chạm đất
 			var sp := GroundSprite.make(props[j % props.size()])
 			nd.add_child(sp)
+			_props.append(sp)
 			sp.position = Vector3(t3.position.x, 0.0, t3.position.z)
 			t3.visible = false
 			j += 1
@@ -314,15 +345,45 @@ func _neighbor(idx: int, dir: int) -> int:
 
 ## Chủ phòng: bắt đầu tầng.
 func begin() -> void:
-	generate(randi())
-	_enter_room.rpc(_map_data(), 0, -1)
 	multiplayer.peer_connected.connect(_on_peer_joined)
+	if "--rooms" in OS.get_cmdline_user_args():
+		generate(randi())   # chuỗi phòng cũ (kiểm thử)
+		_enter_room.rpc(_map_data(), 0, -1)
+		return
+	var z := PlateData.run_start
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--zone="):
+			z = arg.trim_prefix("--zone=").to_int()
+	if z < 0:
+		z = 0
+	if PlateData.run_start != z:
+		PlateData.start_run(z)
+	_enter_zone.rpc(z)
 
 
 ## Người chơi vào muộn: gửi bản đồ + khu đang đứng cho riêng máy đó.
 func _on_peer_joined(id: int) -> void:
-	if cur >= 0:
+	if zone >= 0:
+		_enter_zone.rpc_id(id, zone)
+	elif cur >= 0:
 		_enter_room.rpc_id(id, _map_data(), cur, -1)
+
+
+## Vào một khu của Đĩa Thế Giới: một sân mở, một mục tiêu. Vùng -> loài quái + hình; vòng -> độ khó.
+@rpc("authority", "call_local", "reliable")
+func _enter_zone(z: int) -> void:
+	zone = z
+	if PlateData.route.is_empty() or PlateData.route[-1] != z:
+		PlateData.route.append(z)
+	horde.kind_pool = PlateData.kind_pool(z)
+	WorldData.w().cur = PlateData.LOOK[PlateData.flavor(z)]
+	if region:
+		region.region_name = PlateData.zone_name(z)
+	rooms = [{"cell": Vector2i(z, 0), "type": PlateData.objective(z), "cleared": false, "visited": false,
+			"depth": PlateData.ring(z)}]
+	_enter_room(_map_data(), 0, -1)
+	if multiplayer.is_server() and "--plate-test" in OS.get_cmdline_user_args():
+		get_tree().create_timer(2.0).timeout.connect(_open_plate)
 
 
 # =================================================================== VÀO PHÒNG
@@ -354,7 +415,11 @@ func _enter_room(map: Array, idx: int, from_dir: int) -> void:
 		lp.global_position = walk_from
 		lp.set(&"net_pos", walk_from)
 		lp.set(&"velocity", Vector3.ZERO)
-	_room_label.text = "[center]%s[/center]" % info.name
+	var title: String = info.name
+	if zone >= 0:
+		title = PlateData.zone_name(zone)
+		region.region_name = title
+	_room_label.text = "[center]%s[/center]" % title
 	_update_ticket()
 	if "--perf-log" in OS.get_cmdline_user_args():
 		print("ROOM enter ", idx, " ", t, " cleared=", rooms[idx].cleared)
@@ -368,7 +433,10 @@ func _enter_room(map: Array, idx: int, from_dir: int) -> void:
 	# lối vừa đi qua: đá trồi lên lấp lại sau lưng (trừ khi khu này là ngõ cụt đã dọn)
 	if entry_d >= 0 and _doors[entry_d] and cur == idx:
 		_doors[entry_d].set_blocked(not _exit_open(idx, entry_d), true)
-	_show_banner(info.name, info.color)
+	if zone >= 0:
+		_show_banner("%s  ·  %s" % [title, OBJ_TEXT.get(t, "")], DishDB.FLAVORS[PlateData.flavor(zone)].color)
+	else:
+		_show_banner(info.name, info.color)
 
 
 ## Chụp khung hình hiện tại (không có HUD) để trượt ra khỏi màn hình khi sang khu mới.
@@ -427,6 +495,8 @@ func _slide_in(shot: ImageTexture, dir: int, lp: Node3D, walk_from: Vector3, wal
 func _dress_room(idx: int, t: String, entry_d := -1) -> void:
 	if region == null:
 		_outdoor_setup()
+	elif _look != WorldData.cur():
+		_apply_look()
 	if _layout:
 		_layout.queue_free()
 		_layout = null
@@ -516,6 +586,8 @@ func _start_room(idx: int) -> void:
 			_waves = [[n, 0.25, 1.0, 1.0], [n + 10, 0.35, 1.0, 1.0], [n + 20, 0.45, 1.0, 1.1]]
 		"elite":
 			_waves = [[30 + depth * 5, 0.3, 1.0, 1.0], [4, 0.5, 1.7, 9.0], [36 + depth * 5, 0.4, 1.0, 1.2]]
+		"harvest":
+			_waves = [[24 + depth * 5, 0.3, 1.0, 1.0], [30 + depth * 5, 0.4, 1.0, 1.1]]
 		"boss":
 			_waves = [[1, 0.0, 3.0, 55.0]]  # 3.0 = sheet 96 px trên khung 32 px, đúng 1:1
 			_phase_i = 0
@@ -533,6 +605,13 @@ func _start_room(idx: int) -> void:
 				_room_cleared_host(idx)
 				return
 	state = "fighting"
+	if zone >= 0 and "--zone-clear" in OS.get_cmdline_user_args():
+		# kiểm thử: khu tự dọn sau 3 giây (xem luồng chọn khu)
+		var zz := zone
+		get_tree().create_timer(3.0).timeout.connect(func():
+			if state == "fighting" and zone == zz:
+				horde.clear_all()
+				_room_cleared_host(idx))
 	_hurt_in_room = false
 	_wave_t = 1.2
 	_grace = 0.0
@@ -565,7 +644,8 @@ func _host_fight(delta: float) -> void:
 	# đợt tiếp theo: khi bầy hiện tại còn ít, hoặc hết giờ chờ
 	if not _waves.is_empty() and (_wave_t <= 0.0 or (horde.alive_count < 8 and _grace <= 0.0)):
 		var w: Array = _waves.pop_front()
-		var ids := horde.spawn_group(w[0], w[1], w[2], w[3] * float(WorldData.region().hp))
+		var hpk: float = PlateData.RING_HP[PlateData.ring(zone) - 1] if zone >= 0 else float(WorldData.region().hp)
+		var ids := horde.spawn_group(w[0], w[1], w[2], w[3] * hpk)
 		if (rooms[cur].type == "elite" or _anom_active != "") and w[2] > 1.5:
 			for i in ids:
 				_elites[i] = horde.hp[i]
@@ -591,6 +671,8 @@ func _host_fight(delta: float) -> void:
 	if rooms[cur].type == "boss" and _boss >= 0:
 		_boss_ai(delta)
 		return
+	if rooms[cur].type == "harvest" and _trees.any(func(tr): return tr.alive):
+		return   # mục tiêu: chặt hết cây
 	if _waves.is_empty() and horde.alive_count == 0 and _grace <= 0.0:
 		if _anom_active != "":
 			_anomaly_done.rpc(_anom_active)
@@ -1025,7 +1107,7 @@ func _boss_arena(on: bool) -> void:
 func _room_cleared_host(idx: int) -> void:
 	rooms[idx].cleared = true
 	var t: String = rooms[idx].type
-	var coins: int = {"hunt": 12, "elite": 30, "boss": 80}.get(t, 0)
+	var coins: int = {"hunt": 12, "elite": 30, "harvest": 20, "boss": 80}.get(t, 0)
 	# đi chung thưởng chung: ai cũng nhận đủ, mỗi người thêm trong đội +25% cho cả đội
 	coins = roundi(coins * (1.0 + 0.25 * (hg.call(&"party_size") - 1)))
 	_on_cleared.rpc(idx, coins)
@@ -1036,7 +1118,7 @@ func _on_cleared(idx: int, coins: int) -> void:
 	rooms[idx].cleared = true
 	var t: String = rooms[idx].type
 	state = "cleared"
-	if t in ["hunt", "elite", "boss"]:
+	if t in ["hunt", "elite", "harvest", "boss"]:
 		rooms_cleared += 1
 		GameState.quest_event("rooms")
 		if not _hurt_in_room:
@@ -1050,9 +1132,24 @@ func _on_cleared(idx: int, coins: int) -> void:
 		print("ROOM cleared ", idx, " ", t, " coins=", GameState.run_coins)
 	_update_coins()
 	_set_doors_open(true, true)
+	if zone >= 0:
+		PlateData.mark_cleared(zone)
 	_minimap.queue_redraw()
 	if multiplayer.is_server():
 		_maybe_anomaly(t)
+	if zone >= 0 and t != "boss":
+		if PlateData.has_camp(zone):
+			var fire := preload("res://scenes/run/props/campfire.tscn").instantiate()
+			fire.add_to_group(&"room_decor")
+			hg.add_child(fire)
+			fire.global_position = Vector3(1.6, 0.0, -1.2)
+			GameState.heal(3)
+			_show_banner("Campfire lit  ·  +3 hearts", ROOM_INFO.camp.color)
+		else:
+			_show_banner("Zone cleared!  +%d coins" % coins, Color(0.6, 1.0, 0.6))
+		if multiplayer.is_server():
+			get_tree().create_timer(3.0).timeout.connect(_open_plate)
+		return
 	match t:
 		"camp":
 			GameState.heal(3)
@@ -1594,7 +1691,8 @@ func _build_ticket() -> Control:
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(row)
-	row.add_child(_ticket_label("Rooms", true))
+	_ticket_rooms_t = _ticket_label("Rooms", true)
+	row.add_child(_ticket_rooms_t)
 	_ticket_rooms = _ticket_label("", false)
 	row.add_child(_ticket_rooms)
 	head.resized.connect(func():
@@ -1623,7 +1721,9 @@ func _update_ticket() -> void:
 	for r in rooms:
 		if r.cleared:
 			done += 1
-	_ticket_rooms.text = "%d/%d" % [done, rooms.size()]
+	_ticket_rooms.text = "%d/%d" % [done, rooms.size()] if zone < 0 else "%d" % PlateData.route.size()
+	if zone >= 0:
+		_ticket_rooms_t.text = "Zones"
 
 
 func _show_banner(text: String, col: Color) -> void:
@@ -1646,6 +1746,17 @@ func _fade_to(a: float, t: float) -> void:
 func _draw_map() -> void:
 	var mc := _minimap.size * 0.5
 	var k := _minimap.size.x / 210.0
+	if zone >= 0:
+		# Đĩa Thế Giới thu nhỏ: khu đã dọn, khu đang đứng, chỉ vàng
+		var pr := 100.0 * k
+		PlateMap.draw_plate(_minimap, mc, pr, zone, PlateData.route)
+		for z in PlateData.BOSS0 + 6:
+			var p := PlateMap.pos(z, mc, pr)
+			var col := Color(0.996, 0.906, 0.38) if z == zone else (UISkin.CREAM if PlateData.cleared(z) else Color(UISkin.MIST, 0.25))
+			_minimap.draw_circle(p, 6.0 * k + 1.5, UISkin.INK)
+			_minimap.draw_circle(p, 6.0 * k, col)
+		_minimap.draw_circle(mc, 15.0 * k, UISkin.CREAM)
+		return
 	_minimap.draw_circle(mc, 102.0 * k, UISkin.INK)
 	_minimap.draw_circle(mc, 98.0 * k, UISkin.CREAM)
 	var dots := 72
@@ -1711,7 +1822,9 @@ func _roll_trees(r: Dictionary) -> void:
 		return
 	var depth: int = r.depth
 	var n := 0
-	if r.type == "pantry":
+	if r.type == "harvest":
+		n = 3
+	elif r.type == "pantry":
 		n = 1
 	elif depth >= 2:
 		var chance := minf(0.3 + 0.12 * (depth - 2), 0.8)
@@ -1738,7 +1851,7 @@ func _roll_trees(r: Dictionary) -> void:
 		if not ok:
 			continue
 		var kind := "firework" if randf() < 0.6 else "thunder"
-		var golden := (depth >= 4 and randf() < 0.2) or ("--trees" in OS.get_cmdline_user_args() and data.size() == 1)
+		var golden := (depth >= (3 if zone >= 0 else 4) and randf() < 0.2) or ("--trees" in OS.get_cmdline_user_args() and data.size() == 1)
 		data.append([p.x, p.y, kind, golden])
 	if not data.is_empty():
 		_spawn_trees.rpc(data)
@@ -2006,3 +2119,18 @@ func _widen_room() -> void:
 func cam_rig_bounds_ok() -> bool:
 	var rig = hg.get(&"cam_rig")
 	return rig != null and (rig as Object).get(&"bounds") != null
+
+
+# =================================================================== ĐĨA THẾ GIỚI
+## Chủ phòng: dọn xong khu -> mở Đĩa Thế Giới chọn khu kề (lửa trại: có thể về làng).
+func _open_plate() -> void:
+	if state == "done" or not is_inside_tree():
+		return
+	if _plate == null:
+		_plate = PlateMap.new()
+		add_child(_plate)
+		_plate.picked.connect(func(z: int):
+			if state == "cleared":
+				_enter_zone.rpc(z))
+		_plate.home.connect(func(): hg.call(&"end_run", true))
+	_plate.open(zone, PlateData.has_camp(zone))

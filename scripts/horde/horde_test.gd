@@ -2055,7 +2055,19 @@ func _give_seeds(p: Vector2, fl: PackedStringArray) -> void:
 func _ing_drop(p: Vector2, kind: int, big: float) -> void:
 	var keys: Array[String] = []
 	var reg := WorldData.cur() if floor_run else 0
-	if big >= 2.4:
+	var z: int = floor_run.zone if floor_run else -1
+	if z >= 0:
+		# Đĩa Thế Giới: rơi theo vị của vùng
+		if big >= 2.4:
+			keys.append("ing:star")
+			for k in 3:
+				keys.append("ing:" + PlateData.drop(z, kind, true))
+		elif big >= 1.4:
+			keys.append("ing:" + PlateData.drop(z, kind))
+			keys.append("ing:" + PlateData.drop(z, kind, true))
+		elif randf() < 0.14:
+			keys.append("ing:" + PlateData.drop(z, kind))
+	elif big >= 2.4:
 		keys.append("ing:star")
 		for k in 3:
 			keys.append("ing:" + LarderData.roll(reg))

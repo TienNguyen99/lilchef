@@ -9,7 +9,7 @@ extends Node3D
 @onready var player: Player = $Player
 @onready var _rig: Node3D = $CameraRig
 @onready var _gate: Node3D = $Gate
-var _world: WorldMap
+var _world: PlateMap
 @onready var _rack: Node3D = $ToolRack
 @onready var _pot: VillagePot = $VillagePot
 ## Bảng Nồi Làng
@@ -62,14 +62,15 @@ func _ready() -> void:
 				GameState.larder()[id] = 2
 		get_tree().create_timer(1.0).timeout.connect(_pot_ui.call.bind(&"open"))
 	# bản đồ thế giới (Cổng Thám Hiểm): chọn vùng / cột mốc rồi dịch chuyển
-	_world = WorldMap.new()
+	# Đĩa Thế Giới: ra cổng -> chọn khu vòng 1 hoặc lửa trại đã thắp
+	_world = PlateMap.new()
 	add_child(_world)
-	_world.travel.connect(func(i: int):
-		WorldData.set_cur(i)
+	_world.picked.connect(func(z: int):
+		PlateData.start_run(z)
 		GameState.begin_run()
 		get_tree().change_scene_to_file(_gate.hunt_scene))
 	if "--world-map" in OS.get_cmdline_user_args():
-		get_tree().create_timer(1.0).timeout.connect(_world.open)
+		get_tree().create_timer(1.0).timeout.connect(_world.open.bind(-1))
 	# chuồng nuôi cạnh Bếp
 	for b in buildings():
 		if b.id == "kitchen":
@@ -133,7 +134,7 @@ func _interact() -> void:
 	if _near == null:
 		return
 	if _near == _gate:
-		_world.open()
+		_world.open(-1)
 	elif _near == _pot:
 		_pot_ui.call(&"open")
 	elif _near == _rack:

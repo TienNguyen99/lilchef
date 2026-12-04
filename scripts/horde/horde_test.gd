@@ -906,6 +906,14 @@ func _say_all(text: String, color: Color) -> void:
 @rpc("authority", "call_local", "reliable")
 func _heal_all(n: int) -> void:
 	GameState.heal(n)
+	_emote("happy", 1.0)
+
+
+## Đổi mắt chef local (nhặt đồ, hồi máu, lên cấp menu).
+func _emote(face: String, hold: float) -> void:
+	var p := local_player()
+	if p and p.has_method(&"emote"):
+		p.call(&"emote", face, hold)
 
 
 func _cur_weapon() -> String:
@@ -2022,6 +2030,7 @@ func _prime_taken(id: int, peer: int) -> void:
 		if _cook.visible:
 			_cook.call(&"refresh")
 		_prime_bag.pickup_fx("ing:" + fl, cam0.unproject_position(wp) if cam0 else Vector2.ZERO)
+		_emote("happy", 0.8)
 		return
 	var lv0 := MenuBookData.menu_level(role_key)
 	MenuBookData.add_prime(role_key, 1)
@@ -2029,7 +2038,9 @@ func _prime_taken(id: int, peer: int) -> void:
 	# không chữ: hình bay từ chỗ nhặt vào ô túi góc trái, ô nháy sáng (lên cấp menu: nháy vàng lâu hơn)
 	var cam := get_viewport().get_camera_3d()
 	var from := cam.unproject_position(wp) if cam else Vector2.ZERO
-	_prime_bag.pickup_fx(role_key, from, role_key == GameState.menu_role() and MenuBookData.menu_level(role_key) > lv0)
+	var lv_up: bool = role_key == GameState.menu_role() and MenuBookData.menu_level(role_key) > lv0
+	_prime_bag.pickup_fx(role_key, from, lv_up)
+	_emote("happy", 2.0 if lv_up else 1.0)
 
 
 ## Kéo một viên ra khỏi túi: bớt trong túi rồi nhờ chủ phòng thả xuống đất.

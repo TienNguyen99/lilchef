@@ -394,6 +394,13 @@ func _update_dir_sprite() -> void:
 		(mat.next_pass as ShaderMaterial).set_shader_parameter("sprite_texture", tex)
 
 
+## Biểu cảm mắt (scripts/fx/chef_eyes.gd): sleepy / happy / round / dot / closed, giữ trong `hold` giây.
+func emote(face: String, hold := 1.2) -> void:
+	var eyes := sprite.get_node_or_null(^"Eyes")
+	if eyes:
+		eyes.call(&"set_face", face, hold)
+
+
 func weapon() -> String:
 	return weapons[weapon_idx]
 
@@ -1033,6 +1040,7 @@ func _blast_step() -> void:
 func take_damage(amount: int, from_pos: Vector3) -> void:
 	if dead or _invuln > 0.0 or playback.get_current_node() == &"roll":
 		return
+	emote("round" if guarding else "closed", 0.8)
 	if guarding:
 		# Chảo Gang đỡ: không mất máu, hất lùi và làm choáng quái xung quanh
 		_invuln = 0.35
@@ -1075,6 +1083,7 @@ func take_damage(amount: int, from_pos: Vector3) -> void:
 
 func _die() -> void:
 	dead = true
+	emote("closed", 999.0)
 	playback.start(&"hurt")
 	GameState.say("The chef is down... Try again!", Color(1, 0.4, 0.4))
 	var tw := create_tween()

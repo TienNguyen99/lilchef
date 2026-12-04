@@ -1,6 +1,6 @@
 # Bản đồ thế giới: Đĩa Thế Giới (Bánh Xe Vị) + phiếu gọi món
 
-Bản thiết kế (2026-12-04). Chưa làm code, cần duyệt trước. Mockup: `docs/ui_mockup/world_map.html`.
+Bản thiết kế (2026-12-04). **Đã duyệt 2026-12-04.** Chưa làm code. Mockup: `docs/ui_mockup/world_map.html`.
 
 ## Cốt truyện
 

@@ -1,6 +1,6 @@
 # Cốt truyện Lilchef: Đĩa Thế Giới
 
-Bản thiết kế (2026-12-04). Chưa làm code, cần duyệt. Đi kèm `docs/world_map_design.md` (bản đồ) và `docs/menu_build_design.md` (build).
+Bản thiết kế (2026-12-04). **Đã duyệt 2026-12-04.** Chưa làm code. Đi kèm `docs/world_map_design.md` (bản đồ) và `docs/menu_build_design.md` (build).
 
 Mục tiêu: **một lượt chơi hết truyện mất 2–3 tiếng**, sau đó có phần chơi tiếp để chơi lại. Chữ trong game vẫn ngắn: mỗi đoạn truyện 1–2 câu, kể qua món ăn, phiếu gọi món và vài câu của Bếp Trưởng.
 

@@ -1,8 +1,8 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bo83k8mmet5fy"]
 
 [sub_resource type="Gradient" id="Gradient_3klv7"]
-offsets = PackedFloat32Array(0, 1, 0.45)
-colors = PackedColorArray(0.1, 0.09, 0.09, 1, 0.52, 0.48, 0.44, 1, 0.28, 0.26, 0.25, 1)
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.1, 0.09, 0.09, 1, 0.28, 0.26, 0.25, 1, 0.52, 0.48, 0.44, 1)
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_3si7i"]
 noise_type = 2

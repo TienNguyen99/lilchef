@@ -1,4 +1,4 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bsmimetyef3th"]
 
 [sub_resource type="Gradient" id="Gradient_o64yp"]
 colors = PackedColorArray(0.1925, 0.1925, 0.23099999, 1, 0.35, 0.35, 0.42, 1)

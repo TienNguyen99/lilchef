@@ -201,7 +201,21 @@ func eat(dish: Dictionary, plate: int, free := false) -> void:
 
 func value(dish: Dictionary) -> float:
 	var e: Dictionary = tray[dish.id]
-	return scaled(dish, float(dish.lv[e.level]), e.mult * (PAIR_MULT if paired(dish.id) else 1.0))
+	return scaled(dish, float(dish.lv[e.level]), e.mult * (PAIR_MULT if paired(dish.id) else 1.0) * route_mult(String(dish.get("flavor", ""))))
+
+
+## Đường Ghép trên Đĩa Thế Giới (world_map_design): vị -> số bậc trong chuyến (PlateData.start_run xoá)
+static var route_pairs: Dictionary = {}
+
+
+static func route_pair(a: String, b: String) -> void:
+	for f in [a, b]:
+		route_pairs[f] = int(route_pairs.get(f, 0)) + 1
+
+
+## Mỗi Đường Ghép có vị của món: +15%, cộng dồn với cặp trên khay
+static func route_mult(f: String) -> float:
+	return 1.0 + (PAIR_MULT - 1.0) * int(route_pairs.get(f, 0))
 
 
 ## Xếp khay: món kề nhau trên khay (theo thứ tự ăn) mà là cặp vị kề nhau trên Bánh Xe Vị -> cả hai mạnh thêm

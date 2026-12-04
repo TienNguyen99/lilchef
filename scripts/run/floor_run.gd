@@ -110,6 +110,7 @@ var _ticket: Control
 var _ticket_menu: Label
 var _ticket_rooms: Label
 var _ticket_rooms_t: Label
+var _ticket_order: Label
 var _ticket_dash_y := 40.0
 var _fade: ColorRect
 var _boss_bar: TrailBar
@@ -375,6 +376,9 @@ func _enter_zone(z: int) -> void:
 	zone = z
 	if PlateData.route.is_empty() or PlateData.route[-1] != z:
 		PlateData.route.append(z)
+		var n := PlateData.route.size()
+		if n >= 2 and PlateData.is_pair(PlateData.route[n - 2], z) and PlateData.pairs() <= PlateData.MAX_PAIRS:
+			_pair_step(PlateData.route[n - 2], z)
 	horde.kind_pool = PlateData.kind_pool(z)
 	WorldData.w().cur = PlateData.LOOK[PlateData.flavor(z)]
 	if region:
@@ -1133,6 +1137,8 @@ func _on_cleared(idx: int, coins: int) -> void:
 	_update_coins()
 	_set_doors_open(true, true)
 	if zone >= 0:
+		if zone == StoryData.LIME_BROOK and not StoryData.seen("0.4"):
+			_memory_flash("0.4")
 		PlateData.mark_cleared(zone)
 	_minimap.queue_redraw()
 	if multiplayer.is_server():
@@ -1695,10 +1701,20 @@ func _build_ticket() -> Control:
 	row.add_child(_ticket_rooms_t)
 	_ticket_rooms = _ticket_label("", false)
 	row.add_child(_ticket_rooms)
+	# phiếu của dân làng đang nhận (StoryData)
+	_ticket_order = _ticket_label("", false)
+	_ticket_order.add_theme_font_size_override(&"font_size", UISkin.fs(17))
+	v.add_child(_ticket_order)
 	head.resized.connect(func():
 		_ticket_dash_y = 14.0 + head.size.y + 6.0
 		pc.queue_redraw())
 	_ticket = pc
+	# nhặt nguyên liệu trong chuyến -> số trên phiếu dân làng đổi theo
+	var tm := Timer.new()
+	tm.wait_time = 1.0
+	tm.autostart = true
+	tm.timeout.connect(_update_ticket)
+	pc.add_child(tm)
 	return pc
 
 
@@ -1724,6 +1740,8 @@ func _update_ticket() -> void:
 	_ticket_rooms.text = "%d/%d" % [done, rooms.size()] if zone < 0 else "%d" % PlateData.route.size()
 	if zone >= 0:
 		_ticket_rooms_t.text = "Zones"
+	_ticket_order.text = StoryData.ticket_line()
+	_ticket_order.visible = _ticket_order.text != ""
 
 
 func _show_banner(text: String, col: Color) -> void:
@@ -2134,3 +2152,40 @@ func _open_plate() -> void:
 				_enter_zone.rpc(z))
 		_plate.home.connect(func(): hg.call(&"end_run", true))
 	_plate.open(zone, PlateData.has_camp(zone))
+
+
+# =================================================================== CỐT TRUYỆN
+## Ký ức chớp (Cảnh 0.4): màn loé trắng rồi một câu ký ức.
+func _memory_flash(id: String) -> void:
+	StoryData.mark(id)
+	var fl := ColorRect.new()
+	fl.color = Color(1, 1, 1, 0.0)
+	fl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var cl := CanvasLayer.new()
+	cl.layer = 39
+	cl.add_child(fl)
+	add_child(cl)
+	var tw := fl.create_tween()
+	tw.tween_property(fl, "color:a", 0.9, 0.15)
+	tw.tween_property(fl, "color:a", 0.0, 1.0)
+	tw.tween_callback(cl.queue_free)
+	DialogueBox.play(self, StoryData.lines(id), 4.0)
+
+
+## Đường Ghép (bản đồ bước 4, Cảnh 1.2): sang vùng kề -> cặp vị đó +1 bậc tới hết chuyến (tối đa 3 lần).
+func _pair_step(a: int, b: int) -> void:
+	var fa := PlateData.flavor(a)
+	var fb := PlateData.flavor(b)
+	RunBuild.route_pair(fa, fb)
+	var bd = hg.get(&"build")
+	if bd is RunBuild:
+		bd.recompute()
+	var name_a: String = DishDB.FLAVORS[fa].name
+	var name_b: String = DishDB.FLAVORS[fb].name
+	# sau băng tên khu
+	get_tree().create_timer(3.2).timeout.connect(func():
+		_show_banner("Flavor Pair: %s · %s" % [name_a, name_b], UISkin.GOLD)
+		Sfx.play(&"reward", -4.0))
+	if not StoryData.seen("1.2"):
+		StoryData.mark("1.2")

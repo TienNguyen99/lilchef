@@ -22,6 +22,8 @@ const NAMES := [
 const CHEFS := ["Chef Blast", "Madam Blaze", "Old Honey", "Madam Brine", "Old Soy", "Master Storm"]
 ## Mục tiêu khu: dọn quái / hạ tinh anh / chặt cây nguyên liệu
 const OBJ := ["hunt", "elite", "harvest"]
+## Tối đa Đường Ghép mỗi chuyến
+const MAX_PAIRS := 3
 
 ## Chuyến đang đi: khu xuất phát (village chọn) + các khu đã qua
 static var run_start := -1
@@ -78,6 +80,15 @@ static func zone(reg: int, rng_i: int) -> int:
 ## Các khu đi tiếp được từ z. z = -1: từ làng (vòng 1 + lửa trại đã thắp).
 static func next(z: int) -> Array[int]:
 	var out: Array[int] = []
+	for c in _next_raw(z):
+		# danh tiếng mở vòng 2 / vòng 3 (StoryData.FAME_RING); boss đi theo vòng 3
+		if StoryData.ring_open(mini(ring(c), RINGS)):
+			out.append(c)
+	return out
+
+
+static func _next_raw(z: int) -> Array[int]:
+	var out: Array[int] = []
 	if z < 0:
 		for r in 6:
 			out.append(zone(r, 1))
@@ -128,6 +139,7 @@ static func mark_cleared(z: int) -> void:
 static func start_run(z: int) -> void:
 	run_start = z
 	route.clear()
+	RunBuild.route_pairs.clear()
 
 
 ## Loài quái của khu: loài chính x4 + loài của hai vị kề (nếu có). Ngọt / Chua: trộn đủ 4 loài.

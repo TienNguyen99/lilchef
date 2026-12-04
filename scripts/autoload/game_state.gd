@@ -45,6 +45,8 @@ var net_mode := false
 
 ## --- Tiến trình vĩnh viễn (Làng Đầu Bếp), lưu vào máy
 const SAVE_PATH := "user://lilchef_save.json"
+## --test-save: kiểm thử dùng file riêng, không đụng save thật (bắt đầu từ save trống)
+var save_path := "user://lilchef_test_save.json" if "--test-save" in OS.get_cmdline_user_args() else SAVE_PATH
 ## Mỗi nhân vật (cuốn menu) có bộ dụng cụ sở trường riêng (MenuBookData.CHAR_WEAPONS); dụng cụ đầu tiên
 ## của mỗi người có sẵn, còn lại rèn ở Lò Rèn.
 const BASE_WEAPONS := ["cleaver", "pan", "whisk", "shaker"]
@@ -392,8 +394,8 @@ func _process(delta: float) -> void:
 
 # ------------------------------------------------------------------ tiến trình vĩnh viễn
 func load_meta() -> void:
-	if FileAccess.file_exists(SAVE_PATH):
-		var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if FileAccess.file_exists(save_path):
+		var f := FileAccess.open(save_path, FileAccess.READ)
 		var d = JSON.parse_string(f.get_as_text())
 		if d is Dictionary:
 			for k in d:
@@ -414,7 +416,7 @@ func find_recipe(id: String) -> void:
 
 
 func save_meta() -> void:
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(save_path, FileAccess.WRITE)
 	f.store_string(JSON.stringify(meta, "  "))
 
 

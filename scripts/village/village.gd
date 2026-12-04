@@ -54,7 +54,12 @@ func _ready() -> void:
 	_pot_ui.set_script(load("res://scripts/ui/village_pot_ui.gd"))
 	add_child(_pot_ui)
 	_pot_ui.set(&"pot", _pot)
-	_pot_ui.connect(&"closed", _refresh_prompt)
+	_pot_ui.connect(&"closed", func(): _refresh_prompt(); _story_check())
+	var board := get_node_or_null(^"OrderBoard")
+	if board:
+		board.connect(&"changed", func(): _refresh_ui(); _refresh_prompt(); _story_check())
+		if "--board-test" in OS.get_cmdline_user_args():
+			get_tree().create_timer(1.5).timeout.connect(board.call.bind(&"interact", player))
 	if "--pot-ui" in OS.get_cmdline_user_args():
 		# thử: kho trống thì tạm bỏ mỗi loại 2 (không lưu)
 		if GameState.larder().is_empty():
@@ -85,6 +90,42 @@ func _ready() -> void:
 	get_tree().create_timer(0.6).timeout.connect(func():
 		GameState.say("Lilchef Village", Color(1, 0.85, 0.55)))
 	_maybe_autotest()
+	get_tree().create_timer(1.2).timeout.connect(_story_check)
+
+
+# =================================================================== CỐT TRUYỆN
+var _talking := false
+
+
+## Phát cảnh làng đang chờ (mở đầu, dân làng mới, mở đường Mụ Giấm). Một cảnh mỗi lần, nối tiếp nhau.
+func _story_check() -> void:
+	if _talking or not is_inside_tree():
+		return
+	var id := StoryData.village_pending()
+	# Cảnh 0.2 + 0.3: nấu món đầu tiên -> Bà Mơ ghim phiếu đầu
+	if id == "" and StoryData.seen("0.1") and not StoryData.seen("0.2") and int(StoryData.s().get("cooks", 0)) > 0:
+		id = "0.2"
+	if id == "":
+		return
+	StoryData.mark(id)
+	var lines: Array = StoryData.lines(id)
+	if id == "0.1":
+		for k in StoryData.STARTER:
+			GameState.larder_add(k, StoryData.STARTER[k])
+		GameState.save_meta()
+	elif id == "0.2":
+		StoryData.mark("0.3")
+		lines = lines + StoryData.lines("0.3")
+		StoryData.s().active = "plum"
+		StoryData.s().prog = 0
+		StoryData.s().step = 1
+		GameState.save_meta()
+	_talking = true
+	DialogueBox.play(self, lines).finished.connect(func():
+		_talking = false
+		_refresh_ui()
+		_refresh_prompt()
+		_story_check())
 
 
 func buildings() -> Array[VillageBuilding]:
@@ -134,6 +175,11 @@ func _interact() -> void:
 	if _near == null:
 		return
 	if _near == _gate:
+		if not StoryData.seen("1.1"):
+			# Cảnh 1.1: lần đầu mở Đĩa Thế Giới
+			StoryData.mark("1.1")
+			DialogueBox.play(self, StoryData.lines("1.1")).finished.connect(_world.open.bind(-1))
+			return
 		_world.open(-1)
 	elif _near == _pot:
 		_pot_ui.call(&"open")
@@ -198,7 +244,10 @@ func _refresh_ui() -> void:
 	_coins.text = "%d coins" % int(GameState.meta.coins)
 	var lo: Array = GameState.meta.loadout
 	# gọn: số chuyến + kỷ lục (dụng cụ hiện trên giá, tim hiện trên HUD)
-	_info.text = "Runs %d  ·  Best %d" % [int(GameState.meta.runs), int(GameState.meta.best_rooms)]
+	_info.text = "Runs %d  ·  Best %d  ·  Fame %d" % [int(GameState.meta.runs), int(GameState.meta.best_rooms), StoryData.fame()]
+	if StoryData.ticket_line() != "":
+		_info.text += "
+Order: " + StoryData.ticket_line()
 	_rack.call(&"show_loadout", lo[0], lo[1])
 
 

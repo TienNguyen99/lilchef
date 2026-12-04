@@ -2,6 +2,7 @@
 
 [ext_resource type="Shader" path="res://shaders/fx_cell.gdshader" id="cell"]
 [ext_resource type="Shader" path="res://shaders/fx_ring.gdshader" id="ring"]
+[ext_resource type="Shader" path="res://shaders/fx_streak.gdshader" id="streak"]
 
 [sub_resource type="Gradient" id="Gradient_1"]
 interpolation_mode = 1

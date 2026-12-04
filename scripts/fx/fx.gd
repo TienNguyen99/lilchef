@@ -141,7 +141,8 @@ static func slash(parent: Node, pos: Vector3, facing: Vector3, radius := 1.6, re
 	mat.set_shader_parameter("reverse", 1.0 if reverse else 0.0)
 	mat.set_shader_parameter("color", Color(1, 1, 1))
 	var tw := mi.create_tween()
-	tw.tween_method(func(v: float): mat.set_shader_parameter("progress", v), 0.0, 1.0, 0.22)
+	# lực: quét nhanh hơn, giật mạnh lúc đầu rồi chậm lại (ease out)
+	tw.tween_method(func(v: float): mat.set_shader_parameter("progress", v), 0.0, 1.0, 0.16) 			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tw.tween_callback(mi.queue_free)
 
 

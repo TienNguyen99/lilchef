@@ -791,9 +791,12 @@ func _tech_hit(peer: int, origin: Vector2, facing: Vector2, dmg: float, info: Di
 	# Món Chớp Nhoáng: dụng cụ này kích nổ trạng thái do dụng cụ khác để lại (trước khi để lại trạng thái của mình)
 	var flash_n := _react(perf, hit_ids, origin, facing, peer)
 	_share_skewer(hit_ids, dmg)
-	if perf == "cleaver" and hit_ids.size() > 0:
-		var cp: Vector2 = horde.pos[hit_ids[0]]
-		_fx.rpc(&"t_cleaver", cp, facing)
+	if hit_ids.size() > 0:
+		# chỗ trúng: chớp sao + tia lửa kéo dài theo hướng chém (một lần mỗi nhát)
+		var hp0: Vector2 = horde.pos[hit_ids[0]]
+		_fx.rpc(&"t_hit", hp0, facing)
+		if perf == "cleaver":
+			_fx.rpc(&"t_cleaver", hp0, facing)
 	match perf:
 		"pan":
 			# Chảo Gang: mọi con trúng bị Dần Mềm; đầy nhiệt thì kèm Đập Chảo
@@ -1403,6 +1406,10 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 		_electrify(b)
 	if String(kind).begins_with("flv_"):
 		FX.play(self, "flavor_" + String(kind).substr(4), pa)
+		return
+	if kind == &"t_hit":
+		FX.play(self, "hit_spark", pa, pb)
+		FX.impact_star(self, pa + Vector3.UP * 0.6, Color(1, 0.95, 0.75), 1.1, 0.07)
 		return
 	if kind == &"t_cleaver":
 		FX.play(self, "cleaver_chunks", pa, pb)

@@ -1306,6 +1306,7 @@ func play_weapon_swing(performer: String, step: int, slam: bool, native: bool) -
 			var perfect := sushi_perfect and performer == weapon()
 			var col := Color(0.7, 1.0, 1.0) if perfect else Color(0.92, 0.97, 1.0)
 			FX.slash(_fx_root(), global_position + facing * 0.35, facing, 1.7, step == 2, col)
+			FX.play(_fx_root(), "speed_lines", global_position + facing * 0.6, facing)
 			slash_fx.swing(global_position + facing * 0.15, facing, 1.6, step == 2, col, 0.1, 170.0)
 			if perfect:
 				FX.sparks(_fx_root(), global_position + facing * 1.0 + Vector3.UP * 0.7, Color(0.7, 1.0, 1.0), 16, 6.0, 0.3)
@@ -1314,6 +1315,7 @@ func play_weapon_swing(performer: String, step: int, slam: bool, native: bool) -
 		_:
 			var col := Color(1.0, 0.75, 0.4) if step == 3 else Color(0.75, 0.92, 1.0)
 			FX.slash(_fx_root(), global_position + facing * 0.3, facing, 1.9 if step == 3 else 1.5, step == 2, col)
+			FX.play(_fx_root(), "speed_lines", global_position + facing * 0.6, facing)
 			slash_fx.swing(global_position + facing * 0.15, facing, 1.75 if step == 3 else 1.4,
 					step == 2, col, 0.75 if step == 3 else 0.35, 200.0 if step == 3 else 150.0)
 			GameState.shake(0.1 if step < 3 else 0.25)

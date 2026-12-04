@@ -84,6 +84,30 @@ class Scene:
             f"visibility_aabb = AABB(-4, -2, -6, 8, 6, 12)\n"
             f'process_material = SubResource("{pm}")\ndraw_pass_1 = SubResource("{mesh}")\n')
 
+    def streaks(self, node, *, amount, life, pos, direction, spread, vel, damping, colors, ramp,
+                w_px=2, len_px=12, end_len=0.15):
+        """tia kéo dài theo vận tốc (shaders/fx_streak.gdshader)"""
+        init = self.gradient([(round(i / len(colors), 3), col(c)) for i, c in enumerate(colors)])
+        over = self.gradient([(o, col(c)) for c, o in ramp])
+        pm = self.sub("ParticleProcessMaterial",
+                      "particle_flag_align_y = true\n"
+                      f"direction = Vector3({direction[0]}, {direction[1]}, {direction[2]})\n"
+                      f"spread = {spread}\ninitial_velocity_min = {vel[0]}\ninitial_velocity_max = {vel[1]}\n"
+                      f"gravity = Vector3(0, 0, 0)\ndamping_min = {damping[0]}\ndamping_max = {damping[1]}\n"
+                      f'color_ramp = SubResource("{over}")\ncolor_initial_ramp = SubResource("{init}")')
+        mat = self.sub("ShaderMaterial", 'shader = ExtResource("streak")\n'
+                       f"shader_parameter/end_len = {end_len}")
+        mesh = self.sub("QuadMesh", f'material = SubResource("{mat}")\n'
+                        f"size = Vector2({w_px * PX:.4f}, {len_px * PX:.4f})\n"
+                        f"center_offset = Vector3(0, {-len_px * PX / 2:.4f}, 0)")
+        self.nodes.append(
+            f'[node name="{node}" type="GPUParticles3D" parent="."]\n'
+            f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {pos[0]}, {pos[1]}, {pos[2]})\n"
+            f"cast_shadow = 0\nemitting = true\namount = {amount}\nlifetime = {life}\none_shot = true\n"
+            f"explosiveness = 1.0\nfixed_fps = 30\ninterpolate = false\n"
+            f"visibility_aabb = AABB(-4, -2, -6, 8, 6, 12)\n"
+            f'process_material = SubResource("{pm}")\ndraw_pass_1 = SubResource("{mesh}")\n')
+
     def ring(self, node, *, size=4.0, dur=0.35, a="amber", b="char", arc=1.0, fill=0.0, r0=0.25, r1=0.95):
         mat = self.sub("ShaderMaterial", 'shader = ExtResource("ring")\n'
                        f"shader_parameter/col_a = {col(a)}\nshader_parameter/col_b = {col(b)}\n"
@@ -118,7 +142,8 @@ class Scene:
         lib = self.sub("AnimationLibrary", f'_data = {{\n&"play": SubResource("{anim}")\n}}')
         head = ('[gd_scene format=3]\n\n'
                 '[ext_resource type="Shader" path="res://shaders/fx_cell.gdshader" id="cell"]\n'
-                '[ext_resource type="Shader" path="res://shaders/fx_ring.gdshader" id="ring"]\n\n')
+                '[ext_resource type="Shader" path="res://shaders/fx_ring.gdshader" id="ring"]\n'
+                '[ext_resource type="Shader" path="res://shaders/fx_streak.gdshader" id="streak"]\n\n')
         body = (f'[node name="{self.name}" type="Node3D"]\n\n' + "\n".join(self.nodes) +
                 f'\n[node name="Anim" type="AnimationPlayer" parent="."]\n'
                 f'libraries = {{\n&"": SubResource("{lib}")\n}}\nautoplay = &"play"\n')
@@ -337,6 +362,19 @@ def build():
                 direction=(0, 0.1, 0), spread=90, vel=(2.0, 3.0), gravity=(0, 0, 0), damping=(6.0, 8.0),
                 px=9, form=BLOB, colors=("white",), ramp=(("cream", 0.0), ("mist", 0.35), ("slate", 0.7)),
                 erode=1.0, rim=None)
+    s.write()
+
+    # --- chỗ trúng của đòn chém: tia lửa kéo dài văng theo hướng chém (-Z), co thành chấm
+    s = Scene("hit_spark", 0.35)
+    s.streaks("Sparks", amount=8, life=0.22, pos=(0, 0.6, 0), direction=(0, 0, -1), spread=60,
+              vel=(8.0, 12.0), damping=(10.0, 14.0), colors=("white", "yellow", "white"),
+              ramp=(("white", 0.0), ("amber", 0.45), ("orange", 0.75)), w_px=1, len_px=16, end_len=0.12)
+    s.write()
+    # --- vạch tốc độ: vài nét trắng mảnh lao về trước mũi cung
+    s = Scene("speed_lines", 0.25)
+    s.streaks("Lines", amount=4, life=0.16, pos=(0, 0.5, 0), direction=(0, 0, -1), spread=12,
+              vel=(9.0, 13.0), damping=(10.0, 15.0), colors=("white", "mist"), ramp=(("white", 0.0),),
+              w_px=1, len_px=22, end_len=0.3)
     s.write()
 
 

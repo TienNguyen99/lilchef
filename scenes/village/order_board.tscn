@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/village/order_board.gd" id="1_board"]
+[ext_resource type="Script" path="res://scripts/world/interact_zone.gd" id="2_zone"]
+[ext_resource type="Texture2D" path="res://assets/sprites/village/crates.png" id="3_art"]
+
+[sub_resource type="BoxShape3D" id="Box_body"]
+size = Vector3(1.4, 1.2, 0.8)
+
+[sub_resource type="BoxShape3D" id="Box_zone"]
+size = Vector3(2.4, 2, 2)
+
+[node name="OrderBoard" type="Node3D"]
+script = ExtResource("1_board")
+
+[node name="Art" type="Sprite3D" parent="."]
+pixel_size = 0.036
+billboard = 1
+shaded = false
+alpha_cut = 1
+texture_filter = 0
+offset = Vector2(0, 16)
+texture = ExtResource("3_art")
+
+[node name="Collider" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Collider"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("Box_body")
+
+[node name="Label" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+pixel_size = 0.01
+billboard = 1
+text = "Order Board"
+font_size = 36
+outline_size = 10
+
+[node name="InteractZone" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("2_zone")
+
+[node name="Shape" type="CollisionShape3D" parent="InteractZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.6)
+shape = SubResource("Box_zone")

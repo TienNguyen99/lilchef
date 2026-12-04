@@ -264,6 +264,7 @@ func _cook() -> void:
 		_msg.text = "You already know this one: %s." % _recipe_info(rid).get("name", rid)
 		return
 	_slots.clear()
+	StoryData.on_cook()
 	if rid != "":
 		GameState.find_recipe(rid)
 		var rec := _recipe_info(rid)

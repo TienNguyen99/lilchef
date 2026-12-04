@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Lilchef World Map</title>
+<style>
+@font-face{font-family:Chunky;src:url(../../assets/fonts/LilchefChunky.ttf)}
+@font-face{font-family:LSerif;src:url(../../assets/fonts/LilchefSerif.ttf)}
+:root{--ink:#181425;--cream:#ead4aa;--mist:#c0cbdc;--gold:#feae34;--red:#e43b44}
+body{margin:0;background:#0d0b14;font-family:Chunky,monospace;color:#fff}
+.note{font-family:system-ui;color:#ccc;font-size:14px;padding:6px 4px}
+.stage{position:relative;width:1600px;height:900px;background:radial-gradient(circle at 430px 460px,#262b44 0,#181425 70%);overflow:hidden}
+svg{position:absolute;left:0;top:0}
+svg text{font-family:Chunky,monospace}
+.an{font-size:13px;fill:#ead4aa;paint-order:stroke;stroke:#181425;stroke-width:4px}
+.sec{font-family:LSerif!important;font-size:26px;paint-order:stroke;stroke:#181425;stroke-width:5px}
+.vil{font-family:LSerif!important;font-size:22px;fill:#ead4aa}
+.bn{font-size:13px;fill:#c0cbdc;paint-order:stroke;stroke:#181425;stroke-width:4px}
+.q{font-size:20px;fill:#5d6680}
+.fog{position:absolute;left:0;top:0;width:900px;height:900px;pointer-events:none;
+  background:radial-gradient(circle at 430px 460px,transparent 0 262px,rgba(24,20,37,.0) 262px,rgba(24,20,37,.55) 330px,rgba(24,20,37,.85) 420px)}
+.side{position:absolute;left:930px;top:40px;width:620px}
+h1{font-family:LSerif;font-weight:normal;font-size:44px;color:var(--cream);margin:0 0 6px}
+.lore{font-size:15px;color:var(--mist);line-height:1.5;margin:0 0 22px}
+.lore b{color:var(--gold);font-weight:normal}
+.prog{display:flex;gap:10px;margin-bottom:26px;align-items:center;font-size:15px;color:var(--mist)}
+.shard{width:26px;height:26px;transform:rotate(45deg);box-shadow:0 0 0 2px var(--ink)}
+.shard.off{background:#3a4466!important}
+.tickets{display:flex;gap:20px}
+.ticket{position:relative;width:290px;box-sizing:border-box;padding:16px 16px 24px;background:var(--cream);color:var(--ink);
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat,conic-gradient(from 135deg at 50% 0,#000 90deg,#0000 0) bottom/16px 8px repeat-x}
+.pin{position:absolute;left:139px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--ink);z-index:2}
+.tw{position:relative}
+.ticket .h{display:flex;justify-content:space-between;font-size:15px;border-bottom:2px dashed rgba(24,20,37,.35);padding-bottom:7px;margin-bottom:8px}
+.ticket .who{font-size:13px;color:#5d275d;margin-bottom:8px}
+.ticket .l{display:flex;justify-content:space-between;font-size:15px;margin:5px 0}
+.ticket .rw{margin-top:10px;font-size:13px;color:#3a4466}
+.legend{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;font-size:14px;color:var(--mist)}
+.legend span{display:flex;align-items:center;gap:10px}
+.dot{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 2px var(--ink)}
+.bead{width:30px;height:3px;background:var(--gold);position:relative}.bead::after{content:"";position:absolute;left:9px;top:-5px;width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--ink)}
+.dash{width:30px;border-top:3px dashed var(--red);opacity:.7}
+</style></head><body>
+<div class="note">Bản đồ thế giới = Bánh Xe Vị: 6 vùng vị × 3 vòng, làng ở tâm, Bếp Trưởng ở rìa. Sương "Vô Vị" phủ vòng ngoài. Chỉ vàng = đường đã đi, hạt vàng = Đường Ghép (2 vùng kề). Nét chấm kem = khu kề có thể đi tiếp.</div>
+<div class="stage">
+<svg width="900" height="900" viewBox="0 0 900 900">
+<path d="M354.0 328.4 A152 152 0 0 1 506.0 328.4 L466.0 397.6 A72 72 0 0 0 394.0 397.6 Z" fill="#ff7340" fill-opacity="0.3" stroke="#181425" stroke-width="2"/>
+<path d="M314.0 259.1 A232 232 0 0 1 546.0 259.1 L506.0 328.4 A152 152 0 0 0 354.0 328.4 Z" fill="#ff7340" fill-opacity="0.2" stroke="#181425" stroke-width="2"/>
+<path d="M274.0 189.8 A312 312 0 0 1 586.0 189.8 L546.0 259.1 A232 232 0 0 0 314.0 259.1 Z" fill="#ff7340" fill-opacity="0.05" stroke="#181425" stroke-width="2"/>
+<path d="M506.0 328.4 A152 152 0 0 1 582.0 460.0 L502.0 460.0 A72 72 0 0 0 466.0 397.6 Z" fill="#ff4d26" fill-opacity="0.3" stroke="#181425" stroke-width="2"/>
+<path d="M546.0 259.1 A232 232 0 0 1 662.0 460.0 L582.0 460.0 A152 152 0 0 0 506.0 328.4 Z" fill="#ff4d26" fill-opacity="0.2" stroke="#181425" stroke-width="2"/>
+<path d="M586.0 189.8 A312 312 0 0 1 742.0 460.0 L662.0 460.0 A232 232 0 0 0 546.0 259.1 Z" fill="#ff4d26" fill-opacity="0.05" stroke="#181425" stroke-width="2"/>
+<path d="M582.0 460.0 A152 152 0 0 1 506.0 591.6 L466.0 522.4 A72 72 0 0 0 502.0 460.0 Z" fill="#ff99d9" fill-opacity="0.3" stroke="#181425" stroke-width="2"/>
+<path d="M662.0 460.0 A232 232 0 0 1 546.0 660.9 L506.0 591.6 A152 152 0 0 0 582.0 460.0 Z" fill="#ff99d9" fill-opacity="0.2" stroke="#181425" stroke-width="2"/>
+<path d="M742.0 460.0 A312 312 0 0 1 586.0 730.2 L546.0 660.9 A232 232 0 0 0 662.0 460.0 Z" fill="#ff99d9" fill-opacity="0.05" stroke="#181425" stroke-width="2"/>
+<path d="M506.0 591.6 A152 152 0 0 1 354.0 591.6 L394.0 522.4 A72 72 0 0 0 466.0 522.4 Z" fill="#b3ff59" fill-opacity="0.3" stroke="#181425" stroke-width="2"/>
+<path d="M546.0 660.9 A232 232 0 0 1 314.0 660.9 L354.0 591.6 A152 152 0 0 0 506.0 591.6 Z" fill="#b3ff59" fill-opacity="0.2" stroke="#181425" stroke-width="2"/>
+<path d="M586.0 730.2 A312 312 0 0 1 274.0 730.2 L314.0 660.9 A232 232 0 0 0 546.0 660.9 Z" fill="#b3ff59" fill-opacity="0.12" stroke="#181425" stroke-width="2"/>
+<path d="M354.0 591.6 A152 152 0 0 1 278.0 460.0 L358.0 460.0 A72 72 0 0 0 394.0 522.4 Z" fill="#f2cc8c" fill-opacity="0.3" stroke="#181425" stroke-width="2"/>
+<path d="M314.0 660.9 A232 232 0 0 1 198.0 460.0 L278.0 460.0 A152 152 0 0 0 354.0 591.6 Z" fill="#f2cc8c" fill-opacity="0.2" stroke="#181425" stroke-width="2"/>
+<path d="M274.0 730.2 A312 312 0 0 1 118.0 460.0 L198.0 460.0 A232 232 0 0 0 314.0 660.9 Z" fill="#f2cc8c" fill-opacity="0.12" stroke="#181425" stroke-width="2"/>
+<path d="M278.0 460.0 A152 152 0 0 1 354.0 328.4 L394.0 397.6 A72 72 0 0 0 358.0 460.0 Z" fill="#ffe040" fill-opacity="0.3" stroke="#181425" stroke-width="2"/>
+<path d="M198.0 460.0 A232 232 0 0 1 314.0 259.1 L354.0 328.4 A152 152 0 0 0 278.0 460.0 Z" fill="#ffe040" fill-opacity="0.2" stroke="#181425" stroke-width="2"/>
+<path d="M118.0 460.0 A312 312 0 0 1 274.0 189.8 L314.0 259.1 A232 232 0 0 0 198.0 460.0 Z" fill="#ffe040" fill-opacity="0.12" stroke="#181425" stroke-width="2"/>
+<circle cx="430" cy="460" r="152" fill="none" stroke="#c0cbdc" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="2 6"/>
+<circle cx="430" cy="460" r="232" fill="none" stroke="#c0cbdc" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="2 6"/>
+<circle cx="430" cy="460" r="312" fill="none" stroke="#ead4aa" stroke-width="3"/>
+<line x1="666" y1="596" x2="194" y2="324" stroke="#e43b44" stroke-width="3" stroke-dasharray="10 8" opacity=".45"/>
+<line x1="264" y1="364" x2="194" y2="324" stroke="#ead4aa" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round"/>
+<line x1="264" y1="364" x2="430" y2="268" stroke="#ead4aa" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round"/>
+<line x1="430" y1="460" x2="430" y2="572" stroke="#181425" stroke-width="7" stroke-linecap="round"/><line x1="430" y1="460" x2="430" y2="572" stroke="#feae34" stroke-width="3" stroke-linecap="round"/>
+<line x1="430" y1="572" x2="333" y2="516" stroke="#181425" stroke-width="7" stroke-linecap="round"/><line x1="430" y1="572" x2="333" y2="516" stroke="#feae34" stroke-width="3" stroke-linecap="round"/>
+<circle cx="382" cy="544" r="9" fill="#181425"/><circle cx="382" cy="544" r="6.5" fill="#feae34"/><circle cx="380" cy="542" r="2" fill="#fee761"/>
+<line x1="333" y1="516" x2="264" y2="556" stroke="#181425" stroke-width="7" stroke-linecap="round"/><line x1="333" y1="516" x2="264" y2="556" stroke="#feae34" stroke-width="3" stroke-linecap="round"/>
+<line x1="264" y1="556" x2="264" y2="364" stroke="#181425" stroke-width="7" stroke-linecap="round"/><line x1="264" y1="556" x2="264" y2="364" stroke="#feae34" stroke-width="3" stroke-linecap="round"/>
+<circle cx="264" cy="460" r="9" fill="#181425"/><circle cx="264" cy="460" r="6.5" fill="#feae34"/><circle cx="262" cy="458" r="2" fill="#fee761"/>
+<circle cx="430" cy="348" r="23" fill="#181425"/><circle cx="430" cy="348" r="20" fill="#3a4466"/><circle cx="430" cy="348" r="15" fill="none" stroke="#ff7340" stroke-width="3"/>
+<image href="../../assets/icons/rooms/hunt.svg" x="421" y="339" width="18" height="18"/>
+<text x="430" y="386" text-anchor="middle" class="an">Đồi Pháo</text>
+<circle cx="430" cy="268" r="23" fill="#181425"/><circle cx="430" cy="268" r="20" fill="#3a4466"/><circle cx="430" cy="268" r="15" fill="none" stroke="#ff7340" stroke-width="3"/>
+<image href="../../assets/icons/rooms/hunt.svg" x="421" y="259" width="18" height="18"/>
+<text x="430" y="306" text-anchor="middle" class="an">Mỏ Thuốc Súng</text>
+<circle cx="430" cy="188" r="20" fill="#262b44" stroke="#181425" stroke-width="3"/><text x="430" y="195" text-anchor="middle" class="q">?</text>
+<circle cx="527" cy="404" r="23" fill="#181425"/><circle cx="527" cy="404" r="20" fill="#3a4466"/><circle cx="527" cy="404" r="15" fill="none" stroke="#ff4d26" stroke-width="3"/>
+<image href="../../assets/icons/rooms/hunt.svg" x="518" y="395" width="18" height="18"/>
+<text x="527" y="442" text-anchor="middle" class="an">Bìa Rừng Ớt</text>
+<circle cx="596" cy="364" r="23" fill="#181425"/><circle cx="596" cy="364" r="20" fill="#3a4466"/><circle cx="596" cy="364" r="15" fill="none" stroke="#ff4d26" stroke-width="3"/>
+<image href="../../assets/icons/rooms/hunt.svg" x="587" y="355" width="18" height="18"/>
+<text x="596" y="402" text-anchor="middle" class="an">Thung Tiêu</text>
+<circle cx="666" cy="324" r="20" fill="#262b44" stroke="#181425" stroke-width="3"/><text x="666" y="331" text-anchor="middle" class="q">?</text>
+<circle cx="527" cy="516" r="23" fill="#181425"/><circle cx="527" cy="516" r="20" fill="#3a4466"/><circle cx="527" cy="516" r="15" fill="none" stroke="#ff99d9" stroke-width="3"/>
+<image href="../../assets/icons/rooms/hunt.svg" x="518" y="507" width="18" height="18"/>
+<text x="527" y="554" text-anchor="middle" class="an">Vườn Mật</text>
+<circle cx="596" cy="556" r="23" fill="#181425"/><circle cx="596" cy="556" r="20" fill="#3a4466"/><circle cx="596" cy="556" r="15" fill="none" stroke="#ff99d9" stroke-width="3"/>
+<image href="../../assets/icons/rooms/hunt.svg" x="587" y="547" width="18" height="18"/>
+<text x="596" y="594" text-anchor="middle" class="an">Đồng Kẹo</text>
+<circle cx="666" cy="596" r="20" fill="#262b44" stroke="#181425" stroke-width="3"/><text x="666" y="603" text-anchor="middle" class="q">?</text>
+<circle cx="430" cy="572" r="23" fill="#181425"/><circle cx="430" cy="572" r="20" fill="#ead4aa"/><circle cx="430" cy="572" r="15" fill="none" stroke="#b3ff59" stroke-width="3"/>
+<image href="../../assets/icons/rooms/hunt.svg" x="421" y="563" width="18" height="18"/>
+<text x="430" y="610" text-anchor="middle" class="an">Suối Chanh</text>
+<circle cx="430" cy="652" r="23" fill="#181425"/><circle cx="430" cy="652" r="20" fill="#3a4466"/><circle cx="430" cy="652" r="15" fill="none" stroke="#b3ff59" stroke-width="3"/>
+<image href="../../assets/icons/rooms/hunt.svg" x="421" y="643" width="18" height="18"/>
+<text x="430" y="690" text-anchor="middle" class="an">Đầm Me</text>
+<circle cx="430" cy="732" r="23" fill="#181425"/><circle cx="430" cy="732" r="20" fill="#3a4466"/><circle cx="430" cy="732" r="15" fill="none" stroke="#b3ff59" stroke-width="3"/>
+<image href="../../assets/icons/rooms/elite.svg" x="421" y="723" width="18" height="18"/>
+<text x="430" y="770" text-anchor="middle" class="an">Hang Giấm</text>
+<circle cx="333" cy="516" r="23" fill="#181425"/><circle cx="333" cy="516" r="20" fill="#ead4aa"/><circle cx="333" cy="516" r="15" fill="none" stroke="#f2cc8c" stroke-width="3"/>
+<image href="../../assets/icons/rooms/hunt.svg" x="324" y="507" width="18" height="18"/>
+<text x="333" y="554" text-anchor="middle" class="an">Rừng Nấm</text>
+<circle cx="264" cy="556" r="23" fill="#181425"/><circle cx="264" cy="556" r="20" fill="#ead4aa"/><circle cx="264" cy="556" r="15" fill="none" stroke="#f2cc8c" stroke-width="3"/>
+<image href="../../assets/icons/rooms/camp.svg" x="255" y="547" width="18" height="18"/>
+<text x="264" y="594" text-anchor="middle" class="an">Bãi Rong</text>
+<circle cx="194" cy="596" r="23" fill="#181425"/><circle cx="194" cy="596" r="20" fill="#3a4466"/><circle cx="194" cy="596" r="15" fill="none" stroke="#f2cc8c" stroke-width="3"/>
+<image href="../../assets/icons/rooms/elite.svg" x="185" y="587" width="18" height="18"/>
+<text x="194" y="568" text-anchor="middle" class="an">Hầm Tương</text>
+<circle cx="333" cy="404" r="23" fill="#181425"/><circle cx="333" cy="404" r="20" fill="#3a4466"/><circle cx="333" cy="404" r="15" fill="none" stroke="#ffe040" stroke-width="3"/>
+<image href="../../assets/icons/rooms/hunt.svg" x="324" y="395" width="18" height="18"/>
+<text x="333" y="442" text-anchor="middle" class="an">Đồng Ngô Sét</text>
+<circle cx="264" cy="364" r="23" fill="#181425"/><circle cx="264" cy="364" r="20" fill="#fee761"/><circle cx="264" cy="364" r="15" fill="none" stroke="#ffe040" stroke-width="3"/>
+<image href="../../assets/icons/rooms/hunt.svg" x="255" y="355" width="18" height="18"/>
+<text x="264" y="402" text-anchor="middle" class="an">Đỉnh Bão</text>
+<circle cx="194" cy="324" r="23" fill="#181425"/><circle cx="194" cy="324" r="20" fill="#3a4466"/><circle cx="194" cy="324" r="15" fill="none" stroke="#ffe040" stroke-width="3"/>
+<image href="../../assets/icons/rooms/elite.svg" x="185" y="315" width="18" height="18"/>
+<text x="194" y="296" text-anchor="middle" class="an">Vực Điện</text>
+<circle cx="430" cy="118" r="24" fill="#181425"/><circle cx="430" cy="118" r="21" fill="#3a4466"/><circle cx="430" cy="118" r="21" fill="none" stroke="#ff7340" stroke-width="3"/><image href="../../assets/icons/rooms/boss.svg" x="419" y="107" width="22" height="22" opacity="0.45"/>
+<text x="430" y="74" text-anchor="middle" class="sec" fill="#ff7340">Nổ</text><text x="430" y="94" text-anchor="middle" class="bn">Bếp Trưởng Pháo ✓</text>
+<circle cx="726" cy="289" r="24" fill="#181425"/><circle cx="726" cy="289" r="21" fill="#5d275d"/><circle cx="726" cy="289" r="21" fill="none" stroke="#ff4d26" stroke-width="3"/><image href="../../assets/icons/rooms/boss.svg" x="715" y="278" width="22" height="22" opacity="1"/>
+<text x="760" y="291" text-anchor="start" class="sec" fill="#ff4d26">Cay</text><text x="760" y="311" text-anchor="start" class="bn">Bà Hoả</text>
+<circle cx="726" cy="631" r="24" fill="#181425"/><circle cx="726" cy="631" r="21" fill="#5d275d"/><circle cx="726" cy="631" r="21" fill="none" stroke="#ff99d9" stroke-width="3"/><image href="../../assets/icons/rooms/boss.svg" x="715" y="620" width="22" height="22" opacity="1"/>
+<text x="760" y="633" text-anchor="start" class="sec" fill="#ff99d9">Ngọt</text><text x="760" y="653" text-anchor="start" class="bn">Ông Mật</text>
+<circle cx="430" cy="802" r="24" fill="#181425"/><circle cx="430" cy="802" r="21" fill="#3a4466"/><circle cx="430" cy="802" r="21" fill="none" stroke="#b3ff59" stroke-width="3"/><image href="../../assets/icons/rooms/boss.svg" x="419" y="791" width="22" height="22" opacity="0.45"/>
+<text x="430" y="852" text-anchor="middle" class="sec" fill="#b3ff59">Chua</text><text x="430" y="872" text-anchor="middle" class="bn">Mụ Giấm ✓</text>
+<circle cx="134" cy="631" r="24" fill="#181425"/><circle cx="134" cy="631" r="21" fill="#5d275d"/><circle cx="134" cy="631" r="21" fill="none" stroke="#f2cc8c" stroke-width="3"/><image href="../../assets/icons/rooms/boss.svg" x="123" y="620" width="22" height="22" opacity="1"/>
+<text x="100" y="633" text-anchor="end" class="sec" fill="#f2cc8c">Umami</text><text x="100" y="653" text-anchor="end" class="bn">Lão Tương</text>
+<circle cx="134" cy="289" r="24" fill="#181425"/><circle cx="134" cy="289" r="21" fill="#5d275d"/><circle cx="134" cy="289" r="21" fill="none" stroke="#ffe040" stroke-width="3"/><image href="../../assets/icons/rooms/boss.svg" x="123" y="278" width="22" height="22" opacity="1"/>
+<text x="100" y="291" text-anchor="end" class="sec" fill="#ffe040">Sét</text><text x="100" y="311" text-anchor="end" class="bn">Thầy Sấm</text>
+<circle cx="430" cy="460" r="58" fill="#181425"/><circle cx="430" cy="460" r="54" fill="#ead4aa"/><circle cx="430" cy="460" r="44" fill="#c0cbdc"/><circle cx="430" cy="460" r="40" fill="#262b44"/><text x="430" y="467" text-anchor="middle" class="vil">Làng</text>
+</svg>
+<div class="side">
+  <h1>Bánh Xe Vị</h1>
+  <p class="lore">Ngày xưa, Bánh Xe Vị giữ hương vị cho cả thế giới. Một đêm nó vỡ thành <b>6 mảnh</b>. Sáu Bếp Trưởng mỗi người giữ một mảnh, và sương <b>Vô Vị</b> tràn ra từ chỗ vỡ: món ăn nhạt dần, nguyên liệu hoá quái. Người đầu bếp không mặt tỉnh dậy ở ngôi làng cuối cùng còn chút lửa bếp, không nhớ mình là ai.</p>
+  <div class="prog">Mảnh vị:
+    <i class="shard" style="background:#ff7340"></i><i class="shard off"></i><i class="shard off"></i><i class="shard" style="background:#b3ff59"></i><i class="shard off"></i><i class="shard off"></i>
+    <span style="margin-left:8px">2 / 6</span></div>
+  <div class="tickets">
+    <div class="tw"><div class="pin"></div><div class="ticket">
+      <div class="h"><span>ORDER</span><span>1/3</span></div>
+      <div class="who">Bà Mơ · quán trọ</div>
+      <div class="l"><span>Chanh rừng</span><span>2/3</span></div>
+      <div class="l"><span>Nấm mỡ</span><span>0/2</span></div>
+      <div class="rw">Nghe chuyện đêm Bánh Xe vỡ · +1 ô menu</div>
+    </div></div>
+    <div class="tw"><div class="pin"></div><div class="ticket">
+      <div class="h"><span>ORDER</span><span>vòng 2</span></div>
+      <div class="who">Thợ rèn Đồng</div>
+      <div class="l"><span>Ngô sét</span><span>1/4</span></div>
+      <div class="l"><span>Bột nổ</span><span>0/1</span></div>
+      <div class="rw">Mở lò rèn mới · danh tiếng +2</div>
+    </div></div>
+  </div>
+  <div class="legend">
+    <span><i class="dot" style="background:#fee761"></i>Đang đứng</span>
+    <span><i class="dot" style="background:#ead4aa"></i>Khu đã dọn</span>
+    <span><i class="bead"></i>Đường Ghép (2 vùng kề)</span>
+    <span><i class="dash"></i>Cầu Tương Phản (vòng 3)</span>
+    <span><i class="dot" style="background:#5d275d"></i>Bếp Trưởng giữ mảnh vị</span>
+    <span><i class="dot" style="background:#262b44"></i>Sương Vô Vị: chưa biết</span>
+  </div>
+</div>
+</div>
+</body></html>

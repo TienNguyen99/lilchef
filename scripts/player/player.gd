@@ -1270,18 +1270,19 @@ func play_weapon_swing(performer: String, step: int, slam: bool, native: bool) -
 			var col := Color(1.0, 0.45, 0.15) if slam else Color(0.95, 0.8, 0.6)
 			slash_fx.swing(global_position + facing * 0.15, facing, 2.2 if slam else 1.8, false, col,
 					1.0 if slam else 0.5, 220.0 if slam else 170.0)
-			GameState.shake(0.45 if slam else 0.18)
+			FX.play(_fx_root(), "pan_sweep", global_position, facing)
+			GameState.shake_level(GameState.Shake.HEAVY if slam else GameState.Shake.LIGHT)
 			if slam:
 				FX.explosion(_fx_root(), global_position + facing * 0.8, 3.3, Color(1, 0.85, 0.4), Color(1, 0.3, 0.05))
 				FX.damage_number(_fx_root(), global_position, "PAN SLAM!", Color(1, 0.6, 0.2), true)
-				GameState.hitstop(0.08)
+				GameState.hitstop_frames(GameState.HITSTOP_FINISH)
 		"spear":
 			# đâm thẳng: vệt sáng dài, hẹp
 			var tip := global_position + facing * 4.5 + Vector3.UP * 0.55
-			FX.lightning(_fx_root(), global_position + facing * 0.3 + Vector3.UP * 0.55, tip, 0.14, 0.55)
+			FX.play(_fx_root(), "spear_thrust", global_position, facing)
 			slash_fx.swing(global_position + facing * 0.6, facing, 1.2, step == 2, Color(1.0, 0.75, 0.4), 0.7, 40.0)
 			FX.sparks(_fx_root(), tip, Color(1.0, 0.7, 0.35), 8, 3.0, 0.25)
-			GameState.shake(0.12 if step < 3 else 0.22)
+			GameState.shake_level(GameState.Shake.LIGHT if step < 3 else GameState.Shake.MEDIUM)
 		"ladle":
 			# múc rộng, tạt nước dùng vàng
 			var col := Color(1.0, 0.82, 0.45)

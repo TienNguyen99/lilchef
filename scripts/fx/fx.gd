@@ -27,6 +27,30 @@ const SHOCK_SHADER := preload("res://shaders/shockwave.gdshader")
 const BOLT_SHADER := preload("res://shaders/lightning.gdshader")
 
 
+## Cảnh hiệu ứng trong scenes/fx/ (hạt + AnimationPlayer tự chạy rồi tự xoá; xem tools/gen_fx_scenes.py).
+## dir: hướng "trước mặt" (-Z của cảnh). tint: nhân màu hạt (vd. màu loại quái).
+static var _fx_scenes := {}
+static func play(parent: Node, fx_name: String, pos: Vector3, dir := Vector3.ZERO, tint := Color.WHITE) -> Node3D:
+	var ps: PackedScene = _fx_scenes.get(fx_name)
+	if ps == null:
+		ps = load("res://scenes/fx/%s.tscn" % fx_name)
+		_fx_scenes[fx_name] = ps
+	var n: Node3D = ps.instantiate()
+	parent.add_child(n)
+	n.global_position = pos
+	var d := Vector3(dir.x, 0.0, dir.z)
+	if d.length_squared() > 0.0001:
+		n.global_basis = Basis.looking_at(d.normalized())
+	if tint != Color.WHITE:
+		for c in n.find_children("*", "GPUParticles3D", true, false):
+			var pm: ParticleProcessMaterial = (c as GPUParticles3D).process_material.duplicate()
+			pm.color = tint
+			c.process_material = pm
+		for c in n.find_children("*", "MeshInstance3D", true, false):
+			(c as MeshInstance3D).set_instance_shader_parameter(&"tint", tint)
+	return n
+
+
 static func _plane(size: Vector2, shader: Shader) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var pm := PlaneMesh.new()

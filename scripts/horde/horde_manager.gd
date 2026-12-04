@@ -74,6 +74,9 @@ var slow_amt := PackedFloat32Array()
 var last_hits := PackedInt32Array()
 var last_kills := PackedVector2Array()
 var flip := PackedByteArray()
+## vị của đòn trúng gần nhất (hit_flash về màu vị). Người gọi đặt hit_flavor trước khi đánh.
+var flash_fl := PackedByteArray()
+var hit_flavor := 0
 ## Trạng thái do vũ khí để lại (giây còn lại)
 var marin_t := PackedFloat32Array()   # Ướp Rượu (Bình Lắc): dễ cháy
 var tender_t := PackedFloat32Array()  # Dần Mềm (Chảo Gang): choáng
@@ -189,7 +192,7 @@ func _ready() -> void:
 	for arr in [hp, flash, timer, anim_t, burn_t, burn_dps, slow_t, slow_amt, marin_t, tender_t,
 			slice_t, soak_t, mark_t, skew_t, big, rise, flat_t, whip_t, car_t, sneeze_t, slow_age, frozen_t, fuse_t, fuse_dmg, knock_at]:
 		arr.resize(MAX)
-	for arr in [kind, state, frame, flip, slice_n, pep_n, fire_n, frost_n, asleep, touched, fuse_hits]:
+	for arr in [kind, state, frame, flip, flash_fl, slice_n, pep_n, fire_n, frost_n, asleep, touched, fuse_hits]:
 		arr.resize(MAX)
 	skew_owner.resize(MAX)
 	for t in TYPES:
@@ -299,6 +302,7 @@ func _spawn(i: int, anywhere := false) -> void:
 	hp[i] = TYPES[k].hp * HP_SCALE * test_hp_mult
 	state[i] = 1
 	flash[i] = 0.0
+	flash_fl[i] = 0
 	timer[i] = randf()
 	anim_t[i] = randf() * 2.0
 	burn_t[i] = 0.0
@@ -804,6 +808,7 @@ func _damage(i: int, damage: float, knock_v: Vector2, burn := 0.0, slow := 0.0) 
 	if dmg_events.size() < 300:
 		dmg_events.append([pos[i], damage, dmg_owner, int(kind[i])])
 	flash[i] = 1.0
+	flash_fl[i] = hit_flavor
 	if car_t[i] > 0.0 and damage >= 20.0:
 		car_t[i] = 0.0
 		_pending.append([0, pos[i], damage])
@@ -1068,7 +1073,7 @@ func render() -> void:
 				cr = 1.3; cg = 1.4; cb = 0.8
 			b[o + 12] = cr; b[o + 13] = cg; b[o + 14] = cb; b[o + 15] = 1.0
 			b[o + 16] = _elite_frame(frame[i], anim_t[i]) if el else frame[i]
-			b[o + 17] = flash[i]
+			b[o + 17] = flash[i] + float(flash_fl[i]) * 2.0
 			b[o + 18] = flip[i]
 			b[o + 19] = (timer[i] / 0.45 if is_host else timer[i]) if st == 2 else 0.0
 			if el:

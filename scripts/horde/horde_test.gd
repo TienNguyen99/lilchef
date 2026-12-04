@@ -460,7 +460,7 @@ func request_hit(origin: Vector2, facing: Vector2, radius: float, damage: float,
 		FX.impact_star(self, cp, Color(1, 0.85, 0.4), 2.2, 0.18)
 		FX.flip(self, "crit", cp, 2.4)
 		Sfx.play(&"crit", -2.0, 1.0, 0.06, 0.6)
-		GameState.hitstop(0.06)
+		GameState.hitstop_frames(GameState.HITSTOP_FINISH)
 	# tính chất vũ khí đang cầm: Chảo chậm nặng hất xa, Dao Sushi nhanh nhẹ, Xiên tầm dài...
 	var wf := {"reach": 1.0, "dmg": 1.0, "knock": 1.0, "finisher": true}
 	var lpw := local_player()
@@ -576,33 +576,35 @@ func _step_feel(info: Dictionary, lp: Node) -> void:
 			# 3 nhát băm nhanh: 3 tiếng chặt nối nhau
 			for k in 3:
 				get_tree().create_timer(0.07 * k).timeout.connect(func(): Sfx.play(&"tech_chop", -2.0, 1.0 + 0.08 * k, 0.03, 0.35))
-			GameState.hitstop(0.04)
+			GameState.hitstop_frames(GameState.HITSTOP_HIT)
+			GameState.shake_level(GameState.Shake.LIGHT)
 		"slice":
 			Sfx.play(&"tech_slice", 0.0, 0.9)
-			GameState.hitstop(0.05)
-			GameState.shake(0.15)
+			GameState.hitstop_frames(GameState.HITSTOP_HIT)
+			GameState.shake_level(GameState.Shake.LIGHT)
 		"skewer":
 			Sfx.play(&"tech_skewer", 0.0, 1.0, 0.06, 0.6)
 			lp.set(&"velocity", f * 9.0)  # lao người theo que xiên
-			GameState.hitstop(0.05)
+			GameState.hitstop_frames(GameState.HITSTOP_HIT)
+			GameState.shake_level(GameState.Shake.LIGHT)
 		"sear", "toss", "simmer":
 			Sfx.play(&"tech_pan", -2.0, 1.0, 0.06, 0.8)
 			if info.tech != "toss":
 				Sfx.play(&"tech_sizzle", -4.0 if info.tech == "sear" else -8.0, 1.0, 0.05, 0.9)
-			GameState.hitstop(0.07)
-			GameState.shake(0.3)
+			GameState.hitstop_frames(GameState.HITSTOP_HIT)
+			GameState.shake_level(GameState.Shake.MEDIUM)
 		"flambe":
 			Sfx.play(&"tech_fire", 0.0, 1.0, 0.05, 1.2)
 			FX.flip(self, "flambe", p - Vector3.UP * 0.4 + f * 1.4, 2.8)
 			Sfx.play(&"pop", -6.0)
-			GameState.hitstop(0.06)
-			GameState.shake(0.3)
+			GameState.hitstop_frames(GameState.HITSTOP_FINISH)
+			GameState.shake_level(GameState.Shake.MEDIUM)
 		"season":
 			Sfx.play(&"tech_season", 0.0, 1.0, 0.06, 0.6)
 		"plate":
 			Sfx.play(&"tech_plate", 2.0, 1.0, 0.06, 0.8)
-			GameState.hitstop(0.12)
-			GameState.shake(0.55)
+			GameState.hitstop_frames(GameState.HITSTOP_FINISH)
+			GameState.shake_level(GameState.Shake.HEAVY)
 
 
 func _send_tech(origin: Vector2, facing: Vector2, dmg: float, info: Dictionary, mods: Dictionary, radius: float) -> void:
@@ -714,8 +716,20 @@ func _req_tech(origin: Vector2, facing: Vector2, dmg: float, info: Dictionary, m
 
 
 ## Chủ phòng: đánh một bước nấu. Hình dạng đòn tuỳ kỹ thuật, vị nguyên liệu thêm hiệu ứng.
+## Vị -> chỉ số màu trong horde_sprite.gdshader (thứ tự bánh vị; 0 = không vị)
+const FLV_IDX := {"boom": 1, "spicy": 2, "sweet": 3, "sour": 4, "umami": 5, "shock": 6}
+## Vị mặc định của dụng cụ khi đòn không mang vị món
+const TOOL_FLV := {"pan": 2, "blowtorch": 2, "pepper_mill": 2, "spear": 6, "shaker": 6,
+		"ladle": 1, "rolling_pin": 1, "whisk": 3}
+
+
+func _hit_flavor(flavor: String, tool: String) -> int:
+	return int(FLV_IDX.get(flavor, TOOL_FLV.get(tool, 0)))
+
+
 func _tech_hit(peer: int, origin: Vector2, facing: Vector2, dmg: float, info: Dictionary, mods: Dictionary) -> void:
 	horde.dmg_owner = peer
+	horde.hit_flavor = _hit_flavor(String(info.get("flavor", "")), String(info.get("performer", "")))
 	# Thế boss: bước Plate (cuối chuỗi) / Đập Chảo / chí mạng dồn nhiều hơn
 	horde.boss_poise_k = (2.5 if info.tech == "plate" else 1.8 if info.get("slam", false) else 1.2) * (1.6 if mods.get("crit", false) else 1.0)
 	if info.get("native", false):
@@ -777,6 +791,9 @@ func _tech_hit(peer: int, origin: Vector2, facing: Vector2, dmg: float, info: Di
 	# Món Chớp Nhoáng: dụng cụ này kích nổ trạng thái do dụng cụ khác để lại (trước khi để lại trạng thái của mình)
 	var flash_n := _react(perf, hit_ids, origin, facing, peer)
 	_share_skewer(hit_ids, dmg)
+	if perf == "cleaver" and hit_ids.size() > 0:
+		var cp: Vector2 = horde.pos[hit_ids[0]]
+		_fx.rpc(&"t_cleaver", cp, facing)
 	match perf:
 		"pan":
 			# Chảo Gang: mọi con trúng bị Dần Mềm; đầy nhiệt thì kèm Đập Chảo
@@ -919,6 +936,7 @@ func _req_hit(origin: Vector2, facing: Vector2, radius: float, damage: float, kn
 ## Chủ phòng: tính nhát chém + mọi hiệu ứng món ăn kèm theo.
 func _apply_hit(origin: Vector2, facing: Vector2, radius: float, damage: float, knock: float, mods: Dictionary) -> void:
 	horde.boss_poise_k = (1.6 if mods.get("crit", false) else 1.0) * (1.4 if mods.get("third", false) else 1.0)
+	horde.hit_flavor = _hit_flavor(String(mods.get("inf", "")), String(mods.get("weapon", "")))
 	var _hp0 := {}
 	if "--dmg-log" in OS.get_cmdline_user_args():
 		for j in horde.nearest_alive(origin, 4, radius + 1.0, PackedInt32Array()):
@@ -973,6 +991,7 @@ func _infuse(mods: Dictionary, origin: Vector2, facing: Vector2, radius: float, 
 		return kills
 	if "--inf-log" in OS.get_cmdline_user_args():
 		print("INFUSE ", fl, " ", kind)
+	_fx.rpc(StringName("flv_" + fl), horde.pos[hit_ids[0]], Vector2.ZERO)
 	var tgt: Vector2 = horde.pos[hit_ids[0]]
 	var tip := origin + facing * radius
 	match fl:
@@ -1381,6 +1400,12 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 	var pb := Vector3(b.x, 0, b.y)
 	if kind == &"zap" and multiplayer.is_server() and not _puddles.is_empty():
 		_electrify(b)
+	if String(kind).begins_with("flv_"):
+		FX.play(self, "flavor_" + String(kind).substr(4), pa)
+		return
+	if kind == &"t_cleaver":
+		FX.play(self, "cleaver_chunks", pa, pb)
+		return
 	match kind:
 		&"boom":
 			FX.bomb(self, pa, 1.7)
@@ -3277,8 +3302,8 @@ func _death_fx(p: Vector2, kind: int, big: float) -> void:
 	Sfx.play(StringName("death_" + mat), -4.0 + minf(big, 2.0) * 2.0, 1.0 / maxf(big, 1.0), 0.1, 0.6)
 	var col: Color = DEATH_COL[kind % DEATH_COL.size()]
 	var p3 := Vector3(p.x, 0.6, p.y)
-	FX.sparks(self, p3, col, 10 + int(big * 6.0), 4.5, 0.4)
-	FX.sparks(self, p3, Color(1, 1, 1), 5, 2.5, 0.25)
+	# dissolve_ingredient: sprite vỡ ô (shader) + ô pixel văng theo màu loại quái
+	FX.play(self, "dissolve_cells", Vector3(p.x, 0.0, p.y) + Vector3.UP * 0.2 * (big - 1.0), Vector3.ZERO, col)
 	if big > 1.2:
 		FX.debris(self, p3, 6, 2.0, col.darkened(0.3))
 

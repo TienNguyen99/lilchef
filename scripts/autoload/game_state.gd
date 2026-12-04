@@ -1193,9 +1193,29 @@ func say(text: String, color := Color.WHITE) -> void:
 # ------------------------------------------------------------------ hiệu ứng "nặng tay"
 ## Dừng hình một chút khi chém trúng — tạo cảm giác lực.
 func hitstop(duration := 0.06, scale := 0.05) -> void:
+	# nhiều cú dừng chồng nhau: chỉ cú kết thúc muộn nhất trả lại tốc độ
+	var until := Time.get_ticks_msec() + int(duration * 1000.0)
+	if until <= _hitstop_until:
+		return
+	_hitstop_until = until
 	Engine.time_scale = scale
 	await get_tree().create_timer(duration, true, false, true).timeout
-	Engine.time_scale = 1.0
+	if Time.get_ticks_msec() >= _hitstop_until - 1:
+		Engine.time_scale = 1.0
+
+var _hitstop_until := 0
+
+## Dừng hình theo khung (60 khung/giây): 2 khung đòn thường, 5 khung đòn chốt / chí mạng.
+const HITSTOP_HIT := 2
+const HITSTOP_FINISH := 5
+func hitstop_frames(n: int) -> void:
+	hitstop(n / 60.0)
+
+## Rung màn 3 mức theo loại đòn
+enum Shake { LIGHT, MEDIUM, HEAVY }
+const SHAKE_AMT := [0.12, 0.28, 0.55]
+func shake_level(level: Shake) -> void:
+	shake(SHAKE_AMT[level])
 
 
 func shake(amount: float) -> void:

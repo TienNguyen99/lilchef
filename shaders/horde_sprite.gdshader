@@ -25,24 +25,46 @@ float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
+// màu vị của đòn (thứ tự bánh vị): 0 không vị, 1 nổ, 2 cay, 3 ngọt, 4 chua, 5 umami, 6 sét (Endesga 32)
+const vec3 FLV[7] = vec3[7](vec3(1.0), vec3(0.969, 0.463, 0.133), vec3(0.894, 0.231, 0.267),
+		vec3(0.965, 0.459, 0.478), vec3(0.388, 0.780, 0.302), vec3(0.918, 0.831, 0.667),
+		vec3(0.996, 0.906, 0.380));
+
 void fragment() {
 	float f = floor(custom.x + 0.5);
 	vec2 cell = vec2(mod(f, frames.x), floor(f / frames.x));
+	vec2 tex_size = vec2(textureSize(sprite_texture, 0));
+	vec2 fsize = tex_size / frames;   // cỡ 1 khung (px)
 	vec2 uv = UV;
 	if (custom.z > 0.5) {
 		uv.x = 1.0 - uv.x;
 	}
+	// dissolve_ingredient: vỡ thành ô 2px, từng cột ô rơi xuống với tốc độ khác nhau rồi biến mất
+	float d = custom.w;
+	if (d > 0.0) {
+		float col_id = floor(uv.x * fsize.x * 0.5);
+		float sp = 0.5 + hash(vec2(col_id, 3.7));
+		uv.y -= floor(d * d * sp * fsize.y * 0.45) / fsize.y;   // rơi theo bước pixel
+		if (uv.y < 0.0) {
+			discard;
+		}
+	}
+	vec2 px = floor(uv * fsize);
 	uv = (uv + cell) / frames;
 	vec4 tex = texture(sprite_texture, uv);
-	vec2 tex_size = vec2(textureSize(sprite_texture, 0));
-	float n = hash(floor(uv * tex_size));
-	if (tex.a < 0.5 || n < custom.w) {
+	float n = hash(floor(px * 0.5) + cell * 17.0);
+	if (tex.a < 0.5 || n < d * 1.25 - 0.15) {
 		discard;
 	}
+	// hit_flash: custom.y = độ nháy (0..1) + 2 x chỉ số vị. Loé trắng ~2 khung, rồi về màu vị, theo bậc
+	float fl = floor(custom.y * 0.5);
+	float fv = custom.y - fl * 2.0;
+	vec3 hc = fv > 0.66 ? vec3(1.0) : FLV[int(clamp(fl, 0.0, 6.0))];
+	float amt = fv > 0.66 ? 1.0 : (fv > 0.33 ? 0.7 : (fv > 0.08 ? 0.4 : 0.0));
 	// COLOR = màu từng con (trạng thái), nhân vào màu sprite
-	vec3 col = mix(tex.rgb * COLOR.rgb, vec3(1.0), custom.y);
-	float edge = step(n, custom.w + 0.12) * step(0.001, custom.w);
+	vec3 col = mix(tex.rgb * COLOR.rgb, hc, amt);
+	float edge = step(n, d * 1.25 + 0.05) * step(0.001, d);
 	col = mix(col, dissolve_edge.rgb, edge);
 	ALBEDO = col * lit_amount;
-	EMISSION = col * (1.0 - lit_amount) + vec3(custom.y * 1.5) + dissolve_edge.rgb * edge * 4.0;
+	EMISSION = col * (1.0 - lit_amount) + hc * amt * 1.2 + dissolve_edge.rgb * edge * 3.0;
 }

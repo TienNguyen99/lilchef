@@ -28,6 +28,11 @@ var _near: Node = null
 func _ready() -> void:
 	GameState.net_mode = false
 	GameState.run_active = false
+	# HUD v4: đĩa level + 2 vành chiếm góc trái trên đến ~y150 → xu và dòng Runs nằm dưới, cùng lề 28
+	var cc := get_node_or_null(^"VillageUI/CoinCounter") as Control
+	if cc:
+		cc.position = Vector2(28, 172)
+	_info.position = Vector2(28, 226)
 	var ws: Array[String] = []
 	ws.assign(GameState.meta.loadout)
 	player.weapons = ws

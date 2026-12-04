@@ -1467,8 +1467,12 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 			fly.tween_interval(2.0)
 			fly.tween_property(spr, "modulate:a", 0.0, 0.3)
 			fly.tween_callback(spr.queue_free)
-			for d in range(1, int(pa.distance_to(pb)), 2):
-				FX.sparks(self, pa + dir * d + Vector3.UP * 0.5, Color(1.0, 0.9, 0.7), 4, 3.0, 0.2)
+			# xé gió: hai vệt gió trắng chạy song song hai bên đường bay + vạch tốc độ dọc đường
+			var side := Vector3(-dir.z, 0, dir.x) * 0.45
+			for sgn in [-1.0, 1.0]:
+				FX.streak(self, pa + side * sgn + Vector3.UP * 0.6, pb + side * sgn + Vector3.UP * 0.6, Color(0.92, 0.97, 1.0))
+			for d in range(1, int(pa.distance_to(pb)), 3):
+				FX.play(self, "speed_lines", pa + dir * d, dir)
 		&"skewer":
 			var f3 := Vector3(b.x, 0, b.y)
 			FX.play(self, "spear_thrust", pa, f3)

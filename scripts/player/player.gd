@@ -492,9 +492,6 @@ func _alt_action(w: String, dir: Vector3) -> void:
 		"spear":
 			_alt_cd = 0.9
 			FX.play(_fx_root(), "spear_thrust", global_position, facing)
-			FX.streak(_fx_root(), global_position + Vector3.UP * 0.6,
-					global_position + facing * 8.0 + Vector3.UP * 0.6, Color(0.9, 0.46, 0.13))
-			slash_fx.swing(global_position, facing, 1.6, false, Color(1, 0.7, 0.35), 0.9, 60.0)
 			FX.damage_number(_fx_root(), global_position, "KEBAB LANCE!", Color(1, 0.7, 0.35), true)
 			GameState.shake(0.3)
 			if hg:
@@ -1111,6 +1108,7 @@ func _pan_hit() -> void:
 	var hg := _horde_game()
 	var slam := pan_heat >= 100.0
 	var col := Color(1.0, 0.45, 0.15) if slam else Color(0.95, 0.8, 0.6)
+	FX.slash(_fx_root(), global_position + facing * 0.3, facing, 2.3 if slam else 1.9, false, col)
 	slash_fx.swing(global_position + facing * 0.15, facing, 2.2 if slam else 1.8, false, col,
 			1.0 if slam else 0.5, 220.0 if slam else 170.0)
 	if slam:
@@ -1266,6 +1264,7 @@ func play_weapon_swing(performer: String, step: int, slam: bool, native: bool) -
 	match performer:
 		"pan":
 			var col := Color(1.0, 0.45, 0.15) if slam else Color(0.95, 0.8, 0.6)
+			FX.slash(_fx_root(), global_position + facing * 0.3, facing, 2.3 if slam else 1.9, _swing_dir < 0.0, col)
 			slash_fx.swing(global_position + facing * 0.15, facing, 2.2 if slam else 1.8, false, col,
 					1.0 if slam else 0.5, 220.0 if slam else 170.0)
 			FX.play(_fx_root(), "pan_sweep", global_position, facing)
@@ -1284,14 +1283,17 @@ func play_weapon_swing(performer: String, step: int, slam: bool, native: bool) -
 		"ladle":
 			# múc rộng, tạt nước dùng vàng
 			var col := Color(1.0, 0.82, 0.45)
+			FX.slash(_fx_root(), global_position + facing * 0.3, facing, 2.0, step == 2, col)
 			slash_fx.swing(global_position + facing * 0.15, facing, 1.9, step == 2, col, 0.25, 210.0)
 			FX.sparks(_fx_root(), global_position + facing * 1.3 + Vector3.UP * 0.5, Color(1.0, 0.85, 0.5), 18, 4.0, 0.4)
 			GameState.shake(0.14)
 		"rolling_pin":
+			FX.slash(_fx_root(), global_position + facing * 0.3, facing, 2.0, step == 2, Color(1.0, 0.88, 0.65))
 			slash_fx.swing(global_position + facing * 0.15, facing, 1.9, step == 2, Color(1.0, 0.88, 0.65), 0.0, 190.0)
 			FX.debris(_fx_root(), global_position + facing * 1.0, 3, 1.0, Color(0.9, 0.8, 0.6))
 			GameState.shake(0.2)
 		"whisk":
+			FX.slash(_fx_root(), global_position + facing * 0.2, facing, 1.9, step == 2, Color(1.0, 0.92, 1.0))
 			slash_fx.swing(global_position, facing, 1.8, step == 2, Color(1.0, 0.92, 1.0), 0.3, 340.0)
 			FX.sparks(_fx_root(), global_position + Vector3.UP * 0.6, Color(1, 0.95, 1), 14, 4.0, 0.4)
 			GameState.shake(0.12)

@@ -485,7 +485,6 @@ func _mince() -> void:
 	slash_fx.swing(global_position + facing * 0.15, facing, 2.2, false, Color(1, 0.6, 0.5), 1.0, 260.0)
 	FX.sparks(_fx_root(), at + Vector3.UP * 0.5, Color(1, 0.5, 0.4), 30, 7.0, 0.4)
 	GameState.shake(0.3 + n * 0.015)
-	GameState.hitstop(0.07)
 	if hg:
 		hg.weapon_action(&"mince", at, facing, n)
 

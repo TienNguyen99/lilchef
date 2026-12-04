@@ -1192,18 +1192,9 @@ func say(text: String, color := Color.WHITE) -> void:
 
 # ------------------------------------------------------------------ hiệu ứng "nặng tay"
 ## Dừng hình một chút khi chém trúng — tạo cảm giác lực.
-func hitstop(duration := 0.06, scale := 0.05) -> void:
-	# combo nổ gọi hàng loạt cú dừng liền nhau -> trông như ngưng đọng thời gian.
-	# Đang dừng hoặc vừa dừng xong (< HITSTOP_COOLDOWN ms) thì bỏ qua, không nối dài.
-	var now := Time.get_ticks_msec()
-	if now < _hitstop_until + HITSTOP_COOLDOWN:
-		return
-	var until := now + int(minf(duration, 0.1) * 1000.0)
-	_hitstop_until = until
-	Engine.time_scale = scale
-	await get_tree().create_timer(minf(duration, 0.1), true, false, true).timeout
-	if Time.get_ticks_msec() >= _hitstop_until - 1:
-		Engine.time_scale = 1.0
+func hitstop(_duration := 0.06, _scale := 0.05) -> void:
+	# Người chơi bỏ hẳn dừng hình (2026-12-04): giữ hàm để các chỗ gọi cũ không lỗi, không làm gì.
+	pass
 
 var _hitstop_until := 0
 const HITSTOP_COOLDOWN := 300  ## ms nghỉ giữa 2 cú dừng hình

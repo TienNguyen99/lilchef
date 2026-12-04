@@ -1,6 +1,6 @@
 # Kịch bản chi tiết: Đĩa Thế Giới
 
-Đi kèm `docs/story_design.md`. Lời thoại tiếng Việt để duyệt; trong game dùng bảng tên tiếng Anh như hiện tại. Mỗi khung thoại tối đa 2 câu.
+**Đã duyệt 2026-12-04.** Đi kèm `docs/story_design.md`. Lời thoại tiếng Việt để duyệt; trong game dùng bảng tên tiếng Anh như hiện tại. Mỗi khung thoại tối đa 2 câu.
 
 **Ký hiệu**
 - **[Cảnh]**: chuyện gì xảy ra trên màn hình.

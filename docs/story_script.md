@@ -253,3 +253,155 @@ Gặp lần lượt khi làng có đủ danh tiếng:
 - Phiếu của Gác Lửa luôn đòi củi và than: ông đang nuôi lửa cho nồi.
 - Thợ rèn nhắc "con dao thứ bảy không ai đặt tên".
 - Chết ở bất kỳ đâu cũng tỉnh lại cạnh bếp làng: ông cần người chơi sống để gom mảnh.
+
+---
+
+# PHẦN 2: NỘI DUNG KÉO DÀI (để đủ 2–3 tiếng)
+
+Phần 1 là mạch chính, khoảng 40 cảnh. Phần 2 lấp đầy thời gian chơi:
+- 18 sự kiện khu,
+- 18 cuộc trò chuyện ở lửa trại,
+- 8 cảnh chuyển hồi ở làng,
+- 12 câu khi chết,
+- 2 nhân vật phụ có chuỗi riêng.
+
+Mỗi thứ chỉ chạy một lần, có cờ đã xem trong `meta`.
+
+## A. Sự kiện 18 khu (lần đầu vào khu)
+
+Mỗi khu có một sự kiện nhỏ: một NPC lạc, một vật kể chuyện, hoặc một thử thách phụ. Thưởng nhỏ (nguyên liệu, trang công thức, danh tiếng). Mỗi sự kiện 30–60 giây.
+
+### Vùng Chua
+| Khu | Sự kiện | Lời / chữ |
+|---|---|---|
+| Suối Chanh (v1) | Khu hướng dẫn (Cảnh 0.4) | — |
+| Đầm Me (v2) | Hàng hũ dưa xếp thẳng tắp. Mở một hũ: bên trong là chiếc khăn tay của Bà Mơ. | Chữ khắc trên hũ: "Giữ hộ đến mùa sau." |
+| Hang Giấm (v3) | Người làng bị Mụ Giấm "ngâm" trong hũ lớn, đứng ngủ. Đánh xong boss thì họ tỉnh dậy, về làng thành người bán hàng. | **Người trong hũ** *(nói mê)*: Lạnh quá... nhưng không hỏng... |
+
+### Vùng Umami
+| Khu | Sự kiện | Lời / chữ |
+|---|---|---|
+| Rừng Nấm (v1) | Một cây nấm khổng lồ phát sáng khi đứng gần. Đứng đủ 5 giây thì rơi trang công thức. | Chữ: "Đậm đà cần kiên nhẫn." |
+| Bãi Rong (v2) | Chai thư dạt vào bờ, thư của Lão Tương viết cho thầy nhưng chưa gửi. | Thư: "Thầy ơi, nồi tương năm nay ngon lắm. Nhưng thằng bé bảy cứ đứng ngoài cửa hầm..." |
+| Hầm Tương (v3) | Hầm tối, chum xếp thành mê cung. Mỗi chum là một ký ức người làng bị Lão Tương "ủ". Đập chum thì nghe một câu ký ức. | Chum 1: "Con gái tôi tên là Mơ." Chum 2: "Tôi từng biết nấu canh chua." |
+
+### Vùng Cay
+| Khu | Sự kiện | Lời / chữ |
+|---|---|---|
+| Bìa Rừng Ớt (v1) | Một con ớt quái nhỏ không đánh lại mà chạy trốn. Đuổi kịp thì nó thả nguyên liệu quý. | — |
+| Thung Tiêu (v2) | Thợ săn tiêu lạc đường, mắt đỏ vì cay. Hộ tống anh ra khỏi khu thì về làng, mở quầy gia vị. | **Thợ săn:** Ta không nhìn thấy gì! Ngươi dẫn đường được không? |
+| Lò Than Đỏ (v3) | Lò nung khổng lồ có khắc 7 vạch tên. Vạch thứ 7 bị cào xoá. | Chữ: "Bảy đứa trẻ, bảy ngọn lửa." *(mầm phản bội)* |
+
+### Vùng Ngọt
+| Khu | Sự kiện | Lời / chữ |
+|---|---|---|
+| Vườn Mật (v1) | Đàn ong hiền dẫn đường tới tổ mật. Đi theo, không đánh ong, thì được mật quý. | — |
+| Đồng Kẹo (v2) | Trẻ con ngủ say trên đồng kẹo. Đánh thức 3 đứa thì chúng chỉ đường tắt. | **Đứa trẻ:** Ông Mật bảo ngủ thì không đói... |
+| Tháp Đường (v3) | Tháp đường cao, trên đỉnh có một bức tranh vẽ 7 học trò. Mặt người thứ 7 bị rót đường che kín. | Chữ: "Ai cũng có phần." *(mầm phản bội)* |
+
+### Vùng Sét
+| Khu | Sự kiện | Lời / chữ |
+|---|---|---|
+| Đồng Ngô Sét (v1) | Bù nhìn rơm bị sét đánh liên tục, che cho một ổ chim. Phá cột thu lôi thì cứu được chim (chim theo về làng). | — |
+| Đỉnh Bão (v2) | Thầy Sấm hiện hình từ xa, không đánh, chỉ nhìn rồi biến mất. | **Thầy Sấm:** Thầy về rồi à. Muộn quá. |
+| Vực Điện (v3) | Cây cầu sét bắc qua vực, chạy giữa các nhịp sét. Đầu cầu là đường tới cầu Tương Phản. | — |
+
+### Vùng Nổ
+| Khu | Sự kiện | Lời / chữ |
+|---|---|---|
+| Đồi Pháo (v1) | Cây pháo hoa (đã có trong game) nổ thành chữ trên trời. | Pháo hoa: "CHÀO MỪNG THẦY" *(người chơi chưa hiểu)* |
+| Mỏ Thuốc Súng (v2) | Thợ mỏ già kể về đêm pháo hoa cuối cùng. | **Thợ mỏ:** Đêm ấy lão Pháo bắn hết kho. Rồi đĩa nứt. Từ đó lão không bắn nữa. |
+| Núi Lửa Bắp (v3) | Bắp rang nổ thành mưa. Nhặt đủ 30 hạt trước khi tắt thì có món bí mật. | — |
+
+## B. Lửa trại: 18 cuộc trò chuyện
+
+Ngồi ở lửa trại (nấu xong) thì có thể nghe một đoạn, mở dần theo tiến độ. Mỗi đoạn 2–4 khung. Đây là chỗ đào sâu nhân vật mà không chặn nhịp đánh.
+
+### Hồi 1: với Ông Gác Lửa (qua "lửa truyền tin", ông nói từ bếp làng)
+1. **Gác Lửa:** Lửa trại nào cũng nối về bếp làng. Ta nghe được con. Con không cô đơn đâu.
+2. **Gác Lửa:** Con nấu càng ngon, lửa càng mạnh. Lửa mạnh thì sương sợ.
+3. **Gác Lửa:** Sáu kẻ giữ mảnh từng là học trò một người thầy giỏi. Thầy dạy chúng hết. Chúng phụ thầy.
+4. **Gác Lửa:** Ta à? Ta chỉ là người giữ lửa. Không có tài nấu nướng gì đâu. *(cười nhạt)*
+5. **Gác Lửa:** Đừng nghe lời Bếp Trưởng. Chúng nói gì cũng là để giữ mảnh cho mình.
+6. **Gác Lửa:** Mảnh đầu tiên về rồi. Ta cảm thấy lửa ấm hơn hẳn. ...Còn năm.
+
+### Hồi 2: Gác Lửa lộ dần, xen giọng Bếp Trưởng vọng từ sương
+7. **Gác Lửa:** Con có thấy lạ không, sao ta không bao giờ nếm món con nấu? ...Ta no rồi. Ăn ít quen rồi.
+8. **[Giọng Lão Tương từ sương]:** Lửa trại không chỉ truyền tin đâu. Nó truyền cả đường đi của ngươi.
+9. **Gác Lửa:** Con đi vùng nào, ta đều biết. Để ta lo cho con thôi.
+10. **Gác Lửa:** Thầy của chúng... ông ấy có một gương mặt hiền lắm. Ta nhớ rõ từng nếp nhăn. *(chạm lên mặt mình)*
+11. **[Giọng Bà Hoả từ sương]:** Hỏi lão giữ lửa xem: lão đã bao giờ thấy nóng chưa?
+12. **Gác Lửa:** Mảnh thứ ba rồi. Mang về đi con. Bếp đang chờ.
+
+### Hồi 3: ở trại rìa đĩa, với các Bếp Trưởng
+13. **Mụ Giấm:** Ta ngâm người làng vì sợ sương nuốt họ. Sai cách, nhưng ta không ác.
+14. **Lão Tương:** Ta ủ ký ức để Gác Lửa không đọc được. Giờ trả lại hết rồi.
+15. **Bà Hoả:** Hồi nhỏ, thằng bảy từng xin ta một quả ớt. Ta cười nó vì nó không biết cay. ...Ta cũng có lỗi.
+16. **Ông Mật:** Ngày phát kẹo, ta quên phần nó. Không phải một lần. Nhiều lần.
+17. **Mụ Giấm:** Thầy ơi, thầy không nhớ, nhưng bọn con nhớ: thầy chưa bao giờ gọi nó bằng tên.
+18. **Cả trại (trước trận cuối):** Lần này, nấu cho đủ phần. Cho tất cả.
+
+Đoạn 15–17 làm Gác Lửa **đáng thương** trước trận cuối: người chơi hiểu ông là kẻ bị bỏ rơi. Vì vậy lựa chọn "Nấu cho nó" ở kết có sức nặng.
+
+## C. Tám cảnh chuyển hồi ở làng (sau mỗi mảnh và mốc lớn)
+
+| Sau | Cảnh làng | Lời |
+|---|---|---|
+| Mảnh 1 (Chua) | Cỏ xanh lại, Bà Mơ mở cửa quán | **Bà Mơ:** Khách đầu tiên sau bao năm. Ngồi đi, ta nấu cho. |
+| Mảnh 2 | Lò rèn đỏ lửa, có tiếng búa | **Thợ rèn:** Nghe tiếng búa chưa? Làng sống lại rồi! |
+| Mảnh 3 | Ruộng Cô Lúa nảy mầm | **Cô Lúa:** Đất vẫn nhớ. Đất không bao giờ quên. |
+| Mảnh 4 | Cảnh phản bội (Cảnh 2.4) | — |
+| Tỉnh dậy ở trại | Trại lều, Mụ Giấm đắp thuốc | (Cảnh 3.1) |
+| Mảnh 5 (Sét) | Trại có thêm lều xanh, sét chiếu sáng trại | **Thầy Sấm:** Ta theo thầy lần này. Nhưng chỉ lần này. |
+| Mảnh 6 (Nổ) | Bếp Trưởng Pháo dựng giàn pháo bên trại | **Pháo:** Đủ thuốc cho một màn cuối. Đẹp lắm, thầy sẽ thấy. |
+| Sau trận cuối | Đại Tiệc hoặc ghế trống (2 kết) | (xem Hai kết) |
+
+## D. Mười hai câu khi chết
+
+Gác Lửa nói khi người chơi tỉnh lại cạnh bếp. Ở Hồi 1–2 nghe ân cần; chơi lại mới thấy rợn. Sau cú phản bội, Mụ Giấm nói thay.
+
+**Hồi 1–2 (Gác Lửa):**
+1. Lửa kéo con về. Lửa không bỏ ai.
+2. Đứng dậy. Mảnh đĩa còn chờ.
+3. Ta chưa cho con chết đâu. *(mầm)*
+4. Đừng lo, nguyên liệu quý ta giữ cho con rồi.
+5. Sương chưa nuốt được con. Tốt.
+6. Lần sau đi cẩn thận. Ta cần con. *(mầm)*
+
+**Hồi 3 (Mụ Giấm):**
+
+7. Thuốc chua đây. Rát chút, nhưng sống.
+8. Thầy ngã nhiều hơn hồi xưa đấy.
+9. Đứng lên. Bọn con không bỏ thầy nữa.
+10. Lão Pháo bảo: "Ngã đẹp đấy."
+11. Bà Hoả để phần ớt cho thầy. Ăn đi cho ấm.
+12. Còn sống là còn nấu được.
+
+## E. Hai nhân vật phụ có chuỗi riêng (tuỳ chọn)
+
+### Lữ Khách Muối
+- Người bán dạo đi khắp vành đĩa, gặp ngẫu nhiên ở 4 khu. Lần thứ 4 thì kể ông là **người duy nhất đứng ngoài đĩa** và thấy đĩa nứt từ xa.
+- Lần 1: **Muối:** Muối không bao giờ hỏng. Như sự thật vậy. Mua không?
+- Lần 2: **Muối:** Ngươi không có mặt mà vẫn nấu được? Lạ. Ta từng biết một người như vậy.
+- Lần 3: **Muối:** Đêm đó ta thấy lửa bùng từ giữa đĩa. Có hai bóng người. Một bóng bỏ chạy, mang theo thứ gì sáng lắm.
+- Lần 4: **Muối:** Thứ sáng ấy là một gương mặt. Cẩn thận người giữ lửa của ngươi. *(cảnh báo trước cú phản bội, nếu gặp đủ 4 lần trước mảnh 4)*
+
+### Con Mèo Mướp
+- Con mèo ở làng, đi theo đầu bếp. Chỉ có cảnh, không có lời.
+- Hồi 1–2: mèo luôn **gầm gừ khi Gác Lửa tới gần**, người chơi tinh ý sẽ thấy.
+- Cảnh phản bội: mèo là con vật duy nhất không đông cứng, chạy theo đầu bếp ra rìa đĩa.
+- Hồi 3: mèo ngủ cạnh Mụ Giấm ở trại.
+- Kết thật: mèo leo lên đùi Gác Lửa ở Đại Tiệc. Lần đầu nó không gầm gừ.
+
+## F. Ước lượng thời gian sau khi thêm Phần 2
+
+| Nội dung | Số lượng | Thời gian thêm |
+|---|---|---|
+| Sự kiện khu | 18 × ~45 giây | ~14 phút |
+| Trò chuyện lửa trại | 18 × ~30 giây | ~9 phút |
+| Cảnh chuyển hồi | 8 × ~30 giây | ~4 phút |
+| Nhân vật phụ | 4 + vài cảnh | ~5 phút |
+| Đánh và đi khu (gameplay chính) | 12–15 chuyến | ~110–130 phút |
+| **Tổng** | | **~140–165 phút** |
+
+Phần lớn thời gian vẫn là **đánh, nấu và chọn đường**. Truyện chen vào ngắn và đều, không có đoạn dài chặn tay người chơi.

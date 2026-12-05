@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://shaders/blade_trail.gdshader" id="1"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/color = Color(0.75, 0.92, 1, 1)
+shader_parameter/hot_color = Color(0.353, 0.412, 0.533, 1)
+shader_parameter/intensity = 3.5

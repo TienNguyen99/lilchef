@@ -3,7 +3,8 @@ extends RefCounted
 ## Tạo nhanh các hiệu ứng: vệt chém, vụ nổ, tia sét, số sát thương, tia lửa.
 ## Tất cả đều là node Godot thật (MeshInstance3D + shader, GPUParticles3D, OmniLight3D, Label3D).
 
-const SLASH_SHADER := preload("res://shaders/slash.gdshader")
+## Vệt chém mặt đất: chỉnh màu/độ cong/độ sáng trong Inspector khi mở file này.
+const SLASH_MAT := preload("res://assets/materials/fx/slash_ground.tres")
 const GLOW_TEX := preload("res://assets/sprites/fx_glow.png")
 const STAR_TEX := preload("res://assets/sprites/fx_star.png")
 const STAR_SHADER := preload("res://assets/shaders/impact_star.gdshader")
@@ -132,14 +133,14 @@ static func flip(parent: Node, name: String, pos: Vector3, size := 2.0, tint := 
 ## Vệt chém hình cung. facing: hướng trên mặt phẳng XZ.
 static func slash(parent: Node, pos: Vector3, facing: Vector3, radius := 1.6, reverse := false,
 		color := Color(0.75, 0.92, 1.0)) -> void:
-	# vệt chém luôn trắng tinh (màu đòn không nhuộm vệt chém)
-	var mi := _plane(Vector2(radius * 2.0, radius * 2.0), SLASH_SHADER)
+	# màu vệt chém lấy từ slash_ground.tres (màu đòn không nhuộm vệt chém)
+	var mi := _plane(Vector2(radius * 2.0, radius * 2.0), null)
+	mi.material_override = SLASH_MAT.duplicate()
 	parent.add_child(mi)
 	mi.global_position = pos + Vector3.UP * 0.35
 	mi.rotation.y = atan2(-facing.z, facing.x)
 	var mat: ShaderMaterial = mi.material_override
 	mat.set_shader_parameter("reverse", 1.0 if reverse else 0.0)
-	mat.set_shader_parameter("color", Color(1, 1, 1))
 	var tw := mi.create_tween()
 	# lực: quét nhanh hơn, giật mạnh lúc đầu rồi chậm lại (ease out)
 	tw.tween_method(func(v: float): mat.set_shader_parameter("progress", v), 0.0, 1.0, 0.16) 			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)

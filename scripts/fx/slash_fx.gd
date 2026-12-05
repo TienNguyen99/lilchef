@@ -4,7 +4,8 @@ extends Node3D
 ##  - vệt sáng lưỡi dao (dải mesh sinh mỗi khung hình + shader blade_trail)
 ##  - tia lửa kim loại và hạt lửa CHỈ văng ra tại chỗ trúng quái (FX.hit_burst)
 
-const TRAIL_SHADER := preload("res://shaders/blade_trail.gdshader")
+## Chỉnh thông số trong Inspector: mở file này (độ sáng, màu đuôi thép).
+const TRAIL_MAT := preload("res://assets/materials/fx/blade_trail.tres")
 const MAX_POINTS := 24
 
 var _trail_mi: MeshInstance3D
@@ -31,8 +32,8 @@ func _ready() -> void:
 	_trail_mi.top_level = true
 	_trail_mi.mesh = _mesh
 	_trail_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_mat = ShaderMaterial.new()
-	_mat.shader = TRAIL_SHADER
+	_mat = TRAIL_MAT.duplicate()
+	_hot_steel = _mat.get_shader_parameter("hot_color")
 	_trail_mi.material_override = _mat
 	add_child(_trail_mi)
 	_trail_mi.global_transform = Transform3D.IDENTITY
@@ -116,11 +117,11 @@ func swing(center: Vector3, facing: Vector3, radius := 1.5, reverse := false,
 func set_fire(amount: float) -> void:
 	_fire = clampf(amount, 0.0, 1.0)
 	# đuôi vệt: chỉ đòn lửa mới đỏ cam; dao thường đuôi xanh thép (không có vệt lửa)
-	_mat.set_shader_parameter("hot_color", HOT_FIRE if _fire >= 0.5 else HOT_STEEL)
+	_mat.set_shader_parameter("hot_color", HOT_FIRE if _fire >= 0.5 else _hot_steel)
 
 
 const HOT_FIRE := Color(1.0, 0.55, 0.2)
-const HOT_STEEL := Color(0.353, 0.412, 0.533)
+var _hot_steel := Color(0.353, 0.412, 0.533)  # lấy từ blade_trail.tres
 
 
 ## Lượng hạt lửa của nhát đang chém (0..1), dùng khi trúng quái.

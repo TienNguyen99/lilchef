@@ -6,7 +6,7 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabl
 
 uniform vec4 color : source_color = vec4(0.75, 0.92, 1.0, 1.0);
 uniform vec4 hot_color : source_color = vec4(1.0, 0.55, 0.2, 1.0);
-uniform float intensity = 3.5;
+uniform float intensity : hint_range(0.0, 10.0) = 3.5;
 #include "res://shaders/pixel_fx.gdshaderinc"
 
 void fragment() {

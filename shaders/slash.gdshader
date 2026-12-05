@@ -4,9 +4,9 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabl
 
 uniform vec4 color : source_color = vec4(0.75, 0.92, 1.0, 1.0);
 uniform float progress : hint_range(0.0, 1.0) = 0.0;
-uniform float arc_degrees = 170.0;
-uniform float intensity = 3.5;
-uniform float reverse = 0.0; // 1 = chém ngược chiều (đòn 2)
+uniform float arc_degrees : hint_range(30.0, 360.0) = 170.0;
+uniform float intensity : hint_range(0.0, 10.0) = 3.5;
+uniform float reverse : hint_range(0.0, 1.0, 1.0) = 0.0; // 1 = chém ngược chiều (đòn 2)
 #include "res://shaders/pixel_fx.gdshaderinc"
 
 void fragment() {

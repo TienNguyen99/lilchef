@@ -1,0 +1,201 @@
+[gd_resource type="VisualShader" load_steps=17 format=3]
+
+[sub_resource type="VisualShaderNodeInput" id="uv"]
+input_name = "uv"
+
+[sub_resource type="VisualShaderNodeInput" id="vtx"]
+input_name = "vertex"
+
+[sub_resource type="VisualShaderNodeFloatParameter" id="arc"]
+parameter_name = "arc_degrees"
+hint = 1
+min = 30.0
+max = 360.0
+default_value_enabled = true
+default_value = 170.0
+
+[sub_resource type="VisualShaderNodeFloatParameter" id="rev"]
+parameter_name = "reverse"
+hint = 2
+min = 0.0
+max = 1.0
+step = 1.0
+default_value_enabled = true
+default_value = 0.0
+
+[sub_resource type="VisualShaderNodeFloatParameter" id="prog"]
+parameter_name = "progress"
+hint = 1
+min = 0.0
+max = 1.0
+default_value_enabled = true
+default_value = 0.0
+
+[sub_resource type="VisualShaderNodeColorParameter" id="col"]
+parameter_name = "color"
+default_value_enabled = true
+default_value = Color(1, 1, 1, 1)
+
+[sub_resource type="VisualShaderNodeFloatParameter" id="inten"]
+parameter_name = "intensity"
+hint = 1
+min = 0.0
+max = 10.0
+default_value_enabled = true
+default_value = 3.5
+
+[sub_resource type="VisualShaderNodeGlobalExpression" id="glob"]
+expression = "// Pixel-snap (giống shaders/pixel_fx.gdshaderinc). px_m = 0 tắt pixel hoá.
+uniform float px_m = 0.0;
+uniform float px_levels = 4.0;
+vec2 px_snap(vec2 uv, vec3 vpos) {
+	if (px_m <= 0.0) { return uv; }
+	vec2 du = dFdx(uv); vec2 dv = dFdy(uv);
+	vec3 wx = dFdx(vpos); vec3 wy = dFdy(vpos);
+	float det = du.x * dv.y - du.y * dv.x;
+	if (abs(det) < 1e-12) { return uv; }
+	float su = length(wx * dv.y - wy * du.y) / abs(det);
+	float sv = length(wy * du.x - wx * dv.x) / abs(det);
+	vec2 n = max(round(vec2(su, sv) / px_m), vec2(1.0));
+	return (floor(uv * n) + 0.5) / n;
+}
+float px_step(float v) {
+	if (px_m <= 0.0 || px_levels <= 0.0) { return v; }
+	return floor(clamp(v, 0.0, 1.0) * px_levels + 0.25) / px_levels;
+}
+vec3 px_band(vec3 lo, vec3 mid, vec3 hi, float t) {
+	if (px_m <= 0.0) { return t < 0.5 ? mix(lo, mid, t * 2.0) : mix(mid, hi, t * 2.0 - 1.0); }
+	return t < 0.34 ? lo : (t < 0.72 ? mid : hi);
+}"
+
+[sub_resource type="VisualShaderNodeExpression" id="shape"]
+expression = "// Hình cung + đuôi vệt chém
+vec2 p = px_snap(uv, vertex) - 0.5;
+r = length(p) * 2.0;
+float ang = atan(p.y, p.x);
+float h = radians(arc_degrees) * 0.5;
+float a01 = (ang + h) / (2.0 * h);
+if (a01 < 0.0 || a01 > 1.0) { discard; }
+if (reverse > 0.5) { a01 = 1.0 - a01; }
+float head = progress * 1.4;
+trail = smoothstep(head - 0.7, head, a01) * step(a01, head);
+float inner = mix(0.9, 0.42, trail);
+inner = mix(0.97, inner, clamp((head - a01) / 0.1, 0.0, 1.0));
+float ring = smoothstep(inner, inner + 0.22, r) * step(r, 0.97);
+mask = px_step(ring * trail);"
+
+[sub_resource type="VisualShaderNodeSmoothStep" id="ss"]
+default_input_values = [0, 0.6, 1, 1.0, 2, 0.5]
+
+[sub_resource type="VisualShaderNodeFloatOp" id="inv"]
+default_input_values = [0, 1.0, 1, 0.0]
+operator = 1
+
+[sub_resource type="VisualShaderNodeExpression" id="band"]
+expression = "// 3 dải màu + nét sáng ở mũi
+col = px_band(color * 0.7, color, vec3(1.0), trail);
+col += vec3(1.0) * step(0.9, trail) * step(0.9, r) * 1.5;"
+
+[sub_resource type="VisualShaderNodeFloatOp" id="m1"]
+operator = 2
+
+[sub_resource type="VisualShaderNodeFloatOp" id="m2"]
+operator = 2
+
+[sub_resource type="VisualShaderNodeVectorOp" id="vm"]
+op_type = 1
+operator = 2
+
+[sub_resource type="VisualShaderNodeExpression" id="alp"]
+expression = "alpha = px_step(clamp(a, 0.0, 1.0));"
+
+[resource]
+modes/blend = 1
+modes/depth_draw = 2
+modes/cull = 2
+flags/unshaded = true
+flags/shadows_disabled = true
+nodes/fragment/0/position = Vector2(1100, 400)
+nodes/fragment/2/node = SubResource("uv")
+nodes/fragment/2/position = Vector2(-900, 0)
+nodes/fragment/3/node = SubResource("vtx")
+nodes/fragment/3/position = Vector2(-900, 120)
+nodes/fragment/4/node = SubResource("arc")
+nodes/fragment/4/position = Vector2(-900, 240)
+nodes/fragment/5/node = SubResource("rev")
+nodes/fragment/5/position = Vector2(-900, 420)
+nodes/fragment/6/node = SubResource("prog")
+nodes/fragment/6/position = Vector2(-900, 600)
+nodes/fragment/7/node = SubResource("col")
+nodes/fragment/7/position = Vector2(-300, 560)
+nodes/fragment/8/node = SubResource("inten")
+nodes/fragment/8/position = Vector2(200, 760)
+nodes/fragment/9/node = SubResource("glob")
+nodes/fragment/9/position = Vector2(-1700, -200)
+nodes/fragment/9/size = Vector2(620, 520)
+nodes/fragment/9/expression = "// Pixel-snap (giống shaders/pixel_fx.gdshaderinc). px_m = 0 tắt pixel hoá.
+uniform float px_m = 0.0;
+uniform float px_levels = 4.0;
+vec2 px_snap(vec2 uv, vec3 vpos) {
+	if (px_m <= 0.0) { return uv; }
+	vec2 du = dFdx(uv); vec2 dv = dFdy(uv);
+	vec3 wx = dFdx(vpos); vec3 wy = dFdy(vpos);
+	float det = du.x * dv.y - du.y * dv.x;
+	if (abs(det) < 1e-12) { return uv; }
+	float su = length(wx * dv.y - wy * du.y) / abs(det);
+	float sv = length(wy * du.x - wx * dv.x) / abs(det);
+	vec2 n = max(round(vec2(su, sv) / px_m), vec2(1.0));
+	return (floor(uv * n) + 0.5) / n;
+}
+float px_step(float v) {
+	if (px_m <= 0.0 || px_levels <= 0.0) { return v; }
+	return floor(clamp(v, 0.0, 1.0) * px_levels + 0.25) / px_levels;
+}
+vec3 px_band(vec3 lo, vec3 mid, vec3 hi, float t) {
+	if (px_m <= 0.0) { return t < 0.5 ? mix(lo, mid, t * 2.0) : mix(mid, hi, t * 2.0 - 1.0); }
+	return t < 0.34 ? lo : (t < 0.72 ? mid : hi);
+}"
+nodes/fragment/10/node = SubResource("shape")
+nodes/fragment/10/position = Vector2(-500, 0)
+nodes/fragment/10/size = Vector2(560, 420)
+nodes/fragment/10/input_ports = "0,3,uv;1,4,vertex;2,0,arc_degrees;3,0,reverse;4,0,progress;"
+nodes/fragment/10/output_ports = "0,0,trail;1,0,r;2,0,mask;"
+nodes/fragment/10/expression = "// Hình cung + đuôi vệt chém
+vec2 p = px_snap(uv, vertex) - 0.5;
+r = length(p) * 2.0;
+float ang = atan(p.y, p.x);
+float h = radians(arc_degrees) * 0.5;
+float a01 = (ang + h) / (2.0 * h);
+if (a01 < 0.0 || a01 > 1.0) { discard; }
+if (reverse > 0.5) { a01 = 1.0 - a01; }
+float head = progress * 1.4;
+trail = smoothstep(head - 0.7, head, a01) * step(a01, head);
+float inner = mix(0.9, 0.42, trail);
+inner = mix(0.97, inner, clamp((head - a01) / 0.1, 0.0, 1.0));
+float ring = smoothstep(inner, inner + 0.22, r) * step(r, 0.97);
+mask = px_step(ring * trail);"
+nodes/fragment/11/node = SubResource("ss")
+nodes/fragment/11/position = Vector2(-300, 860)
+nodes/fragment/12/node = SubResource("inv")
+nodes/fragment/12/position = Vector2(-50, 860)
+nodes/fragment/13/node = SubResource("band")
+nodes/fragment/13/position = Vector2(150, 300)
+nodes/fragment/13/size = Vector2(460, 200)
+nodes/fragment/13/input_ports = "0,4,color;1,0,trail;2,0,r;"
+nodes/fragment/13/output_ports = "0,4,col;"
+nodes/fragment/13/expression = "// 3 dải màu + nét sáng ở mũi
+col = px_band(color * 0.7, color, vec3(1.0), trail);
+col += vec3(1.0) * step(0.9, trail) * step(0.9, r) * 1.5;"
+nodes/fragment/14/node = SubResource("m1")
+nodes/fragment/14/position = Vector2(200, 620)
+nodes/fragment/15/node = SubResource("m2")
+nodes/fragment/15/position = Vector2(420, 700)
+nodes/fragment/16/node = SubResource("vm")
+nodes/fragment/16/position = Vector2(720, 380)
+nodes/fragment/17/node = SubResource("alp")
+nodes/fragment/17/position = Vector2(620, 620)
+nodes/fragment/17/size = Vector2(320, 120)
+nodes/fragment/17/input_ports = "0,0,a;"
+nodes/fragment/17/output_ports = "0,0,alpha;"
+nodes/fragment/17/expression = "alpha = px_step(clamp(a, 0.0, 1.0));"
+nodes/fragment/connections = PackedInt32Array(2, 0, 10, 0, 3, 0, 10, 1, 4, 0, 10, 2, 5, 0, 10, 3, 6, 0, 10, 4, 6, 0, 11, 2, 11, 0, 12, 1, 7, 0, 13, 0, 10, 0, 13, 1, 10, 1, 13, 2, 10, 2, 14, 0, 12, 0, 14, 1, 14, 0, 15, 0, 8, 0, 15, 1, 13, 0, 16, 0, 15, 0, 16, 1, 16, 0, 0, 0, 14, 0, 17, 0, 17, 0, 0, 1)

@@ -1,7 +1,8 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Material" path="res://assets/materials/fx/slash_ground.tres" id="1"]
 [ext_resource type="Material" path="res://assets/materials/fx/blade_trail.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/fx/slash_preview.gd" id="3"]
 
 [sub_resource type="PlaneMesh" id="ArcMesh"]
 size = Vector2(3.2, 3.2)
@@ -62,6 +63,7 @@ _data = {
 }
 
 [node name="SlashPreview" type="Node3D"]
+script = ExtResource("3")
 
 [node name="Floor" type="MeshInstance3D" parent="."]
 mesh = SubResource("FloorMesh")
@@ -83,7 +85,6 @@ material_override = ExtResource("2")
 libraries = {
 &"": SubResource("Lib")
 }
-autoplay = "swing"
 
 [node name="Camera3D" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.707, 0.707, 0, -0.707, 0.707, 0, 5, 5.5)

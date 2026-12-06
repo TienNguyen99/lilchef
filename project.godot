@@ -49,6 +49,7 @@ Sfx="*res://scripts/autoload/sfx.gd"
 SimpleGrass="*uid://bfq0snth8sj3h"
 DebugMenu="*uid://cggqb75a8w8r"
 Panku="*res://addons/panku_console/console.tscn"
+Cheats="*res://scripts/debug/cheats.gd"
 
 [display]
 

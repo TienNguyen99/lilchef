@@ -61,3 +61,16 @@ func _apply() -> void:
 	var lab: Label3D = $Label
 	lab.text = ("Golden" if golden else "") + display_name
 	lab.modulate = Color(1, 0.85, 0.35) if golden else Color(0.9, 1.0, 0.8)
+
+
+## Tên cây chỉ hiện khi đầu bếp đứng gần (user 2026-12-06: chữ lơ lửng khắp sân rối mắt)
+const LABEL_NEAR := 3.5
+func _process(_delta: float) -> void:
+	if Engine.get_process_frames() % 10 != 0:
+		return
+	var lab := get_node_or_null(^"Label") as Label3D
+	var hg := get_tree().get_first_node_in_group(&"horde_game")
+	if lab == null or hg == null:
+		return
+	var lp: Node3D = hg.call(&"local_player")
+	lab.visible = lp != null and lp.global_position.distance_to(global_position) < LABEL_NEAR

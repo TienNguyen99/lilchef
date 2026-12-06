@@ -175,7 +175,7 @@ var _row := PackedFloat32Array()
 
 
 ## Kiểu bóng của đàn quái: "blob" (bóng tròn), "real" (bóng thật), "none"
-var shadow_mode := "blob"
+var shadow_mode := "real"   # user 2026-12-06: bóng thật theo nắng (blob nhìn giả); --shadows=blob để tắt
 
 
 func _ready() -> void:

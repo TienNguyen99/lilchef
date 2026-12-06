@@ -29,6 +29,9 @@ const ROOM_SCALE := 1.3
 const ROOM_COUNT := 10
 ## Vùng săn hiện tại (đổi scene này để sang vùng khác)
 const REGION_SCENE := preload("res://scenes/run/regions/firework_grove.tscn")
+const RAVINE_SCENE := preload("res://scenes/run/ravine_arena.tscn")
+const RAVINE_FLOOR := preload("res://shaders/ravine_floor.gdshader")
+var _ravine: RavineArena   # Firework Grove: khu kiểu khe núi (concept arena_concept_ravine.png)
 const EXIT_SCENE := preload("res://scenes/run/props/room_exit.tscn")
 ## Giữa khe hở mỗi vách (N, E, S, W): đường mòn chạy tới đây, đá lấp khe đứng ở đây
 const GAP := [Vector2(0, -9.7 * ROOM_SCALE), Vector2(12.7 * ROOM_SCALE, 0), Vector2(0, 9.7 * ROOM_SCALE), Vector2(-12.7 * ROOM_SCALE, 0)]
@@ -209,6 +212,7 @@ func _dress_region() -> void:
 					t.visible = true
 	if _ground_mat:
 		_ground_mat.set_shader_parameter(&"use_tiles", false)
+	_set_ravine(c == 0)
 	if c <= 0:
 		return
 	if _ground_mat:
@@ -240,6 +244,87 @@ func _dress_region() -> void:
 			sp.position = Vector3(t3.position.x, 0.0, t3.position.z)
 			t3.visible = false
 			j += 1
+
+
+## Khe núi (user duyệt concept 2026-12-06): nền đá lát/đất PixelLab, vách đá 3D, bỏ cây tròn + đá cầu cũ.
+func _set_ravine(on: bool) -> void:
+	var fl := hg.get_node_or_null("Floor") as MeshInstance3D
+	if not on:
+		if is_instance_valid(_ravine):
+			_ravine.queue_free()
+		_ravine = null
+		if fl and _ground_mat and _ground_mat.shader == RAVINE_FLOOR and region.ground_material:
+			_ground_mat = region.ground_material.duplicate()
+			fl.material_override = _ground_mat
+		return
+	if _ravine == null:
+		_ravine = RAVINE_SCENE.instantiate()
+		hg.add_child(_ravine)
+	for n in ["Forest", "Bushes"]:
+		var nd := region.get_node_or_null(n)
+		if nd:
+			for t in nd.get_children():
+				if t is Node3D:
+					t.visible = false
+	var rub := hg.get_node_or_null("Rubble") as Node3D   # đá cuội cũ quanh sân
+	if rub:
+		rub.visible = false
+	var walls := hg.get_node_or_null("Walls")
+	if walls:
+		for m in walls.find_children("*", "GeometryInstance3D", true, false):
+			(m as Node3D).visible = false
+	if fl and (_ground_mat == null or _ground_mat.shader != RAVINE_FLOOR):
+		# nền bằng shader (đá nện + phiến mờ + nứt), không dùng ô vẽ sẵn
+		_ground_mat = ShaderMaterial.new()
+		_ground_mat.shader = RAVINE_FLOOR
+		fl.material_override = _ground_mat
+	if _env:
+		# ánh sáng khe núi: môi trường dịu lạnh, nắng ấm rọi giữa sân, bớt sương mờ, bloom cho đòn đánh
+		_env.ambient_light_color = Color(0.62, 0.72, 0.85)
+		_env.ambient_light_energy = 0.8
+		_env.volumetric_fog_enabled = false   # sương + GI làm ảnh đục sữa
+		_env.fog_enabled = false
+		_env.glow_enabled = true
+		_env.glow_intensity = 0.9
+		_env.glow_bloom = 0.0   # chỉ chỗ thật sáng (lửa, đòn đánh) mới toả
+		_env.glow_hdr_threshold = 1.1
+		_mood["fog"] = _env.volumetric_fog_density
+		# ánh sáng thật (user 2026-12-06 "không realistic, đổ bóng tệ"): AgX, GI dội từ vách (SDFGI),
+		# che khuất SSAO + SSIL, môi trường lấy từ trời
+		_env.tonemap_mode = Environment.TONE_MAPPER_AGX
+		_env.tonemap_exposure = 1.05
+		_env.tonemap_white = 4.0
+		_env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+		_env.ambient_light_sky_contribution = 1.0
+		_env.ambient_light_energy = 0.6
+		_env.sdfgi_enabled = true
+		_env.sdfgi_use_occlusion = true
+		_env.sdfgi_energy = 1.1
+		_env.sdfgi_cascades = 4
+		_env.sdfgi_min_cell_size = 0.15
+		_env.ssao_enabled = true
+		_env.ssao_radius = 1.6
+		_env.ssao_intensity = 2.2
+		_env.ssao_power = 1.6
+		_env.ssao_detail = 0.8
+		_env.ssil_enabled = true
+		_env.ssil_radius = 4.0
+		_env.ssil_intensity = 1.0
+	var sun := hg.get_node_or_null("MoonLight") as DirectionalLight3D
+	if sun:
+		# nắng chiều thấp từ trên-trái: bóng dài; bóng sắc ở chân, nhoè dần ra xa (angular distance)
+		sun.rotation_degrees = Vector3(-38.0, -35.0, 0.0)
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		sun.directional_shadow_max_distance = 36.0
+		sun.directional_shadow_blend_splits = true
+		sun.light_angular_distance = 1.4
+		sun.shadow_opacity = 1.0
+		sun.shadow_blur = 1.0
+		sun.shadow_bias = 0.03
+		sun.shadow_normal_bias = 1.0
+	if cur >= 0 and cur < rooms.size():
+		_ravine.build([_doors[0] != null, _doors[1] != null, _doors[2] != null, _doors[3] != null],
+				rooms[cur].cell.x * 7919 + rooms[cur].cell.y * 104729)
 
 
 ## Vài cụm trang trí của vùng nằm sát mép sân (cố định theo ô bản đồ), đung đưa nhẹ
@@ -520,6 +605,9 @@ func _dress_room(idx: int, t: String, entry_d := -1) -> void:
 		var sc: Color = region.sun_colors.get(t, region.sun_colors.get("default", Color.WHITE))
 		moon.light_color = sc.lerp(sc * Color(WorldData.region().horizon), 0.6)
 		moon.light_energy = 1.15 if t in ["boss", "elite"] else 1.35
+		if is_instance_valid(_ravine):
+			moon.light_color = Color(1.0, 0.86, 0.68)   # nắng chiều ấm lọt xuống khe
+			moon.light_energy = 1.45
 	if _ground_mat:
 		_ground_mat.set_shader_parameter("seed", float(rooms[idx].cell.x * 37 + rooms[idx].cell.y * 91))
 	_clear_trees()
@@ -537,6 +625,9 @@ func _dress_room(idx: int, t: String, entry_d := -1) -> void:
 	if entry_d >= 0 and _doors[entry_d]:
 		_doors[entry_d].set_blocked(false)
 	_carve_gaps()
+	if is_instance_valid(_ravine):
+		_ravine.build([_doors[0] != null, _doors[1] != null, _doors[2] != null, _doors[3] != null],
+				rooms[idx].cell.x * 7919 + rooms[idx].cell.y * 104729)
 	if _ground_mat:
 		var ex := Vector4.ZERO
 		for d in 4:
@@ -549,7 +640,7 @@ func _dress_room(idx: int, t: String, entry_d := -1) -> void:
 ## Ẩn đá của vách ở chỗ có lối ra để đường mòn chạy qua khe; chỗ không có lối thì vách liền.
 func _carve_gaps() -> void:
 	var walls := hg.get_node_or_null("Walls")
-	if walls == null:
+	if walls == null or is_instance_valid(_ravine):
 		return
 	for s in walls.find_children("*", "Sprite3D", true, false):
 		var p := Vector2((s as Node3D).global_position.x, (s as Node3D).global_position.z)

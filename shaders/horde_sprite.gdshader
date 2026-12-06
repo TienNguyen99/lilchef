@@ -16,8 +16,19 @@ void vertex() {
 	// (ngang và dọc riêng: quái Cán Dẹt bẹp xuống như bánh kếp)
 	float sx = length(MODEL_MATRIX[0].xyz);
 	float sy = length(MODEL_MATRIX[1].xyz);
-	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
-			INV_VIEW_MATRIX[0] * sx, INV_VIEW_MATRIX[1] * sy, INV_VIEW_MATRIX[2] * sx, MODEL_MATRIX[3]);
+	// luôn quay theo camera CHÍNH (MAIN_CAM_*), kể cả lúc vẽ bóng; nếu dùng INV_VIEW_MATRIX thì
+	// lúc vẽ bóng hình quay về phía mặt trời -> bóng méo, lệch khỏi chân (user 2026-12-06 "bóng lệch")
+	mat4 cam = MAIN_CAM_INV_VIEW_MATRIX;
+	bool shadow_pass = distance(INV_VIEW_MATRIX[2].xyz, cam[2].xyz) > 0.001;
+	if (shadow_pass) {
+		// bóng: hình đứng thẳng (trục Y), quay ngang theo camera -> chân bóng nằm đúng dưới chân
+		vec3 fwd = normalize(vec3(cam[2].x, 0.0, cam[2].z));
+		vec3 right = vec3(fwd.z, 0.0, -fwd.x);
+		MODELVIEW_MATRIX = VIEW_MATRIX * mat4(vec4(right * sx, 0.0), vec4(0.0, sy, 0.0, 0.0),
+				vec4(fwd * sx, 0.0), MODEL_MATRIX[3]);
+	} else {
+		MODELVIEW_MATRIX = VIEW_MATRIX * mat4(cam[0] * sx, cam[1] * sy, cam[2] * sx, MODEL_MATRIX[3]);
+	}
 	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
 }
 

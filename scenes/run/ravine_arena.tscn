@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/run/ravine_arena.gd" id="1"]
+[ext_resource type="Shader" path="res://shaders/ravine_rock.gdshader" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/regions/ravine/lantern.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/regions/ravine/rubble.png" id="d1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/regions/ravine/fern.png" id="d2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/regions/ravine/boulder.png" id="d3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/regions/ravine/mushrooms.png" id="d4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/regions/ravine/pillar.png" id="d5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/regions/ravine/roots.png" id="d6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/regions/ravine/fern_tall.png" id="d7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/regions/ravine/rocks.png" id="d8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/regions/ravine/embers.png" id="d9"]
+
+[sub_resource type="ShaderMaterial" id="rock_mat"]
+shader = ExtResource("2")
+
+[node name="RavineArena" type="Node3D"]
+script = ExtResource("1")
+rock_material = SubResource("rock_mat")
+decor = Array[Texture2D]([ExtResource("d1"), ExtResource("d2"), ExtResource("d3"), ExtResource("d4"), ExtResource("d5"), ExtResource("d6"), ExtResource("d7"), ExtResource("d8"), ExtResource("d2"), ExtResource("d7"), ExtResource("d9")])
+lantern_tex = ExtResource("3")

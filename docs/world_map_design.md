@@ -1,5 +1,7 @@
 # Bản đồ thế giới: Nhật Ký Du Hành (Đĩa Thế Giới) + phiếu gọi món
 
+> **GDD v3 (2026-12-06):** rút còn 6 vùng × 7 điểm (42 + làng + Đại Tiệc); dọn khu xong không bật bản đồ nữa, đi bằng khe vách có biển ghi điểm kế; bỏ khoá danh tiếng. Chi tiết: `docs/GDD_v3.md` mục 5.
+
 > **Chốt 2026-12-06: dạng bản đồ là "Nhật Ký Du Hành của Đầu Bếp".** Phần "Bánh Xe Vị" hình tròn và "5 vòng / 48 điểm" bên dưới **đã bỏ** (giống Atlas Path of Exile). Cốt truyện Đĩa Thế Giới, 6 Bếp Trưởng, phiếu gọi món vẫn giữ.
 >
 > - **Hình:** một hòn đảo bất đối xứng, vẽ mực + màu nước trên trang Sách Thực Đơn. Bản nháp: `tools/gen_journal_map_svg.py` → `docs/world_map/journal_map.svg`.

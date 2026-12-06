@@ -1,5 +1,7 @@
 # Lilchef — Tài liệu thiết kế
 
+> **GDD v3 (2026-12-06) thay phần lối chơi bên dưới: xem `docs/GDD_v3.md`.** Săn đúng cách ra nguyên liệu tươi, nấu 3 nguyên liệu thành món có Nếm (E), quái ít mà nguy hiểm, đi bằng khe vách thay vì bật bản đồ, 42 điểm.
+
 > **Hướng chốt 2026-12-06: phiêu lưu có cốt truyện 2–3 tiếng trên bản đồ Nhật Ký Du Hành.**
 > - Tài liệu chính: `docs/story_design.md`, `docs/story_script.md` (truyện), `docs/world_map_design.md` (bản đồ 110 điểm), `docs/art_style.md` (đồ hoạ HD-2D).
 > - Vẫn giữ lõi: chém nhiều quái nguyên liệu, nấu chiến lợi phẩm thành món để tạo build, ít nút (đánh, lướt, nấu), build đến từ món + dụng cụ mở khoá, cơ chế gốc từ nấu ăn (không bộ 2/4/6).

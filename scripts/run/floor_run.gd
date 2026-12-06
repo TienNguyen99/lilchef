@@ -1459,6 +1459,8 @@ func _elite_ui(ids: PackedInt32Array, fracs: PackedFloat32Array) -> void:
 
 
 func _process(_delta: float) -> void:
+	if zone >= 0 and _minimap and Engine.get_process_frames() % 6 == 0:
+		_minimap.queue_redraw()
 	if _elite_bars.is_empty():
 		return
 	var cam := get_viewport().get_camera_3d()
@@ -1760,15 +1762,7 @@ func _draw_map() -> void:
 	var mc := _minimap.size * 0.5
 	var k := _minimap.size.x / 210.0
 	if zone >= 0:
-		# Nhật Ký Du Hành thu nhỏ: cả đảo, điểm đã dọn, điểm đang đứng, chỉ vàng
-		var pr := PlateMap.HALF * (_minimap.size.x * 0.96) / (PlateData.center().x * 2.0)
-		PlateMap.draw_plate(_minimap, mc, pr, zone, PlateData.route)
-		for z in PlateData.COUNT:
-			var p := PlateMap.pos(z, mc, pr)
-			var col := Color(0.996, 0.906, 0.38) if z == zone else (UISkin.CREAM if PlateData.cleared(z) else Color(UISkin.MIST, 0.25))
-			var dr := (3.5 if z == zone else 2.0) * k
-			_minimap.draw_circle(p, dr + 1.0, UISkin.INK)
-			_minimap.draw_circle(p, dr, col)
+		_draw_radar(mc, k)   # user 2026-12-06: bản đồ cả đảo trong trận rối → radar tròn quanh người chơi
 		return
 	_minimap.draw_circle(mc, 102.0 * k, UISkin.INK)
 	_minimap.draw_circle(mc, 98.0 * k, UISkin.CREAM)
@@ -1824,6 +1818,34 @@ func _draw_map() -> void:
 			var isz := Vector2(20, 20)
 			_minimap.draw_texture_rect(ic, Rect2((rel - isz * 0.5).round(), isz), false,
 					Color(1, 1, 1, 1.0 if r.visited else 0.55))
+
+
+## Radar trong khu: vành sứ, tâm = người chơi, quái = chấm đỏ, trùm = chấm lớn. Bản đồ đảo xem ở Nhật Ký (B).
+const RADAR_M := 24.0
+func _draw_radar(mc: Vector2, k: float) -> void:
+	var rr := 92.0 * k
+	_minimap.draw_circle(mc, rr + 4.0, UISkin.INK)
+	_minimap.draw_circle(mc, rr, Color(0.11, 0.13, 0.2, 0.82))
+	_minimap.draw_arc(mc, rr * 0.5, 0.0, TAU, 48, Color(UISkin.MIST, 0.18), 1.0, true)
+	_minimap.draw_arc(mc, rr - 2.0, 0.0, TAU, 64, Color(UISkin.CREAM, 0.7), 2.0, true)
+	for i in 4:
+		var d := Vector2.from_angle(TAU * i / 4.0)
+		_minimap.draw_line(mc + d * (rr - 10.0), mc + d * (rr - 3.0), UISkin.CREAM, 2.0)
+	var lp: Node3D = hg.local_player() if hg else null
+	if lp == null or horde == null:
+		return
+	var me := Vector2(lp.global_position.x, lp.global_position.z)
+	var s := (rr - 6.0) / RADAR_M
+	for i in horde.pos.size():
+		if horde.state[i] != 1:
+			continue
+		var rel := (horde.pos[i] - me) * s
+		if rel.length() > rr - 6.0:
+			continue
+		var boss := i == horde.boss_idx
+		_minimap.draw_circle(mc + rel, 5.0 if boss else 2.2, Color(1.0, 0.33, 0.3) if boss else Color(0.93, 0.36, 0.33, 0.9))
+	_minimap.draw_circle(mc, 5.0, UISkin.INK)
+	_minimap.draw_circle(mc, 3.5, Color(0.996, 0.906, 0.38))
 
 
 # =================================================================== CÂY NGUYÊN LIỆU

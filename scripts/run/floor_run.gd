@@ -177,11 +177,10 @@ func _apply_look() -> void:
 	if _env:
 		_env.adjustment_enabled = WorldData.cur() > 0
 	if _env and WorldData.cur() > 0:
-		# nền cỏ là texture: nhuộm cả cảnh bằng ánh sáng môi trường + chỉnh màu
-		_env.ambient_light_color = Color(wr.grass[1])
-		_env.adjustment_enabled = true
+		# màu bình thường (user 2026-12-06 "nhìn tối quá"): ánh sáng môi trường trung tính, không giảm bão hoà
+		_env.ambient_light_color = Color(0.9, 0.9, 0.92)
+		_env.adjustment_enabled = false
 		_env.adjustment_color_correction = null
-		_env.adjustment_saturation = 0.8
 		_env.volumetric_fog_albedo = Color(wr.horizon)
 	if _sky_mat:
 		_mood = {"top": _sky_mat.sky_top_color, "horizon": _sky_mat.sky_horizon_color}

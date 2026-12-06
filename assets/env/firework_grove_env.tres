@@ -1,17 +1,16 @@
 [gd_resource type="Environment" format=3 uid="uid://ba6kqvtovn20u"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_c4brf"]
-sky_top_color = Color(0.42, 0.55, 0.72, 1)
-sky_horizon_color = Color(0.86, 0.8, 0.72, 1)
-ground_horizon_color = Color(0.5, 0.45, 0.35, 1)
-
 [sub_resource type="Gradient" id="Gradient_grade"]
 offsets = PackedFloat32Array(0, 0.28, 0.62, 1)
 colors = PackedColorArray(0.02, 0.03, 0.04, 1, 0.24, 0.24, 0.24, 1, 0.68, 0.64, 0.56, 1, 1, 0.95, 0.8, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_grade"]
 gradient = SubResource("Gradient_grade")
-width = 256
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_c4brf"]
+sky_top_color = Color(0.42, 0.55, 0.72, 1)
+sky_horizon_color = Color(0.86, 0.8, 0.72, 1)
+ground_horizon_color = Color(0.5, 0.45, 0.35, 1)
 
 [sub_resource type="Sky" id="Sky_543ep"]
 sky_material = SubResource("ProceduralSkyMaterial_c4brf")
@@ -22,33 +21,25 @@ background_color = Color(0.01, 0.01, 0.018, 1)
 sky = SubResource("Sky_543ep")
 ambient_light_source = 3
 ambient_light_color = Color(0.75, 0.72, 0.68, 1)
-ambient_light_energy = 0.45
-tonemap_mode = 4
-tonemap_exposure = 1.0
+ambient_light_energy = 0.7
+tonemap_mode = 0
 ssao_enabled = true
 ssao_radius = 1.2
-ssao_intensity = 1.8
+ssao_intensity = 1.2
 glow_enabled = true
-glow_levels/1 = 0.0
 glow_levels/3 = 1.0
 glow_levels/4 = 0.8
 glow_levels/5 = 0.6
-glow_intensity = 0.3
-glow_strength = 1.0
 glow_bloom = 0.08
-glow_blend_mode = 1
 glow_hdr_threshold = 0.9
 fog_enabled = true
 fog_light_color = Color(0.8, 0.84, 0.92, 1)
-fog_light_energy = 1.0
-fog_density = 0.0022
+fog_density = 0.001
 fog_sky_affect = 0.0
 volumetric_fog_enabled = true
-volumetric_fog_density = 0.0035
+volumetric_fog_density = 0.0012
 volumetric_fog_albedo = Color(1, 0.9, 0.75, 1)
 volumetric_fog_anisotropy = 0.65
 volumetric_fog_length = 40.0
 adjustment_enabled = true
-adjustment_contrast = 1.0
-adjustment_saturation = 1.1
-adjustment_color_correction = SubResource("GradientTexture1D_grade")
+adjustment_saturation = 1.0

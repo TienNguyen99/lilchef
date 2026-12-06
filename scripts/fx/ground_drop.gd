@@ -12,7 +12,7 @@ const MAX_SIZE := 0.6
 @onready var anim: AnimationPlayer = $Anim
 
 
-func setup(tex: Texture2D, tint := Color.WHITE, tossed := false) -> void:
+func setup(tex: Texture2D, tint := Color.WHITE, tossed := false, outline := Color.WHITE) -> void:
 	if not is_node_ready():
 		await ready
 	art.texture = tex
@@ -22,6 +22,7 @@ func setup(tex: Texture2D, tint := Color.WHITE, tossed := false) -> void:
 	m.set_shader_parameter(&"sprite_texture", tex)
 	m.set_shader_parameter(&"tex_size", tex.get_size() if tex else Vector2(16, 16))
 	m.set_shader_parameter(&"tint", tint)
+	m.set_shader_parameter(&"outline_color", outline)
 	art.material_override = m
 	anim.play(&"toss" if tossed else &"drop")
 	anim.queue(&"idle")

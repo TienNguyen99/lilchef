@@ -39,6 +39,8 @@ var _raw_bytes := 0
 # ---- build của người chơi trên máy này (Cloche Reveal)
 const BASE_SPEED := 5.2
 const BASE_CRIT := 5.0
+## Anh đào lăn: dài vạch báo trước = HordeManager.ROLL_SPEED * ROLL_TIME
+const ROLL_LEN := 6.0
 var build := RunBuild.new()
 var _cloche: CanvasLayer
 ## Hạt thưởng bay vào người (pha lê Cảm Hứng, xu, hạt giống)
@@ -208,7 +210,8 @@ func _ready() -> void:
 				if lp:
 					for k in 6:
 						var at := Vector2(lp.global_position.x, lp.global_position.z) + Vector2.from_angle(k * TAU / 6.0) * (3.2 + k * 0.3)
-						_host_spawn_prime("ing:" + String(LarderData.ING.keys()[k * 3]), Vector3(at.x, 0, at.y), 0)
+						# chẵn = tươi, lẻ = dập (so sánh hai loại cạnh nhau)
+						_host_spawn_prime("ing:" + String(LarderData.ING.keys()[(k / 2) * 3]) + ("|fresh" if k % 2 == 0 else "|bruised"), Vector3(at.x, 0, at.y), 0)
 					var sc := Vector2(lp.global_position.x, lp.global_position.z) + Vector2(0, 2.0)
 					_host_spawn_prime("ing:spore_cap", Vector3(sc.x, 0, sc.y), 0))
 		elif a == "--no-hud":
@@ -731,6 +734,7 @@ func _hit_flavor(flavor: String, tool: String) -> int:
 func _tech_hit(peer: int, origin: Vector2, facing: Vector2, dmg: float, info: Dictionary, mods: Dictionary) -> void:
 	horde.dmg_owner = peer
 	horde.hit_crit = mods.get("crit", false)
+	horde.hit_prep = PrepData.of_tool(String(info.get("performer", "")))
 	horde.hit_flavor = _hit_flavor(String(info.get("flavor", "")), String(info.get("performer", "")))
 	# Thế boss: bước Plate (cuối chuỗi) / Đập Chảo / chí mạng dồn nhiều hơn
 	horde.boss_poise_k = (2.5 if info.tech == "plate" else 1.8 if info.get("slam", false) else 1.2) * (1.6 if mods.get("crit", false) else 1.0)
@@ -935,6 +939,7 @@ func _mods(step: int) -> Dictionary:
 		"sig": String(build.style.get("sig", "")),
 		"m3": bool(build.style.get("mastered", false)),
 		"inf": _cur_infuse(), "inf_kind": GameState.infuse_kind(_cur_weapon()), "peer": multiplayer.get_unique_id(),
+		"weapon": _cur_weapon(),
 		"fus": build.fusions(), "dom": build.dominant(), "critc": BASE_CRIT + build.stat("crit"),
 		"dm": build.mech.duplicate(true),
 	}
@@ -949,6 +954,7 @@ func _req_hit(origin: Vector2, facing: Vector2, radius: float, damage: float, kn
 ## Chủ phòng: tính nhát chém + mọi hiệu ứng món ăn kèm theo.
 func _apply_hit(origin: Vector2, facing: Vector2, radius: float, damage: float, knock: float, mods: Dictionary) -> void:
 	horde.hit_crit = mods.get("crit", false)
+	horde.hit_prep = PrepData.of_tool(String(mods.get("weapon", "")))
 	horde.boss_poise_k = (1.6 if mods.get("crit", false) else 1.0) * (1.4 if mods.get("third", false) else 1.0)
 	horde.hit_flavor = _hit_flavor(String(mods.get("inf", "")), String(mods.get("weapon", "")))
 	var _hp0 := {}
@@ -1960,8 +1966,15 @@ func _spawn_prime(id: int, role_key: String, at: Vector3, no_pick: int) -> void:
 	var dr: GroundDrop = GROUND_DROP.instantiate()
 	add_child(dr)
 	dr.position = Vector3(at.x, 0.0, at.z)
-	var tex := LarderData.drop_icon(role_key.trim_prefix("ing:")) if role_key.begins_with("ing:") else PrimeBagTex.tex(role_key)
-	dr.setup(tex)
+	var ik := role_key.trim_prefix("ing:").get_slice("|", 0)
+	var tex := LarderData.drop_icon(ik) if role_key.begins_with("ing:") else PrimeBagTex.tex(role_key)
+	if role_key.ends_with("|fresh"):
+		dr.setup(tex, Color(1.25, 1.2, 1.1), false, Color(1.0, 0.9, 0.35))   # tươi: sáng, viền vàng
+		FX.sparkle(self, dr.position + Vector3.UP * 0.5, Color(1, 0.95, 0.6), 8, 0.5)
+	elif role_key.ends_with("|bruised"):
+		dr.setup(tex, Color(0.62, 0.55, 0.62), false, Color(0.45, 0.42, 0.5))   # dập: tối, viền xám
+	else:
+		dr.setup(tex)
 	FX.sparks(self, dr.position + Vector3.UP * 0.4, Color(1, 0.85, 0.35), 12, 2.5, 0.4)
 	# văng ra từ chỗ quái chết: trượt ngang một đoạn ngắn trong lúc nảy
 	var slide := Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized() * 0.8
@@ -2021,9 +2034,10 @@ func _prime_taken(id: int, peer: int) -> void:
 	var cam0 := get_viewport().get_camera_3d()
 	if role_key.begins_with("ing:"):
 		# nguyên liệu có tên (LarderData) hoặc vị trần (đồng đội vứt ra từ túi) hoặc Sao
-		var key := role_key.trim_prefix("ing:")
+		var key := role_key.trim_prefix("ing:").get_slice("|", 0)
 		var fl: String = LarderData.flavor(key)
-		GameState.add_pantry(fl, 1)
+		# tươi đáng 2 phần vị trong túi, dập 1 (tới bước Chảo Lửa sẽ thành món mạnh / yếu)
+		GameState.add_pantry(fl, 2 if role_key.ends_with("|fresh") else 1)
 		if LarderData.ING.has(key):
 			GameState.bag_add(key)
 		# nạp Hứng Bếp; cùng vị với trường phái dụng cụ đang cầm thì gấp đôi
@@ -2104,8 +2118,27 @@ func _give_seeds(p: Vector2, fl: PackedStringArray) -> void:
 
 ## Nguyên liệu nấu ăn quái rơi xuống đất (ai đi qua nhặt, vứt ra cho bạn được): quái thường 5%,
 ## tinh anh 1 viên, boss 3 viên + 1 Sao. Vị theo loại quái (55%) hoặc ngẫu nhiên.
-func _ing_drop(p: Vector2, kind: int, big: float) -> void:
+func _ing_drop(p: Vector2, kind: int, big: float, fresh := false) -> void:
 	var keys: Array[String] = []
+	# sơ chế (GDD v3): đúng cách -> nguyên liệu tươi (sáng, hay rơi hơn); sai -> dập. Tinh anh đúng cách: thêm 1 loại quý
+	var q := "|fresh" if fresh else "|bruised"
+	if z_prep_ok(big):
+		if big >= 1.4:
+			var z0: int = floor_run.zone if floor_run else -1
+			var reg0 := WorldData.cur() if floor_run else 0
+			var a := PlateData.drop(z0, kind) if z0 >= 0 else LarderData.kind_drop(kind, reg0)
+			var b := PlateData.drop(z0, kind, true) if z0 >= 0 else LarderData.roll(reg0, true)
+			keys.append("ing:" + a + q)
+			keys.append("ing:" + b + q)
+			if fresh:
+				keys.append("ing:" + (PlateData.drop(z0, kind, true) if z0 >= 0 else LarderData.roll(reg0, true)) + q)
+		elif randf() < (PrepData.FRESH_CHANCE if fresh else PrepData.BRUISED_CHANCE):
+			var z1: int = floor_run.zone if floor_run else -1
+			keys.append("ing:" + (PlateData.drop(z1, kind) if z1 >= 0 else LarderData.kind_drop(kind, WorldData.cur() if floor_run else 0)) + q)
+		for key in keys:
+			var at0 := p + Vector2.from_angle(randf() * TAU) * randf_range(0.5, 1.6)
+			_host_spawn_prime(key, Vector3(at0.x, 0, at0.y), 0)
+		return
 	var reg := WorldData.cur() if floor_run else 0
 	var z: int = floor_run.zone if floor_run else -1
 	if z >= 0:
@@ -2131,6 +2164,11 @@ func _ing_drop(p: Vector2, kind: int, big: float) -> void:
 	for key in keys:
 		var at := p + Vector2.from_angle(randf() * TAU) * randf_range(0.5, 1.6)
 		_host_spawn_prime(key, Vector3(at.x, 0, at.y), 0)
+
+
+## Loài có cách sơ chế (không phải boss): rơi đồ tươi / dập theo nhát cuối
+func z_prep_ok(big: float) -> bool:
+	return big < 2.4
 
 
 ## Bấm C: chỉ nấu được khi phòng đã sạch quái
@@ -2234,6 +2272,8 @@ func _enemy_attacks() -> void:
 						_etele.rpc(FX.Tele.LINE, p, Vector2(BOLT_LEN, 0.7), dd, dur)
 				HordeManager.Atk.BOMB:
 					_etele.rpc(FX.Tele.CIRCLE, p, Vector2(3.4, 3.4), d, dur)
+				HordeManager.Atk.ROLL:
+					_etele.rpc(FX.Tele.LINE, p, Vector2(ROLL_LEN, 0.9), d, dur)
 				HordeManager.Atk.SLAM:
 					_etele.rpc(FX.Tele.CIRCLE, p, Vector2(6.0, 6.0), d, dur)
 				HordeManager.Atk.CONE:
@@ -2266,6 +2306,11 @@ func _enemy_attacks() -> void:
 				horde.hit_one(i, 99999.0)
 				horde.dmg_events.resize(nd)  # tự nổ: không hiện số sát thương
 				_efx.rpc(&"bomb", p, Vector2.ZERO)
+			HordeManager.Atk.ROLL:
+				# lăn hết vạch: ai đứng trên vạch thì trúng (quái tự lăn theo atk_dir trong HordeManager)
+				_enemy_hurt(from, func(pp: Vector2) -> bool:
+					var t := clampf((pp - p).dot(d), 0.0, ROLL_LEN)
+					return pp.distance_to(p + d * t) < 0.8)
 			HordeManager.Atk.SLAM:
 				_enemy_hurt(from, func(pp: Vector2) -> bool: return pp.distance_to(p) < 3.1)
 				_efx.rpc(&"slam", p, Vector2.ZERO)
@@ -2873,6 +2918,14 @@ func _update_weapon_hud() -> void:
 	var info: Dictionary = lp.WEAPON_INFO
 	var main: String = ws[lp.weapon_idx]
 	_weapon_label.text = "[center]%s" % info[main].name   # phím phụ (Shift) nằm trên nhãn phím dưới thớt
+	var pr := PrepData.of_tool(main)
+	if pr != "":
+		# cách sơ chế của dụng cụ đang cầm + dụng cụ kia (Q đổi)
+		var other := PrepData.of_tool(String(ws[1 - lp.weapon_idx]))
+		_weapon_label.text += " [color=#%s]· %s[/color]" % [PrepData.COLORS[pr].to_html(false), PrepData.SHORT[pr]]
+		if other != "" and other != pr:
+			_weapon_label.text += "
+[font_size=14][color=#9aa3b5]Q: %s[/color][/font_size]" % PrepData.SHORT[other]
 	var sty := GameState.active_style(main)
 	if not sty.is_empty():
 		var fc: Color = DishDB.FLAVORS[sty.flavor].color
@@ -3217,10 +3270,22 @@ func _drain_hit_events() -> void:
 		if d_pos.size() >= 6:
 			break
 		d_pos.append(e[0])
-		d_meta.append(float(int(e[1])) * 16.0 + clampf(float(e[2]), 0.0, 15.0))
+		# +4096 = kết liễu đúng cách (rơi đồ tươi)
+		d_meta.append(float(int(e[1])) * 16.0 + clampf(float(e[2]), 0.0, 15.0) + (4096.0 if e.size() > 3 and e[3] else 0.0))
 	horde.death_events.clear()
 	for j in d_pos.size():
-		_death_fx(d_pos[j], int(d_meta[j] / 16.0), fmod(d_meta[j], 16.0))
+		var dm := fmod(d_meta[j], 4096.0)
+		_death_fx(d_pos[j], int(dm / 16.0), fmod(dm, 16.0), d_meta[j] >= 4096.0)
+	if not horde.prep_events.is_empty():
+		var cp := PackedVector2Array()
+		var ck := PackedStringArray()
+		var cn := PackedByteArray()
+		for e in horde.prep_events.slice(0, 4):
+			cp.append(e[0])
+			ck.append(e[1])
+			cn.append(int(e[2]))
+		horde.prep_events.clear()
+		_prep_cues.rpc(cp, ck, cn)
 	if online and (hp_pos.size() > 0 or d_pos.size() > 0):
 		_hit_batch.rpc(hp_pos, hp_dmg, hp_own, d_pos, d_meta, hp_kind)
 
@@ -3237,7 +3302,8 @@ func _hit_batch(hp_pos: PackedVector2Array, hp_dmg: PackedFloat32Array, hp_own: 
 	_dmg_ui.feed(ev, multiplayer.get_unique_id())
 	_hit_sounds(ev)
 	for j in mini(d_pos.size(), d_meta.size()):
-		_death_fx(d_pos[j], int(d_meta[j] / 16.0), fmod(d_meta[j], 16.0))
+		var dm := fmod(d_meta[j], 4096.0)
+		_death_fx(d_pos[j], int(dm / 16.0), fmod(dm, 16.0), d_meta[j] >= 4096.0)
 
 
 ## Tiếng chém theo chất liệu quái (hoa quả nhũn nước, rau củ giòn, thịt, gỗ...): mỗi chất liệu
@@ -3298,6 +3364,14 @@ func _auto_swing(delta: float) -> void:
 		return
 	var f := (horde.pos[n[0]] - o).normalized()
 	lp.set(&"facing", Vector3(f.x, 0, f.y))
+	if "--auto-prep" in OS.get_cmdline_user_args():
+		# bot thử sơ chế: cầm dụng cụ đúng cách với con đang đánh (vỏ trước), không có thì giữ nguyên
+		var weak: String = HordeManager.TYPES[horde.kind[n[0]]].get("prep", "")
+		var need := PrepData.shell_prep(weak) if horde.shell[n[0]] > 0 else weak
+		var ws: Array = lp.get(&"weapons")
+		var wi: int = lp.get(&"weapon_idx")
+		if need != "" and PrepData.of_tool(ws[wi]) != need and PrepData.of_tool(ws[1 - wi]) == need:
+			lp.call(&"_swap_weapon")
 	_auto_step = (_auto_step + 1) % 4
 	request_hit(o, f, 2.2, 25.0, 4.0, _auto_step)
 var _combo_ms := 0
@@ -3319,7 +3393,27 @@ func _inf_test(delta: float) -> void:
 	_apply_hit(o, f, 2.5, 6.0, 0.5, _mods(0))
 
 
-func _death_fx(p: Vector2, kind: int, big: float) -> void:
+## Chữ sơ chế trên đầu quái: CHOP!/POUND!/SLICE!/ROAST! khi trúng điểm yếu; vỏ tinh anh: CRACK n/3, SHELL BROKEN, TOUGH
+@rpc("authority", "call_local", "unreliable")
+func _prep_cues(cp: PackedVector2Array, ck: PackedStringArray, cn: PackedByteArray) -> void:
+	for j in mini(cp.size(), ck.size()):
+		var at := Vector3(cp[j].x, 1.9, cp[j].y)
+		var k: String = ck[j]
+		match k:
+			"crack":
+				FX.damage_number(self, at, "CRACK %d/%d" % [cn[j], PrepData.SHELL_HITS], Color(1.0, 0.8, 0.45), true)
+				FX.sparks(self, at - Vector3.UP * 0.9, Color(0.9, 0.85, 0.7), 10, 3.0, 0.3)
+			"broken":
+				FX.damage_number(self, at, "SHELL BROKEN!", Color(1.0, 0.9, 0.3), true)
+				FX.sparks(self, at - Vector3.UP * 0.9, Color(1.0, 0.9, 0.5), 24, 5.0, 0.4)
+				Sfx.play(&"crit", -4.0, 0.8)
+			"tough":
+				FX.damage_number(self, at, "TOUGH", Color(0.7, 0.75, 0.85), false)
+			_:
+				FX.damage_number(self, at, PrepData.NAMES.get(k, "!"), PrepData.COLORS.get(k, Color.WHITE), true)
+
+
+func _death_fx(p: Vector2, kind: int, big: float, fresh := false) -> void:
 	# pha lê Cảm Hứng bật ra rồi bay vào người (tối đa 10 con/frame cho nhẹ)
 	var fr := Engine.get_process_frames()
 	if fr != _orb_frame:
@@ -3331,7 +3425,7 @@ func _death_fx(p: Vector2, kind: int, big: float) -> void:
 	if run_mode and multiplayer.is_server():
 		_seed_drop(p, kind, big)
 		_prime_drop(p, big)
-		_ing_drop(p, kind, big)
+		_ing_drop(p, kind, big, fresh)
 	var mat: String = HordeManager.TYPES[kind % HordeManager.TYPES.size()].get("mat", "fruit")
 	Sfx.play(StringName("death_" + mat), -4.0 + minf(big, 2.0) * 2.0, 1.0 / maxf(big, 1.0), 0.1, 0.6)
 	var col: Color = DEATH_COL[kind % DEATH_COL.size()]

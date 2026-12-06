@@ -536,6 +536,7 @@ func _enter_room(map: Array, idx: int, from_dir: int) -> void:
 		_doors[entry_d].set_blocked(not _exit_open(idx, entry_d), true)
 	if zone >= 0:
 		_show_banner("%s  ·  %s" % [title, OBJ_TEXT.get(t, "")], DishDB.FLAVORS[PlateData.flavor(zone)].color)
+		_prep_hint()
 	else:
 		_show_banner(info.name, info.color)
 
@@ -2373,6 +2374,24 @@ func _open_plate() -> void:
 				_enter_zone.rpc(z, -1))
 		_plate.home.connect(func(): hg.call(&"end_run", true))
 	_plate.open(zone, PlateData.has_camp(zone))
+
+
+## Sơ chế (GDD v3): sau băng tên khu, một dòng ngắn cho biết loài nào cần cách nào
+const SPECIES := ["Cherry", "Corn", "Chili", "Shroom"]
+func _prep_hint() -> void:
+	if rooms.is_empty() or not rooms[cur].type in ["hunt", "elite", "harvest"]:
+		return
+	var parts: Array[String] = []
+	var seen := {}
+	for k in horde.kind_pool:
+		var pr: String = HordeManager.TYPES[k].get("prep", "")
+		if k < SPECIES.size() and pr != "" and not seen.has(k):
+			seen[k] = true
+			parts.append("%s: %s" % [SPECIES[k], PrepData.SHORT[pr]])
+	if parts.is_empty():
+		return
+	var line := "  ·  ".join(parts)
+	get_tree().create_timer(2.6).timeout.connect(func(): GameState.say(line, Color(0.9, 0.95, 1.0)))
 
 
 ## Phím B: xem Nhật Ký (đường đã đi), chỉ để xem; đi tiếp bằng khe vách.

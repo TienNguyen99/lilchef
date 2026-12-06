@@ -11,15 +11,15 @@ const MAX := 600
 const CELL := 1.2
 const SHADER := preload("res://shaders/horde_sprite.gdshader")
 const TYPES := [
-	{"tex": "res://assets/sprites/blast_cherry.png", "hp": 30.0, "speed": 2.5, "radius": 0.36,
+	{"tex": "res://assets/sprites/blast_cherry.png", "hp": 30.0, "speed": 2.5, "radius": 0.36, "prep": "slice",
 		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "fruit", "wind": [8, 9, 10, 11]},
-	{"tex": "res://assets/sprites/lightning_corn.png", "hp": 40.0, "speed": 1.8, "radius": 0.34,
+	{"tex": "res://assets/sprites/lightning_corn.png", "hp": 40.0, "speed": 1.8, "radius": 0.34, "prep": "chop",
 		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "veg", "wind": [8, 9, 10, 11]},
 	# Ớt Phun Lửa: áp sát rồi phun lửa hình nón trước mặt (tinh anh: vòng lửa quanh mình)
-	{"tex": "res://assets/sprites/fire_chili.png", "hp": 36.0, "speed": 2.2, "radius": 0.32,
+	{"tex": "res://assets/sprites/fire_chili.png", "hp": 36.0, "speed": 2.2, "radius": 0.32, "prep": "roast",
 		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "veg", "wind": [8, 9, 10, 11]},
 	# Nấm Bào Tử: chậm, đứng xa ném đám bào tử độc vào chỗ người chơi, độc đọng lại vài giây
-	{"tex": "res://assets/sprites/spore_shroom.png", "hp": 55.0, "speed": 1.3, "radius": 0.4,
+	{"tex": "res://assets/sprites/spore_shroom.png", "hp": 55.0, "speed": 1.3, "radius": 0.4, "prep": "pound",
 		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "veg", "wind": [8, 9, 10, 11]},
 	# Abyssal Squid (boss vùng 2, chỉ dùng làm boss qua BossArena.boss_kind = 4)
 	{"tex": "res://assets/sprites/abyssal_squid.png", "hp": 30.0, "speed": 1.6, "radius": 0.42,
@@ -91,8 +91,8 @@ var whip_t := PackedFloat32Array()    # Đánh Bông (Phới Lồng): lơ lửng
 ## ---- Đòn đánh của quái (chủ phòng). Bắp: bắn sét theo đường thẳng từ xa (tinh anh: quạt 3 tia).
 ## Anh Đào: lại gần rồi phình lên tự nổ (tinh anh: dậm đất vòng tròn, không chết).
 ## Mọi đòn đều gồng trước (cảnh báo đỏ trên đất) -> người chơi né được; giết quái lúc gồng là huỷ đòn.
-enum Atk { BOLT, FAN, BOMB, SLAM, CONE, RING, SPORE, SPORE3 }
-const ATK_WIND := [0.9, 1.0, 1.0, 1.1, 0.75, 1.1, 1.2, 1.3]
+enum Atk { BOLT, FAN, BOMB, SLAM, CONE, RING, SPORE, SPORE3, ROLL }
+const ATK_WIND := [0.9, 1.0, 1.0, 1.1, 0.75, 1.1, 1.2, 1.3, 0.8]
 const MAX_WINDING := 5
 ## khoảng nghỉ chung giữa hai lần bắt đầu gồng (để cảnh báo không đè kín màn hình)
 const ATK_GAP := 0.22
@@ -151,6 +151,18 @@ var dmg_owner := 0
 ## Đòn đang đánh là chí mạng / trúng điểm yếu (horde_test đặt trước đòn; về false mỗi nhịp mô phỏng).
 ## Chỉ các đòn này mới hiện số (GDD v3 mục 3).
 var hit_crit := false
+## Sơ chế (PrepData): cách của đòn đang đánh ("chop"/"pound"/"slice"/"roast", "" = không phải dụng cụ).
+## horde_test đặt trước đòn; về "" mỗi nhịp mô phỏng.
+var hit_prep := ""
+## mỗi con: 1 = nhát cuối đúng cách (rơi đồ tươi); vỏ tinh anh còn bao nhiêu nhát
+var fresh := PackedByteArray()
+var shell := PackedByteArray()
+## Anh đào lăn: thời gian còn lăn theo atk_dir
+var roll_t := PackedFloat32Array()
+const ROLL_SPEED := 12.0
+const ROLL_TIME := 0.5
+## Chữ sơ chế để horde_test hiện: [vị trí, khoá chữ ("chop".., "crack", "broken", "tough"), con số]
+var prep_events: Array = []
 var death_events: Array = []
 const STATUS_MARINATE := 1
 const STATUS_TENDER := 2
@@ -195,8 +207,9 @@ func _ready() -> void:
 	for arr in [hp, flash, timer, anim_t, burn_t, burn_dps, slow_t, slow_amt, marin_t, tender_t,
 			slice_t, soak_t, mark_t, skew_t, big, rise, flat_t, whip_t, car_t, sneeze_t, slow_age, frozen_t, fuse_t, fuse_dmg, knock_at]:
 		arr.resize(MAX)
-	for arr in [kind, state, frame, flip, flash_fl, slice_n, pep_n, fire_n, frost_n, asleep, touched, fuse_hits]:
+	for arr in [kind, state, frame, flip, flash_fl, slice_n, pep_n, fire_n, frost_n, asleep, touched, fuse_hits, fresh, shell]:
 		arr.resize(MAX)
+	roll_t.resize(MAX)
 	skew_owner.resize(MAX)
 	for t in TYPES:
 		var tex: Texture2D = load(t.tex)
@@ -282,6 +295,9 @@ func start() -> void:
 
 
 func _spawn(i: int, anywhere := false) -> void:
+	fresh[i] = 0
+	shell[i] = 0
+	roll_t[i] = 0.0
 	var k := pick_kind(0.3)
 	var p := Vector2.ZERO
 	if anywhere:
@@ -391,6 +407,7 @@ func _build_grid() -> void:
 
 func simulate(delta: float) -> void:
 	hit_crit = false
+	hit_prep = ""
 	last_kills.clear()
 	_build_grid()
 	_process_pending()
@@ -423,6 +440,8 @@ func simulate(delta: float) -> void:
 			burn_t[i] -= delta
 			hp[i] -= burn_dps[i] * delta
 			if hp[i] <= 0.0:
+				# cháy tới chết = Nướng
+				fresh[i] = 1 if (shell[i] == 0 and TYPES[kind[i]].get("prep", "") == "roast") else 0
 				_kill(i)
 				continue
 		elif fire_n[i] > 0:
@@ -506,8 +525,10 @@ func simulate(delta: float) -> void:
 			elif dl > 0.01:
 				desired = -to_pl * 1.5
 			# Bắp giữ khoảng cách: quá gần thì lùi, vừa tầm thì đi vòng quanh
-			var kite_lo := 4.5 if k == 1 else 5.5
-			if (k == 1 or k == 3) and atk_wind[i] <= 0.0:
+			var kite_lo := 5.5
+			if k == 1 and dl < 8.0:
+				desired = Vector2.ZERO   # bắp đứng gác: vào tầm là đứng yên bắn hạt
+			elif k == 3 and atk_wind[i] <= 0.0:
 				if dl < kite_lo:
 					desired = -to_pl * _t_speed[k] * spd_mult
 				elif dl < kite_lo + 2.0:
@@ -524,6 +545,8 @@ func simulate(delta: float) -> void:
 				if atk_wind[i] <= 0.0:
 					atk_cd[i] = randf_range(3.5, 5.5)
 					attack_events.append([atk_kind[i], i, p, atk_dir[i], 1])
+					if atk_kind[i] == Atk.ROLL:
+						roll_t[i] = ROLL_TIME
 			else:
 				atk_cd[i] -= delta
 				if atk_cd[i] <= 0.0 and _winding < MAX_WINDING and _atk_gap <= 0.0 and tender_t[i] <= 0.0:
@@ -532,8 +555,8 @@ func simulate(delta: float) -> void:
 						a = Atk.FAN if big[i] >= 1.4 else Atk.BOLT
 					elif k == 0 and big[i] >= 1.4 and dl < 3.2:
 						a = Atk.SLAM
-					elif k == 0 and dl < 1.8 and i % 3 == 0 and i != boss_idx:
-						a = Atk.BOMB  # 1/3 số anh đào là loại tự nổ
+					elif k == 0 and dl < 6.0 and dl > 1.5 and i != boss_idx:
+						a = Atk.ROLL  # anh đào lăn thẳng một đường (báo trước bằng vạch)
 					elif k == 2 and big[i] >= 1.4 and dl < 3.5:
 						a = Atk.RING
 					elif k == 2 and dl < 3.0:
@@ -572,6 +595,10 @@ func simulate(delta: float) -> void:
 							push += dv * ((min_d - dist) / dist)
 					j = _nxt[j]
 		var v := vel[i].lerp(desired, steer)
+		if roll_t[i] > 0.0:
+			# đang lăn: lao thẳng theo vạch đã báo, không bẻ lái
+			roll_t[i] -= delta
+			v = atk_dir[i] * ROLL_SPEED
 		vel[i] = v
 		p += v * delta + push * 0.5
 		# cột đá + tường
@@ -605,7 +632,7 @@ func _kill(i: int) -> void:
 	kills += 1
 	last_kills.append(pos[i])
 	if death_events.size() < 64:
-		death_events.append([pos[i], int(kind[i]), big[i]])
+		death_events.append([pos[i], int(kind[i]), big[i], fresh[i] == 1])
 	if fuse_t[i] > 0.0:
 		fuse_t[i] = 0.0
 		fuse_pops.append([pos[i], fuse_dmg[i] * 0.5])
@@ -635,6 +662,8 @@ func spawn_group(count: int, corn_ratio := 0.3, scale := 1.0, hp_mult := 1.0) ->
 			kind[i] = kind_pool[randi() % kind_pool.size()] if not kind_pool.is_empty() else pick_kind(corn_ratio)
 			big[i] = scale
 			hp[i] = TYPES[kind[i]].hp * HP_SCALE * hp_mult
+			# tinh anh "Thượng Hạng": có vỏ (boss thì không)
+			shell[i] = PrepData.SHELL_HITS * PrepData.SHELL_CHIP if (scale >= 1.4 and scale < 2.4 and TYPES[kind[i]].has("prep")) else 0
 			flash[i] = 1.0
 			out.append(i)
 			high = maxi(high, i + 1)
@@ -808,9 +837,34 @@ func _damage(i: int, damage: float, knock_v: Vector2, burn := 0.0, slow := 0.0) 
 		fuse_hits[i] = mini(fuse_hits[i] + 1, 40)
 	if skew_owner[i] != 0:
 		knock_v = Vector2.ZERO  # đang nằm trên que: không bị hất văng
+	# --- sơ chế: vỏ tinh anh trước, rồi cách của loài
+	var weak: String = TYPES[kind[i]].get("prep", "")
+	var big_hit := hit_crit
+	var right := false
+	if weak != "" and i != boss_idx:
+		if shell[i] > 0:
+			# vỏ = SHELL_HITS nấc, mỗi nấc SHELL_CHIP điểm: đúng cách phá 1 nấc/nhát, dụng cụ khác chỉ mẻ 1 điểm
+			var before := ceili(shell[i] / float(PrepData.SHELL_CHIP))
+			if hit_prep == PrepData.shell_prep(weak):
+				shell[i] = maxi(shell[i] - PrepData.SHELL_CHIP, 0)
+			else:
+				damage *= PrepData.SHELL_ABSORB
+				if hit_prep != "":
+					shell[i] -= 1
+			var after := ceili(shell[i] / float(PrepData.SHELL_CHIP))
+			if after < before:
+				prep_events.append([pos[i], "broken" if shell[i] == 0 else "crack", PrepData.SHELL_HITS - after])
+			elif hit_prep != "" and hit_prep != PrepData.shell_prep(weak) and randf() < 0.25:
+				prep_events.append([pos[i], "tough", 0])
+		elif hit_prep == weak:
+			right = true
+			damage *= PrepData.WEAK_MULT
+			big_hit = true
+			prep_events.append([pos[i], weak, 0])
+	fresh[i] = 1 if right else 0
 	hp[i] -= damage
 	if dmg_events.size() < 300:
-		dmg_events.append([pos[i], damage, dmg_owner, int(kind[i]), hit_crit])
+		dmg_events.append([pos[i], damage, dmg_owner, int(kind[i]), big_hit])
 	flash[i] = 1.0
 	flash_fl[i] = hit_flavor
 	if car_t[i] > 0.0 and damage >= 20.0:

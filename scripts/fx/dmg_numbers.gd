@@ -94,7 +94,8 @@ func feed(all_events: Array, me: int) -> void:
 				_total += float(e[1])
 				continue
 			var sp := cam.unproject_position(w)
-			_float_over(sp, float(e[1]))
+			var crit: bool = e.size() > 4 and e[4]   # chí mạng / trúng điểm yếu sơ chế: số to vàng cam
+			_float_over(sp, float(e[1]), Color(1.0, 0.62, 0.2) if crit else Color(0, 0, 0, 0), 48 if crit else 0)
 			get_tree().create_timer(0.45).timeout.connect(_fly_to_total.bind(sp + Vector2(0, -30), float(e[1])))
 		return
 	_merged = true

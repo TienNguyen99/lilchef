@@ -33,14 +33,14 @@ Những game này không thắng nhờ hình đẹp. Chúng thắng nhờ 4 th�
 1. **Cách giết quyết định món ăn.** Mỗi quái nguyên liệu có một cách sơ chế đúng. Giết đúng cách thì rơi nguyên liệu tươi, giết sai thì nguyên liệu dập.
 2. **Trận nào cũng phải đọc được.** Ít quái hơn nhưng nguy hiểm hơn: mỗi loài có một đòn báo trước rõ ràng, phải né và chọn mục tiêu.
 3. **Đi bộ trong thế giới, không bấm menu.** Lối ra là khe vách đá; bước qua khe nào là chọn đường đó.
-4. **Hên xui có kiểm soát + ghép đặt sáng tạo** (mục 4: Chảo Lửa).
+4. **Hên xui có kiểm soát + ghép đặt sáng tạo** (mục 4: Thực Đơn).
 5. **Sức mạnh phải nhìn thấy.** Mỗi nấc build đổi rõ VFX của đòn đánh.
 
 Tính năng nào không phục vụ ít nhất một trụ cột thì bỏ hoặc hoãn.
 
 ## 2. Vòng chơi
 
-**Chuyến đi (10–15 phút):** Làng → cổng → 3–4 khu nối nhau → Lửa trại (nấu, chọn ngả) → khu chốt (tinh anh hoặc Bếp Trưởng) → về làng giao phiếu, nghe truyện.
+**Chuyến đi (10–15 phút):** Làng → cổng → 3–4 khu nối nhau → Lửa trại (sắp thực đơn, chọn ngả) → khu chốt (tinh anh hoặc Bếp Trưởng) → về làng giao phiếu, nghe truyện.
 
 **Một khu (60–120 giây):** bước vào → mục tiêu hiện 1 dòng → 2–3 đợt quái → khe vách mở, có biển ghi tên điểm kế → bước qua.
 
@@ -52,7 +52,7 @@ Tính năng nào không phục vụ ít nhất một trụ cột thì bỏ hoặ
 - Chuột trái: đánh, combo 3 nhát của dụng cụ đang cầm
 - Space: lướt
 - Q: đổi giữa 2 dụng cụ
-- E: **Nếm** (ăn cả chảo khi thanh đầy, mục 4) và Nấu Hoàn Hảo
+- Không có phím nấu: món tự lên khi thanh Phục Vụ đầy (mục 4)
 - Bỏ tự đánh. `--auto-swing` chỉ dùng để chạy thử.
 
 **Quái:**
@@ -69,37 +69,44 @@ Tính năng nào không phục vụ ít nhất một trụ cột thì bỏ hoặ
 - Không hitstop, không slow-mo.
 - Đòn trúng được làm nổi bằng hạt, âm thanh và rung camera nhẹ.
 
-## 4. Chảo Lửa: nấu ăn là build, hên xui là gia vị
+## 4. Thực Đơn: sắp ngoài trận, tự phục vụ trong trận
 
-Hệ build duy nhất trong chuyến đi. Đây là cách làm riêng của Lilchef cho thể loại "xếp đồ ghép kề": đồ để xếp là nguyên liệu, còn ô xếp là một **chảo đang nóng**.
+(Thay Chảo Lửa 4×4 ngày 2026-12-07. Người chơi chê: đang đánh mà phải nhìn chảo, bấm E nấu là phá nhịp. Đã bỏ lưới 4×4, Nắp Vung sau mỗi đợt, cháy khét, Nấu Hoàn Hảo bằng E, Nếm E.)
 
-**Chảo:**
-- Lưới 4×4 ô. Ô giữa nóng nhất, rìa ấm, góc nguội.
-- Mỗi nguyên liệu đặt trên chảo cho một hiệu ứng nhỏ theo vị của nó: Cay thì đòn gây cháy, Ngọt thì hồi máu khi giết, Nổ thì đòn thứ 3 nổ, Sét thì nảy sang con bên cạnh...
-- **Nhiệt:** ô nóng hơn thì hiệu ứng mạnh hơn. Nhưng nguyên liệu để ô nóng quá lâu sẽ **cháy khét** (mất tác dụng), nên phải xếp lại và đảo chảo.
-- **Ghép kề:** hai nguyên liệu nằm cạnh nhau ghép vị theo Bánh Xe Vị. Ví dụ Cay + Nổ thành "lửa nổ" (vụ nổ để lại vũng cháy), Chua + Sét thành "điện phân" (quái bị làm chậm thì dẫn sét).
-- **Đồ chảo (hiếm):** vài vật đặt lên chảo không phải nguyên liệu mà thay đổi luật, ví dụ nắp nồi (mọi ô kề nó nóng thêm một nấc), muối hột (nguyên liệu kề nó không bao giờ cháy).
+**Nguyên tắc:** trong trận chỉ có chém, lướt, Q. Mọi quyết định build nằm ngoài trận. Build sáng tạo nhờ **thứ tự và cách ghép**, không nhờ bấm.
+
+**Thực đơn 5 món theo thứ tự:** Khai vị → Canh → Món chính → Món phụ → Tráng miệng. Mỗi món mang một vị (Cay, Nổ, Sét, Ngọt, Chua, Đậm).
+
+**Trong trận:**
+- Đánh quái làm đầy thanh **Phục Vụ**. Đầy thì món kế tiếp tự lên: món 1 → 2 → … → 5 rồi quay vòng.
+- Lên món = một **màn bùng theo vị** quanh chef. Cay: vòng lửa đốt quái. Nổ: vụ nổ lớn. Sét: tia sét nảy nhiều con. Ngọt: hồi máu. Chua: sóng làm chậm. Đậm: tăng chí mạng.
+- Món đang trên bàn cho thêm **hiệu ứng nền** theo vị của nó (đòn đốt, nổ, nảy sét…) cho tới khi món sau lên.
+
+**Luật ghép (món trước đổi món sau, mỗi vị một luật riêng, không có bonus kiểu bộ 2/4/6):**
+- **Chua:** món đứng sau nó bùng 2 lần.
+- **Cay:** món đứng sau nó gây thêm sát thương lên quái đang cháy.
+- **Đậm:** hai món kề nó mạnh thêm 50%.
+- **Sét:** màn bùng của món đứng trước nó dội lại lên 3 con gần nhất.
+- **Nổ:** nổ to gấp đôi nếu món đứng trước khác vị.
+- **Ngọt:** đặt ở Tráng miệng thì vòng sau thanh Phục Vụ đầy nhanh gấp rưỡi.
 
 **Hên xui:**
-- Mỗi đợt quái dọn xong mở **Nắp Vung**: ra 3 nguyên liệu hoặc đồ chảo ngẫu nhiên, chọn 1 để đặt lên chảo.
-- Nguyên liệu tươi (giết đúng cách, mục 3) làm Nắp Vung ra món hiếm hơn. Vậy là kỹ năng đánh nghiêng hên xui về phía mình.
-- **Trúng đậm:** khoảng 1/30 lần mở ra nguyên liệu Hoàng Kim, chiếm 2 ô và đổi hẳn đòn đánh. Có hiệu ứng mở nắp riêng để người chơi nhớ.
-- **Nấu Hoàn Hảo:** khi một nguyên liệu chín tới đúng lúc (thanh nhiệt chạm vạch vàng), bấm E thì nó thăng hạng. Đây là lúc tay "nấu" thật.
-- Ở lửa trại được xếp lại cả chảo miễn phí, và bỏ được 1 món để có chỗ. Đây là cách sửa lỗi "không đổi được build" của Sephiria.
+- Chém đúng điểm yếu (mục 3) thì nguyên liệu rơi ra tươi. Mỗi nguyên liệu tươi cùng vị làm các món vị đó mạnh thêm.
+- Mỗi lần lên món có khoảng 1/30 cơ hội thành **Món Vàng**: bùng gấp 3, kèm VFX vàng riêng. Nguyên liệu tươi tăng thêm tỉ lệ.
+- Lửa trại mời ngẫu nhiên 3 món mới. Chọn 1 món để thay vào một chỗ, và sắp lại thứ tự miễn phí.
 
-**Nếm (E):** khi thanh Nếm đầy (do giết quái), bấm E để "ăn" cả chảo: trong 6 giây mọi hiệu ứng trên chảo mạnh gấp đôi kèm VFX bùng to. Đây là khoảnh khắc đỉnh của mỗi trận.
+**Ở làng:** sắp thực đơn đầu chuyến từ 6 món cơ bản (mỗi vị một món).
 
-**VFX theo build:**
-- Mỗi vị có một bộ hiệu ứng riêng cho đòn đánh: Cay ra lửa, Sét ra tia nảy, Ngọt ra hạt hồng...
-- Càng nhiều nguyên liệu cùng vị trên chảo, hiệu ứng vị đó càng to và dày.
-- Nhìn màn hình là biết build đang đi theo vị nào.
+**Bàn Tiệc (chơi chung, phần chính):** người chơi thử báo: hai người cứ chém là thắng, không cần phối hợp. Nên:
+- Hai người lên món trong vòng 2 giây và đứng gần nhau (dưới 6 m) thì hai màn bùng **hợp thành một Món Tiệc**: to hơn hẳn, hiệu ứng theo cặp vị (Cay + Nổ = nổ lửa lan, Chua + Sét = điện phân làm đứng hình, Ngọt + Đậm = hồi máu cả đội và giáp…).
+- Thanh Phục Vụ của đồng đội hiện trên đầu họ, để canh thời điểm lên món cùng nhau.
+- Chơi chung thì quái đông hơn, khoẻ hơn, đánh đau hơn: chém bừa sẽ thua, phải canh Món Tiệc để dọn đợt lớn.
 
-**Giữ gì giữa các chuyến:**
-- Chảo xoá khi về làng hoặc khi chết.
-- Giữ lại: công thức (mở thêm nguyên liệu vào bể Nắp Vung), dụng cụ, tiến độ truyện.
-- Ở làng chọn **3 nguyên liệu khởi đầu** đặt sẵn trên chảo, để đầu chuyến đã có hướng build.
+**VFX:** màn lên món làm bằng shader + GPUParticles3D trong .tscn (không dùng tween code): vòng sóng mặt đất, cột sáng theo màu vị, hạt bung, có mở và tắt rõ ràng.
 
-**Bỏ:** mở nắp chuông 3 đĩa kiểu cũ (Nắp Vung thay thế, gắn với chảo), sổ menu 4 nhánh, điểm thành thạo, trường phái, tẩm vị, cây rèn nhiều nhánh, trò đoán chữ ở nồi làng. Lò rèn còn một việc: nâng dụng cụ +1.
+**Giữ giữa các chuyến:** công thức đã mở, dụng cụ, tiến độ truyện. Thực đơn trong chuyến (món nhận ở lửa trại) mất khi về làng hoặc khi chết.
+
+**Bỏ:** Chảo Lửa 4×4, Nắp Vung, phím E, mở nắp chuông 3 đĩa kiểu cũ, sổ menu 4 nhánh, điểm thành thạo, trường phái, tẩm vị, cây rèn nhiều nhánh, trò đoán chữ ở nồi làng. Lò rèn còn một việc: nâng dụng cụ +1.
 
 ## 5. Thế giới và nhịp đi
 
@@ -123,12 +130,12 @@ Hệ build duy nhất trong chuyến đi. Đây là cách làm riêng của Lilc
 | Giữ nồi | Bảo vệ nồi đang ninh 60 giây; quái nhắm vào nồi | 60 s |
 | Đuổi bắt | Một nguyên liệu vàng bỏ chạy, phải dồn vào góc rồi kết liễu đúng cách | 45–90 s |
 | Tinh anh | Một con Thượng Hạng cùng đám đệ | 60–120 s |
-| Bếp Trưởng | Trận trùm có giai đoạn; giữa trận phải Nếm đúng vị khắc chế | 3–5 phút |
+| Bếp Trưởng | Trận trùm có giai đoạn; giữa trận phải lên đúng món khắc chế | 3–5 phút |
 
 ## 7. Bếp Trưởng
 
 - Mỗi Bếp Trưởng có **3 giai đoạn**. Giai đoạn 2 phủ một vị lên sân (ví dụ Mụ Giấm làm sân chua, trừ máu theo giây).
-- Nếm (E) khi trên chảo có **vị khắc chế** thì xoá hiệu ứng sân. Vòng khắc chế đi theo Bánh Xe Vị đang có.
+- Màn lên món có **vị khắc chế** thì xoá hiệu ứng sân. Vòng khắc chế đi theo Bánh Xe Vị đang có.
 - Nhờ vậy xếp chảo trước trận ở lửa trại là một quyết định thật.
 
 ## 8. Giữ gì từ code hiện có
@@ -137,7 +144,7 @@ Hệ build duy nhất trong chuyến đi. Đây là cách làm riêng của Lilc
 |---|---|---|
 | HordeManager (vẽ quái nhanh), telegraph, boss | Số quái mỗi đợt, AI theo loài | Đàn quái vô tận, tự đánh |
 | Dụng cụ + đổi tay, lướt 3 lượt | Thêm điểm yếu sơ chế; quy tắc kết liễu ra nguyên liệu tươi/dập | Cây nâng cấp nhiều nhánh, trường phái, tẩm vị |
-| Nguyên liệu theo vùng, Kho | Thêm độ tươi; nguyên liệu thành ô trên Chảo Lửa | Mở nắp chuông kiểu cũ, thành thạo |
+| Nguyên liệu theo vùng, Kho | Thêm độ tươi; nguyên liệu tươi làm món trong Thực Đơn mạnh hơn | Mở nắp chuông kiểu cũ, thành thạo |
 | Bánh Xe Vị (quan hệ vị) | Dùng cho vị món và khắc chế Bếp Trưởng | Ghép vị kiểu thẻ bài |
 | PlateData, PlateMap (Nhật Ký) | 42 điểm; đi bằng khe vách | Bật bản đồ sau khi dọn khu |
 | Khu khe núi (vách, đèn, nền shader) | Làm mẫu cho mọi khu | Cây tròn, cỏ phẳng |
@@ -152,8 +159,8 @@ Hệ build duy nhất trong chuyến đi. Đây là cách làm riêng của Lilc
 2. **Sơ chế:**
    - Điểm yếu theo loài, rơi nguyên liệu tươi/dập, phím Q đổi dụng cụ.
    - Mỗi loài 1 đòn báo trước.
-3. **Chảo Lửa:**
-   - Lưới 4×4 có nhiệt, ghép kề, Nắp Vung ngẫu nhiên sau mỗi đợt, Nếm (E).
+3. **Thực Đơn:**
+   - 5 món theo thứ tự, thanh Phục Vụ tự lên món, luật ghép theo vị, Món Vàng, Bàn Tiệc khi chơi chung, lửa trại mời 3 món.
    - VFX theo vị.
    - Bỏ mở nắp chuông kiểu cũ.
 4. **Mục tiêu khu:** Hái nóng, Giữ nồi, Đuổi bắt.

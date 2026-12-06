@@ -70,12 +70,14 @@ func _ready() -> void:
 	_world = WorldMap.new()
 	add_child(_world)
 	_world.travel.connect(func(i: int):
-		# Chảo Lửa: chọn 3 nguyên liệu khởi đầu rồi mới lên đường
-		var pick := FirePanUI.new()
-		add_child(pick)
-		pick.open_start()
-		pick.start_picked.connect(func(ids: Array):
-			GameState.pan_start = ids
+		# Thực Đơn: sắp 5 món rồi mới lên đường
+		var ui := MenuUI.new()
+		add_child(ui)
+		var m := ChefMenu.new(GameState.menu_start)
+		ui.menu = m
+		ui.open_edit(ChefMenu.STARTERS, "Write your menu", true)
+		ui.closed.connect(func():
+			GameState.menu_start = m.dishes.duplicate()
 			WorldData.set_cur(i)
 			PlateData.start_run(PlateData.entry_zone(i))
 			GameState.begin_run()

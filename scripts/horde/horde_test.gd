@@ -43,12 +43,8 @@ const BASE_CRIT := 5.0
 const ROLL_LEN := 6.0
 var build := RunBuild.new()
 ## Chảo Lửa (GDD v3 mục 4): build duy nhất trong chuyến; chảo sống trong scene chuyến nên về làng / chết là xoá
-var pan: FirePan
-var _pan_ui: FirePanUI
-var _fresh_n := 0        # số con kết liễu đúng cách từ lần mở Nắp Vung trước (nghiêng hên xui)
-var _taste_t := 0.0      # còn bao nhiêu giây Nếm
-const TASTE_TIME := 6.0
-const TASTE_NEED := 20.0
+var menu: ChefMenu
+var _menu_ui: MenuUI
 var _cloche: CanvasLayer
 ## Hạt thưởng bay vào người (pha lê Cảm Hứng, xu, hạt giống)
 var _orbs: OrbField
@@ -203,7 +199,7 @@ func _ready() -> void:
 		floor_run.horde = horde
 		add_child(floor_run)
 		auto = "--solo"
-		call_deferred(&"_pan_setup")   # Chảo Lửa thay khay món + nắp chuông cũ
+		call_deferred(&"_menu_setup")   # Chảo Lửa thay khay món + nắp chuông cũ
 		# Kho Lương: Cảm Hứng đầy nhanh hơn
 		_insp_need *= 1.0 - 0.12 * GameState.building_level("pantry")
 		GameState.hp_changed.emit(GameState.hp, GameState.max_hp)
@@ -490,7 +486,6 @@ func request_hit(origin: Vector2, facing: Vector2, radius: float, damage: float,
 	var moment := cleaver or _weapon_moment(lp0, origin, facing, radius, wf)
 	if moment and not cleaver and "--mech-log" in OS.get_cmdline_user_args():
 		print("MOMENT ", lp0.call(&"weapon") if lp0 else "?")
-	_pan_hit_fx(origin, facing, radius, mods, step)
 	if lp0:
 		var cur: String = lp0.call(&"weapon")
 		lp0.call(&"play_weapon_swing", cur, step, false, false)
@@ -1789,9 +1784,9 @@ func _update_build(delta: float) -> void:
 			if _storm_t >= storm_cd:
 				_storm_t = 0.0
 				request_skill(&"storm", p2, 0.0)
-	if pan:
-		_pan_tick(delta)
-		_build_hud.set_inspiration(minf(_insp, TASTE_NEED), TASTE_NEED, 0)
+	if menu:
+		_menu_gain(float(gained))
+		_build_hud.set_inspiration(menu.meter, menu.need(), 0)
 		return
 	# đầy Cảm Hứng -> mở nắp chuông (ngoài chuyến; trong chuyến đã thay bằng Chảo Lửa)
 	if _insp >= _insp_need and not _cloche.is_open() and lp and not lp.get(&"dead"):
@@ -2056,11 +2051,14 @@ func _prime_taken(id: int, peer: int) -> void:
 		var fl: String = LarderData.flavor(key)
 		# tươi đáng 2 phần vị trong túi, dập 1 (tới bước Chảo Lửa sẽ thành món mạnh / yếu)
 		GameState.add_pantry(fl, 2 if role_key.ends_with("|fresh") else 1)
+		if menu and role_key.ends_with("|fresh") and fl != "":
+			menu.add_fresh(fl)
 		if LarderData.ING.has(key):
 			GameState.bag_add(key)
 		# nạp Hứng Bếp; cùng vị với trường phái dụng cụ đang cầm thì gấp đôi
 		var same: bool = fl == String(build.style.get("flavor", ""))
 		_insp += ING_INSP * (2.0 if same else 1.0)
+		_menu_gain(ING_INSP * 0.5)
 		if _cook.visible:
 			_cook.call(&"refresh")
 		_prime_bag.pickup_fx("ing:" + fl, cam0.unproject_position(wp) if cam0 else Vector2.ZERO)
@@ -3293,8 +3291,6 @@ func _drain_hit_events() -> void:
 	horde.death_events.clear()
 	for j in d_pos.size():
 		var dm := fmod(d_meta[j], 4096.0)
-		if d_meta[j] >= 4096.0:
-			_fresh_n += 1
 		_death_fx(d_pos[j], int(dm / 16.0), fmod(dm, 16.0), d_meta[j] >= 4096.0)
 	if not horde.prep_events.is_empty():
 		var cp := PackedVector2Array()
@@ -3413,141 +3409,187 @@ func _inf_test(delta: float) -> void:
 	_apply_hit(o, f, 2.5, 6.0, 0.5, _mods(0))
 
 
-# ================================================================== CHẢO LỬA
-func _pan_setup() -> void:
-	pan = FirePan.new()
-	build.pan = pan
-	pan.changed.connect(build.recompute)
-	var start: Array = GameState.pan_start.duplicate()
+# ================================================================== THỰC ĐƠN (GDD v3 mục 4)
+func _menu_setup() -> void:
+	var ids: Array = GameState.menu_start.duplicate()
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--pan-start="):
-			start = Array(a.trim_prefix("--pan-start=").split(","))
-	if start.is_empty():
-		start = ["dragon_chili", "blast_cherry", "lightning_corn"]
-	for id in start:
-		if id.begins_with("gold_"):
-			pan.add(FirePan.make_gold(id.trim_prefix("gold_")))
-		elif FirePan.ITEMS.has(id):
-			pan.add(FirePan.make_item(id))
-		elif LarderData.ING.has(id):
-			pan.add(FirePan.make_ing(id))
-	_pan_ui = FirePanUI.new()
-	add_child(_pan_ui)
-	_pan_ui.bind(pan)
-	_pan_ui.lid_closed.connect(func():
+		if a.begins_with("--menu="):
+			ids = Array(a.trim_prefix("--menu=").split(","))
+	if ids.is_empty():
+		ids = ["acid_lime", "dragon_chili", "blast_cherry", "abyss_salt", "hail_candy"]
+	menu = ChefMenu.new(ids)
+	build.menu = menu
+	menu.changed.connect(build.recompute)
+	menu.served.connect(_on_served)
+	_menu_ui = MenuUI.new()
+	add_child(_menu_ui)
+	_menu_ui.bind(menu)
+	_menu_ui.closed.connect(func():
 		if multiplayer.get_peers().is_empty():
 			get_tree().paused = false)
-	floor_run.wave_cleared.connect(_open_lid)
-	floor_run.zone_entered.connect(func(t: String): _pan_ui.discard_left = 1 if t == "camp" else 0)
-	_insp = 0.0
+	floor_run.zone_entered.connect(func(t: String):
+		if t == "camp":
+			_menu_ui.open_edit(ChefMenu.roll_offer(WorldData.cur()), "Campfire  ·  rework your menu")
+			if multiplayer.get_peers().is_empty():
+				get_tree().paused = true)
+	if "--menu-edit" in OS.get_cmdline_user_args():
+		_menu_ui.open_edit(ChefMenu.roll_offer(WorldData.cur()), "Campfire  ·  rework your menu")
 	build.recompute()
+
+
+## Lên món trên máy mình: màn bùng tính ở chủ phòng, mọi máy thấy VFX
+func _on_served(ev: Dictionary) -> void:
+	if "--menu-log" in OS.get_cmdline_user_args():
+		print("SERVE ", ev)
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--pan-burn="):
-			# kiểm thử: ô này gần cháy
-			var bi := a.trim_prefix("--pan-burn=").to_int()
-			if FirePan.is_ing(pan.cells[bi]):
-				pan.cells[bi].cook = FirePan.BURN - 3.0
-		elif a == "--taste-full":
-			_insp = TASTE_NEED
-
-
-## Mỗi đợt dọn xong: mở Nắp Vung (chủ phòng gọi qua FloorRun; mỗi máy tự mở cho mình)
-func _open_lid() -> void:
-	if pan == null or _pan_ui.lid_open():
-		return
-	var luck := minf(_fresh_n * 0.06, 0.5)
-	_fresh_n = 0
-	var force := "--jackpot" in OS.get_cmdline_user_args()
-	_pan_ui.open_lid(FirePan.roll_lid(luck, WorldData.cur(), force))
-	if multiplayer.get_peers().is_empty():
-		get_tree().paused = true
-
-
-func _pan_tick(delta: float) -> void:
-	if floor_run and floor_run.state == "fighting":
-		if pan.tick(delta):
-			GameState.say("Burnt! Move it off the heat", Color(1.0, 0.45, 0.3))
-			Sfx.play(&"tech_sizzle", -2.0, 0.6)
-	if _taste_t > 0.0:
-		_taste_t -= delta
-		if _taste_t <= 0.0:
-			pan.taste_mult = 1.0
-			build.recompute()
-	_pan_ui.tasting = maxf(_taste_t, 0.0)
-	_pan_ui.taste_ready = _insp >= TASTE_NEED and _taste_t <= 0.0
+		if a.begins_with("--menu-cap="):
+			# kiểm thử: chụp màn hình 0.3s sau khi lên món
+			var path := a.trim_prefix("--menu-cap=") % [int(ev.i), Time.get_ticks_msec()]
+			get_tree().create_timer(0.3).timeout.connect(func():
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png(path))
 	var lp := local_player()
-	if lp and not lp.get(&"dead") and Input.is_action_just_pressed(&"interact") and not _pan_ui.lid_open():
-		var rc := pan.ready_cell()
-		if rc >= 0:
-			_perfect_cook(rc)
-		elif _pan_ui.taste_ready:
-			_taste(lp)
-	elif lp and _pan_ui.taste_ready and _taste_t <= 0.0 and OS.get_cmdline_user_args().has("--auto-taste"):
-		_taste(lp)
-
-
-## E lúc thanh chín chạm vạch vàng: nguyên liệu thăng hạng
-func _perfect_cook(i: int) -> void:
-	pan.perfect(i)
-	var lp := local_player()
-	var c: Dictionary = pan.cells[i]
-	if lp:
-		var at: Vector3 = (lp as Node3D).global_position + Vector3.UP * 1.8
-		FX.damage_number(self, at, "PERFECT!", UISkin.GOLD, true)
-		FX.sparkle(self, at - Vector3.UP * 0.6, DishDB.FLAVORS[c.flavor].color, 16, 1.0)
-	Sfx.play(&"crit", -3.0, 1.3)
-
-
-## E khi thanh Nếm đầy: ăn cả chảo, mọi hiệu ứng x2 trong 6 giây, VFX bùng theo các vị trên chảo
-func _taste(lp: Node) -> void:
-	_insp = 0.0
-	_taste_t = TASTE_TIME
-	pan.taste_mult = 2.0
-	build.recompute()
-	var at: Vector3 = (lp as Node3D).global_position
-	var fc := pan.flavor_counts()
-	var k := 0
-	for f in fc:
-		var n: int = fc[f]
-		var s := 1.6 + 0.45 * n
-		for r in mini(1 + n, 5):
-			var a := (k * 1.1 + r * TAU / float(mini(1 + n, 5)))
-			var off := Vector3(cos(a), 0, sin(a)) * (1.2 + 0.35 * n)
-			var fx := FX.play(self, "flavor_" + f, at + off)
-			fx.scale = Vector3.ONE * s
-		k += 1
-	FX.explosion(self, at, 3.0 + 0.3 * pan.count())
-	FX.play(self, "clear_burst", at)
-	FX.damage_number(self, at + Vector3.UP * 2.0, "TASTE!  x2", UISkin.GOLD, true)
-	GameState.shake(0.45)
-	Sfx.play(&"reward", -1.0)
-
-
-## VFX theo build trên mỗi nhát của mình: mỗi vị có trên chảo bùng hiệu ứng riêng, càng nhiều ô càng to và dày.
-## Hoàng Kim: nhát thứ 3 nổ vàng (sát thương tính ở chủ phòng qua mods.golden).
-func _pan_hit_fx(origin: Vector2, facing: Vector2, radius: float, mods: Dictionary, step: int) -> void:
-	if pan == null:
+	if lp == null:
 		return
-	var at := Vector3(origin.x + facing.x * radius * 0.7, 0.4, origin.y + facing.y * radius * 0.7)
-	var fc := pan.flavor_counts()
-	var keys := fc.keys()
-	keys.sort_custom(func(a, b): return fc[a] > fc[b])
-	var boost := 1.6 if _taste_t > 0.0 else 1.0
-	for f in keys.slice(0, 3):
-		var n: int = fc[f]
-		var copies := 1 + int(n >= 3) + int(n >= 5)
-		for c in copies:
-			var off := Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.6, 0.6)) * float(c)
-			var fx := FX.play(self, "flavor_" + String(f), at + off, Vector3(facing.x, 0, facing.y))
-			fx.scale = Vector3.ONE * minf((0.55 + 0.22 * n) * boost, 2.6)
-	var gf := pan.gold_flavor()
-	if gf != "" and step % 3 == 2:
-		mods.golden = true
-		var gp := Vector3(origin.x + facing.x * 1.6, 0.3, origin.y + facing.y * 1.6)
-		FX.explosion(self, gp, 3.4)
-		var g := FX.play(self, "flavor_" + gf, gp)
-		g.scale = Vector3.ONE * 2.6
-		FX.sparkle(self, gp + Vector3.UP * 0.6, Color(1.0, 0.85, 0.3), 18, 1.6)
+	var p3: Vector3 = (lp as Node3D).global_position
+	var o := Vector2(p3.x, p3.z)
+	var dname := LarderData.ing_name(String(menu.dishes[int(ev.i)]))
+	FX.damage_number(self, p3 + Vector3.UP * 2.2, ("GOLDEN " if ev.gold else "") + dname + "!",
+			UISkin.GOLD if ev.gold else DishDB.FLAVORS[ev.flavor].color, true)
+	if multiplayer.is_server():
+		_serve_burst(o, ev, multiplayer.get_unique_id())
+	else:
+		_req_serve.rpc_id(1, o, ev)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _req_serve(o: Vector2, ev: Dictionary) -> void:
+	if multiplayer.is_server():
+		_serve_burst(o, ev, multiplayer.get_remote_sender_id())
+
+
+const FEAST_WINDOW := 2.0
+const FEAST_RANGE := 6.0
+## Lần lên món gần nhất của mỗi người (chủ phòng): peer -> [thời gian, vị trí, vị]
+var _last_serve := {}
+
+
+## Chủ phòng: màn bùng theo vị + luật ghép. Hai người lên món trong 2 giây, đứng gần nhau = Món Tiệc.
+func _serve_burst(o: Vector2, ev: Dictionary, peer: int) -> void:
+	var f: String = ev.flavor
+	var pw: float = ev.power
+	var now := Time.get_ticks_msec() / 1000.0
+	for q in _last_serve:
+		var ls: Array = _last_serve[q]
+		if q != peer and now - float(ls[0]) <= FEAST_WINDOW and o.distance_to(ls[1]) <= FEAST_RANGE:
+			_last_serve.erase(q)
+			_feast((o + (ls[1] as Vector2)) * 0.5, f, String(ls[2]), pw)
+			break
+	_last_serve[peer] = [now, o, f]
+	if "--feast-test" in OS.get_cmdline_user_args() and peer == multiplayer.get_unique_id():
+		# kiểm thử: đồng đội giả lên món Nổ ngay cạnh, 0.6s sau
+		get_tree().create_timer(0.6).timeout.connect(func():
+			_serve_burst(o + Vector2(1.5, 0), {"i": 0, "flavor": "boom", "power": 1.0, "gold": false,
+					"twice": false, "hot": false, "echo": false, "big": false}, 999))
+	_burst_once(o, f, pw, ev)
+	if ev.twice:
+		get_tree().create_timer(0.4).timeout.connect(_burst_once.bind(o, f, pw * 0.8, ev))
+
+
+func _burst_once(o: Vector2, f: String, pw: float, ev: Dictionary) -> void:
+	var r := 3.4 * (1.35 if ev.big else 1.0) * (1.3 if ev.gold else 1.0)
+	var dmg := 26.0 * pw * (2.0 if ev.big else 1.0)
+	var hits := PackedInt32Array()
+	match f:
+		"spicy":
+			horde.apply_hit(o, Vector2.ZERO, r, dmg * 0.7, 4.0, 14.0 * pw)
+			hits = horde.last_hits.duplicate()
+			_ignite_near(o, r)
+		"boom":
+			horde.apply_hit(o, Vector2.ZERO, r * 1.15, dmg * 1.3, 9.0)
+			hits = horde.last_hits.duplicate()
+			_booms(horde.last_kills.duplicate(), 45.0, 30.0 * pw, 1)
+		"shock":
+			horde.apply_hit(o, Vector2.ZERO, r * 0.7, dmg * 0.5, 3.0)
+			hits = horde.last_hits.duplicate()
+			for j in horde.nearest_alive(o, int(5 + 2 * pw), 9.0, PackedInt32Array()):
+				var tp: Vector2 = horde.pos[j]
+				horde.apply_hit(tp, Vector2.ZERO, 0.5, dmg * 0.8, 0.0)
+				_fx.rpc(&"zap", o, tp)
+		"sweet":
+			horde.apply_hit(o, Vector2.ZERO, r, dmg * 0.5, 5.0)
+			hits = horde.last_hits.duplicate()
+			_heal_all.rpc(1 if not ev.gold else 3)
+		"sour":
+			horde.apply_hit(o, Vector2.ZERO, r * 1.4, dmg * 0.5, 2.0, 0.0, 0.7)
+			hits = horde.last_hits.duplicate()
+		"umami":
+			horde.apply_hit(o, Vector2.ZERO, r, dmg * 0.9, 6.0)
+			hits = horde.last_hits.duplicate()
+	# Cay đứng trước: đánh thêm mọi con đang cháy quanh đó
+	if ev.hot:
+		for j in horde.nearest_alive(o, 24, r + 2.5, PackedInt32Array()):
+			if horde.burn_t[j] > 0.0:
+				horde.hit_one(j, dmg * 0.6)
+	# Sét đứng sau: màn bùng dội lên 3 con gần nhất
+	if ev.echo:
+		for j in horde.nearest_alive(o, 3, 9.0, hits):
+			var tp: Vector2 = horde.pos[j]
+			horde.apply_hit(tp, Vector2.ZERO, r * 0.45, dmg * 0.5, 2.0)
+			_fx.rpc(&"zap", o, tp)
+			_serve_fx.rpc(tp, f, false, 0.45)
+	_serve_fx.rpc(o, f, bool(ev.gold), 1.35 if ev.big else 1.0)
+
+
+## Món Tiệc: hai màn bùng hợp thành một, hiệu ứng theo cặp vị
+func _feast(o: Vector2, a: String, b: String, pw: float) -> void:
+	var dmg := 60.0 * pw
+	var pair := [a, b]
+	horde.apply_hit(o, Vector2.ZERO, 6.0, dmg, 10.0, 18.0 if "spicy" in pair else 0.0, 0.8 if "sour" in pair else 0.0)
+	var kills := horde.last_kills.duplicate()
+	if "boom" in pair:
+		_booms(kills, 70.0, 60.0, 0)
+	if "shock" in pair:
+		for j in horde.nearest_alive(o, 10, 11.0, PackedInt32Array()):
+			horde.apply_hit(horde.pos[j], Vector2.ZERO, 0.6, dmg * 0.6, 0.0)
+			_fx.rpc(&"zap", o, horde.pos[j])
+	if "sweet" in pair or "umami" in pair:
+		_heal_all.rpc(2)
+	_serve_fx.rpc(o, "feast", false, 1.0)
+	_feast_fx.rpc(Vector3(o.x, 2.4, o.y))
+
+
+@rpc("authority", "call_local", "reliable")
+func _serve_fx(o: Vector2, f: String, gold: bool, sc: float) -> void:
+	var at := Vector3(o.x, 0.05, o.y)
+	var n := FX.play(self, "serve_gold" if gold else "serve_" + f, at)
+	n.scale = Vector3.ONE * sc
+	if sc >= 1.0:
+		GameState.shake(0.35 if not gold else 0.6)
+		Sfx.play(&"reward" if gold else &"crit", -3.0, 1.0 if gold else 0.8)
+
+
+@rpc("authority", "call_local", "reliable")
+func _feast_fx(at: Vector3) -> void:
+	FX.damage_number(self, at, "FEAST!", UISkin.GOLD, true)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--menu-cap="):
+			var path := a.trim_prefix("--menu-cap=") % [9, Time.get_ticks_msec()]
+			get_tree().create_timer(0.3).timeout.connect(func():
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png(path))
+	GameState.shake(0.7)
+	Sfx.play(&"reward", 0.0, 0.7)
+
+
+## Mỗi kill / nguyên liệu nạp thanh Phục Vụ
+func _menu_gain(x: float) -> void:
+	if menu == null or _menu_ui.is_editing():
+		return
+	var lp := local_player()
+	if lp == null or lp.get(&"dead"):
+		return
+	menu.gain(x)
 
 
 ## Chữ sơ chế trên đầu quái: CHOP!/POUND!/SLICE!/ROAST! khi trúng điểm yếu; vỏ tinh anh: CRACK n/3, SHELL BROKEN, TOUGH

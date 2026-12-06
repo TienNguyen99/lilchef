@@ -378,6 +378,53 @@ def build():
     s.write()
 
 
+    # --- Thực Đơn: màn lên món (GDD v3 mục 4). Vòng sóng lớn + cột hạt bốc lên + hạt bung theo vị.
+    SERVE = {  # vị: (màu vòng a, b, ramp cột, hạt)
+        "spicy": ("orange", "char", (("yellow", 0.0), ("orange", 0.3), ("red", 0.6), ("char", 0.85)), ("orange", "red", "yellow")),
+        "boom": ("amber", "rust", (("white", 0.0), ("amber", 0.25), ("orange", 0.55), ("char", 0.8)), ("amber", "orange", "white")),
+        "shock": ("yellow", "navy", (("white", 0.0), ("yellow", 0.3), ("cyan", 0.6), ("navy", 0.85)), ("yellow", "white", "cyan")),
+        "sweet": ("pink", "plum", (("white", 0.0), ("pink", 0.3), ("plum", 0.65)), ("pink", "white", "peach")),
+        "sour": ("lime", "green", (("white", 0.0), ("lime", 0.3), ("green", 0.65)), ("lime", "yellow", "white")),
+        "umami": ("cream", "rust", (("white", 0.0), ("cream", 0.3), ("peach", 0.55), ("rust", 0.8)), ("cream", "amber", "peach")),
+    }
+    for fl, (a, b, ramp, cols) in SERVE.items():
+        s = Scene("serve_" + fl, 1.3)
+        s.ring("Ring", size=7.5, dur=0.45, a=a, b=b, r0=0.08, r1=0.97)
+        s.ring("Inner", size=3.2, dur=0.3, a="white", b=a, r0=0.15, r1=0.9)
+        s.particles("Pillar", amount=26, life=0.9, pos=(0, 0.1, 0), shape="ring", radius=0.7, inner=0.2,
+                    direction=(0, 1, 0), spread=8, vel=(4.5, 7.5), gravity=(0, -2, 0), damping=(2.0, 3.0),
+                    px=7, form=BLOB, colors=("white",), ramp=ramp, erode=1.0, rim=None, explosive=0.85)
+        s.particles("Burst", amount=22, life=0.8, pos=(0, 0.4, 0), shape="ring", radius=0.6, inner=0.3,
+                    direction=(0, 0.25, 0), spread=90, vel=(5.0, 8.0), gravity=(0, -6, 0), damping=(3.0, 4.0),
+                    px=4, form=SHARD, colors=cols, erode=0.4, rim="ink", explosive=1.0)
+        s.write()
+
+    # --- Món Vàng: như lên món nhưng vàng, to, nhiều tia
+    s = Scene("serve_gold", 1.6)
+    s.ring("Ring", size=10.0, dur=0.55, a="yellow", b="amber", r0=0.05, r1=0.98)
+    s.ring("Inner", size=4.5, dur=0.35, a="white", b="yellow", r0=0.1, r1=0.9)
+    s.particles("Pillar", amount=40, life=1.2, pos=(0, 0.1, 0), shape="ring", radius=0.9, inner=0.2,
+                direction=(0, 1, 0), spread=6, vel=(6.0, 10.0), gravity=(0, -2, 0), damping=(1.5, 2.5),
+                px=8, form=BLOB, colors=("white",), ramp=(("white", 0.0), ("yellow", 0.25), ("amber", 0.6)),
+                erode=1.0, rim=None, explosive=0.9)
+    s.streaks("Rays", amount=14, life=0.35, pos=(0, 0.5, 0), direction=(0, 0.1, -1), spread=180,
+              vel=(10.0, 15.0), damping=(8.0, 12.0), colors=("white", "yellow"),
+              ramp=(("white", 0.0), ("yellow", 0.4), ("amber", 0.75)), w_px=2, len_px=26, end_len=0.2)
+    s.write()
+
+    # --- Món Tiệc (hai người lên món cùng lúc, gần nhau): vòng đôi khổng lồ + hạt nhiều màu
+    s = Scene("serve_feast", 1.8)
+    s.ring("Ring", size=13.0, dur=0.6, a="white", b="amber", r0=0.04, r1=0.98)
+    s.ring("Ring2", size=8.0, dur=0.45, a="cyan", b="plum", r0=0.1, r1=0.95)
+    s.particles("Pillar", amount=48, life=1.3, pos=(0, 0.1, 0), shape="ring", radius=1.4, inner=0.4,
+                direction=(0, 1, 0), spread=10, vel=(6.0, 11.0), gravity=(0, -2, 0), damping=(1.5, 2.5),
+                px=8, form=BLOB, colors=("white",), ramp=(("white", 0.0), ("cyan", 0.25), ("pink", 0.5), ("amber", 0.75)),
+                erode=1.0, rim=None, explosive=0.9)
+    s.particles("Confetti", amount=40, life=1.4, pos=(0, 0.8, 0), spread=70, vel=(6.0, 9.0),
+                gravity=(0, -6, 0), damping=(2.0, 3.0), px=4, form=SQUARE,
+                colors=("yellow", "amber", "white", "cyan", "pink", "lime"), rim=None)
+    s.write()
+
 if __name__ == "__main__":
     build()
     print("ok", len(list(OUT.glob("*.tscn"))))

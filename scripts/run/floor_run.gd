@@ -770,7 +770,12 @@ func _host_fight(delta: float) -> void:
 		if _wave_n > 1 and rooms[cur].type != "boss":
 			_wave_done.rpc()
 		var hpk: float = PlateData.RING_HP[PlateData.ring(zone) - 1] if zone >= 0 else float(WorldData.region().hp)
-		var ids := horde.spawn_group(w[0], w[1], w[2], w[3] * hpk)
+		# chơi chung: quái đông hơn, khoẻ hơn (người thử: hai người chém bừa vẫn thắng) -> phải canh Món Tiệc
+		var extra := multiplayer.get_peers().size() if not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer) else 0
+		if "--coop-scale" in OS.get_cmdline_user_args():
+			extra = 1
+		hpk *= 1.0 + 0.6 * extra
+		var ids := horde.spawn_group(int(round(w[0] * (1.0 + 0.7 * extra))), w[1], w[2], w[3] * hpk)
 		if (rooms[cur].type == "elite" or _anom_active != "") and w[2] > 1.5:
 			for i in ids:
 				_elites[i] = horde.hp[i]

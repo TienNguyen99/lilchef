@@ -17,7 +17,7 @@ var style: Dictionary = {}
 ## Hệ sát thương của dụng cụ đang cầm (Player.ELEMENTS)
 var element := ""
 ## Chảo Lửa (GDD v3 mục 4): nguồn build chính trong chuyến; null ngoài chuyến
-var pan: FirePan
+var menu: ChefMenu
 
 
 func set_style(s: Dictionary) -> void:
@@ -55,8 +55,8 @@ func flavor_counts() -> Dictionary:
 			out[d.flavor] = out.get(d.flavor, 0) + 1
 	if style.has("flavor"):
 		out[style.flavor] = out.get(style.flavor, 0) + 1
-	if pan:
-		var pc := pan.flavor_counts()
+	if menu:
+		var pc := menu.flavor_counts()
 		for k in pc:
 			out[k] = out.get(k, 0) + pc[k]
 	return out
@@ -64,8 +64,8 @@ func flavor_counts() -> Dictionary:
 
 ## Các fusion đang bật: id -> độ mạnh n (>=1)
 func fusions() -> Dictionary:
-	if pan:
-		return pan.fusions()   # trong chuyến: chỉ ô kề trên Chảo Lửa mới ghép vị
+	if menu:
+		return {}   # trong chuyến: Thực Đơn ghép bằng thứ tự món, không ghép vị kiểu cũ
 	var fc := flavor_counts()
 	var out := {}
 	for f in DishDB.FUSIONS:
@@ -281,8 +281,8 @@ func recompute() -> void:
 			stats["power"] = stats.get("power", 0.0) - 5.0 * v
 		elif d.id == "corn_churros":
 			stats["dash_slow"] = stats.get("dash_slow", 0.0) + 10.0 * (int(tray[id].level) + 1)
-	if pan:
-		var ps := pan.stats()
+	if menu:
+		var ps := menu.stats()
 		for k in ps:
 			if k == "heal_every":
 				stats[k] = minf(stats.get(k, 999.0), ps[k])

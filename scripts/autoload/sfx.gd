@@ -19,10 +19,10 @@ const RULES := {
 	&"chain_done": [200, 1],
 }
 ## Thay tiếng: tên gọi -> các tiếng thật sẽ phát (chọn ngẫu nhiên). Bỏ tiếng nổ:
-## nổ to = va chạm kim loại / chém / vỡ giòn; nổ nhỏ = chém nhẹ / chảo.
+## nổ to = va kim loại / vỡ kính-băng / chém dao; nổ nhỏ = chém dao / nồi kim loại (Kenney, CC0).
 const ALIASES := {
-	&"boom": [&"tech_pan", &"tech_slice", &"chain_break"],
-	&"pop": [&"tech_slice", &"tech_pan"],
+	&"boom": [&"impact_metal", &"impact_glass", &"impact_slash"],
+	&"pop": [&"impact_slash", &"impact_pot"],
 }
 ## Cùng tiếng lặp lại nhanh (trong khoảng này) thì nhỏ dần, tránh "spam" chói tai
 const STREAK_MS := 500

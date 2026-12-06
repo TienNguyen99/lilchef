@@ -1,0 +1,19 @@
+Kenney (kenney.nl) - License: CC0 1.0 (public domain)
+impact_metal.ogg <- Impact Sounds impactMetal_heavy_000.ogg
+impact_metal_2.ogg <- Impact Sounds impactMetal_heavy_001.ogg
+impact_metal_3.ogg <- Impact Sounds impactMetal_heavy_002.ogg
+impact_metal_4.ogg <- Impact Sounds impactMetal_heavy_003.ogg
+impact_metal_5.ogg <- Impact Sounds impactMetal_heavy_004.ogg
+impact_glass.ogg <- Impact Sounds impactGlass_heavy_000.ogg
+impact_glass_2.ogg <- Impact Sounds impactGlass_heavy_001.ogg
+impact_glass_3.ogg <- Impact Sounds impactGlass_heavy_002.ogg
+impact_glass_4.ogg <- Impact Sounds impactGlass_heavy_003.ogg
+impact_glass_5.ogg <- Impact Sounds impactGlass_heavy_004.ogg
+impact_slash.ogg <- RPG Audio knifeSlice.ogg
+impact_slash_2.ogg <- RPG Audio knifeSlice2.ogg
+impact_slash_3.ogg <- RPG Audio drawKnife1.ogg
+impact_slash_4.ogg <- RPG Audio drawKnife2.ogg
+impact_slash_5.ogg <- RPG Audio drawKnife3.ogg
+impact_pot.ogg <- RPG Audio metalPot1.ogg
+impact_pot_2.ogg <- RPG Audio metalPot2.ogg
+impact_pot_3.ogg <- RPG Audio metalPot3.ogg

@@ -126,6 +126,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var k: int = event.physical_keycode
 	if k == KEY_B:
+		var fr := get_tree().get_first_node_in_group(&"floor_run")
+		if fr and int(fr.get(&"zone")) >= 0 and not visible:
+			return   # trong chuyến: B mở Nhật Ký (FloorRun); Sổ Menu mở bằng dòng Menu
 		toggle()
 	elif not visible:
 		return

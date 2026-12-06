@@ -730,6 +730,7 @@ func _hit_flavor(flavor: String, tool: String) -> int:
 
 func _tech_hit(peer: int, origin: Vector2, facing: Vector2, dmg: float, info: Dictionary, mods: Dictionary) -> void:
 	horde.dmg_owner = peer
+	horde.hit_crit = mods.get("crit", false)
 	horde.hit_flavor = _hit_flavor(String(info.get("flavor", "")), String(info.get("performer", "")))
 	# Thế boss: bước Plate (cuối chuỗi) / Đập Chảo / chí mạng dồn nhiều hơn
 	horde.boss_poise_k = (2.5 if info.tech == "plate" else 1.8 if info.get("slam", false) else 1.2) * (1.6 if mods.get("crit", false) else 1.0)
@@ -947,6 +948,7 @@ func _req_hit(origin: Vector2, facing: Vector2, radius: float, damage: float, kn
 
 ## Chủ phòng: tính nhát chém + mọi hiệu ứng món ăn kèm theo.
 func _apply_hit(origin: Vector2, facing: Vector2, radius: float, damage: float, knock: float, mods: Dictionary) -> void:
+	horde.hit_crit = mods.get("crit", false)
 	horde.boss_poise_k = (1.6 if mods.get("crit", false) else 1.0) * (1.4 if mods.get("third", false) else 1.0)
 	horde.hit_flavor = _hit_flavor(String(mods.get("inf", "")), String(mods.get("weapon", "")))
 	var _hp0 := {}
@@ -3188,7 +3190,8 @@ func _drain_hit_events() -> void:
 	var hp_kind := PackedByteArray()
 	if not horde.dmg_events.is_empty():
 		var ev: Array = horde.dmg_events
-		_dmg_ui.feed(ev, me)
+		# chỉ hiện số khi chí mạng / trúng điểm yếu (GDD v3): đòn thường để hạt + âm thanh lo
+		_dmg_ui.feed(ev.filter(func(e): return e.size() > 4 and e[4]), me)
 		_hit_sounds(ev)
 		if online:
 			var k := mini(ev.size(), 40)
@@ -3202,7 +3205,7 @@ func _drain_hit_events() -> void:
 				hp_pos.append(e[0])
 				hp_dmg.append(float(e[1]))
 				hp_own.append(int(e[2]))
-				hp_kind.append(int(e[3]) if e.size() > 3 else 0)
+				hp_kind.append((int(e[3]) if e.size() > 3 else 0) | (128 if e.size() > 4 and e[4] else 0))  # bit 7 = chí mạng
 				picked += float(e[1])
 			if picked > 0.0 and tot > picked:
 				var sc := tot / picked  # lấy mẫu nhưng giữ nguyên tổng sát thương
@@ -3230,8 +3233,9 @@ func _hit_batch(hp_pos: PackedVector2Array, hp_dmg: PackedFloat32Array, hp_own: 
 		return
 	var ev: Array = []
 	for j in mini(hp_pos.size(), mini(hp_dmg.size(), hp_own.size())):
-		ev.append([hp_pos[j], hp_dmg[j], hp_own[j], hp_kind[j] if j < hp_kind.size() else 0])
-	_dmg_ui.feed(ev, multiplayer.get_unique_id())
+		var hk: int = hp_kind[j] if j < hp_kind.size() else 0
+		ev.append([hp_pos[j], hp_dmg[j], hp_own[j], hk & 127, hk >= 128])
+	_dmg_ui.feed(ev.filter(func(e): return e[4]), multiplayer.get_unique_id())
 	_hit_sounds(ev)
 	for j in mini(d_pos.size(), d_meta.size()):
 		_death_fx(d_pos[j], int(d_meta[j] / 16.0), fmod(d_meta[j], 16.0))
@@ -3285,7 +3289,13 @@ func _auto_swing(delta: float) -> void:
 	_auto_t = 0.3
 	var o := Vector2(lp.global_position.x, lp.global_position.z)
 	var n := horde.nearest_alive(o, 1, 6.0, PackedInt32Array())
-	if n.is_empty():
+	if n.is_empty() or horde.pos[n[0]].distance_to(o) > 2.0:
+		# bot thử: không có con nào trong tầm chém thì bước tới con gần nhất (để dọn hết đợt, xem khu mở khe)
+		var far := horde.nearest_alive(o, 1, 60.0, PackedInt32Array())
+		if not far.is_empty() and horde.pos[far[0]].distance_to(o) > 2.0:
+			var to := (horde.pos[far[0]] - o).normalized() * 1.6
+			lp.global_position += Vector3(to.x, 0, to.y)
+			lp.set(&"net_pos", lp.global_position)
 		return
 	var f := (horde.pos[n[0]] - o).normalized()
 	lp.set(&"facing", Vector3(f.x, 0, f.y))

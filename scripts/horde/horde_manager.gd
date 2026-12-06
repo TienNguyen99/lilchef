@@ -148,6 +148,9 @@ var fx_events: Array = []
 var dmg_events: Array = []
 ## Ai đang gây sát thương (peer id; horde_test đặt trước mỗi đòn), 0 = không rõ
 var dmg_owner := 0
+## Đòn đang đánh là chí mạng / trúng điểm yếu (horde_test đặt trước đòn; về false mỗi nhịp mô phỏng).
+## Chỉ các đòn này mới hiện số (GDD v3 mục 3).
+var hit_crit := false
 var death_events: Array = []
 const STATUS_MARINATE := 1
 const STATUS_TENDER := 2
@@ -387,6 +390,7 @@ func _build_grid() -> void:
 
 
 func simulate(delta: float) -> void:
+	hit_crit = false
 	last_kills.clear()
 	_build_grid()
 	_process_pending()
@@ -806,7 +810,7 @@ func _damage(i: int, damage: float, knock_v: Vector2, burn := 0.0, slow := 0.0) 
 		knock_v = Vector2.ZERO  # đang nằm trên que: không bị hất văng
 	hp[i] -= damage
 	if dmg_events.size() < 300:
-		dmg_events.append([pos[i], damage, dmg_owner, int(kind[i])])
+		dmg_events.append([pos[i], damage, dmg_owner, int(kind[i]), hit_crit])
 	flash[i] = 1.0
 	flash_fl[i] = hit_flavor
 	if car_t[i] > 0.0 and damage >= 20.0:

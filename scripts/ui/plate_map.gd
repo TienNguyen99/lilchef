@@ -21,6 +21,8 @@ var _cur := -1
 var _opts: Array[int] = []   # -2 = Làng
 var _sel := 0
 var _t := 0.0
+## Chỉ xem (phím B trong chuyến): không chọn, không đi; B / Esc đóng, game dừng trong lúc xem
+var view_only := false
 
 
 func _ready() -> void:
@@ -36,13 +38,17 @@ func _ready() -> void:
 
 
 ## cur = khu đang đứng (-1: ở làng). can_home: đứng ở lửa trại, cho về làng.
-func open(cur: int, can_home := false) -> void:
+func open(cur: int, can_home := false, view := false) -> void:
 	_cur = cur
+	view_only = view
 	_opts = PlateData.next(cur)
 	if can_home:
 		_opts.append(-2)
 	_sel = 0
 	visible = true
+	if view:
+		get_tree().paused = true
+		return
 	_canvas.queue_redraw()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--auto-pick="):
@@ -53,6 +59,9 @@ func open(cur: int, can_home := false) -> void:
 
 func close() -> void:
 	visible = false
+	if view_only:
+		view_only = false
+		get_tree().paused = false
 
 
 func _process(delta: float) -> void:
@@ -62,7 +71,12 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(e: InputEvent) -> void:
-	if not visible or _opts.is_empty():
+	if visible and view_only and (e.is_action_pressed(&"ui_cancel") or (e is InputEventKey and e.pressed
+			and not e.echo and (e as InputEventKey).physical_keycode == KEY_B)):
+		close()
+		get_viewport().set_input_as_handled()
+		return
+	if not visible or _opts.is_empty() or view_only:
 		return
 	if e.is_action_pressed(&"ui_right") or e.is_action_pressed(&"ui_down"):
 		_sel = (_sel + 1) % _opts.size()
@@ -78,6 +92,8 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func _on_gui(e: InputEvent) -> void:
+	if view_only:
+		return
 	if not (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT):
 		return
 	var g := _geo()
@@ -128,7 +144,7 @@ func _draw() -> void:
 	var font := UISkin.serif()
 	draw_plate(ci, c, r, _cur, PlateData.route)
 	# điểm trên đảo
-	var selz: int = _opts[_sel] if not _opts.is_empty() else -1
+	var selz: int = _cur if view_only else (_opts[_sel] if not _opts.is_empty() else -1)
 	for z in range(1, PlateData.COUNT):
 		var p := pos(z, c, r)
 		var k := PlateData.kind(z)
@@ -199,10 +215,15 @@ func _info(ci: Control, font: Font, z: int) -> void:
 			tags.append("Cleared")
 		for i in tags.size():
 			_text(ci, font, Vector2(x, y + 84 + i * 22), tags[i], 15, UISkin.GOLD)
-	_text(ci, font, Vector2(x, ci.size.y * 0.86), "Click a glowing spot", 14, Color(UISkin.MIST, 0.7))
+	_text(ci, font, Vector2(x, ci.size.y * 0.86), "B: close" if view_only else "Click a glowing spot", 14, Color(UISkin.MIST, 0.7))
 
 
 func _icon(z: int) -> Texture2D:
+	return zone_icon(z)
+
+
+## Icon của một điểm (dùng chung cho biển ở khe vách)
+static func zone_icon(z: int) -> Texture2D:
 	if PlateData.is_boss(z):
 		return Icons.ui("crown")
 	match PlateData.objective(z):

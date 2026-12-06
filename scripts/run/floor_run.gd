@@ -104,6 +104,9 @@ var _anom_active := ""
 var _anom_count := 0   # nhiệm vụ bí mật "Untouched": dọn khu không bị đánh trúng
 # hình ảnh
 var _doors: Array = [null, null, null, null]
+## Đĩa Thế Giới: khe vách theo hướng N/E/S/W -> khu phía sau. -1 vách liền, -2 về Làng (lửa trại),
+## -3 khe vừa bước vào nhưng không quay lại được (đá lấp sau lưng, không biển)
+var _zone_exits: Array[int] = [-1, -1, -1, -1]
 var _ui: CanvasLayer
 var _minimap: Control
 var _banner: Label
@@ -128,6 +131,7 @@ var _boss_name: Label
 func _ready() -> void:
 	GameState.player_hurt.connect(func(): _hurt_in_room = true)
 	name = "FloorRun"
+	add_to_group(&"floor_run")
 	_build_ui()
 	_outdoor_setup.call_deferred()
 
@@ -443,20 +447,21 @@ func begin() -> void:
 		z = 0
 	if PlateData.run_start != z:
 		PlateData.start_run(z)
-	_enter_zone.rpc(z)
+	_enter_zone.rpc(z, -1)
 
 
 ## Người chơi vào muộn: gửi bản đồ + khu đang đứng cho riêng máy đó.
 func _on_peer_joined(id: int) -> void:
 	if zone >= 0:
-		_enter_zone.rpc_id(id, zone)
+		_enter_zone.rpc_id(id, zone, -1)
 	elif cur >= 0:
 		_enter_room.rpc_id(id, _map_data(), cur, -1)
 
 
 ## Vào một khu của Đĩa Thế Giới: một sân mở, một mục tiêu. Vùng -> loài quái + hình; vòng -> độ khó.
+## from_dir: khe vách vừa bước qua ở khu trước (-1 = vào thẳng giữa sân).
 @rpc("authority", "call_local", "reliable")
-func _enter_zone(z: int) -> void:
+func _enter_zone(z: int, from_dir: int) -> void:
 	zone = z
 	if PlateData.route.is_empty() or PlateData.route[-1] != z:
 		PlateData.route.append(z)
@@ -469,7 +474,13 @@ func _enter_zone(z: int) -> void:
 		region.region_name = PlateData.zone_name(z)
 	rooms = [{"cell": Vector2i(z, 0), "type": PlateData.objective(z), "cleared": false, "visited": false,
 			"depth": PlateData.ring(z)}]
-	_enter_room(_map_data(), 0, -1)
+	_enter_room(_map_data(), 0, from_dir)
+	if "--journal-test" in OS.get_cmdline_user_args():   # kiểm thử: giả lập phím B sau 4 giây
+		get_tree().create_timer(4.0).timeout.connect(func():
+			var ev := InputEventKey.new()
+			ev.physical_keycode = KEY_B
+			ev.pressed = true
+			Input.parse_input_event(ev))
 	if multiplayer.is_server() and "--plate-test" in OS.get_cmdline_user_args():
 		get_tree().create_timer(2.0).timeout.connect(_open_plate)
 
@@ -511,6 +522,8 @@ func _enter_room(map: Array, idx: int, from_dir: int) -> void:
 	_update_ticket()
 	if "--perf-log" in OS.get_cmdline_user_args():
 		print("ROOM enter ", idx, " ", t, " cleared=", rooms[idx].cleared)
+		if zone >= 0:
+			print("ZONE ", zone, " exits=", _zone_exits, " next=", PlateData.next(zone))
 	_minimap.queue_redraw()
 	if multiplayer.is_server():
 		_start_room(idx)
@@ -612,10 +625,16 @@ func _dress_room(idx: int, t: String, entry_d := -1) -> void:
 		_ground_mat.set_shader_parameter("seed", float(rooms[idx].cell.x * 37 + rooms[idx].cell.y * 91))
 	_clear_trees()
 	_boss_arena(t == "boss")
+	if zone >= 0:
+		_plan_zone_exits(zone, entry_d)
 	for d in 4:
 		if _doors[d]:
 			_doors[d].queue_free()
 			_doors[d] = null
+		if zone >= 0:
+			if _zone_exits[d] != -1:
+				_doors[d] = _make_zone_door(d, _zone_exits[d])
+			continue
 		var n := _neighbor(idx, d)
 		if n >= 0:
 			_doors[d] = _make_door(d, rooms[n].type)
@@ -675,13 +694,14 @@ func _start_room(idx: int) -> void:
 		state = "cleared"
 		return
 	match r.type:
+		# GDD v3: mỗi lúc 6–20 con, 2–3 đợt; đợt cuối của bãi dọn có 1 tinh anh (phần tử thứ 5 = số tinh anh kèm)
 		"hunt":
-			var n := 34 + depth * 6
-			_waves = [[n, 0.25, 1.0, 1.0], [n + 10, 0.35, 1.0, 1.0], [n + 20, 0.45, 1.0, 1.1]]
+			var n := 7 + depth
+			_waves = [[n, 0.25, 1.0, 1.0], [n + 3, 0.35, 1.0, 1.0], [mini(n + 6, 19), 0.45, 1.0, 1.1, 1]]
 		"elite":
-			_waves = [[30 + depth * 5, 0.3, 1.0, 1.0], [4, 0.5, 1.7, 9.0], [36 + depth * 5, 0.4, 1.0, 1.2]]
+			_waves = [[8 + depth, 0.3, 1.0, 1.0], [3, 0.5, 1.7, 9.0], [mini(10 + depth, 17), 0.4, 1.0, 1.2, 1]]
 		"harvest":
-			_waves = [[24 + depth * 5, 0.3, 1.0, 1.0], [30 + depth * 5, 0.4, 1.0, 1.1]]
+			_waves = [[6 + depth, 0.3, 1.0, 1.0], [mini(9 + depth, 20), 0.4, 1.0, 1.1]]
 		"boss":
 			_waves = [[1, 0.0, 3.0, 55.0]]  # 3.0 = sheet 96 px trên khung 32 px, đúng 1:1
 			_phase_i = 0
@@ -728,6 +748,7 @@ func _physics_process(delta: float) -> void:
 					hit_trees(tr.pos, 0.1)
 					break
 	if state == "cleared":
+		_peek_exit()
 		_check_doors()
 		_auto_door(delta)
 
@@ -735,14 +756,19 @@ func _physics_process(delta: float) -> void:
 func _host_fight(delta: float) -> void:
 	_wave_t -= delta
 	_grace -= delta
-	# đợt tiếp theo: khi bầy hiện tại còn ít, hoặc hết giờ chờ
-	if not _waves.is_empty() and (_wave_t <= 0.0 or (horde.alive_count < 8 and _grace <= 0.0)):
+	# đợt tiếp theo: khi đợt hiện tại còn ≤ 2 con, hoặc hết giờ chờ
+	if not _waves.is_empty() and (_wave_t <= 0.0 or (horde.alive_count <= 2 and _grace <= 0.0)):
 		var w: Array = _waves.pop_front()
 		var hpk: float = PlateData.RING_HP[PlateData.ring(zone) - 1] if zone >= 0 else float(WorldData.region().hp)
 		var ids := horde.spawn_group(w[0], w[1], w[2], w[3] * hpk)
 		if (rooms[cur].type == "elite" or _anom_active != "") and w[2] > 1.5:
 			for i in ids:
 				_elites[i] = horde.hp[i]
+		if w.size() > 4:
+			var el := horde.spawn_group(w[4], 0.5, 1.7, 9.0 * hpk)
+			for i in el:
+				_elites[i] = horde.hp[i]
+			ids.append_array(el)
 		if rooms[cur].type == "boss" and _boss < 0 and ids.size() > 0:
 			_boss = ids[0]
 			if _arena and _arena.boss_kind >= 0:
@@ -757,8 +783,8 @@ func _host_fight(delta: float) -> void:
 			_boss_begin.rpc(_arena.boss_name if _arena else "Boss", marks)
 			for m in _mechanics():
 				m.begin(self, _boss, _boss_max)
-		_wave_t = 14.0
-		_grace = 1.0
+		_wave_t = 20.0
+		_grace = 1.5
 		_fx_spawn.rpc(_spawn_points(ids))
 	if not _elites.is_empty():
 		_elite_tick(delta)
@@ -1238,9 +1264,7 @@ func _on_cleared(idx: int, coins: int) -> void:
 			GameState.heal(3)
 			_show_banner("Campfire lit  ·  +3 hearts", ROOM_INFO.camp.color)
 		else:
-			_show_banner("Zone cleared!  +%d coins" % coins, Color(0.6, 1.0, 0.6))
-		if multiplayer.is_server():
-			get_tree().create_timer(3.0).timeout.connect(_open_plate)
+			_show_banner("Zone cleared!  +%d coins  ·  pick a path" % coins, Color(0.6, 1.0, 0.6))
 		return
 	match t:
 		"camp":
@@ -1398,6 +1422,57 @@ func _make_door(dir: int, t: String) -> RoomExit:
 	return door
 
 
+## Đĩa Thế Giới: chia các điểm kế (PlateData.next) vào 4 khe vách theo hướng của chúng trên trang nhật ký
+## (y trang tăng = nam). Khe vừa bước vào dành cho khu vừa rời (nếu đi lại được). Lửa trại thêm khe về Làng.
+func _plan_zone_exits(z: int, entry_d: int) -> void:
+	_zone_exits = [-1, -1, -1, -1]
+	var opts: Array[int] = PlateData.next(z)
+	var prev: int = PlateData.route[-2] if PlateData.route.size() >= 2 else -1
+	if entry_d >= 0:
+		_zone_exits[entry_d] = prev if prev in opts else -3
+		opts.erase(prev)
+	if PlateData.has_camp(z):
+		opts.push_front(-2)
+	var here := PlateData.xy(z)
+	var cand: Array = []   # [điểm hợp hướng, điểm kế, khe]
+	for o in opts:
+		var v := PlateData.xy(PlateData.VILLAGE if o == -2 else o) - here
+		v = v.normalized() if v.length() > 0.01 else Vector2.DOWN
+		for d in 4:
+			cand.append([v.dot(Vector2(DIRS[d])) + (0.5 if o == -2 else 0.0), o, d])
+	cand.sort_custom(func(a, b): return a[0] > b[0])
+	var placed: Array[int] = []
+	for c in cand:
+		if _zone_exits[c[2]] == -1 and not c[1] in placed:
+			_zone_exits[c[2]] = c[1]
+			placed.append(c[1])
+
+
+## Khe vách của Đĩa Thế Giới: biển ghi icon + tên điểm phía sau (giống chấm trên nhật ký).
+func _make_zone_door(dir: int, tz: int) -> RoomExit:
+	var door: RoomExit = EXIT_SCENE.instantiate()
+	hg.add_child(door)
+	var g: Vector2 = GAP[dir]
+	door.position = Vector3(g.x, 0, g.y)
+	door.rotation.y = [0.0, -PI * 0.5, PI, PI * 0.5][dir]
+	if tz == -3:
+		door.show_info = false
+		door.setup(null, "", Color.WHITE)
+	elif tz == -2:
+		door.setup(Icons.room("start"), "Village", UISkin.CREAM)
+	else:
+		door.setup(PlateMap.zone_icon(tz), PlateData.zone_name(tz), DishDB.FLAVORS[PlateData.flavor(tz)].color)
+	# biển đứng lùi vào trong sân một chút (+Z của khe = phía trong), không bị mép màn hình / HUD che
+	(door.get_node("Label") as Node3D).position = Vector3(0, 1.5, 2.8)
+	var ic := door.get_node("Icon") as Sprite3D
+	ic.position = Vector3(0, 2.3, 2.8)
+	if ic.texture:
+		# icon nhật ký 16 px hoặc SVG lớn: cùng cỡ ~0.8 m trên biển
+		ic.pixel_size = 0.8 / maxf(ic.texture.get_width(), 1.0)
+		ic.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	return door
+
+
 ## Mở / chặn lối của khu. open = false: chặn hết (đang đánh). open = true: mở theo _exit_open.
 func _set_doors_open(open: bool, animate := false) -> void:
 	for d in 4:
@@ -1410,6 +1485,8 @@ func _set_doors_open(open: bool, animate := false) -> void:
 func _exit_open(idx: int, d: int) -> bool:
 	if idx < 0 or not rooms[idx].cleared:
 		return false
+	if zone >= 0:
+		return _zone_exits[d] >= 0 or _zone_exits[d] == -2
 	var n := _neighbor(idx, d)
 	if n < 0:
 		return false
@@ -1442,6 +1519,22 @@ func _check_doors() -> void:
 			return
 
 
+## Kiểm thử: --peek-exit=d[,k] đưa người chơi tới gần khe d sau khi dọn khu (chụp ảnh biển chỉ đường)
+var _peeked := -1
+func _peek_exit() -> void:
+	if _peeked == zone:
+		return
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--peek-exit="):
+			_peeked = zone
+			var lp: Node3D = hg.local_player()
+			var pv := a.trim_prefix("--peek-exit=").split(",")   # d[,khoảng: 0.92 = bước vào khe để thử đi qua]
+			var g: Vector2 = GAP[pv[0].to_int()] * (pv[1].to_float() if pv.size() > 1 else 0.55)
+			if lp:
+				lp.global_position = Vector3(g.x, 0, g.y)
+				lp.set(&"net_pos", lp.global_position)
+
+
 ## Kiểm thử: --auto-doors tự đi sang phòng kề chưa đi (ưu tiên), để chạy thử cả tầng không cần người.
 var _auto_t := 0.0
 func _auto_door(delta: float) -> void:
@@ -1451,6 +1544,16 @@ func _auto_door(delta: float) -> void:
 	if _auto_t < 1.5:
 		return
 	_auto_t = 0.0
+	if zone >= 0:
+		# thử: đi khe tới điểm chưa dọn (không về làng), hết thì khe đầu tiên đi được
+		var pick := -1
+		for d in 4:
+			var tz: int = _zone_exits[d]
+			if tz >= 0 and (pick < 0 or (not PlateData.cleared(tz) and PlateData.cleared(_zone_exits[pick]))):
+				pick = d
+		if pick >= 0:
+			_go(pick)
+		return
 	if "--boss-first" in OS.get_cmdline_user_args():
 		for d in 4:
 			var bn := _neighbor(cur, d)
@@ -1493,6 +1596,16 @@ func _req_go(dir: int) -> void:
 
 
 func _go(dir: int) -> void:
+	if zone >= 0:
+		if state != "cleared" or not _exit_open(cur, dir):
+			return
+		state = "moving"
+		if _zone_exits[dir] == -2:
+			state = "done"
+			hg.call(&"end_run", true)
+		else:
+			_enter_zone.rpc(_zone_exits[dir], dir)
+		return
 	var n := _neighbor(cur, dir)
 	if n < 0 or state != "cleared" or not _exit_open(cur, dir):
 		return
@@ -2257,9 +2370,25 @@ func _open_plate() -> void:
 		add_child(_plate)
 		_plate.picked.connect(func(z: int):
 			if state == "cleared":
-				_enter_zone.rpc(z))
+				_enter_zone.rpc(z, -1))
 		_plate.home.connect(func(): hg.call(&"end_run", true))
 	_plate.open(zone, PlateData.has_camp(zone))
+
+
+## Phím B: xem Nhật Ký (đường đã đi), chỉ để xem; đi tiếp bằng khe vách.
+func _unhandled_input(event: InputEvent) -> void:
+	if zone < 0 or not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	if (event as InputEventKey).physical_keycode != KEY_B:
+		return
+	if _plate == null:
+		_plate = PlateMap.new()
+		add_child(_plate)
+	if _plate.visible:
+		_plate.close()
+	else:
+		_plate.open(zone, false, true)
+	get_viewport().set_input_as_handled()
 
 
 # =================================================================== CỐT TRUYỆN

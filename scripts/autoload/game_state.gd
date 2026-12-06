@@ -1152,6 +1152,8 @@ func discover(r: RecipeData) -> void:
 
 # ------------------------------------------------------------------ máu / buff
 func damage_player(n: int) -> void:
+	if "--god" in OS.get_cmdline_user_args():
+		n = 0   # kiểm thử: bất tử chắc chắn (_invuln của --god bị các đòn đặt lại)
 	hp = max(hp - n, 0)
 	hp_changed.emit(hp, max_hp)
 	player_hurt.emit()

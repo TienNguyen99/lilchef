@@ -148,7 +148,7 @@ func _build() -> void:
 	hb.add_theme_constant_override(&"separation", 18)
 	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bl.add_child(hb)
-	var keys := [["B", "Menu"], ["Esc", "Settings"]]
+	var keys := [["B", "Journal" if run else "Menu"], ["Esc", "Settings"]]
 	if run:
 		keys.push_front(["C", "Cook"])
 	for k in keys:

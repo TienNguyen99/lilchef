@@ -97,7 +97,8 @@ func _label(text: String, size: int, color := Color.WHITE) -> Label:
 func set_inspiration(value: float, need: float, level: int) -> void:
 	get_tree().call_group(&"status_bars", &"set_inspiration", value, need, level)
 	_insp_bar.value = value / need * 100.0
-	_insp_label.text = "Inspiration · Chef Lv %d" % level
+	# trong chuyến (Chảo Lửa): thanh Nếm, đầy thì E
+	_insp_label.text = ("Taste · E!" if value >= need else "Taste") if level == 0 else "Inspiration · Chef Lv %d" % level
 
 
 ## Hai dụng cụ đang mang: ô vuông viền màu phẩm chất, ô đang cầm sáng + to hơn; rê chuột = tooltip.

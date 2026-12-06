@@ -140,6 +140,8 @@ var meta := {"coins": 150, "buildings": {}, "loadout": ["cleaver", "pan"], "runs
 		"larder": {}, "pot_log": [], "hints": {}}
 ## Đang trong một lượt thám hiểm (tầng nhiều phòng)
 var run_active := false
+## Chảo Lửa: 3 nguyên liệu khởi đầu chọn ở làng (FirePanUI.open_start), đặt sẵn lên chảo đầu chuyến
+var pan_start: Array = []
 var run_coins := 0
 
 

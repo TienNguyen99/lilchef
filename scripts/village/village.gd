@@ -70,10 +70,16 @@ func _ready() -> void:
 	_world = WorldMap.new()
 	add_child(_world)
 	_world.travel.connect(func(i: int):
-		WorldData.set_cur(i)
-		PlateData.start_run(PlateData.entry_zone(i))
-		GameState.begin_run()
-		get_tree().change_scene_to_file(_gate.hunt_scene))
+		# Chảo Lửa: chọn 3 nguyên liệu khởi đầu rồi mới lên đường
+		var pick := FirePanUI.new()
+		add_child(pick)
+		pick.open_start()
+		pick.start_picked.connect(func(ids: Array):
+			GameState.pan_start = ids
+			WorldData.set_cur(i)
+			PlateData.start_run(PlateData.entry_zone(i))
+			GameState.begin_run()
+			get_tree().change_scene_to_file(_gate.hunt_scene)))
 	if "--world-map" in OS.get_cmdline_user_args():
 		get_tree().create_timer(1.0).timeout.connect(_world.open)
 	# chuồng nuôi cạnh Bếp

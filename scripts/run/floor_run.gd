@@ -40,6 +40,10 @@ const LOB_SCENE := preload("res://scenes/fx/lobbed_bomb.tscn")
 const ICONS := {"firework": preload("res://assets/sprites/icon_blast_cherry.png"),
 		"thunder": preload("res://assets/sprites/icon_lightning_corn.png")}
 const ITEM_IDS := {"firework": &"blast_cherry", "thunder": &"lightning_corn"}
+## Chảo Lửa: dọn xong một đợt (trước đợt kế, và lúc dọn sạch khu) -> mở Nắp Vung; vào khu (loại khu)
+signal wave_cleared
+signal zone_entered(type: String)
+var _wave_n := 0
 var region: RunRegion
 ## Đĩa Thế Giới: khu đang đứng (PlateData), -1 = chế độ chuỗi phòng cũ
 var zone := -1
@@ -502,6 +506,7 @@ func _enter_room(map: Array, idx: int, from_dir: int) -> void:
 	var info: Dictionary = ROOM_INFO[t]
 	var entry_d := (from_dir + 2) % 4 if from_dir >= 0 else -1
 	_dress_room(idx, t, entry_d)
+	zone_entered.emit(t)
 	# đặt người chơi của máy mình ở khe vừa bước vào (phía đối diện), rồi bước vào sân
 	var lp: Node3D = hg.local_player()
 	var walk_from := Vector3.ZERO
@@ -728,6 +733,7 @@ func _start_room(idx: int) -> void:
 				horde.clear_all()
 				_room_cleared_host(idx))
 	_hurt_in_room = false
+	_wave_n = 0
 	_wave_t = 1.2
 	_grace = 0.0
 
@@ -760,6 +766,9 @@ func _host_fight(delta: float) -> void:
 	# đợt tiếp theo: khi đợt hiện tại còn ≤ 2 con, hoặc hết giờ chờ
 	if not _waves.is_empty() and (_wave_t <= 0.0 or (horde.alive_count <= 2 and _grace <= 0.0)):
 		var w: Array = _waves.pop_front()
+		_wave_n += 1
+		if _wave_n > 1 and rooms[cur].type != "boss":
+			_wave_done.rpc()
 		var hpk: float = PlateData.RING_HP[PlateData.ring(zone) - 1] if zone >= 0 else float(WorldData.region().hp)
 		var ids := horde.spawn_group(w[0], w[1], w[2], w[3] * hpk)
 		if (rooms[cur].type == "elite" or _anom_active != "") and w[2] > 1.5:
@@ -1252,6 +1261,8 @@ func _on_cleared(idx: int, coins: int) -> void:
 		print("ROOM cleared ", idx, " ", t, " coins=", GameState.run_coins)
 	_update_coins()
 	_set_doors_open(true, true)
+	if t in ["hunt", "elite", "harvest"]:
+		wave_cleared.emit()
 	if zone >= 0:
 		if zone == StoryData.LIME_BROOK and not StoryData.seen("0.4"):
 			_memory_flash("0.4")
@@ -1612,6 +1623,11 @@ func _go(dir: int) -> void:
 		return
 	state = "moving"
 	_enter_room.rpc(_map_data(), n, dir)
+
+
+@rpc("authority", "call_local", "reliable")
+func _wave_done() -> void:
+	wave_cleared.emit()
 
 
 # =================================================================== RPC hình ảnh

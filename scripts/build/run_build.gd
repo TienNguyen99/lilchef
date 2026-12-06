@@ -16,6 +16,8 @@ var mech: Dictionary = {}
 var style: Dictionary = {}
 ## Hệ sát thương của dụng cụ đang cầm (Player.ELEMENTS)
 var element := ""
+## Chảo Lửa (GDD v3 mục 4): nguồn build chính trong chuyến; null ngoài chuyến
+var pan: FirePan
 
 
 func set_style(s: Dictionary) -> void:
@@ -53,11 +55,17 @@ func flavor_counts() -> Dictionary:
 			out[d.flavor] = out.get(d.flavor, 0) + 1
 	if style.has("flavor"):
 		out[style.flavor] = out.get(style.flavor, 0) + 1
+	if pan:
+		var pc := pan.flavor_counts()
+		for k in pc:
+			out[k] = out.get(k, 0) + pc[k]
 	return out
 
 
 ## Các fusion đang bật: id -> độ mạnh n (>=1)
 func fusions() -> Dictionary:
+	if pan:
+		return pan.fusions()   # trong chuyến: chỉ ô kề trên Chảo Lửa mới ghép vị
 	var fc := flavor_counts()
 	var out := {}
 	for f in DishDB.FUSIONS:
@@ -273,6 +281,13 @@ func recompute() -> void:
 			stats["power"] = stats.get("power", 0.0) - 5.0 * v
 		elif d.id == "corn_churros":
 			stats["dash_slow"] = stats.get("dash_slow", 0.0) + 10.0 * (int(tray[id].level) + 1)
+	if pan:
+		var ps := pan.stats()
+		for k in ps:
+			if k == "heal_every":
+				stats[k] = minf(stats.get(k, 999.0), ps[k])
+			else:
+				stats[k] = stats.get(k, 0.0) + ps[k]
 	if Player.ELEMENTS.has(element):
 		var es: Dictionary = Player.ELEMENTS[element].stats
 		for k in es:

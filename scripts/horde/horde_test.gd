@@ -3562,8 +3562,7 @@ func _feast(o: Vector2, a: String, b: String, pw: float) -> void:
 @rpc("authority", "call_local", "reliable")
 func _serve_fx(o: Vector2, f: String, gold: bool, sc: float) -> void:
 	var at := Vector3(o.x, 0.05, o.y)
-	var n := FX.play(self, "serve_gold" if gold else "serve_" + f, at)
-	n.scale = Vector3.ONE * sc
+	FX.play(self, "serve_gold" if gold else "serve_" + f, at)   # không scale: giữ đúng mật độ pixel 0.036 m/px
 	if sc >= 1.0:
 		GameState.shake(0.35 if not gold else 0.6)
 		Sfx.play(&"reward" if gold else &"crit", -3.0, 1.0 if gold else 0.8)

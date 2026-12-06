@@ -201,6 +201,12 @@ var _swing_dir := 1.0     # đảo chiều mỗi nhát (trên xuống / dưới 
 ## hold, hold_thrust, slash_a/b, heavy_a/b, thrust. Chỉnh nhịp vung trong player.tscn.
 @export var swing_angle := 35.0
 @export var swing_reach := 0.0
+## 1 = vũ khí đeo sau lưng, 0 = đang cầm vung (WeaponAnim ghi: vung xong giữ một nhịp rồi bay về lưng)
+@export var sheath := 1.0
+## Đổi tay (Q): 1 -> 0 trong state "swap", hai dụng cụ trên lưng đổi chỗ cho nhau
+@export var swap_k := 0.0
+## Dụng cụ phụ (tay kia) đeo chéo trên lưng
+@onready var _weapon_back: Sprite3D = $WeaponBack
 @onready var _swing_pb: AnimationNodeStateMachinePlayback = $WeaponTree.get(&"parameters/playback")
 ## Dao Phay "Nhịp Băm": giữ chuột thì băm nhanh dần; thả rồi bấm lại ngay = Băm Nát
 var chop_hold := 0.0
@@ -264,6 +270,7 @@ func _ready() -> void:
 			if parts.size() == 2:
 				weapons = [parts[0], parts[1]]
 	_update_weapon_label()
+	_hold_pose(weapon())
 	_build_beat_ring()
 	# tự tua hoạt ảnh để Dao Phay băm nhanh dần được
 	anim_tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
@@ -924,6 +931,7 @@ func _dash_fx(delta: float) -> void:
 	if rolling:
 		sprite.visible = false
 		_weapon_label.visible = false
+		_weapon_back.visible = false
 		_dust_t -= delta
 		if _dust_t <= 0.0:
 			_dust_t = 0.06
@@ -931,6 +939,7 @@ func _dash_fx(delta: float) -> void:
 	elif _was_roll:
 		sprite.visible = true
 		_weapon_label.visible = true
+		_weapon_back.visible = true
 		FX.play(_fx_root(), "dust_land", Vector3(p.x, 0.0, p.z))
 		sprite.scale = _sprite_scale0 * Vector3(0.6, 1.0, 1.0)   # chỉ bóp ngang, không kéo dài (không phóng to pixel)
 		create_tween().tween_property(sprite, "scale", _sprite_scale0, 0.22) 				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -980,6 +989,7 @@ func _do_hit(damage: int, knockback: float, step: int) -> void:
 			play_weapon_swing(w, step, false, false)
 		return
 	var col := Color(0.92, 0.97, 1.0) if step == 3 else Color(0.75, 0.92, 1.0)
+	_start_swing(w, false, step == 2)
 	FX.slash(_fx_root(), global_position + facing * 0.3, facing,
 			1.9 if step == 3 else 1.5, step == 2, col)
 	slash_fx.swing(global_position + facing * 0.15, facing, 1.75 if step == 3 else 1.4,
@@ -1143,6 +1153,8 @@ func _swap_weapon() -> void:
 	whisk_lv = 0
 	guarding = false
 	_update_weapon_label()
+	if _swing_pb:
+		_swing_pb.start(&"swap", true)   # hai dụng cụ trên lưng đổi chỗ
 	weapon_changed.emit()
 	var now := Time.get_ticks_msec() / 1000.0
 	var hg := _horde_game()
@@ -1150,6 +1162,7 @@ func _swap_weapon() -> void:
 		_last_hit_time = -10.0
 		var w := weapon()
 		FX.damage_number(_fx_root(), global_position, "SWAP STRIKE!", Color(1, 0.9, 0.4), true)
+		_start_swing(w, false, false)
 		FX.slash(_fx_root(), global_position, facing, 2.4, false, Color(1, 0.9, 0.5))
 		slash_fx.swing(global_position, facing, 2.0, false, Color(1, 0.9, 0.5), 0.8, 300.0)
 		GameState.shake(0.3)
@@ -1166,8 +1179,8 @@ func _fit_held_icon() -> void:
 func _update_weapon_label() -> void:
 	if _weapon_label:
 		_weapon_label.texture = Icons.weapon_cur_held(weapon())
+		_weapon_back.texture = Icons.weapon_cur_held(weapons[1 - weapon_idx])
 		_fit_held_icon()
-		_hold_pose(weapon())
 
 
 ## Hình ảnh: bình rung khi lắc, chảo đỏ dần theo nhiệt, giơ chảo khi đỡ.
@@ -1220,60 +1233,130 @@ func _update_weapon_visual(_delta: float) -> void:
 	_aim_weapon(base - Vector3(_icon_pos.x * side, _icon_pos.y, _icon_pos.z), _delta)
 
 
-func _start_swing(performer: String, slam := false) -> void:
-	_swing_dir = -_swing_dir
+## rev: cùng cờ reverse truyền cho FX.slash / slash_fx.swing, để lưỡi dao quét đúng chiều vệt chém.
+func _start_swing(performer: String, slam := false, rev := false) -> void:
 	var st := "thrust"
 	if not performer in SWING_THRUST:
-		st = ("heavy_" if performer in SWING_HEAVY or slam else "slash_") + ("a" if _swing_dir > 0.0 else "b")
+		st = ("heavy_" if performer in SWING_HEAVY or slam else "slash_") + ("b" if rev else "a")
 	_swing_pb.start(StringName(st), true)
 
 
-## Tư thế cầm khi đổi dụng cụ: xiên / sushi cầm thẳng, còn lại chếch lên
+## Về tư thế nghỉ: vũ khí đeo sau lưng
 func _hold_pose(w: String) -> void:
 	if _swing_pb:
 		_swing_pb.start(&"hold_thrust" if w in SWING_THRUST else &"hold", true)
 
 
-## Đặt vũ khí: chuôi ở tay, mặt phẳng sprite hướng về camera, xoay trong mặt phẳng màn hình theo hướng ngắm.
+## Đang dùng dụng cụ kiểu giữ (lắc, đỡ, giữ chuột): cầm trên tay, không đeo lưng.
+func _tool_in_use() -> bool:
+	return shake_t >= 0.0 or tool_hold >= 0.0 or guarding or chop_hold > 0.0
+
+
+## Góc trên màn hình (ngược chiều kim đồng hồ) của hướng dir trên mặt đất, nhìn từ điểm at.
+func _screen_angle(cam: Camera3D, at: Vector3, dir: Vector3) -> float:
+	var s0 := cam.unproject_position(at)
+	var s1 := cam.unproject_position(at + dir)
+	return atan2(-(s1.y - s0.y), s1.x - s0.x)
+
+
+## Chỗ đeo trên lưng (gốc chuôi + góc màn hình của mũi). slot 0: dụng cụ chính, chuôi trên vai sau,
+## mũi chếch xuống phía sau; slot 1: dụng cụ phụ đeo chéo ngược lại. bs: phía lưng trên màn hình (+1 phải).
+const BACK_TILT := 25.0
+func _back_slot(cam: Camera3D, slot: float, bs: float) -> Array:
+	# thân chef là billboard quay về camera, gốc ở chân: đo theo trục camera để chuôi đúng vai.
+	# Quay lưng về camera thì lưng (và vũ khí) ở trước thân, quay mặt về camera thì ở sau thân;
+	# đẩy theo tia nhìn nên không lệch trên màn hình.
+	var cb := cam.global_basis
+	var to_cam := Vector3(cb.z.x, 0.0, cb.z.z).normalized()
+	var lateral := absf(facing.dot(Vector3(cb.x.x, 0.0, cb.x.z).normalized()))
+	var away := facing.dot(to_cam) < -0.2
+	var depth := 0.22 if away else -0.28
+	# đeo chéo chữ X: chuôi trên một vai, mũi về hông bên kia. Quay mặt về camera thì chuôi
+	# dạt ra hai vai cho thò khỏi mũ trùm, không thì gọn sau lưng.
+	# quay lưng: chéo gọn giữa lưng, vẽ trước thân. Nghiêng: dồn về phía lưng cho thò khỏi thân.
+	# Quay mặt: chuôi dạt ra hai vai, cao hơn mũ trùm cho thấy được.
+	# [x, cao, nghiêng(+ = mũi ra phía lưng)] cho dụng cụ chính / phụ
+	var m: Vector3
+	var o: Vector3
+	if away:
+		m = Vector3(0.07, 1.1, -BACK_TILT)
+		o = Vector3(-0.07, 1.05, BACK_TILT)
+	else:
+		# quay mặt / nghiêng: thân che lưng, nên chuôi giấu sau vai, lưỡi chĩa lên ló khỏi mũ trùm
+		m = Vector3(0.15, 0.5, 20.0).lerp(Vector3(0.22, 0.56, 28.0), lateral)
+		o = Vector3(-0.15, 0.48, -20.0).lerp(Vector3(0.12, 0.52, 10.0), lateral)
+	var v := m.lerp(o, slot)
+	var sx := v.x * bs
+	var h := v.y
+	var tilt := deg_to_rad(v.z) * bs
+	var pos := global_position + cb.y * h + cb.x * sx + cb.z * (depth - slot * 0.03)
+	var up := 1.0 if not away else -1.0   # chiều mũi trên màn hình: lên khi quay mặt, xuống khi quay lưng
+	return [pos, atan2(up * cos(tilt), sin(tilt))]
+
+
+## Đặt một sprite dụng cụ: chuôi (góc dưới art) ở pos, mũi chỉ theo góc màn hình ang, mặt phẳng hướng camera.
+func _place_tool(spr: Sprite3D, cam: Camera3D, pos: Vector3, ang: float, sd: float) -> void:
+	var tex := spr.texture
+	var half := tex.get_size() / 2.0 if tex else Vector2(8, 8)
+	spr.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	spr.flip_h = sd < 0.0
+	spr.offset = Vector2(half.x * sd, half.y)
+	var r := ang - (deg_to_rad(45.0) if sd > 0.0 else deg_to_rad(135.0))
+	spr.global_basis = cam.global_basis * Basis(Vector3(0, 0, 1), r)
+	spr.global_position = pos
+
+
+## Vũ khí: bình thường đeo thẳng sau lưng (không theo chuột). Khi chém, rời lưng và quét đúng cung
+## của nhát (swing_angle do WeaponAnim ghi, cùng chiều vệt chém), giữ một nhịp rồi bay về lưng (sheath).
 func _aim_weapon(jitter: Vector3, _delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
-	var aim := aim_dir(Vector3.ZERO) if is_local() else facing
+	var in_use := _tool_in_use()
+	var aim := aim_dir(Vector3.ZERO) if in_use and is_local() else facing
 	aim.y = 0.0
 	if aim.length() < 0.1:
 		aim = Vector3(1, 0, 0)
 	aim = aim.normalized()
-	var hand := global_position + Vector3.UP * 0.62 + aim * 0.18
-	var s0 := cam.unproject_position(hand)
-	var s1 := cam.unproject_position(hand + aim)
-	var th := atan2(-(s1.y - s0.y), s1.x - s0.x)   # góc trên màn hình, ngược chiều kim đồng hồ
-	var sd := 1.0 if cos(th) >= 0.0 else -1.0       # ngắm phải / trái
-	var ang := th + sd * deg_to_rad(swing_angle)
-	var reach := swing_reach
-	if weapon() == "pan" and guarding:
-		ang = th + sd * deg_to_rad(80.0)
-		reach = 0.25
-	var tex := _weapon_label.texture
-	var half := tex.get_size() / 2.0 if tex else Vector2(8, 8)
-	_weapon_label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-	_weapon_label.flip_h = sd < 0.0
-	# chuôi (góc dưới của art) nằm đúng gốc node = tay
-	_weapon_label.offset = Vector2(half.x * sd, half.y)
-	var r := ang - (deg_to_rad(45.0) if sd > 0.0 else deg_to_rad(135.0))
-	_weapon_label.global_basis = cam.global_basis * Basis(Vector3(0, 0, 1), r)
-	_weapon_label.global_position = hand + aim * reach + jitter
+	var chest := global_position + Vector3.UP * 0.62
+	var th := _screen_angle(cam, chest, aim)
+	var sd := 1.0 if cos(th) >= 0.0 else -1.0       # quay phải / trái
+	# tư thế cầm: dụng cụ giữ thì chếch lên theo hướng ngắm, còn lại quét theo cung nhát chém
+	var out_ang: float
+	var out_pos: Vector3
+	if in_use:
+		var hold_deg := 80.0 if weapon() == "pan" and guarding else 35.0
+		out_ang = th + sd * deg_to_rad(hold_deg)
+		out_pos = chest + aim * (0.18 + (0.25 if guarding else 0.0))
+	else:
+		var dir := aim.rotated(Vector3.UP, deg_to_rad(swing_angle))   # góc mặt đất = hướng - swing_angle, như slash_fx
+		out_ang = _screen_angle(cam, chest, dir)
+		out_pos = chest + dir * 0.18 + aim * swing_reach
+	var out_k := 1.0 if in_use else 1.0 - sheath
+	# trên lưng: swap_k 1 -> 0 đưa dụng cụ chính từ chỗ phụ về chỗ chính, dụng cụ phụ đi ngược lại
+	var bs := -sd
+	var a: Array = _back_slot(cam, 0.0, bs)
+	var b: Array = _back_slot(cam, 1.0, bs)
+	var arc := sin(PI * swap_k) * 0.3
+	var main_pos: Vector3 = (a[0] as Vector3).lerp(b[0], swap_k) + Vector3.UP * arc
+	var main_ang := lerp_angle(a[1], b[1], swap_k)
+	_place_tool(_weapon_label, cam, main_pos.lerp(out_pos, out_k) + jitter * out_k,
+			lerp_angle(main_ang, out_ang, out_k), sd)
+	_place_tool(_weapon_back, cam, (b[0] as Vector3).lerp(a[0], swap_k) - Vector3.UP * arc * 0.5,
+			lerp_angle(b[1], a[1], swap_k), sd)
 
 
 
 ## Hình ảnh nhát đánh theo dụng cụ thực sự ra tay (có thể khác dụng cụ đang cầm khi tự đổi tay).
 func play_weapon_swing(performer: String, step: int, slam: bool, native: bool) -> void:
-	_start_swing(performer, slam)
+	_swing_dir = -_swing_dir
+	var rev := _swing_dir < 0.0 if performer == "pan" else step == 2
+	_start_swing(performer, slam, rev)
 	match performer:
 		"pan":
 			var col := Color(1.0, 0.45, 0.15) if slam else Color(0.95, 0.8, 0.6)
-			FX.slash(_fx_root(), global_position + facing * 0.3, facing, 2.3 if slam else 1.9, _swing_dir < 0.0, col)
-			slash_fx.swing(global_position + facing * 0.15, facing, 2.2 if slam else 1.8, false, col,
+			FX.slash(_fx_root(), global_position + facing * 0.3, facing, 2.3 if slam else 1.9, rev, col)
+			slash_fx.swing(global_position + facing * 0.15, facing, 2.2 if slam else 1.8, rev, col,
 					1.0 if slam else 0.5, 220.0 if slam else 170.0)
 			FX.play(_fx_root(), "pan_sweep", global_position, facing)
 			GameState.shake_level(GameState.Shake.HEAVY if slam else GameState.Shake.LIGHT)

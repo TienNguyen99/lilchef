@@ -330,6 +330,18 @@ tracks/1/keys = {
 "update": 0,
 "values": [0.0]
 }
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:sheath")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
 
 [sub_resource type="Animation" id="WAnim_hold_thrust"]
 resource_name = "hold_thrust"
@@ -359,10 +371,22 @@ tracks/1/keys = {
 "update": 0,
 "values": [0.0]
 }
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:sheath")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
 
 [sub_resource type="Animation" id="WAnim_slash_a"]
 resource_name = "slash_a"
-length = 0.16
+length = 0.55
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -387,10 +411,22 @@ tracks/1/keys = {
 "update": 0,
 "values": [0.0]
 }
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:sheath")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0,0.35,0.5),
+"transitions": PackedFloat32Array(1,0.5,1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
 
 [sub_resource type="Animation" id="WAnim_slash_b"]
 resource_name = "slash_b"
-length = 0.16
+length = 0.55
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -415,10 +451,22 @@ tracks/1/keys = {
 "update": 0,
 "values": [0.0]
 }
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:sheath")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0,0.35,0.5),
+"transitions": PackedFloat32Array(1,0.5,1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
 
 [sub_resource type="Animation" id="WAnim_heavy_a"]
 resource_name = "heavy_a"
-length = 0.26
+length = 0.65
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -443,10 +491,22 @@ tracks/1/keys = {
 "update": 0,
 "values": [0.0]
 }
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:sheath")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0,0.45,0.6),
+"transitions": PackedFloat32Array(1,0.5,1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
 
 [sub_resource type="Animation" id="WAnim_heavy_b"]
 resource_name = "heavy_b"
-length = 0.26
+length = 0.65
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -471,10 +531,22 @@ tracks/1/keys = {
 "update": 0,
 "values": [0.0]
 }
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:sheath")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0,0.45,0.6),
+"transitions": PackedFloat32Array(1,0.5,1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
 
 [sub_resource type="Animation" id="WAnim_thrust"]
 resource_name = "thrust"
-length = 0.18
+length = 0.55
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -499,6 +571,46 @@ tracks/1/keys = {
 "update": 0,
 "values": [0.0, 0.9, 0.0]
 }
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:sheath")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0,0.35,0.5),
+"transitions": PackedFloat32Array(1,0.5,1),
+"update": 0,
+"values": [0.0, 0.0, 1.0]
+}
+
+[sub_resource type="Animation" id="WAnim_swap"]
+resource_name = "swap"
+length = 0.3
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:sheath")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:swap_k")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0,0.3),
+"transitions": PackedFloat32Array(0.5,1),
+"update": 0,
+"values": [1.0, 0.0]
+}
 
 [sub_resource type="AnimationLibrary" id="WAnimLib"]
 _data = {
@@ -508,7 +620,8 @@ _data = {
 &"slash_b": SubResource("WAnim_slash_b"),
 &"heavy_a": SubResource("WAnim_heavy_a"),
 &"heavy_b": SubResource("WAnim_heavy_b"),
-&"thrust": SubResource("WAnim_thrust")
+&"thrust": SubResource("WAnim_thrust"),
+&"swap": SubResource("WAnim_swap")
 }
 
 [sub_resource type="AnimationNodeAnimation" id="WNode_hold"]
@@ -531,6 +644,9 @@ animation = &"heavy_b"
 
 [sub_resource type="AnimationNodeAnimation" id="WNode_thrust"]
 animation = &"thrust"
+
+[sub_resource type="AnimationNodeAnimation" id="WNode_swap"]
+animation = &"swap"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="WT_start"]
 advance_mode = 2
@@ -555,7 +671,9 @@ states/heavy_b/node = SubResource("WNode_heavy_b")
 states/heavy_b/position = Vector2(600, 150)
 states/thrust/node = SubResource("WNode_thrust")
 states/thrust/position = Vector2(600, 300)
-transitions = ["Start", "hold", SubResource("WT_start"), "slash_a", "hold", SubResource("WT_end"), "slash_b", "hold", SubResource("WT_end"), "heavy_a", "hold", SubResource("WT_end"), "heavy_b", "hold", SubResource("WT_end"), "thrust", "hold_thrust", SubResource("WT_end")]
+states/swap/node = SubResource("WNode_swap")
+states/swap/position = Vector2(0, 150)
+transitions = ["Start", "hold", SubResource("WT_start"), "slash_a", "hold", SubResource("WT_end"), "slash_b", "hold", SubResource("WT_end"), "heavy_a", "hold", SubResource("WT_end"), "heavy_b", "hold", SubResource("WT_end"), "thrust", "hold_thrust", SubResource("WT_end"), "swap", "hold", SubResource("WT_end")]
 
 [node name="Player" type="CharacterBody3D" unique_id=2060583252]
 collision_layer = 2
@@ -625,6 +743,12 @@ anim_player = NodePath("../AnimationPlayer")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.05, 0.05)
 pixel_size = 0.036
 billboard = 1
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("ic_cleaver")
+
+[node name="WeaponBack" type="Sprite3D" parent="."]
+pixel_size = 0.036
 alpha_cut = 1
 texture_filter = 0
 texture = ExtResource("ic_cleaver")

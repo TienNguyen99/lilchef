@@ -7,10 +7,25 @@ const DIR := "res://assets/sfx/"
 const EXTS := ["ogg", "wav", "mp3"]
 const POOL := 16
 ## Không phát lại cùng một tiếng nhanh hơn khoảng này (tránh 20 quái trúng đòn = 20 tiếng chồng nhau)
-const MIN_GAP_MS := 45
+const MIN_GAP_MS := 60
+## Số tiếng cùng tên được kêu cùng lúc (mặc định)
+const MAX_VOICES := 3
+## Tiếng dài / to: giãn cách lớn hơn và ít tiếng chồng hơn. [gap ms, số tiếng cùng lúc]
+const RULES := {
+	&"boom": [260, 2],
+	&"pop": [110, 2],
+	&"tech_fire": [150, 2],
+	&"tech_sizzle": [200, 1],
+	&"chain_done": [200, 1],
+}
+## Cùng tiếng lặp lại nhanh (trong khoảng này) thì nhỏ dần, tránh "spam" chói tai
+const STREAK_MS := 500
+const STREAK_DB := 3.0
+const STREAK_MAX_DB := 9.0
 
 var _bank: Dictionary = {}  # StringName -> Array[AudioStream]
 var _last: Dictionary = {}  # StringName -> ms
+var _streak: Dictionary = {}  # StringName -> số lần lặp nhanh liên tiếp
 var _players: Array[AudioStreamPlayer] = []
 var _next := 0
 
@@ -45,11 +60,22 @@ func play(name: StringName, volume_db := 0.0, pitch := 1.0, jitter := 0.06, max_
 	if v.is_empty():
 		return
 	var now := Time.get_ticks_msec()
-	if now - int(_last.get(name, -1000)) < MIN_GAP_MS:
+	var rule: Array = RULES.get(name, [MIN_GAP_MS, MAX_VOICES])
+	var since := now - int(_last.get(name, -100000))
+	if since < int(rule[0]):
 		return
+	var voices := 0
+	for q in _players:
+		if q.playing and q.get_meta(&"sfx", &"") == name:
+			voices += 1
+	if voices >= int(rule[1]):
+		return
+	_streak[name] = int(_streak.get(name, 0)) + 1 if since < STREAK_MS else 0
 	_last[name] = now
 	var p := _players[_next]
 	_next = (_next + 1) % POOL
+	p.set_meta(&"sfx", name)
+	volume_db -= minf(float(_streak[name]) * STREAK_DB, STREAK_MAX_DB)
 	if p.has_meta(&"fade"):
 		var old_tw: Tween = p.get_meta(&"fade")
 		if old_tw and old_tw.is_valid():

@@ -89,10 +89,13 @@ func feed(all_events: Array, me: int) -> void:
 		for e in events.slice(0, 10):
 			var p: Vector2 = e[0]
 			var w := Vector3(p.x, 1.6, p.y)
-			_total += float(e[1])   # user 2026-12-06: TOTAL DMG luôn hiện (quái theo đợt ít khi tới ngưỡng gom)
+			# user 2026-12-06: quái theo đợt ít khi tới ngưỡng gom -> số nảy trên đầu quái rồi bay về TOTAL (bộ đếm nảy +N)
 			if cam.is_position_behind(w) or _floating >= MAX_FLOAT:
+				_total += float(e[1])
 				continue
-			_float_over(cam.unproject_position(w), float(e[1]))
+			var sp := cam.unproject_position(w)
+			_float_over(sp, float(e[1]))
+			get_tree().create_timer(0.45).timeout.connect(_fly_to_total.bind(sp + Vector2(0, -30), float(e[1])))
 		return
 	_merged = true
 	# nhiều quái: gom thành tối đa 3 hạt bay về bộ đếm

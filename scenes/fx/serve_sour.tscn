@@ -8,7 +8,7 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_1"]
 shader = ExtResource("stain")
-shader_parameter/stain = Color(0.735, 0.838, 0.749, 1)
+shader_parameter/stain = Color(0.833, 0.898, 0.842, 1)
 shader_parameter/px = 117
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_2"]
@@ -42,9 +42,10 @@ size = Vector2(3.2, 3.2)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_7"]
 shader = ExtResource("column")
-shader_parameter/col_core = Color(1.000, 1.000, 1.000, 1.0)
+shader_parameter/col_core = Color(0.996, 0.906, 0.380, 1.0)
 shader_parameter/col_a = Color(0.388, 0.780, 0.302, 1.0)
-shader_parameter/col_b = Color(0.243, 0.537, 0.282, 1.0)
+shader_parameter/col_s = Color(0.243, 0.537, 0.282, 1.0)
+shader_parameter/col_b = Color(0.149, 0.361, 0.259, 1.0)
 shader_parameter/radius = 0.85
 shader_parameter/height = 3.4
 shader_parameter/base = -1.7
@@ -66,17 +67,18 @@ cap_bottom = false
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_9"]
 shader = ExtResource("column")
-shader_parameter/col_core = Color(1.000, 1.000, 1.000, 1.0)
+shader_parameter/col_core = Color(0.996, 0.906, 0.380, 1.0)
 shader_parameter/col_a = Color(0.388, 0.780, 0.302, 1.0)
-shader_parameter/col_b = Color(0.243, 0.537, 0.282, 1.0)
+shader_parameter/col_s = Color(0.243, 0.537, 0.282, 1.0)
+shader_parameter/col_b = Color(0.149, 0.361, 0.259, 1.0)
 shader_parameter/radius = 2.6
 shader_parameter/height = 2.6
 shader_parameter/base = 0.0
-shader_parameter/grow0 = 0.2
+shader_parameter/grow0 = 0.35
 shader_parameter/shoot = 0.2
 shader_parameter/twist = 0.0
 shader_parameter/rise = 1.0
-shader_parameter/density = 0.42
+shader_parameter/density = 0.32
 shader_parameter/bands = 12.0
 
 [sub_resource type="SphereMesh" id="SphereMesh_10"]

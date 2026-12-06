@@ -16,7 +16,7 @@ E = {  # Endesga 32
     "night": "262b44", "char": "3e2731", "red": "e43b44", "blood": "a22633", "rust": "be4a2f",
     "orange": "f77622", "amber": "feae34", "yellow": "fee761", "lime": "63c74d", "green": "3e8948",
     "pink": "f6757a", "plum": "b55088", "grape": "68386c", "peach": "e8b796", "cream": "ead4aa",
-    "cyan": "2ce8f5", "sky": "0099db", "navy": "124e89",
+    "cyan": "2ce8f5", "sky": "0099db", "navy": "124e89", "forest": "265c42",
 }
 
 
@@ -132,13 +132,14 @@ class Scene:
         self.tracks.append((f"{node}:instance_shader_parameters/t", ", ".join(f"{x:.4f}" for x in ts),
                             ", ".join(f"{x:.4f}" for x in vs), len(ts)))
 
-    def column(self, node, *, radius, height, dur, core="white", a="amber", b="char", twist=0.5, rise=4.0,
+    def column(self, node, *, radius, height, dur, pal=("white", "amber", "orange", "red"), twist=0.5, rise=4.0,
                density=0.55, bands=6, shoot=0.2, dome=False, grow0=1.0, delay=0.0, top_cut=None):
         """cột xoáy (CylinderMesh) hoặc vòm sóng (SphereMesh tâm ở mặt đất) - shaders/fx_column.gdshader"""
         base = 0.0 if dome else -height / 2
+        core, a, sh, b = pal
         mat = self.sub("ShaderMaterial", 'shader = ExtResource("column")\n'
                        f"shader_parameter/col_core = {col(core)}\nshader_parameter/col_a = {col(a)}\n"
-                       f"shader_parameter/col_b = {col(b)}\nshader_parameter/radius = {radius}\n"
+                       f"shader_parameter/col_s = {col(sh)}\nshader_parameter/col_b = {col(b)}\nshader_parameter/radius = {radius}\n"
                        f"shader_parameter/height = {height}\nshader_parameter/base = {base}\n"
                        f"shader_parameter/grow0 = {grow0}\nshader_parameter/shoot = {shoot}\n"
                        f"shader_parameter/twist = {twist}\nshader_parameter/rise = {rise}\n"
@@ -459,16 +460,21 @@ def build():
         "umami": ("cream", "rust", (("white", 0.0), ("cream", 0.3), ("peach", 0.55), ("rust", 0.8)),
                   ("cream", "amber", "peach"), "amber", "grape", 0.25, 3.0, 8),
     }
+    PAL = {  # cột/vòm: sáng, chính, bóng, viền - cùng họ màu, không nâu
+        "spicy": ("yellow", "orange", "red", "blood"), "boom": ("white", "amber", "orange", "red"),
+        "shock": ("white", "cyan", "sky", "navy"), "sweet": ("white", "pink", "plum", "grape"),
+        "sour": ("yellow", "lime", "green", "forest"), "umami": ("white", "cream", "peach", "plum"),
+    }
     for fl, (a, b, ramp, cols, lc, sc, tw, rs, bd) in SERVE.items():
         s = Scene("serve_" + fl, 3.0)
-        s.stain("Stain", size=4.2, color=sc, amt=0.4 if sc in ("night", "navy") else 0.35)
+        s.stain("Stain", size=4.2, color=sc, amt=0.22)
         s.ring("Ring", size=7.5, dur=0.45, a=a, b=b, r0=0.08, r1=0.97)
         s.ring("Inner", size=3.2, dur=0.3, a="white", b=a, r0=0.15, r1=0.9)
         boom = fl == "boom"
-        s.column("Column", radius=1.15 if boom else 0.85, height=2.2 if boom else 3.4, dur=0.95, a=a, b=b,
-                 twist=tw, rise=rs, bands=bd, density=0.62, shoot=0.15)
-        s.column("Dome", radius=3.2 if boom else 2.6, height=3.2 if boom else 2.6, dur=0.55, a=a, b=b,
-                 dome=True, grow0=0.2, twist=0.0, rise=1.0, bands=12, density=0.5 if boom else 0.42)
+        s.column("Column", radius=1.15 if boom else 0.85, height=2.2 if boom else 3.4, dur=0.95,
+                 pal=PAL[fl], twist=tw, rise=rs, bands=bd, density=0.62, shoot=0.15)
+        s.column("Dome", radius=3.2 if boom else 2.6, height=3.2 if boom else 2.6, dur=0.55, pal=PAL[fl],
+                 dome=True, grow0=0.35, twist=0.0, rise=1.0, bands=12, density=0.38 if boom else 0.32)
         s.light("Flash", color=lc, energy=7.0 if boom else 5.0, rng=8.0)
         s.particles("Pillar", amount=18, life=0.9, pos=(0, 0.1, 0), shape="ring", radius=0.7, inner=0.2,
                     direction=(0, 1, 0), spread=8, vel=(4.5, 7.5), gravity=(0, -2, 0), damping=(2.0, 3.0),
@@ -483,13 +489,13 @@ def build():
 
     # --- Món Vàng: cột vàng cao, vòm to, tia vàng, đèn mạnh
     s = Scene("serve_gold", 3.2)
-    s.stain("Stain", size=5.0, color="amber", amt=0.35)
+    s.stain("Stain", size=5.0, color="amber", amt=0.2)
     s.ring("Ring", size=10.0, dur=0.55, a="yellow", b="amber", r0=0.05, r1=0.98)
     s.ring("Inner", size=4.5, dur=0.35, a="white", b="yellow", r0=0.1, r1=0.9)
-    s.column("Column", radius=1.05, height=5.0, dur=1.1, a="yellow", b="amber", twist=0.7, rise=6.0,
+    s.column("Column", radius=1.05, height=5.0, dur=1.1, pal=("white", "yellow", "amber", "orange"), twist=0.7, rise=6.0,
              bands=7, density=0.65, shoot=0.15)
-    s.column("Dome", radius=3.4, height=3.4, dur=0.45, a="yellow", b="amber", dome=True, grow0=0.2,
-             twist=0.0, rise=1.0, bands=12, density=0.45)
+    s.column("Dome", radius=3.4, height=3.4, dur=0.45, pal=("white", "yellow", "amber", "orange"), dome=True, grow0=0.35,
+             twist=0.0, rise=1.0, bands=12, density=0.34)
     s.light("Flash", color="yellow", energy=8.0, rng=10.0, dur=0.7)
     s.particles("Pillar", amount=30, life=1.2, pos=(0, 0.1, 0), shape="ring", radius=0.9, inner=0.2,
                 direction=(0, 1, 0), spread=6, vel=(6.0, 10.0), gravity=(0, -2, 0), damping=(1.5, 2.5),
@@ -505,15 +511,15 @@ def build():
 
     # --- Món Tiệc (hai người lên món cùng lúc, gần nhau): cột đôi xoắn ngược, vòm khổng lồ, pháo giấy rơi có bóng
     s = Scene("serve_feast", 3.4)
-    s.stain("Stain", size=7.0, color="plum", amt=0.4)
+    s.stain("Stain", size=7.0, color="navy", amt=0.22)
     s.ring("Ring", size=13.0, dur=0.6, a="white", b="amber", r0=0.04, r1=0.98)
     s.ring("Ring2", size=8.0, dur=0.45, a="cyan", b="plum", r0=0.1, r1=0.95)
-    s.column("Column", radius=1.6, height=6.0, dur=1.2, a="cyan", b="plum", twist=0.9, rise=6.0,
+    s.column("Column", radius=1.6, height=6.0, dur=1.2, pal=("white", "cyan", "sky", "navy"), twist=0.9, rise=6.0,
              bands=6, density=0.6, shoot=0.15)
-    s.column("Column2", radius=0.9, height=4.2, dur=1.1, a="amber", b="rust", twist=-1.1, rise=7.0,
+    s.column("Column2", radius=0.9, height=4.2, dur=1.1, pal=("yellow", "amber", "orange", "red"), twist=-1.1, rise=7.0,
              bands=5, density=0.6, shoot=0.15)
-    s.column("Dome", radius=4.6, height=4.6, dur=0.5, a="white", b="cyan", dome=True, grow0=0.15,
-             twist=0.0, rise=1.0, bands=14, density=0.42)
+    s.column("Dome", radius=4.6, height=4.6, dur=0.5, pal=("white", "mist", "cyan", "sky"), dome=True, grow0=0.15,
+             twist=0.0, rise=1.0, bands=14, density=0.32)
     s.light("Flash", color="white", energy=8.0, rng=12.0, dur=0.8)
     s.particles("Pillar", amount=36, life=1.3, pos=(0, 0.1, 0), shape="ring", radius=1.4, inner=0.4,
                 direction=(0, 1, 0), spread=10, vel=(6.0, 11.0), gravity=(0, -2, 0), damping=(1.5, 2.5),

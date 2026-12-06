@@ -114,7 +114,7 @@ tracks/0/keys = {
 "values": [0.0, 1.0]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Anim"]
+[sub_resource type="AnimationLibrary" id="lib_Anim_1"]
 _data = {
 &"swim": SubResource("a_lswim0")
 }
@@ -136,7 +136,7 @@ tracks/0/keys = {
 "values": [0, 1, 2, 3, 4, 5, 6, 7]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Wag"]
+[sub_resource type="AnimationLibrary" id="lib_Wag_1"]
 _data = {
 &"wag": SubResource("a_lwag0")
 }
@@ -165,7 +165,7 @@ tracks/0/keys = {
 "values": [0.0, 1.0]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Anim"]
+[sub_resource type="AnimationLibrary" id="lib_Anim_2"]
 _data = {
 &"swim": SubResource("a_lswim1")
 }
@@ -187,7 +187,7 @@ tracks/0/keys = {
 "values": [0, 1, 2, 3, 4, 5, 6, 7]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Wag"]
+[sub_resource type="AnimationLibrary" id="lib_Wag_2"]
 _data = {
 &"wag": SubResource("a_lwag1")
 }
@@ -216,7 +216,7 @@ tracks/0/keys = {
 "values": [0.0, 1.0]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Anim"]
+[sub_resource type="AnimationLibrary" id="lib_Anim_3"]
 _data = {
 &"swim": SubResource("a_lswim2")
 }
@@ -238,7 +238,7 @@ tracks/0/keys = {
 "values": [0, 1, 2, 3, 4, 5, 6, 7]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Wag"]
+[sub_resource type="AnimationLibrary" id="lib_Wag_3"]
 _data = {
 &"wag": SubResource("a_lwag2")
 }
@@ -267,7 +267,7 @@ tracks/0/keys = {
 "values": [0.0, 1.0]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Anim"]
+[sub_resource type="AnimationLibrary" id="lib_Anim_4"]
 _data = {
 &"swim": SubResource("a_lswim3")
 }
@@ -289,7 +289,7 @@ tracks/0/keys = {
 "values": [0, 1, 2, 3, 4, 5, 6, 7]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Wag"]
+[sub_resource type="AnimationLibrary" id="lib_Wag_4"]
 _data = {
 &"wag": SubResource("a_lwag3")
 }
@@ -318,7 +318,7 @@ tracks/0/keys = {
 "values": [0.0, 1.0]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Anim"]
+[sub_resource type="AnimationLibrary" id="lib_Anim_5"]
 _data = {
 &"swim": SubResource("a_lswim4")
 }
@@ -340,7 +340,7 @@ tracks/0/keys = {
 "values": [0, 1, 2, 3, 4, 5, 6, 7]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Wag"]
+[sub_resource type="AnimationLibrary" id="lib_Wag_5"]
 _data = {
 &"wag": SubResource("a_lwag4")
 }
@@ -369,7 +369,7 @@ tracks/0/keys = {
 "values": [0.0, 1.0]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Anim"]
+[sub_resource type="AnimationLibrary" id="lib_Anim_6"]
 _data = {
 &"swim": SubResource("a_lswim5")
 }
@@ -391,7 +391,7 @@ tracks/0/keys = {
 "values": [0, 1, 2, 3, 4, 5, 6, 7]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Wag"]
+[sub_resource type="AnimationLibrary" id="lib_Wag_6"]
 _data = {
 &"wag": SubResource("a_lwag5")
 }
@@ -420,7 +420,7 @@ tracks/0/keys = {
 "values": [0.0, 1.0]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Anim"]
+[sub_resource type="AnimationLibrary" id="lib_Anim_7"]
 _data = {
 &"swim": SubResource("a_lswim6")
 }
@@ -442,7 +442,7 @@ tracks/0/keys = {
 "values": [0, 1, 2, 3, 4, 5, 6, 7]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Wag"]
+[sub_resource type="AnimationLibrary" id="lib_Wag_7"]
 _data = {
 &"wag": SubResource("a_lwag6")
 }
@@ -471,7 +471,7 @@ tracks/0/keys = {
 "values": [0.0, 1.0]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Anim"]
+[sub_resource type="AnimationLibrary" id="lib_Anim_8"]
 _data = {
 &"swim": SubResource("a_lswim7")
 }
@@ -493,7 +493,7 @@ tracks/0/keys = {
 "values": [0, 1, 2, 3, 4, 5, 6, 7]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Wag"]
+[sub_resource type="AnimationLibrary" id="lib_Wag_8"]
 _data = {
 &"wag": SubResource("a_lwag7")
 }
@@ -696,7 +696,7 @@ tracks/3/keys = {
 "values": [{"args": [], "method": &"restart"}]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Anim"]
+[sub_resource type="AnimationLibrary" id="lib_Anim_9"]
 _data = {
 &"jump": SubResource("a_hj0")
 }
@@ -815,7 +815,7 @@ tracks/3/keys = {
 "values": [{"args": [], "method": &"restart"}]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Anim"]
+[sub_resource type="AnimationLibrary" id="lib_Anim_10"]
 _data = {
 &"jump": SubResource("a_hj1")
 }
@@ -934,7 +934,7 @@ tracks/3/keys = {
 "values": [{"args": [], "method": &"restart"}]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Anim"]
+[sub_resource type="AnimationLibrary" id="lib_Anim_11"]
 _data = {
 &"jump": SubResource("a_hj2")
 }
@@ -963,7 +963,7 @@ tracks/0/keys = {
 "values": [0.000, 1.000]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Anim"]
+[sub_resource type="AnimationLibrary" id="lib_Anim_12"]
 _data = {
 &"paddle": SubResource("a_sw0")
 }
@@ -992,7 +992,7 @@ tracks/0/keys = {
 "values": [0.030, 1.030]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Anim"]
+[sub_resource type="AnimationLibrary" id="lib_Anim_13"]
 _data = {
 &"paddle": SubResource("a_sw1")
 }
@@ -1021,7 +1021,7 @@ tracks/0/keys = {
 "values": [0.000, 1.000]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Anim"]
+[sub_resource type="AnimationLibrary" id="lib_Anim_14"]
 _data = {
 &"paddle": SubResource("a_sw2")
 }
@@ -1050,7 +1050,7 @@ tracks/0/keys = {
 "values": [0.060, 1.060]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Anim"]
+[sub_resource type="AnimationLibrary" id="lib_Anim_15"]
 _data = {
 &"paddle": SubResource("a_sw3")
 }
@@ -1096,12 +1096,12 @@ tracks/0/keys = {
 "values": [ExtResource("t_gull_fly_a"), ExtResource("t_gull_fly_b")]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Anim"]
+[sub_resource type="AnimationLibrary" id="lib_Anim_16"]
 _data = {
 &"fly": SubResource("a_gfly0")
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Flap"]
+[sub_resource type="AnimationLibrary" id="lib_Flap_1"]
 _data = {
 &"flap": SubResource("a_gflap0")
 }
@@ -1147,12 +1147,12 @@ tracks/0/keys = {
 "values": [ExtResource("t_gull_fly_a"), ExtResource("t_gull_fly_b")]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Anim"]
+[sub_resource type="AnimationLibrary" id="lib_Anim_17"]
 _data = {
 &"fly": SubResource("a_gfly1")
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Flap"]
+[sub_resource type="AnimationLibrary" id="lib_Flap_2"]
 _data = {
 &"flap": SubResource("a_gflap1")
 }
@@ -1198,12 +1198,12 @@ tracks/0/keys = {
 "values": [ExtResource("t_gull_fly_a"), ExtResource("t_gull_fly_b")]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Anim"]
+[sub_resource type="AnimationLibrary" id="lib_Anim_18"]
 _data = {
 &"fly": SubResource("a_gfly2")
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Flap"]
+[sub_resource type="AnimationLibrary" id="lib_Flap_3"]
 _data = {
 &"flap": SubResource("a_gflap2")
 }
@@ -1237,7 +1237,7 @@ tracks/1/keys = {
 "values": [Vector3(0, 0, -0.0262), Vector3(0, 0, 0.0262), Vector3(0, 0, -0.0262)]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Anim"]
+[sub_resource type="AnimationLibrary" id="lib_Anim_19"]
 _data = {
 &"bob": SubResource("a_bob_b0")
 }
@@ -1271,7 +1271,7 @@ tracks/1/keys = {
 "values": [Vector3(0, 0, -0.0262), Vector3(0, 0, 0.0262), Vector3(0, 0, -0.0262)]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Anim"]
+[sub_resource type="AnimationLibrary" id="lib_Anim_20"]
 _data = {
 &"bob": SubResource("a_bob_b1")
 }
@@ -1305,7 +1305,7 @@ tracks/1/keys = {
 "values": [Vector3(0, 0, -0.0262), Vector3(0, 0, 0.0262), Vector3(0, 0, -0.0262)]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Anim"]
+[sub_resource type="AnimationLibrary" id="lib_Anim_21"]
 _data = {
 &"bob": SubResource("a_bob_b2")
 }
@@ -1334,7 +1334,7 @@ tracks/0/keys = {
 "values": [0.0, 1.0]
 }
 
-[sub_resource type="AnimationLibrary" id="lib_Anim"]
+[sub_resource type="AnimationLibrary" id="lib_Anim_22"]
 _data = {
 &"drift": SubResource("a_sail")
 }
@@ -1362,13 +1362,13 @@ hframes = 8
 
 [node name="Anim" type="AnimationPlayer" parent="Fish0"]
 libraries = {
-&"": SubResource("lib_Anim")
+&"": SubResource("lib_Anim_1")
 }
 autoplay = &"swim"
 
 [node name="Wag" type="AnimationPlayer" parent="Fish0"]
 libraries = {
-&"": SubResource("lib_Wag")
+&"": SubResource("lib_Wag_1")
 }
 autoplay = &"wag"
 
@@ -1392,13 +1392,13 @@ hframes = 8
 
 [node name="Anim" type="AnimationPlayer" parent="Fish1"]
 libraries = {
-&"": SubResource("lib_Anim")
+&"": SubResource("lib_Anim_2")
 }
 autoplay = &"swim"
 
 [node name="Wag" type="AnimationPlayer" parent="Fish1"]
 libraries = {
-&"": SubResource("lib_Wag")
+&"": SubResource("lib_Wag_2")
 }
 autoplay = &"wag"
 
@@ -1422,13 +1422,13 @@ hframes = 8
 
 [node name="Anim" type="AnimationPlayer" parent="Fish2"]
 libraries = {
-&"": SubResource("lib_Anim")
+&"": SubResource("lib_Anim_3")
 }
 autoplay = &"swim"
 
 [node name="Wag" type="AnimationPlayer" parent="Fish2"]
 libraries = {
-&"": SubResource("lib_Wag")
+&"": SubResource("lib_Wag_3")
 }
 autoplay = &"wag"
 
@@ -1452,13 +1452,13 @@ hframes = 8
 
 [node name="Anim" type="AnimationPlayer" parent="Fish3"]
 libraries = {
-&"": SubResource("lib_Anim")
+&"": SubResource("lib_Anim_4")
 }
 autoplay = &"swim"
 
 [node name="Wag" type="AnimationPlayer" parent="Fish3"]
 libraries = {
-&"": SubResource("lib_Wag")
+&"": SubResource("lib_Wag_4")
 }
 autoplay = &"wag"
 
@@ -1482,13 +1482,13 @@ hframes = 8
 
 [node name="Anim" type="AnimationPlayer" parent="Fish4"]
 libraries = {
-&"": SubResource("lib_Anim")
+&"": SubResource("lib_Anim_5")
 }
 autoplay = &"swim"
 
 [node name="Wag" type="AnimationPlayer" parent="Fish4"]
 libraries = {
-&"": SubResource("lib_Wag")
+&"": SubResource("lib_Wag_5")
 }
 autoplay = &"wag"
 
@@ -1512,13 +1512,13 @@ hframes = 8
 
 [node name="Anim" type="AnimationPlayer" parent="Fish5"]
 libraries = {
-&"": SubResource("lib_Anim")
+&"": SubResource("lib_Anim_6")
 }
 autoplay = &"swim"
 
 [node name="Wag" type="AnimationPlayer" parent="Fish5"]
 libraries = {
-&"": SubResource("lib_Wag")
+&"": SubResource("lib_Wag_6")
 }
 autoplay = &"wag"
 
@@ -1542,13 +1542,13 @@ hframes = 8
 
 [node name="Anim" type="AnimationPlayer" parent="Fish6"]
 libraries = {
-&"": SubResource("lib_Anim")
+&"": SubResource("lib_Anim_7")
 }
 autoplay = &"swim"
 
 [node name="Wag" type="AnimationPlayer" parent="Fish6"]
 libraries = {
-&"": SubResource("lib_Wag")
+&"": SubResource("lib_Wag_7")
 }
 autoplay = &"wag"
 
@@ -1572,13 +1572,13 @@ hframes = 8
 
 [node name="Anim" type="AnimationPlayer" parent="Fish7"]
 libraries = {
-&"": SubResource("lib_Anim")
+&"": SubResource("lib_Anim_8")
 }
 autoplay = &"swim"
 
 [node name="Wag" type="AnimationPlayer" parent="Fish7"]
 libraries = {
-&"": SubResource("lib_Wag")
+&"": SubResource("lib_Wag_8")
 }
 autoplay = &"wag"
 
@@ -1730,7 +1730,7 @@ cast_shadow = 0
 
 [node name="Anim" type="AnimationPlayer" parent="Boil0/BigJump"]
 libraries = {
-&"": SubResource("lib_Anim")
+&"": SubResource("lib_Anim_9")
 }
 autoplay = &"jump"
 
@@ -1883,7 +1883,7 @@ cast_shadow = 0
 
 [node name="Anim" type="AnimationPlayer" parent="Boil1/BigJump"]
 libraries = {
-&"": SubResource("lib_Anim")
+&"": SubResource("lib_Anim_10")
 }
 autoplay = &"jump"
 
@@ -2035,7 +2035,7 @@ cast_shadow = 0
 
 [node name="Anim" type="AnimationPlayer" parent="Boil2/BigJump"]
 libraries = {
-&"": SubResource("lib_Anim")
+&"": SubResource("lib_Anim_11")
 }
 autoplay = &"jump"
 
@@ -2052,7 +2052,7 @@ art = ExtResource("t_duck")
 
 [node name="Anim" type="AnimationPlayer" parent="Swim0"]
 libraries = {
-&"": SubResource("lib_Anim")
+&"": SubResource("lib_Anim_12")
 }
 autoplay = &"paddle"
 
@@ -2069,7 +2069,7 @@ art = ExtResource("t_duckling")
 
 [node name="Anim" type="AnimationPlayer" parent="Swim1"]
 libraries = {
-&"": SubResource("lib_Anim")
+&"": SubResource("lib_Anim_13")
 }
 autoplay = &"paddle"
 
@@ -2086,7 +2086,7 @@ art = ExtResource("t_swan")
 
 [node name="Anim" type="AnimationPlayer" parent="Swim2"]
 libraries = {
-&"": SubResource("lib_Anim")
+&"": SubResource("lib_Anim_14")
 }
 autoplay = &"paddle"
 
@@ -2103,7 +2103,7 @@ art = ExtResource("t_swan")
 
 [node name="Anim" type="AnimationPlayer" parent="Swim3"]
 libraries = {
-&"": SubResource("lib_Anim")
+&"": SubResource("lib_Anim_15")
 }
 autoplay = &"paddle"
 
@@ -2127,13 +2127,13 @@ shaded = false
 
 [node name="Anim" type="AnimationPlayer" parent="Gull0"]
 libraries = {
-&"": SubResource("lib_Anim")
+&"": SubResource("lib_Anim_16")
 }
 autoplay = &"fly"
 
 [node name="Flap" type="AnimationPlayer" parent="Gull0"]
 libraries = {
-&"": SubResource("lib_Flap")
+&"": SubResource("lib_Flap_1")
 }
 autoplay = &"flap"
 
@@ -2157,13 +2157,13 @@ shaded = false
 
 [node name="Anim" type="AnimationPlayer" parent="Gull1"]
 libraries = {
-&"": SubResource("lib_Anim")
+&"": SubResource("lib_Anim_17")
 }
 autoplay = &"fly"
 
 [node name="Flap" type="AnimationPlayer" parent="Gull1"]
 libraries = {
-&"": SubResource("lib_Flap")
+&"": SubResource("lib_Flap_2")
 }
 autoplay = &"flap"
 
@@ -2187,13 +2187,13 @@ shaded = false
 
 [node name="Anim" type="AnimationPlayer" parent="Gull2"]
 libraries = {
-&"": SubResource("lib_Anim")
+&"": SubResource("lib_Anim_18")
 }
 autoplay = &"fly"
 
 [node name="Flap" type="AnimationPlayer" parent="Gull2"]
 libraries = {
-&"": SubResource("lib_Flap")
+&"": SubResource("lib_Flap_3")
 }
 autoplay = &"flap"
 
@@ -2225,7 +2225,7 @@ texture = ExtResource("t_boat_moored")
 
 [node name="Anim" type="AnimationPlayer" parent="RowBoat"]
 libraries = {
-&"": SubResource("lib_Anim")
+&"": SubResource("lib_Anim_19")
 }
 autoplay = &"bob"
 
@@ -2244,7 +2244,7 @@ texture = ExtResource("t_boat_fishing")
 
 [node name="Anim" type="AnimationPlayer" parent="FishBoat"]
 libraries = {
-&"": SubResource("lib_Anim")
+&"": SubResource("lib_Anim_20")
 }
 autoplay = &"bob"
 
@@ -2263,7 +2263,7 @@ texture = ExtResource("t_boat_row")
 
 [node name="Anim" type="AnimationPlayer" parent="RowBoat2"]
 libraries = {
-&"": SubResource("lib_Anim")
+&"": SubResource("lib_Anim_21")
 }
 autoplay = &"bob"
 
@@ -2280,6 +2280,6 @@ art = ExtResource("t_boat_sail")
 
 [node name="Anim" type="AnimationPlayer" parent="Sail"]
 libraries = {
-&"": SubResource("lib_Anim")
+&"": SubResource("lib_Anim_22")
 }
 autoplay = &"drift"

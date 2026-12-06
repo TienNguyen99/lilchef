@@ -104,7 +104,7 @@ def anim(sc, rid, length, tracks, loop=True):
 
 
 def anim_player(sc, name, parent, anims, autoplay):
-    lib = sc.add_sub("AnimationLibrary", "lib_" + name, '_data = {\n%s\n}' % ",\n".join('&"%s": %s' % (k, v) for k, v in anims.items()))
+    lib = sc.add_sub("AnimationLibrary", "lib_%s_%s" % (parent.replace("/", "_").replace(".", "root"), name), '_data = {\n%s\n}' % ",\n".join('&"%s": %s' % (k, v) for k, v in anims.items()))
     sc.node(name, "AnimationPlayer", parent, 'libraries = {\n&"": %s\n}\nautoplay = &"%s"' % (lib, autoplay))
 
 

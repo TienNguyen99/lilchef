@@ -48,7 +48,8 @@ class Scene:
     def particles(self, node, *, amount, life, pos=(0, 0.5, 0), shape="point", extents=(0, 0, 0),
                   radius=0.0, inner=0.0, direction=(0, 1, 0), spread=45.0, vel=(2.0, 3.0),
                   gravity=(0, -9.8, 0), damping=(0.0, 0.0), px=2, form=SQUARE, colors=("white",),
-                  ramp=(("white", 0.0),), erode=0.8, core=None, rim="night", explosive=1.0, fps=12):
+                  ramp=(("white", 0.0),), erode=0.8, core=None, rim="night", explosive=1.0, fps=12,
+                  shadow=False):
         init = self.gradient([(round(i / len(colors), 3), col(c)) for i, c in enumerate(colors)])
         over = self.gradient([(o, col(c)) for c, o in ramp])
         shp = {"point": 0, "sphere": 1, "box": 3, "ring": 6}[shape]
@@ -79,7 +80,7 @@ class Scene:
         self.nodes.append(
             f'[node name="{node}" type="GPUParticles3D" parent="."]\n'
             f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {pos[0]}, {pos[1]}, {pos[2]})\n"
-            f"cast_shadow = 0\nemitting = true\namount = {amount}\nlifetime = {life}\none_shot = true\n"
+            f"cast_shadow = {1 if shadow else 0}\nemitting = true\namount = {amount}\nlifetime = {life}\none_shot = true\n"
             f"explosiveness = {explosive}\nfixed_fps = {fps}\ninterpolate = false\n"
             f"visibility_aabb = AABB(-4, -2, -6, 8, 6, 12)\n"
             f'process_material = SubResource("{pm}")\ndraw_pass_1 = SubResource("{mesh}")\n')
@@ -120,10 +121,68 @@ class Scene:
             f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)\n"
             f'cast_shadow = 0\ninstance_shader_parameters/t = 0.0\nmesh = SubResource("{mesh}")\n'
             f'material_override = SubResource("{mat}")\n')
-        steps = max(2, round(dur * 12))   # bước 1/12 giây
-        times = ", ".join(f"{dur * k / steps:.4f}" for k in range(steps + 1))
-        vals = ", ".join(f"{k / steps:.4f}" for k in range(steps + 1))
-        self.tracks.append((f"{node}:instance_shader_parameters/t", times, vals, steps + 1))
+        self.t_track(node, dur)
+
+    def t_track(self, node, dur, delay=0.0):
+        """t: 0 -> 1 trong dur sau delay, bước 1/12 giây"""
+        steps = max(2, round(dur * 12))
+        ts, vs = ([0.0], [0.0]) if delay > 0 else ([], [])
+        ts += [delay + dur * k / steps for k in range(steps + 1)]
+        vs += [k / steps for k in range(steps + 1)]
+        self.tracks.append((f"{node}:instance_shader_parameters/t", ", ".join(f"{x:.4f}" for x in ts),
+                            ", ".join(f"{x:.4f}" for x in vs), len(ts)))
+
+    def column(self, node, *, radius, height, dur, core="white", a="amber", b="char", twist=0.5, rise=4.0,
+               density=0.55, bands=6, shoot=0.2, dome=False, grow0=1.0, delay=0.0, top_cut=None):
+        """cột xoáy (CylinderMesh) hoặc vòm sóng (SphereMesh tâm ở mặt đất) - shaders/fx_column.gdshader"""
+        base = 0.0 if dome else -height / 2
+        mat = self.sub("ShaderMaterial", 'shader = ExtResource("column")\n'
+                       f"shader_parameter/col_core = {col(core)}\nshader_parameter/col_a = {col(a)}\n"
+                       f"shader_parameter/col_b = {col(b)}\nshader_parameter/radius = {radius}\n"
+                       f"shader_parameter/height = {height}\nshader_parameter/base = {base}\n"
+                       f"shader_parameter/grow0 = {grow0}\nshader_parameter/shoot = {shoot}\n"
+                       f"shader_parameter/twist = {twist}\nshader_parameter/rise = {rise}\n"
+                       f"shader_parameter/density = {density}\nshader_parameter/bands = {float(bands)}")
+        if dome:
+            mesh = self.sub("SphereMesh", f"radius = {radius}\nheight = {radius * 2}\nradial_segments = 32\nrings = 12")
+            y = 0.0
+        else:
+            mesh = self.sub("CylinderMesh", f"top_radius = {radius}\nbottom_radius = {radius}\nheight = {height}\n"
+                            "radial_segments = 32\nrings = 1\ncap_top = false\ncap_bottom = false")
+            y = height / 2
+        self.nodes.append(
+            f'[node name="{node}" type="MeshInstance3D" parent="."]\n'
+            f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, {y}, 0)\n"
+            f'cast_shadow = 0\ninstance_shader_parameters/t = 0.0\nmesh = SubResource("{mesh}")\n'
+            f'material_override = SubResource("{mat}")\n')
+        self.t_track(node, dur, delay)
+
+    def light(self, node, *, color, energy=5.0, rng=7.0, y=1.2, dur=0.5):
+        """loé sáng ngắn chiếu nền + quái quanh đó, tắt dần bước 1/12 giây"""
+        self.nodes.append(
+            f'[node name="{node}" type="OmniLight3D" parent="."]\n'
+            f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, {y}, 0)\n"
+            f"light_color = {col(color)}\nlight_energy = {energy}\nomni_range = {rng}\nomni_attenuation = 1.2\n")
+        steps = max(2, round(dur * 12))
+        ts = [dur * k / steps for k in range(steps + 1)]
+        vs = [energy * (1 - k / steps) ** 2 for k in range(steps + 1)]
+        self.tracks.append((f"{node}:light_energy", ", ".join(f"{x:.4f}" for x in ts),
+                            ", ".join(f"{x:.3f}" for x in vs), len(ts)))
+
+    def stain(self, node, *, size, color, amt=0.55, hold=0.9, dur=2.0):
+        """vết cháy / loang nhân màu trên nền, xói mòn sau hold"""
+        c = E[color]
+        rgb = [(1 - amt) + amt * int(c[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+        mat = self.sub("ShaderMaterial", 'shader = ExtResource("stain")\n'
+                       f"shader_parameter/stain = Color({rgb[0]:.3f}, {rgb[1]:.3f}, {rgb[2]:.3f}, 1)\n"
+                       f"shader_parameter/px = {round(size / PX)}")
+        mesh = self.sub("PlaneMesh", f"size = Vector2({size}, {size})")
+        self.nodes.append(
+            f'[node name="{node}" type="MeshInstance3D" parent="."]\n'
+            f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)\n"
+            f'cast_shadow = 0\ninstance_shader_parameters/t = 0.0\nmesh = SubResource("{mesh}")\n'
+            f'material_override = SubResource("{mat}")\n')
+        self.t_track(node, dur, hold)
 
     def write(self):
         tr = []
@@ -143,7 +202,12 @@ class Scene:
         head = ('[gd_scene format=3]\n\n'
                 '[ext_resource type="Shader" path="res://shaders/fx_cell.gdshader" id="cell"]\n'
                 '[ext_resource type="Shader" path="res://shaders/fx_ring.gdshader" id="ring"]\n'
-                '[ext_resource type="Shader" path="res://shaders/fx_streak.gdshader" id="streak"]\n\n')
+                '[ext_resource type="Shader" path="res://shaders/fx_streak.gdshader" id="streak"]\n')
+        subs = "".join(self.subs)
+        for sid in ("column", "stain"):   # chỉ cảnh dùng tới mới nạp
+            if f'ExtResource("{sid}")' in subs:
+                head += f'[ext_resource type="Shader" path="res://shaders/fx_{sid}.gdshader" id="{sid}"]\n'
+        head += "\n"
         body = (f'[node name="{self.name}" type="Node3D"]\n\n' + "\n".join(self.nodes) +
                 f'\n[node name="Anim" type="AnimationPlayer" parent="."]\n'
                 f'libraries = {{\n&"": SubResource("{lib}")\n}}\nautoplay = &"play"\n')
@@ -378,51 +442,86 @@ def build():
     s.write()
 
 
-    # --- Thực Đơn: màn lên món (GDD v3 mục 4). Vòng sóng lớn + cột hạt bốc lên + hạt bung theo vị.
-    SERVE = {  # vị: (màu vòng a, b, ramp cột, hạt)
-        "spicy": ("orange", "char", (("yellow", 0.0), ("orange", 0.3), ("red", 0.6), ("char", 0.85)), ("orange", "red", "yellow")),
-        "boom": ("amber", "rust", (("white", 0.0), ("amber", 0.25), ("orange", 0.55), ("char", 0.8)), ("amber", "orange", "white")),
-        "shock": ("yellow", "navy", (("white", 0.0), ("yellow", 0.3), ("cyan", 0.6), ("navy", 0.85)), ("yellow", "white", "cyan")),
-        "sweet": ("pink", "plum", (("white", 0.0), ("pink", 0.3), ("plum", 0.65)), ("pink", "white", "peach")),
-        "sour": ("lime", "green", (("white", 0.0), ("lime", 0.3), ("green", 0.65)), ("lime", "yellow", "white")),
-        "umami": ("cream", "rust", (("white", 0.0), ("cream", 0.3), ("peach", 0.55), ("rust", 0.8)), ("cream", "amber", "peach")),
+    # --- Thực Đơn: màn lên món (GDD v3 mục 4), có chiều sâu 3D thật:
+    # vòng sóng nền (giữ) + cột xoáy pixel vọt lên + vòm sóng nở + loé sáng OmniLight theo vị
+    # + mảnh văng quỹ đạo 3D có trọng lực và đổ bóng + vết cháy/loang mờ dần trên nền.
+    SERVE = {  # vị: (vòng a, b, ramp hạt cột, hạt văng, đèn, vết, xoắn, cuộn, sọc)
+        "spicy": ("orange", "char", (("yellow", 0.0), ("orange", 0.3), ("red", 0.6), ("char", 0.85)),
+                  ("orange", "red", "yellow"), "orange", "night", 0.35, 6.0, 7),
+        "boom": ("amber", "rust", (("white", 0.0), ("amber", 0.25), ("orange", 0.55), ("char", 0.8)),
+                 ("amber", "orange", "white"), "amber", "night", 0.1, 3.0, 9),
+        "shock": ("yellow", "navy", (("white", 0.0), ("yellow", 0.3), ("cyan", 0.6), ("navy", 0.85)),
+                  ("yellow", "white", "cyan"), "cyan", "navy", 1.4, 8.0, 4),
+        "sweet": ("pink", "plum", (("white", 0.0), ("pink", 0.3), ("plum", 0.65)),
+                  ("pink", "white", "peach"), "pink", "plum", 0.8, 3.0, 6),
+        "sour": ("lime", "green", (("white", 0.0), ("lime", 0.3), ("green", 0.65)),
+                 ("lime", "yellow", "white"), "lime", "green", 0.6, 4.0, 6),
+        "umami": ("cream", "rust", (("white", 0.0), ("cream", 0.3), ("peach", 0.55), ("rust", 0.8)),
+                  ("cream", "amber", "peach"), "amber", "grape", 0.25, 3.0, 8),
     }
-    for fl, (a, b, ramp, cols) in SERVE.items():
-        s = Scene("serve_" + fl, 1.3)
+    for fl, (a, b, ramp, cols, lc, sc, tw, rs, bd) in SERVE.items():
+        s = Scene("serve_" + fl, 3.0)
+        s.stain("Stain", size=4.2, color=sc, amt=0.4 if sc in ("night", "navy") else 0.35)
         s.ring("Ring", size=7.5, dur=0.45, a=a, b=b, r0=0.08, r1=0.97)
         s.ring("Inner", size=3.2, dur=0.3, a="white", b=a, r0=0.15, r1=0.9)
-        s.particles("Pillar", amount=26, life=0.9, pos=(0, 0.1, 0), shape="ring", radius=0.7, inner=0.2,
+        boom = fl == "boom"
+        s.column("Column", radius=1.15 if boom else 0.85, height=2.2 if boom else 3.4, dur=0.95, a=a, b=b,
+                 twist=tw, rise=rs, bands=bd, density=0.62, shoot=0.15)
+        s.column("Dome", radius=3.2 if boom else 2.6, height=3.2 if boom else 2.6, dur=0.55, a=a, b=b,
+                 dome=True, grow0=0.2, twist=0.0, rise=1.0, bands=12, density=0.5 if boom else 0.42)
+        s.light("Flash", color=lc, energy=7.0 if boom else 5.0, rng=8.0)
+        s.particles("Pillar", amount=18, life=0.9, pos=(0, 0.1, 0), shape="ring", radius=0.7, inner=0.2,
                     direction=(0, 1, 0), spread=8, vel=(4.5, 7.5), gravity=(0, -2, 0), damping=(2.0, 3.0),
                     px=7, form=BLOB, colors=("white",), ramp=ramp, erode=1.0, rim=None, explosive=0.85)
-        s.particles("Burst", amount=22, life=0.8, pos=(0, 0.4, 0), shape="ring", radius=0.6, inner=0.3,
+        s.particles("Burst", amount=16, life=0.8, pos=(0, 0.4, 0), shape="ring", radius=0.6, inner=0.3,
                     direction=(0, 0.25, 0), spread=90, vel=(5.0, 8.0), gravity=(0, -6, 0), damping=(3.0, 4.0),
                     px=4, form=SHARD, colors=cols, erode=0.4, rim="ink", explosive=1.0)
+        s.particles("Chunks", amount=14, life=1.0, pos=(0, 0.5, 0), shape="sphere", radius=0.4,
+                    direction=(0, 1, 0), spread=50, vel=(5.0, 8.0), gravity=(0, -18, 0), px=5, form=BLOB,
+                    colors=cols, erode=0.35, rim="ink", shadow=True)
         s.write()
 
-    # --- Món Vàng: như lên món nhưng vàng, to, nhiều tia
-    s = Scene("serve_gold", 1.6)
+    # --- Món Vàng: cột vàng cao, vòm to, tia vàng, đèn mạnh
+    s = Scene("serve_gold", 3.2)
+    s.stain("Stain", size=5.0, color="amber", amt=0.35)
     s.ring("Ring", size=10.0, dur=0.55, a="yellow", b="amber", r0=0.05, r1=0.98)
     s.ring("Inner", size=4.5, dur=0.35, a="white", b="yellow", r0=0.1, r1=0.9)
-    s.particles("Pillar", amount=40, life=1.2, pos=(0, 0.1, 0), shape="ring", radius=0.9, inner=0.2,
+    s.column("Column", radius=1.05, height=5.0, dur=1.1, a="yellow", b="amber", twist=0.7, rise=6.0,
+             bands=7, density=0.65, shoot=0.15)
+    s.column("Dome", radius=3.4, height=3.4, dur=0.45, a="yellow", b="amber", dome=True, grow0=0.2,
+             twist=0.0, rise=1.0, bands=12, density=0.45)
+    s.light("Flash", color="yellow", energy=8.0, rng=10.0, dur=0.7)
+    s.particles("Pillar", amount=30, life=1.2, pos=(0, 0.1, 0), shape="ring", radius=0.9, inner=0.2,
                 direction=(0, 1, 0), spread=6, vel=(6.0, 10.0), gravity=(0, -2, 0), damping=(1.5, 2.5),
                 px=8, form=BLOB, colors=("white",), ramp=(("white", 0.0), ("yellow", 0.25), ("amber", 0.6)),
                 erode=1.0, rim=None, explosive=0.9)
     s.streaks("Rays", amount=14, life=0.35, pos=(0, 0.5, 0), direction=(0, 0.1, -1), spread=180,
               vel=(10.0, 15.0), damping=(8.0, 12.0), colors=("white", "yellow"),
               ramp=(("white", 0.0), ("yellow", 0.4), ("amber", 0.75)), w_px=2, len_px=26, end_len=0.2)
+    s.particles("Chunks", amount=20, life=1.1, pos=(0, 0.6, 0), shape="sphere", radius=0.5,
+                direction=(0, 1, 0), spread=55, vel=(6.0, 9.0), gravity=(0, -18, 0), px=5, form=SHARD,
+                colors=("yellow", "amber", "white"), erode=0.35, rim="ink", shadow=True)
     s.write()
 
-    # --- Món Tiệc (hai người lên món cùng lúc, gần nhau): vòng đôi khổng lồ + hạt nhiều màu
-    s = Scene("serve_feast", 1.8)
+    # --- Món Tiệc (hai người lên món cùng lúc, gần nhau): cột đôi xoắn ngược, vòm khổng lồ, pháo giấy rơi có bóng
+    s = Scene("serve_feast", 3.4)
+    s.stain("Stain", size=7.0, color="plum", amt=0.4)
     s.ring("Ring", size=13.0, dur=0.6, a="white", b="amber", r0=0.04, r1=0.98)
     s.ring("Ring2", size=8.0, dur=0.45, a="cyan", b="plum", r0=0.1, r1=0.95)
-    s.particles("Pillar", amount=48, life=1.3, pos=(0, 0.1, 0), shape="ring", radius=1.4, inner=0.4,
+    s.column("Column", radius=1.6, height=6.0, dur=1.2, a="cyan", b="plum", twist=0.9, rise=6.0,
+             bands=6, density=0.6, shoot=0.15)
+    s.column("Column2", radius=0.9, height=4.2, dur=1.1, a="amber", b="rust", twist=-1.1, rise=7.0,
+             bands=5, density=0.6, shoot=0.15)
+    s.column("Dome", radius=4.6, height=4.6, dur=0.5, a="white", b="cyan", dome=True, grow0=0.15,
+             twist=0.0, rise=1.0, bands=14, density=0.42)
+    s.light("Flash", color="white", energy=8.0, rng=12.0, dur=0.8)
+    s.particles("Pillar", amount=36, life=1.3, pos=(0, 0.1, 0), shape="ring", radius=1.4, inner=0.4,
                 direction=(0, 1, 0), spread=10, vel=(6.0, 11.0), gravity=(0, -2, 0), damping=(1.5, 2.5),
                 px=8, form=BLOB, colors=("white",), ramp=(("white", 0.0), ("cyan", 0.25), ("pink", 0.5), ("amber", 0.75)),
                 erode=1.0, rim=None, explosive=0.9)
-    s.particles("Confetti", amount=40, life=1.4, pos=(0, 0.8, 0), spread=70, vel=(6.0, 9.0),
-                gravity=(0, -6, 0), damping=(2.0, 3.0), px=4, form=SQUARE,
-                colors=("yellow", "amber", "white", "cyan", "pink", "lime"), rim=None)
+    s.particles("Confetti", amount=40, life=1.6, pos=(0, 1.0, 0), spread=60, vel=(6.0, 10.0),
+                gravity=(0, -9, 0), damping=(1.0, 1.5), px=4, form=SQUARE,
+                colors=("yellow", "amber", "white", "cyan", "pink", "lime"), rim=None, shadow=True)
     s.write()
 
 if __name__ == "__main__":

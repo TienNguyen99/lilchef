@@ -1,0 +1,86 @@
+// Cột xoáy / vòm sóng 3D kiểu pixel cho màn lên món (Thực Đơn).
+// Dùng trên CylinderMesh (cột) hoặc SphereMesh đặt tâm ở mặt đất (vòm: nửa dưới bị nền che).
+// Ô pixel tính theo mét thật (0.036 m/px) quanh thân mesh nên nở ra vẫn giữ mật độ pixel, không phóng to hạt.
+// Nhiễu tuần hoàn quanh trục cuộn lên + xoắn, xói mòn theo t (AnimationPlayer chạy t 0 -> 1 bước 1/12 s).
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled;
+
+instance uniform float t = 0.0;
+instance uniform float seed = 0.0;
+instance uniform vec4 tint : source_color = vec4(1.0);
+uniform vec4 col_core : source_color = vec4(1.0);
+uniform vec4 col_a : source_color = vec4(0.996, 0.682, 0.204, 1.0);
+uniform vec4 col_b : source_color = vec4(0.243, 0.153, 0.192, 1.0);
+/** bán kính mesh (m) */
+uniform float radius = 1.0;
+/** chiều cao phần nhìn thấy (m) */
+uniform float height = 3.0;
+/** y cục bộ của chân (cột: -height/2, vòm: 0) */
+uniform float base = 0.0;
+/** tỉ lệ cỡ lúc t = 0 (vòm nở ra); 1 = giữ nguyên */
+uniform float grow0 = 1.0;
+/** thời gian (theo t) để cột vọt lên tới đỉnh */
+uniform float shoot = 0.2;
+/** số vòng xoắn từ chân lên đỉnh */
+uniform float twist = 0.5;
+/** quãng cuộn lên trong cả màn */
+uniform float rise = 4.0;
+/** độ kín lúc đầu (0..1) */
+uniform float density = 0.55;
+/** số sọc quanh thân */
+uniform float bands = 6.0;
+/** cắt phần trên (theo chiều cao chuẩn hoá): vòm < 1 thành bức tường cong nở ra */
+uniform float top_cut = 1.0;
+
+const float PX = 0.036;
+varying vec3 lp;
+
+float hash(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+// nhiễu giá trị tuần hoàn theo x (chu kỳ per) -> liền quanh thân, không có đường nối
+float hp(vec2 i, float per) {
+	return hash(vec2(mod(i.x, per), i.y) + seed);
+}
+float pnoise(vec2 p, float per) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hp(i, per), hp(i + vec2(1, 0), per), f.x),
+			mix(hp(i + vec2(0, 1), per), hp(i + vec2(1, 1), per), f.x), f.y);
+}
+float grow(float tt) {
+	return mix(grow0, 1.0, 1.0 - pow(1.0 - clamp(tt, 0.0, 1.0), 3.0));
+}
+
+void vertex() {
+	lp = VERTEX;
+	vec3 b = vec3(0.0, base, 0.0);
+	VERTEX = (VERTEX - b) * grow(t) + b;   // nở quanh chân, ô pixel vẫn tính theo mét
+}
+
+void fragment() {
+	if (t >= 1.0) {
+		discard;
+	}
+	float k = grow(t);
+	float ang = atan(lp.x, lp.z) / TAU + 0.5;
+	float uc = max(8.0, round(TAU * radius * k / PX));
+	float h = (lp.y - base) * k;
+	float hn = h / (height * k);
+	vec2 cell = vec2(floor(ang * uc), floor(h / PX));
+	float u = cell.x / uc;
+	float hc = cell.y * PX / (height * k);
+	// cột vọt lên: đỉnh chạy từ chân tới ngọn trong shoot
+	if (h < 0.0 || hc > top_cut || hc > clamp(t / max(shoot, 0.001), 0.06, 1.0)) {
+		discard;
+	}
+	vec2 p = vec2((u + hc * twist) * bands, cell.y * PX * 1.7 - t * rise);
+	float n = pnoise(p, bands) * 0.72 + hash(cell + seed * 1.7) * 0.28;
+	float th = mix(1.0 - density, 1.08, pow(t, 1.6)) + hc * hc * 0.35;
+	if (n < th) {
+		discard;
+	}
+	float e = n - th;
+	ALBEDO = e > 0.2 ? col_core.rgb : (e > 0.06 ? col_a.rgb * tint.rgb : col_b.rgb);
+}

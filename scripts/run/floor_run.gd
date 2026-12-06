@@ -1761,15 +1761,15 @@ func _draw_map() -> void:
 	var mc := _minimap.size * 0.5
 	var k := _minimap.size.x / 210.0
 	if zone >= 0:
-		# Đĩa Thế Giới thu nhỏ: khu đã dọn, khu đang đứng, chỉ vàng
-		var pr := 100.0 * k
+		# Nhật Ký Du Hành thu nhỏ: cả đảo, điểm đã dọn, điểm đang đứng, chỉ vàng
+		var pr := PlateMap.HALF * (_minimap.size.x * 0.96) / (PlateData.center().x * 2.0)
 		PlateMap.draw_plate(_minimap, mc, pr, zone, PlateData.route)
 		for z in PlateData.COUNT:
 			var p := PlateMap.pos(z, mc, pr)
 			var col := Color(0.996, 0.906, 0.38) if z == zone else (UISkin.CREAM if PlateData.cleared(z) else Color(UISkin.MIST, 0.25))
-			_minimap.draw_circle(p, 6.0 * k + 1.5, UISkin.INK)
-			_minimap.draw_circle(p, 6.0 * k, col)
-		_minimap.draw_circle(mc, 15.0 * k, UISkin.CREAM)
+			var dr := (3.5 if z == zone else 2.0) * k
+			_minimap.draw_circle(p, dr + 1.0, UISkin.INK)
+			_minimap.draw_circle(p, dr, col)
 		return
 	_minimap.draw_circle(mc, 102.0 * k, UISkin.INK)
 	_minimap.draw_circle(mc, 98.0 * k, UISkin.CREAM)

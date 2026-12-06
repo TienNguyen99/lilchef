@@ -6,7 +6,7 @@ Bàn Tiệc Cuối là lâu đài trên đảo giữa hồ. Mỗi vùng 18 đi�
 Vùng kề nhau trên Vòng Vị thì giáp ranh trên đảo; Đường Ghép = lối băng qua ranh giới.
 Cùng giấy / mực với Sổ Menu (tools/gen_book_svg.py).
 
-Chạy:  python tools/gen_journal_map_svg.py  ->  docs/world_map/journal_map.svg
+Chạy:  python tools/gen_journal_map_svg.py  ->  docs/world_map/journal_map.svg + assets/data/journal_map.json (dữ liệu game)
 """
 import math
 import random
@@ -175,6 +175,18 @@ for i in range(6):
             break
 bq = add("banquet", BANQUET, -1, "Bàn Tiệc Cuối")
 assert len(nodes) == 110, len(nodes)
+
+# dữ liệu cho game (PlateData đọc file này): cùng toạ độ, cùng đồ thị với hình vẽ
+import json
+DATA = Path(__file__).resolve().parent.parent / "assets" / "data" / "journal_map.json"
+DATA.parent.mkdir(parents=True, exist_ok=True)
+DATA.write_text(json.dumps({
+    "size": [PW * 2, PH],
+    "nodes": [[n["kind"], n["reg"], round(n["x"], 1), round(n["y"], 1)] for n in nodes],
+    "edges": [[a, b, k] for a, b, k in edges],
+    "coast": [list(p) for p in COAST], "lake": [list(p) for p in LAKE],
+    "borders": [[list(p) for p in b] for b in BORDERS],
+}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 # ------------------------------------------------------------------ vẽ
 o = []

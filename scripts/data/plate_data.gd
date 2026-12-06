@@ -1,37 +1,52 @@
 class_name PlateData
 extends RefCounted
-## Đĩa Thế Giới mở rộng (docs/world_map_design.md, duyệt 2026-12-04): 6 vùng theo DishDB.WHEEL × 5 vòng.
-## Mỗi vùng 8 điểm: khu mở vòng 1/2/4/5, hang ẩn (mini boss), trại lửa, boss gác cổng (vòng 3), Bếp Trưởng (vành).
-## id = SLOT * 6 + vùng (0..47). Slot 0..3 giữ đúng id cũ (vòng 1, vòng 2, vòng cuối, Bếp Trưởng) để save cũ còn dùng được.
-## Đi tiếp: vòng 1 -> 2 -> (hang ẩn) -> gác cổng -> 4 -> (trại) -> 5 -> Bếp Trưởng; khu mở sang vùng kề cùng vòng.
+## Bản đồ thế giới "Nhật Ký Du Hành" (docs/world_map_design.md, chốt 2026-12-06): đảo 110 điểm.
+## Dữ liệu (toạ độ, đồ thị) ở assets/data/journal_map.json, sinh bởi tools/gen_journal_map_svg.py cùng với hình vẽ.
+## id 0 = Làng, 1..108 = 6 vùng × 18 điểm, 109 = Bàn Tiệc Cuối.
+## Mỗi vùng (k = vị trí trong vùng): 0-2 đường A, 3-5 đường B, 6 boss gác cổng, 7-9 đường A2, 10-12 đường B2,
+## 13 Bếp Trưởng, 14-15 trại lửa, 16 hang ẩn, 17 sự kiện.
 ## Lưu mãi ở GameState.meta.plate = {cleared, camps, v}. Đường đi trong chuyến (route) chỉ giữ tạm.
 
+const DATA_PATH := "res://assets/data/journal_map.json"
+const VILLAGE := 0
+const BANQUET := 109
+const COUNT := 110
+const PER_REGION := 18
+## Số "vòng" độ khó (giữ cho StoryData / zone())
 const RINGS := 5
-const COUNT := 48
-## Loại điểm theo slot và vòng của slot (6 = vành)
-const SLOT_KIND := ["zone", "zone", "zone", "chef", "gate", "zone", "side", "camp"]
-const SLOT_RING := [1, 2, 5, 6, 3, 4, 2, 4]
-## slot của khu mở theo vòng (vòng 3 = gác cổng)
-const RING_SLOT := {1: 0, 2: 1, 3: 4, 4: 5, 5: 2}
-## Máu quái theo vòng 1..5, vành
+## Độ sâu (1..5, Bếp Trưởng = 6) theo k
+const K_RING := [1, 2, 2, 1, 2, 2, 3, 4, 4, 5, 4, 4, 5, 6, 2, 4, 2, 4]
+## Máu quái theo độ sâu 1..5, Bếp Trưởng
 const RING_HP := [1.0, 1.4, 1.8, 2.3, 2.7, 3.2]
-## Vùng trên đĩa -> vùng cũ trong WorldData (trời, cỏ, đất, vật trang trí)
+## Vùng -> vùng cũ trong WorldData (trời, cỏ, đất, vật trang trí)
 const LOOK := {"boom": 0, "umami": 1, "shock": 2, "spicy": 3, "sour": 4, "sweet": 5}
 ## Loài quái chính của vị (HordeManager.TYPES). Ngọt / Chua chưa có loài riêng: quái lẫn, đồ rơi theo vị vùng.
 const KIND := {"boom": 0, "shock": 1, "spicy": 2, "umami": 3}
-## Tên theo vùng (thứ tự WHEEL): vòng 1, vòng 2, vòng 5, vòng 4, hang ẩn, trại lửa, boss gác cổng
+## Tên 12 bãi mỗi vùng (thứ tự WHEEL: Nổ, Cay, Ngọt, Chua, Umami, Sét), rồi hang ẩn, 2 trại, sự kiện, gác cổng.
+## Font chưa đủ dấu tiếng Việt nên dùng tên tiếng Anh.
 const NAMES := [
-	["Cherry Hill", "Ember Patch", "Fuse Grove", "Ash Orchard", "Gourd Burrow", "Spark Camp", "Molten Blast Cherry"],
-	["Spice Hollow", "Chili Ridge", "Pepper Gorge", "Cinder Steps", "Bellows Mine", "Ember Camp", "Roaring Magma Bull"],
-	["Honey Field", "Candy Dunes", "Sugar Crag", "Syrup Falls", "Meringue Hollow", "Honey Camp", "Ice Cream Bear"],
-	["Lime Brook", "Brine Marsh", "Vinegar Cave", "Pickle Fen", "Urchin Grotto", "Lime Camp", "Frost Flan Colossus"],
-	["Shroom Bank", "Spore Deep", "Broth Cellar", "Kelp Terrace", "Spore Nest", "Broth Camp", "Abyssal Squid"],
-	["Corn Field", "Static Moor", "Storm Peak", "Thunder Steppe", "Hive Hollow", "Storm Camp", "Storm Bull"],
+	["Cherry Hill", "Ember Patch", "Fuse Lane", "Petal Shore", "Popping Dell", "Spark Meadow",
+	 "Fuse Grove", "Ash Orchard", "Blast Ridge", "Cinder Bay", "Powder Glen", "Rocket Rise",
+	 "Gourd Burrow", "Spark Camp", "Fuse Camp", "Lantern Stall", "Molten Blast Cherry"],
+	["Spice Hollow", "Chili Ridge", "Red Steps", "Pepper Field", "Smoke Vale", "Hot Spring",
+	 "Pepper Gorge", "Cinder Steps", "Forge Pass", "Bellows Hill", "Slag Flats", "Crater Rim",
+	 "Bellows Mine", "Ember Camp", "Forge Camp", "Smith's Rest", "Roaring Magma Bull"],
+	["Honey Field", "Candy Dunes", "Toffee Path", "Cloud Farm", "Mallow Banks", "Taffy Bridge",
+	 "Sugar Crag", "Syrup Falls", "Cocoa Ledge", "Cotton Peak", "Caramel Cliffs", "Frosting Fields",
+	 "Meringue Hollow", "Honey Camp", "Cloud Camp", "Candy Cart", "Ice Cream Bear"],
+	["Lime Brook", "Brine Marsh", "Zest Trail", "Pickle Fen", "Citrus Grove", "Frost Steps",
+	 "Vinegar Cave", "Sour Snow", "Salt Ridge", "Lemon Glacier", "Tart Pass", "Icicle Run",
+	 "Urchin Grotto", "Lime Camp", "Snow Camp", "Pickler's Hut", "Frost Flan Colossus"],
+	["Shroom Bank", "Spore Deep", "Kelp Path", "Coral Steps", "Tide Pools", "Glow Reef",
+	 "Broth Cellar", "Kelp Terrace", "Miso Flats", "Dashi Cove", "Ink Shallows", "Soy Cliffs",
+	 "Spore Nest", "Broth Camp", "Reef Camp", "Fisher's Pier", "Abyssal Squid"],
+	["Corn Field", "Static Moor", "Wind Lane", "Breeze Hill", "Spark Plains", "Thunder Ford",
+	 "Storm Peak", "Thunder Steppe", "Bolt Ridge", "Gale Fields", "Rumble Moor", "Lightning Rod",
+	 "Hive Hollow", "Storm Camp", "Gale Camp", "Kite Tower", "Storm Bull"],
 ]
-const _NAME_COL := {0: 0, 1: 1, 2: 2, 5: 3, 6: 4, 7: 5, 4: 6}
-## Bếp Trưởng (story_design: Pháo, Bà Hoả, Ông Mật, Mụ Giấm, Lão Tương, Thầy Sấm; font chưa đủ dấu tiếng Việt)
+## Bếp Trưởng (story_design: Pháo, Bà Hoả, Ông Mật, Mụ Giấm, Lão Tương, Thầy Sấm)
 const CHEFS := ["Chef Blast", "Madam Blaze", "Old Honey", "Madam Brine", "Old Soy", "Master Storm"]
-## Mục tiêu khu mở: dọn quái / hạ tinh anh / chặt cây nguyên liệu
+## Mục tiêu bãi: dọn quái / hạ tinh anh / chặt cây nguyên liệu
 const OBJ := ["hunt", "elite", "harvest"]
 ## Tối đa Đường Ghép mỗi chuyến
 const MAX_PAIRS := 3
@@ -40,28 +55,56 @@ const MAX_PAIRS := 3
 static var run_start := -1
 static var route: Array[int] = []
 
+static var _map: Dictionary = {}
+static var _adj: Array = []      # id -> Array[int] điểm kề
+static var _pair: Dictionary = {}  # "a:b" -> true (Đường Ghép)
+
+
+static func map() -> Dictionary:
+	if _map.is_empty():
+		_map = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
+		_adj.resize(COUNT)
+		for i in COUNT:
+			_adj[i] = []
+		for e in _map.edges:
+			var a := int(e[0])
+			var b := int(e[1])
+			_adj[a].append(b)
+			_adj[b].append(a)
+			if e[2] == "pair":
+				_pair["%d:%d" % [a, b]] = true
+				_pair["%d:%d" % [b, a]] = true
+	return _map
+
 
 static func data() -> Dictionary:
 	var d: Dictionary = GameState.meta.get("plate", {})
-	if d.is_empty():
-		d = {"cleared": [], "camps": [], "v": 2}
+	if d.is_empty() or int(d.get("v", 1)) < 3:
+		# bản đồ cũ (đĩa tròn 48 điểm) không khớp id mới: bắt đầu lại tiến độ bản đồ
+		d = {"cleared": [], "camps": [], "v": 3}
 		GameState.meta["plate"] = d
-	if int(d.get("v", 1)) < 2:
-		# đĩa cũ: lửa trại nằm ở khu vòng 2, nay là điểm trại riêng -> thắp trại của vùng đó
-		var lit: Array = []
-		for c in d.camps:
-			lit.append(6 * 7 + int(c) % 6)
-		d.camps = lit
-		d.v = 2
 	return d
 
 
+## Vị trí trong vùng (0..17); Làng / Bàn Tiệc = -1
+static func local(z: int) -> int:
+	return (z - 1) % PER_REGION if z > VILLAGE and z < BANQUET else -1
+
+
+## Giữ tên cũ cho code gọi: = local()
 static func slot(z: int) -> int:
-	return z / 6
+	return local(z)
 
 
+## "zone" (bãi), "gate", "chef", "camp", "side" (hang ẩn), "event", "village", "banquet"
 static func kind(z: int) -> String:
-	return SLOT_KIND[slot(z)]
+	var k: String = map().nodes[z][0]
+	match k:
+		"glade":
+			return "zone"
+		"cave":
+			return "side"
+	return k
 
 
 ## Điểm có boss (gác cổng hoặc Bếp Trưởng)
@@ -69,13 +112,17 @@ static func is_boss(z: int) -> bool:
 	return kind(z) in ["gate", "chef"]
 
 
+## 0..5; Làng / Bàn Tiệc trả về 0 (để tra vị không lỗi)
 static func region(z: int) -> int:
-	return z % 6
+	return maxi(int(map().nodes[z][1]), 0)
 
 
-## 1..5, vành = 6
+## Độ sâu 1..5, Bếp Trưởng / Bàn Tiệc = 6
 static func ring(z: int) -> int:
-	return SLOT_RING[slot(z)]
+	var k := local(z)
+	if k < 0:
+		return 6 if z == BANQUET else 1
+	return K_RING[k]
 
 
 static func flavor(z: int) -> String:
@@ -83,110 +130,113 @@ static func flavor(z: int) -> String:
 
 
 static func zone_name(z: int) -> String:
-	if kind(z) == "chef":
-		return CHEFS[region(z)]
-	return NAMES[region(z)][_NAME_COL[slot(z)]]
+	if z == VILLAGE:
+		return "Village"
+	if z == BANQUET:
+		return "Final Banquet"
+	var k := local(z)
+	var r := region(z)
+	match kind(z):
+		"chef":
+			return CHEFS[r]
+		"gate":
+			return NAMES[r][16]
+		"side":
+			return NAMES[r][12]
+		"camp":
+			return NAMES[r][13 + k - 14]
+		"event":
+			return NAMES[r][15]
+	# bãi: k 0..5 -> 0..5, k 7..12 -> 6..11
+	return NAMES[r][k if k < 6 else k - 1]
 
 
 static func objective(z: int) -> String:
 	match kind(z):
-		"gate", "chef":
+		"gate", "chef", "banquet":
 			return "boss"
 		"side":
 			return "elite"   # mini boss hang ẩn: tạm dùng tổ tinh anh cho tới khi có cơ chế riêng
 		"camp":
 			return "camp"
-	return OBJ[(region(z) + ring(z) - 1) % 3]
+		"event":
+			return "hunt"    # điểm sự kiện (nhân vật, phiếu món): chưa có cơ chế, tạm là bãi dọn quái
+	return OBJ[(region(z) + local(z)) % 3]
 
 
 static func has_camp(z: int) -> bool:
 	return kind(z) == "camp"
 
 
-## Vị trí trên đĩa: x = bán kính (tỉ lệ R), y = lệch góc (radian) so với giữa vùng
-static func polar(z: int) -> Vector2:
-	match kind(z):
-		"side":
-			return Vector2(0.43, 0.34)
-		"camp":
-			return Vector2(0.61, -0.34)
-		"chef":
-			return Vector2(0.925, 0.0)
-	return Vector2(0.235 + (ring(z) - 1) * 0.13, 0.0)
+## Toạ độ trên trang nhật ký (0..size.x, 0..size.y)
+static func xy(z: int) -> Vector2:
+	var n: Array = map().nodes[z]
+	return Vector2(n[2], n[3])
 
 
-## Khu mở / gác cổng của vùng reg ở vòng rng_i (1..5)
+## Tâm trang nhật ký (để vẽ căn giữa)
+static func center() -> Vector2:
+	var s: Array = map().size
+	return Vector2(s[0], s[1]) * 0.5
+
+
+## Điểm đại diện của vùng reg ở độ sâu rng_i (1..5): đầu đường A, giữa A, gác cổng, đầu A2, cuối A2
 static func zone(reg: int, rng_i: int) -> int:
-	return RING_SLOT[rng_i] * 6 + posmod(reg, 6)
+	var k: int = [0, 1, 6, 7, 9][clampi(rng_i, 1, 5) - 1]
+	return 1 + posmod(reg, 6) * PER_REGION + k
 
 
-## Vùng trên Bản Đồ Thế Giới (WorldData) -> khu vào đầu tiên trên Đĩa: lửa trại đã thắp của vùng, không thì vòng 1
+## Vùng trên Bản Đồ Thế Giới (WorldData) -> khu vào đầu tiên: trại lửa đã thắp của vùng,
+## không thì bãi đầu của vùng (vùng Nổ / Sét đi thẳng từ làng)
 static func entry_zone(world_region: int) -> int:
 	for f in LOOK:
 		if int(LOOK[f]) == world_region:
 			var r := DishDB.WHEEL.find(f)
-			var camp := _at(r, 7)
-			return camp if camp_lit(camp) else zone(r, 1)
-	return 0
+			for k in [15, 14]:
+				var camp: int = 1 + r * PER_REGION + int(k)
+				if camp_lit(camp):
+					return camp
+			return zone(r, 1)
+	return zone(0, 1)
 
 
-static func _at(reg: int, s: int) -> int:
-	return s * 6 + posmod(reg, 6)
-
-
-## Các khu đi tiếp được từ z. z = -1: từ làng (vòng 1 + lửa trại đã thắp).
+## Các điểm đi tiếp được từ z. z = -1 (hoặc Làng): điểm kề làng + trại lửa đã thắp.
 static func next(z: int) -> Array[int]:
 	var out: Array[int] = []
 	for c in _next_raw(z):
-		# danh tiếng mở vòng 2 / vòng 3 trở ra (StoryData.FAME_RING)
-		if StoryData.ring_open(mini(ring(c), 3)):
+		# danh tiếng mở độ sâu 2 / 3 trở ra (StoryData.FAME_RING)
+		if c == BANQUET or StoryData.ring_open(mini(ring(c), 3)):
 			out.append(c)
 	return out
 
 
 static func _next_raw(z: int) -> Array[int]:
+	map()
 	var out: Array[int] = []
+	var from := VILLAGE if z < 0 else z
+	for c in _adj[from]:
+		if c != VILLAGE and not c in out:
+			out.append(c)
 	if z < 0:
-		for r in 6:
-			out.append(zone(r, 1))
 		for c in data().camps:
 			if not int(c) in out:
 				out.append(int(c))
-		return out
-	var r := region(z)
-	match kind(z):
-		"chef":
-			return out
-		"side":
-			out.append(zone(r, 3))
-			return out
-		"gate":
-			out.append(zone(r, 4))
-			return out
-		"camp":
-			out.append(zone(r, 5))
-			return out
-	var k := ring(z)
-	match k:
-		1:
-			out.append(zone(r, 2))
-		2:
-			out.append(zone(r, 3))
-			out.append(_at(r, 6))
-		4:
-			out.append(zone(r, 5))
-			out.append(_at(r, 7))
-		5:
-			out.append(_at(r, 3))
-	out.append(zone(r - 1, k))
-	out.append(zone(r + 1, k))
+		if _all_chefs_down():
+			out.append(BANQUET)
 	return out
 
 
-## Bước a -> b là Đường Ghép (sang vùng kề trên bánh xe)
+static func _all_chefs_down() -> bool:
+	for r in 6:
+		if not cleared(1 + r * PER_REGION + 13):
+			return false
+	return true
+
+
+## Bước a -> b là Đường Ghép (lối băng qua ranh giới hai vùng kề)
 static func is_pair(a: int, b: int) -> bool:
-	return a >= 0 and b >= 0 and kind(a) == "zone" and kind(b) == "zone" and region(a) != region(b) \
-			and RunBuild._wheel_neighbors(flavor(a), flavor(b))
+	map()
+	return a >= 0 and b >= 0 and _pair.has("%d:%d" % [a, b])
 
 
 static func pairs() -> int:
@@ -235,7 +285,7 @@ static func kind_pool(z: int) -> PackedInt32Array:
 
 
 ## Nguyên liệu quái rơi trong khu: loài có vị đúng vùng -> nguyên liệu của loài;
-## còn lại -> nguyên liệu vị của vùng (vòng sâu ra loại quý hơn).
+## còn lại -> nguyên liệu vị của vùng (càng sâu ra loại quý hơn).
 static func drop(z: int, k: int, rare := false) -> String:
 	var f := flavor(z)
 	if not rare and KIND.get(f, -1) == k:

@@ -1,6 +1,15 @@
-# Bản đồ thế giới: Đĩa Thế Giới (Bánh Xe Vị) + phiếu gọi món
+# Bản đồ thế giới: Nhật Ký Du Hành (Đĩa Thế Giới) + phiếu gọi món
 
-Bản thiết kế (2026-12-04). **Đã duyệt 2026-12-04.** Bước 1–3 đã vào game (`PlateData`, `PlateMap`, floor_run theo khu); bước 4–6 chưa làm. Mockup: `docs/ui_mockup/world_map.html`.
+> **Chốt 2026-12-06: dạng bản đồ là "Nhật Ký Du Hành của Đầu Bếp".** Phần "Bánh Xe Vị" hình tròn và "5 vòng / 48 điểm" bên dưới **đã bỏ** (giống Atlas Path of Exile). Cốt truyện Đĩa Thế Giới, 6 Bếp Trưởng, phiếu gọi món vẫn giữ.
+>
+> - **Hình:** một hòn đảo bất đối xứng, vẽ mực + màu nước trên trang Sách Thực Đơn. Bản nháp: `tools/gen_journal_map_svg.py` → `docs/world_map/journal_map.svg`.
+> - **Bố cục:** làng ở bờ nam; 6 vùng vị xếp quanh Hồ Vô Vị; lâu đài Đại Tiệc trên đảo giữa hồ.
+> - **110 điểm:** 6 vùng × 18 (12 bãi trên 2 lối mòn, 2 trại lửa, 1 hang ẩn, 1 sự kiện, 1 boss gác cổng, 1 Bếp Trưởng) + làng + Đại Tiệc.
+> - Mỗi bãi có cảnh dựng riêng bằng tay, không dùng lại, không placeholder.
+> - Đi đường nào là định build theo vị đó (vùng nào rơi nguyên liệu vị đó).
+> - Code hiện có (`PlateData`, `PlateMap`, floor_run theo khu) làm theo bản cũ, cần đổi sang 110 điểm.
+
+Bản thiết kế gốc 2026-12-04 (duyệt cốt truyện). Mockup cũ: `docs/ui_mockup/world_map.html`.
 
 ## Cốt truyện
 
@@ -28,7 +37,7 @@ Bản thiết kế (2026-12-04). **Đã duyệt 2026-12-04.** Bước 1–3 đã
 - **Món ăn mở ký ức.** Món đặc trưng của mỗi vùng, nấu lần đầu, hiện một cảnh ký ức ngắn.
 - Chữ trong game vẫn ngắn: mỗi đoạn truyện 1–2 câu.
 
-## Ý chính
+## Ý chính (bản cũ, bố cục đã thay bằng Nhật Ký Du Hành ở đầu file)
 
 - **Thế giới chính là Bánh Xe Vị.** Làng nằm ở tâm. Quanh làng là 6 vùng theo đúng thứ tự trên bánh xe: Nổ, Cay, Ngọt, Chua, Umami, Sét.
 - **5 vòng độ khó (mở rộng, duyệt 2026-12-04).** Mỗi vùng 8 điểm, đi từ làng ra vành:

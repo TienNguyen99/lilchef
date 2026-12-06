@@ -1,4 +1,11 @@
-# Lilchef — Tài liệu thiết kế (v2: Horde Co-op Roguelite)
+# Lilchef — Tài liệu thiết kế
+
+> **Hướng chốt 2026-12-06: phiêu lưu có cốt truyện 2–3 tiếng trên bản đồ Nhật Ký Du Hành.**
+> - Tài liệu chính: `docs/story_design.md`, `docs/story_script.md` (truyện), `docs/world_map_design.md` (bản đồ 110 điểm), `docs/art_style.md` (đồ hoạ HD-2D).
+> - Vẫn giữ lõi: chém nhiều quái nguyên liệu, nấu chiến lợi phẩm thành món để tạo build, ít nút (đánh, lướt, nấu), build đến từ món + dụng cụ mở khoá, cơ chế gốc từ nấu ăn (không bộ 2/4/6).
+> - **Phần "Horde Co-op Roguelite" bên dưới là bản v2 cũ.** Chuỗi phòng kiểu roguelite đã bị bỏ ("quá roguelike"); co-op, ván ngắn chơi lại chưa phải trọng tâm. Hệ thống món, nồi nấu, vũ khí bên dưới vẫn dùng làm tham khảo.
+
+## Bản v2 cũ (tham khảo): Horde Co-op Roguelite
 
 > **Một câu:** 1–4 đầu bếp thợ săn lao vào những vùng đất đầy quái nguyên liệu, chém hàng trăm
 > con mỗi màn, rồi **nấu chính chiến lợi phẩm thành món ăn để tạo build** cho cả đội.

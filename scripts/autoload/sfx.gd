@@ -18,6 +18,12 @@ const RULES := {
 	&"tech_sizzle": [200, 1],
 	&"chain_done": [200, 1],
 }
+## Thay tiếng: tên gọi -> các tiếng thật sẽ phát (chọn ngẫu nhiên). Bỏ tiếng nổ:
+## nổ to = va chạm kim loại / chém / vỡ giòn; nổ nhỏ = chém nhẹ / chảo.
+const ALIASES := {
+	&"boom": [&"tech_pan", &"tech_slice", &"chain_break"],
+	&"pop": [&"tech_slice", &"tech_pan"],
+}
 ## Cùng tiếng lặp lại nhanh (trong khoảng này) thì nhỏ dần, tránh "spam" chói tai
 const STREAK_MS := 500
 const STREAK_DB := 3.0
@@ -43,6 +49,11 @@ func _variants(name: StringName) -> Array:
 	if _bank.has(name):
 		return _bank[name]
 	var out: Array = []
+	if ALIASES.has(name):
+		for a in ALIASES[name]:
+			out.append_array(_variants(a))
+		_bank[name] = out
+		return out
 	for suffix in ["", "_2", "_3", "_4", "_5"]:
 		for e in EXTS:
 			var path := "%s%s%s.%s" % [DIR, name, suffix, e]

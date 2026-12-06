@@ -18,12 +18,17 @@ const RULES := {
 	&"tech_sizzle": [200, 1],
 	&"chain_done": [200, 1],
 }
-## Thay tiếng: tên gọi -> các tiếng thật sẽ phát (chọn ngẫu nhiên). Bỏ tiếng nổ:
-## nổ to = va kim loại / vỡ kính-băng / chém dao; nổ nhỏ = chém dao / nồi kim loại (Kenney, CC0).
+## Thay tiếng: tên gọi -> các tiếng thật sẽ phát (chọn ngẫu nhiên). Không còn tiếng nổ:
+## nổ to = va kim loại / vỡ băng; nổ nhỏ = leng keng kim loại. (Pixabay, xem CREDITS_pixabay.txt)
 const ALIASES := {
-	&"boom": [&"impact_metal", &"impact_glass", &"impact_slash"],
-	&"pop": [&"impact_slash", &"impact_pot"],
+	&"boom": [&"impact_metal", &"impact_ice"],
+	&"pop": [&"impact_ting", &"impact_metal"],
+	&"death_veg": [&"hit_veg", &"death_fruit"],
+	&"tech_plate": [&"impact_ting"],
 }
+## File Pixabay có thể dài: mặc định chỉ phát tối đa chừng này giây rồi tắt dần
+const DEFAULT_MAX_LEN := 1.6
+const LONG_OK := {&"reward": 2.5, &"chain_done": 2.5, &"sparkle": 2.0, &"tech_sizzle": 2.5}
 ## Cùng tiếng lặp lại nhanh (trong khoảng này) thì nhỏ dần, tránh "spam" chói tai
 const STREAK_MS := 500
 const STREAK_DB := 3.0
@@ -96,7 +101,9 @@ func play(name: StringName, volume_db := 0.0, pitch := 1.0, jitter := 0.06, max_
 	p.volume_db = volume_db
 	p.pitch_scale = pitch * randf_range(1.0 - jitter, 1.0 + jitter)
 	p.play()
-	if max_len > 0.0:
+	if max_len <= 0.0:
+		max_len = LONG_OK.get(name, DEFAULT_MAX_LEN)
+	if p.stream.get_length() > max_len:
 		var tw := p.create_tween()
 		tw.tween_interval(max_len)
 		tw.tween_property(p, "volume_db", -40.0, 0.25)

@@ -3190,8 +3190,7 @@ func _drain_hit_events() -> void:
 	var hp_kind := PackedByteArray()
 	if not horde.dmg_events.is_empty():
 		var ev: Array = horde.dmg_events
-		# chỉ hiện số khi chí mạng / trúng điểm yếu (GDD v3): đòn thường để hạt + âm thanh lo
-		_dmg_ui.feed(ev.filter(func(e): return e.size() > 4 and e[4]), me)
+		_dmg_ui.feed(ev, me)   # user 2026-12-06: giữ số sát thương + TOTAL DMG cho mọi đòn
 		_hit_sounds(ev)
 		if online:
 			var k := mini(ev.size(), 40)
@@ -3235,7 +3234,7 @@ func _hit_batch(hp_pos: PackedVector2Array, hp_dmg: PackedFloat32Array, hp_own: 
 	for j in mini(hp_pos.size(), mini(hp_dmg.size(), hp_own.size())):
 		var hk: int = hp_kind[j] if j < hp_kind.size() else 0
 		ev.append([hp_pos[j], hp_dmg[j], hp_own[j], hk & 127, hk >= 128])
-	_dmg_ui.feed(ev.filter(func(e): return e[4]), multiplayer.get_unique_id())
+	_dmg_ui.feed(ev, multiplayer.get_unique_id())
 	_hit_sounds(ev)
 	for j in mini(d_pos.size(), d_meta.size()):
 		_death_fx(d_pos[j], int(d_meta[j] / 16.0), fmod(d_meta[j], 16.0))

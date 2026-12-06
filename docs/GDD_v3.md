@@ -65,7 +65,7 @@ Tính năng nào không phục vụ ít nhất một trụ cột thì bỏ hoặ
 - **Tinh anh "Thượng Hạng":** có vỏ, phải sơ chế theo thứ tự 2 bước (ví dụ đập vỡ vỏ rồi mới thái). Rơi nguyên liệu quý.
 
 **Cảm giác đánh:**
-- Chỉ hiện số khi trúng điểm yếu hoặc chí mạng.
+- Giữ số sát thương cho mọi đòn và bảng TOTAL DMG (user muốn thấy). Chí mạng / điểm yếu hiện to hơn.
 - Không hitstop, không slow-mo.
 - Đòn trúng được làm nổi bằng hạt, âm thanh và rung camera nhẹ.
 

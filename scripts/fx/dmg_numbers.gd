@@ -89,8 +89,7 @@ func feed(all_events: Array, me: int) -> void:
 		for e in events.slice(0, 10):
 			var p: Vector2 = e[0]
 			var w := Vector3(p.x, 1.6, p.y)
-			if _merged:
-				_total += float(e[1])
+			_total += float(e[1])   # user 2026-12-06: TOTAL DMG luôn hiện (quái theo đợt ít khi tới ngưỡng gom)
 			if cam.is_position_behind(w) or _floating >= MAX_FLOAT:
 				continue
 			_float_over(cam.unproject_position(w), float(e[1]))

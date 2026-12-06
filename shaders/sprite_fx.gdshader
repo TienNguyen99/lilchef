@@ -26,7 +26,7 @@ varying vec3 v_light_world;
 
 void vertex() {
 	// ánh sáng/bóng tính trên mặt phẳng đứng qua chân (trùng tấm bóng) -> không tự che mình
-	vec3 t = vec3(-sun_dir_h.z, 0.0, sun_dir_h.x);
+	vec3 t = normalize(vec3(MAIN_CAM_INV_VIEW_MATRIX[0].x, 0.0, MAIN_CAM_INV_VIEW_MATRIX[0].z));
 	v_light_world = MODEL_MATRIX[3].xyz + t * VERTEX.x * length(MODEL_MATRIX[0].xyz) + vec3(0.0, VERTEX.y * length(MODEL_MATRIX[1].xyz), 0.0) - sun_dir_h * 0.08;
 	// Billboard đầy đủ, giữ scale (giống StandardMaterial3D billboard + keep scale)
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(

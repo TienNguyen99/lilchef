@@ -1,5 +1,5 @@
 // Vật đứng trên đất (nhà, cây, bụi, giếng, đèn...): billboard pixel hòa vào cảnh 3D (kiểu HD-2D).
-// - Bóng đổ thật: ánh sáng/bóng tính trên mặt phẳng ĐỨNG qua chân vật, quay về phía mặt trời
+// - Bóng đổ thật: ánh sáng/bóng tính trên mặt phẳng ĐỨNG qua chân vật, ngang theo camera chính
 //   (LIGHT_VERTEX), trùng tấm bóng của SpriteShadows -> không tự che mình, bóng cây rơi đúng lên nhà.
 // - Khối: pháp tuyến giả dựng từ viền alpha (gồ lên như cái gối) -> mép phía nắng sáng viền,
 //   phía kia tối dần, không còn phẳng như giấy dán.
@@ -41,7 +41,8 @@ varying float v_height;
 void vertex() {
 	vec3 sc = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
 	// mặt phẳng đứng quay về phía mặt trời (giống tấm bóng), đẩy nhẹ về phía nắng
-	vec3 t = vec3(-sun_dir_h.z, 0.0, sun_dir_h.x);
+	// cùng mặt phẳng với tấm bóng (SpriteShadows): đứng thẳng, ngang theo camera chính
+	vec3 t = normalize(vec3(MAIN_CAM_INV_VIEW_MATRIX[0].x, 0.0, MAIN_CAM_INV_VIEW_MATRIX[0].z));
 	v_light_world = MODEL_MATRIX[3].xyz + t * VERTEX.x * sc.x + vec3(0.0, VERTEX.y * sc.y, 0.0) - sun_dir_h * self_shadow_nudge;
 	v_height = VERTEX.y * sc.y;
 	if (sway > 0.0) {

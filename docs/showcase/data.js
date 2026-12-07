@@ -142,7 +142,7 @@ window.LILCHEF = (() => {
     ["start", "Trailhead", "Đầu Đường Mòn", "🚩", "Lối vào, không có quái. Chỉ có cây nguyên liệu khi bật chế độ thử."],
     ["hunt", "Hunting Meadow", "Bãi Săn", "⚔", "3 đợt quái hữu hạn, khu càng sâu càng đông (34 + 6 × độ sâu). Dọn xong +12 xu."],
     ["elite", "Elite Nest", "Tổ Tinh Anh", "💀", "Có quái tinh anh to x1.7. Dọn xong +30 xu."],
-    ["camp", "Campfire", "Lửa Trại", "🔥", "Hồi 3 tim."],
+    ["camp", "Campfire", "Lửa Trại", "🔥", "Hồi 3 tim. Nhặt 1 món mang về kho món ở làng."],
     ["pantry", "Hidden Grove", "Lùm Cây Bí Mật", "🎁", "Một món miễn phí + 15 xu, luôn có 1 cây nguyên liệu."],
     ["boss", "Boss Clearing", "Bãi Boss", "👑", "Khu xa lối vào nhất. Hạ boss: +80 xu, săn xong vùng, về làng."],
   ];

@@ -106,8 +106,9 @@ void fragment() {
 	col = mix(col, vec3(1.0), dash * 0.9);
 	col = mix(col, vec3(0.08, 0.05, 0.08), outline);
 	a = max(a, max(rim * 0.95, dash * 0.85));
-	col = mix(col, vec3(1.0), flash);
-	a = mix(a, 0.9, flash);
+	// nổ: chỉ viền loé trắng, phần trong chỉ sáng lên nhẹ (trước cả tấm trắng đặc)
+	col = mix(col, vec3(1.0), flash * max(rim, 0.25));
+	a = max(a, flash * max(rim * 0.95, 0.35));
 	ALBEDO = col;
 	ALPHA = a * fade * inside;
 	}

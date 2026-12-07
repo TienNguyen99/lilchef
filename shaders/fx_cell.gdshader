@@ -63,7 +63,10 @@ void fragment() {
 	if (field < th || COLOR.a < 0.5) {
 		discard;
 	}
+	// màu ramp của hạt đi vào ở dạng sRGB nhưng ALBEDO cần tuyến tính -> đổi, không thì mọi hạt bạc màu
+	// (vàng ra kem, đỏ ra hồng)
 	vec3 c = COLOR.rgb;
+	c = mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, step(c, vec3(0.04045)));
 	float k = field - th;
 	if (rim_amt > 0.5 && k < 0.12 && shape != 0) {
 		c = rim_color.rgb;

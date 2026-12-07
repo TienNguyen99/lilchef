@@ -166,6 +166,17 @@ func _ready() -> void:
 	_orbs = OrbField.new()
 	add_child(_orbs)
 	add_child(LootFeed.new())   # dòng "Got N <món>" bên trái
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--fx="):   # thử: phát hiệu ứng cạnh người chơi mỗi 2.5 s
+			var fxn := a.trim_prefix("--fx=")
+			var tm := Timer.new()
+			tm.wait_time = 2.5
+			tm.autostart = true
+			add_child(tm)
+			tm.timeout.connect(func():
+				var lp := local_player()
+				if lp:
+					FX.play(self, fxn, (lp as Node3D).global_position + Vector3(2.5, 0.05, 0)))
 	_cloche = CanvasLayer.new()
 	_cloche.set_script(load("res://scripts/build/cloche_ui.gd"))
 	add_child(_cloche)

@@ -517,14 +517,14 @@ def build():
     }
     for fl, (a, b, ramp, cols, lc, sc, tw, rs, bd) in SERVE.items():
         s = Scene("serve_" + fl, 3.0)
-        s.stain("Stain", size=4.2, color=sc, amt=0.22)
+        # không vết loang sẫm (để lại mảng bẩn 3 s), không cột/vòm lưới (nhìn từ trên thành vài tấm phẳng bệt)
+        # -> vòng sóng + vành lưỡi lửa pixel bùng ra rồi bốc lên + lõi lửa đứng giữa, theo dải màu của vị
         s.ring("Ring", size=7.5, dur=0.45, a=a, b=b, r0=0.08, r1=0.97)
         s.ring("Inner", size=3.2, dur=0.3, a="white", b=a, r0=0.15, r1=0.9)
         boom = fl == "boom"
-        s.column("Column", radius=1.15 if boom else 0.85, height=2.2 if boom else 3.4, dur=1.7, hold=0.4,
-                 pal=PAL[fl], twist=tw, rise=rs, bands=bd, density=0.62, shoot=0.15)
-        s.column("Dome", radius=3.2 if boom else 2.6, height=3.2 if boom else 2.6, dur=0.55, pal=PAL[fl],
-                 dome=True, grow0=0.35, twist=0.0, rise=1.0, bands=12, density=0.38 if boom else 0.32)
+        flames(s, "Crown", amount=34, shape="ring", radius=1.6 if boom else 1.3, inner=0.75, px=8, life=0.75,
+               vel=(1.6, 3.2), ramp=ramp, core=None, rim=b)
+        flames(s, "Core", amount=22, radius=0.45, px=12, life=1.0, vel=(3.0, 5.5), ramp=ramp, core=None, rim=b)
         s.light("Flash", color=lc, energy=7.0 if boom else 5.0, rng=8.0)
         s.particles("Pillar", amount=18, life=0.9, pos=(0, 0.1, 0), shape="ring", radius=0.7, inner=0.2,
                     direction=(0, 1, 0), spread=8, vel=(4.5, 7.5), gravity=(0, -2, 0), damping=(2.0, 3.0),

@@ -13,6 +13,10 @@ const GAP := 20.0
 const AURA := 136.0  # vùng lửa shader quanh đĩa (ui_dish_aura), ô 2px
 const AURA_SH := preload("res://shaders/ui_dish_aura.gdshader")
 const METER_SH := preload("res://shaders/ui_serve_meter.gdshader")
+const WAVE_SH := preload("res://shaders/ui_plate_wave.gdshader")
+## hiệu ứng quanh đĩa theo vị (ui_dish_aura mode): cay lửa, nổ tia lửa, sốc sét, chua bong bóng độc,
+## ngọt sao lấp lánh, umami hạt sáng bay vòng
+const AURA_MODE := {"spicy": 0, "boom": 1, "shock": 2, "sour": 3, "sweet": 4, "umami": 5}
 ## Icon món (pixel trắng viền đen, tools/gen_menu_svg.py) - không vẽ khung chữ nhật
 const COURSE_ICON := ["course_starter", "course_soup", "course_main", "course_side", "course_dessert"]
 const MENU_SVG := "res://assets/ui/svg/menu/"
@@ -70,6 +74,7 @@ func _ready() -> void:
 	for i in ChefMenu.SLOTS:
 		_dias.append(_tex_node(glyph("plate"), false))
 		_bands.append(_tex_node(glyph("plate_band"), false))
+		_bands[i].material = wave_mat(72.0, i * 0.17)
 		_glyphs.append(_tex_node(glyph(COURSE_ICON[i] + "_s"), false))
 		_joins.append(_tex_node(glyph("whirl_s"), false))
 		_knots.append(_tex_node(glyph("knot"), false))
@@ -95,12 +100,23 @@ static func aura_node(seed: float) -> ColorRect:
 	return a
 
 
-## Màu lửa theo vị: lõi sáng, giữa = màu vị, mép tối
-static func aura_colors(a: ColorRect, c: Color) -> void:
+## Màu + kiểu hiệu ứng theo vị: lõi sáng, giữa = màu vị, mép tối
+static func aura_colors(a: ColorRect, c: Color, f := "spicy") -> void:
 	var m: ShaderMaterial = a.material
+	m.set_shader_parameter("mode", AURA_MODE.get(f, 0))
 	m.set_shader_parameter("c_core", c.lerp(Color(1, 0.97, 0.8), 0.6))
 	m.set_shader_parameter("c_mid", c)
-	m.set_shader_parameter("c_edge", c.darkened(0.45))
+	# mép: tối dần về tím than (tránh nâu khi màu vị là kem / cam)
+	m.set_shader_parameter("c_edge", c.lerp(Color("#3e2731") if f == "spicy" else Color("#5a4a8a"), 0.55))
+
+
+## Hoa văn tỏa sóng (lớp cánh): vòng sáng chạy từ chỉ vàng ra ngọn cánh
+static func wave_mat(size: float, seed: float) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = WAVE_SH
+	m.set_shader_parameter("px", size)
+	m.set_shader_parameter("seed", seed)
+	return m
 
 
 func _tex_node(t: Texture2D, stretch: bool) -> TextureRect:
@@ -203,7 +219,8 @@ func _draw_bar() -> void:
 		_auras[i].visible = pw > 0.01
 		_auras[i].position = r.position - Vector2.ONE * (AURA - SLOT) * 0.5
 		_auras[i].material.set_shader_parameter("power", pw)
-		aura_colors(_auras[i], fc if f != "" else UISkin.GOLD)
+		aura_colors(_auras[i], fc if f != "" else UISkin.GOLD, f)
+		_bands[i].material.set_shader_parameter("strength", 1.6 if i == nxt else 0.7)
 		_bands[i].position = r.position
 		_bands[i].modulate = (UISkin.GOLD if on else fc).lerp(Color.WHITE, fl)
 		if on:
@@ -359,7 +376,7 @@ func _card(id: String, course: String, sel: bool) -> Button:
 		au.position = -Vector2.ONE * (AURA - 108.0) * 0.5
 		au.material.set_shader_parameter("r_in", 108.0 / AURA)
 		au.material.set_shader_parameter("power", 0.8)
-		aura_colors(au, fc)
+		aura_colors(au, fc, f)
 		plate.add_child(au)
 	for nm in ["plate_l", "plate_band_l"]:
 		var t := TextureRect.new()
@@ -369,6 +386,8 @@ func _card(id: String, course: String, sel: bool) -> Button:
 		plate.add_child(t)
 	var band: TextureRect = plate.get_child(plate.get_child_count() - 1)
 	band.modulate = UISkin.GOLD if sel else fc
+	band.material = wave_mat(108.0, float(id.hash() % 13) * 0.07)
+	band.material.set_shader_parameter("strength", 1.6 if sel else 0.8)
 	b.mouse_entered.connect(func(): band.modulate = (UISkin.GOLD if sel else fc).lightened(0.4))
 	b.mouse_exited.connect(func(): band.modulate = UISkin.GOLD if sel else fc)
 	if id == "":

@@ -67,9 +67,9 @@ class Scene:
                       f"spread = {spread}\ninitial_velocity_min = {vel[0]}\ninitial_velocity_max = {vel[1]}\n"
                       f"gravity = Vector3({gravity[0]}, {gravity[1]}, {gravity[2]})\n"
                       f"damping_min = {damping[0]}\ndamping_max = {damping[1]}\n"
-                      f"radial_accel_min = {radial}\nradial_accel_max = {radial}\n"
-                      f"tangential_accel_min = {tangent}\ntangential_accel_max = {tangent}\n"
-                      f'color_ramp = SubResource("{over}")\ncolor_initial_ramp = SubResource("{init}")')
+                      + (f"radial_accel_min = {radial}\nradial_accel_max = {radial}\n" if radial else "")
+                      + (f"tangential_accel_min = {tangent}\ntangential_accel_max = {tangent}\n" if tangent else "")
+                      + f'color_ramp = SubResource("{over}")\ncolor_initial_ramp = SubResource("{init}")')
         mat = self.sub("ShaderMaterial",
                        'shader = ExtResource("cell")\n'
                        f"shader_parameter/shape = {form}\nshader_parameter/cells = {float(px)}\n"

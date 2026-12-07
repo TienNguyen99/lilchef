@@ -269,6 +269,7 @@ func open_pick(offers: Array, title: String) -> void:
 
 
 func _open(offers: Array, title: String, keep: bool) -> void:
+	layer = 50   # màn sắp thực đơn nằm trên hộp thoại (40), không bị che nút
 	_offers = offers.duplicate()
 	_keep_offers = keep
 	_sel_offer = -1
@@ -475,4 +476,5 @@ func _close_edit() -> void:
 	if _edit:
 		_edit.queue_free()
 		_edit = null
+	layer = 9
 	closed.emit()

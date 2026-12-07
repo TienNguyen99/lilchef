@@ -187,6 +187,20 @@ func _ready() -> void:
 	add_child(load("res://scenes/ui/stats_panel.tscn").instantiate())
 
 
+## Kiểm thử chơi dài: --shots=D:/s_%03d.png,15,20 chụp mỗi 15 giây, 20 tấm rồi thoát (in cảnh đang chạy)
+func _shots(spec: String) -> void:
+	var parts := spec.split(",")
+	var path := parts[0]
+	var every := float(parts[1]) if parts.size() > 1 else 15.0
+	var count := int(parts[2]) if parts.size() > 2 else 20
+	for k in count:
+		await get_tree().create_timer(every, true, false, true).timeout
+		var sc := get_tree().current_scene
+		print("SHOT %d t=%ds scene=%s" % [k, int((k + 1) * every), sc.scene_file_path if sc else "?"])
+		get_viewport().get_texture().get_image().save_png(path % k)
+	get_tree().quit()
+
+
 ## Kiểm thử: chạy với  -- --capture=D:/shot.png --capture-delay=5 [--demo]
 ## để tự chụp màn hình rồi thoát. --demo cho người chơi tự đi + chém.
 func _maybe_capture() -> void:
@@ -199,6 +213,8 @@ func _maybe_capture() -> void:
 			delay = a.trim_prefix("--capture-delay=").to_float()
 		elif a == "--demo":
 			_demo()
+		elif a.begins_with("--shots="):
+			_shots(a.trim_prefix("--shots="))
 		elif a.begins_with("--open-book="):
 			_test_book(int(a.get_slice("=", 1)))
 		elif a.begins_with("--book-found="):

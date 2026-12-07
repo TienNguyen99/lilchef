@@ -73,7 +73,9 @@ func _ready() -> void:
 		# Thực Đơn: sắp 5 món rồi mới lên đường
 		var ui := MenuUI.new()
 		add_child(ui)
-		var m := ChefMenu.new(GameState.menu_start)
+		# lần đầu: thực đơn gợi ý sẵn 5 món (đủ 5 vị khác nhau), đổi chỗ / thay món tùy ý
+		var start: Array = GameState.menu_start if not GameState.menu_start.is_empty() 				else ["acid_lime", "dragon_chili", "blast_cherry", "abyss_salt", "hail_candy"]
+		var m := ChefMenu.new(start)
 		ui.menu = m
 		ui.open_edit(GameState.menu_pantry(), "Write your menu", true)
 		ui.closed.connect(func():
@@ -82,6 +84,8 @@ func _ready() -> void:
 			PlateData.start_run(PlateData.entry_zone(i))
 			GameState.begin_run()
 			get_tree().change_scene_to_file(_gate.hunt_scene)))
+	if "--menu-village" in OS.get_cmdline_user_args():   # thử: mở thẳng màn sắp thực đơn như khi chọn vùng 1
+		get_tree().create_timer(1.0).timeout.connect(func(): _world.travel.emit(1))
 	if "--world-map" in OS.get_cmdline_user_args():
 		get_tree().create_timer(1.0).timeout.connect(_world.open)
 	# chuồng nuôi cạnh Bếp

@@ -3378,6 +3378,21 @@ func _auto_swing(delta: float) -> void:
 			var to := (horde.pos[far[0]] - o).normalized() * 1.6
 			lp.global_position += Vector3(to.x, 0, to.y)
 			lp.set(&"net_pos", lp.global_position)
+		elif far.is_empty() and floor_run:
+			# không còn quái: đi chặt cây gần nhất (khu "chặt hết cây")
+			var best := Vector2.INF
+			for tr in floor_run.get(&"_trees"):
+				if tr.alive and tr.pos.distance_to(o) < best.distance_to(o):
+					best = tr.pos
+			if best != Vector2.INF:
+				if best.distance_to(o) > 1.8:
+					var to2 := (best - o).normalized() * 1.6
+					lp.global_position += Vector3(to2.x, 0, to2.y)
+					lp.set(&"net_pos", lp.global_position)
+				else:
+					var f2 := (best - o).normalized()
+					lp.set(&"facing", Vector3(f2.x, 0, f2.y))
+					request_hit(o, f2, 2.2, 25.0, 4.0, 0)
 		return
 	var f := (horde.pos[n[0]] - o).normalized()
 	lp.set(&"facing", Vector3(f.x, 0, f.y))

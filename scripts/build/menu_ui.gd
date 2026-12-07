@@ -8,6 +8,13 @@ signal closed
 
 const SLOT := 52.0
 const GAP := 18.0
+## Icon món (pixel trắng viền đen, tools/gen_menu_svg.py) - không vẽ khung chữ nhật
+const COURSE_ICON := ["course_starter", "course_soup", "course_main", "course_side", "course_dessert"]
+const MENU_SVG := "res://assets/ui/svg/menu/"
+
+
+static func glyph(name: String) -> Texture2D:
+	return load(MENU_SVG + name + ".svg")
 
 var menu: ChefMenu
 var _bar: Control
@@ -19,6 +26,9 @@ var _offers: Array = []
 var _keep_offers := false    # làng: món mời không mất khi chọn
 var _sel_offer := -1
 var _sel_slot := -1
+var _dias: Array[TextureRect] = []
+var _glyphs: Array[TextureRect] = []
+var _joins: Array[TextureRect] = []
 var _taken := false          # lửa trại: đã nhận 1 món
 
 
@@ -28,13 +38,32 @@ func _ready() -> void:
 	_bar = Control.new()
 	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_bar.size = Vector2(SLOT * 5 + GAP * 4 + 24, SLOT + 46)
+	_bar.size = Vector2(SLOT * 5 + GAP * 4 + 24, SLOT + 56)
 	_bar.draw.connect(_draw_bar)
 	add_child(_bar)
+	# đĩa thoi + icon món (trắng viền đen) + nối lốc: node TextureRect (giữ trong suốt của SVG)
+	for i in ChefMenu.SLOTS:
+		_dias.append(_tex_node(UISkin.v3_tex("diamond_tint"), true))
+		_glyphs.append(_tex_node(glyph(COURSE_ICON[i] + "_s"), false))
+		_joins.append(_tex_node(glyph("whirl_s"), false))
 	for i in ChefMenu.SLOTS:
 		var tr := _icon_rect(Vector2(40, 40))
 		_bar.add_child(tr)
 		_icons.append(tr)
+
+
+func _tex_node(t: Texture2D, stretch: bool) -> TextureRect:
+	var n := TextureRect.new()
+	n.texture = t
+	n.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if stretch:
+		n.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		n.stretch_mode = TextureRect.STRETCH_SCALE
+	else:
+		n.size = t.get_size()
+	_bar.add_child(n)
+	return n
 
 
 func bind(m: ChefMenu) -> void:
@@ -89,34 +118,36 @@ func _draw_bar() -> void:
 		return
 	var font := UISkin.serif()
 	var ci := _bar
-	ci.draw_rect(Rect2(Vector2.ZERO, _bar.size), Color(UISkin.INK, 0.72))
-	ci.draw_rect(Rect2(Vector2.ZERO, _bar.size), Color(UISkin.MIST, 0.3), false, 1.5)
 	for i in ChefMenu.SLOTS:
 		var r := _slot_rect(i)
 		var f := menu.flavor(i)
 		var on := i == menu.cur
 		var fc: Color = DishDB.FLAVORS[f].color if f != "" else Color(UISkin.MIST, 0.3)
-		ci.draw_rect(r, Color(0.1, 0.1, 0.17, 0.95))
-		ci.draw_rect(r, Color(fc, 0.18 if not on else 0.4))
+		# đĩa thoi theo màu vị; món đang lên: thoi vàng to hơn, vừa lên thì loé
 		var fl: float = _flash.get(i, 0.0)
-		if fl > 0.0:
-			ci.draw_rect(r.grow(6.0 * fl), Color(fc, fl), false, 3.0)
-		ci.draw_rect(r, UISkin.GOLD if on else Color(fc, 0.6), false, 3.0 if on else 1.5)
+		var dr := r.grow((8.0 if on else 4.0) + 10.0 * fl)
+		_dias[i].position = dr.position
+		_dias[i].size = dr.size
+		_dias[i].modulate = (UISkin.GOLD if on else Color(fc, 0.85)).lerp(Color.WHITE, fl)
 		_icons[i].visible = f != ""
 		if f != "":
 			_icons[i].texture = icon_of(menu.dishes[i])
 			_icons[i].position = r.position + Vector2(6, 6)
 			_icons[i].modulate = Color.WHITE if on else Color(0.8, 0.8, 0.85)
-		ci.draw_string(font, r.position + Vector2(0, SLOT + 15), ChefMenu.COURSES[i], HORIZONTAL_ALIGNMENT_CENTER, SLOT, 11,
-				UISkin.GOLD if on else Color(UISkin.MIST, 0.7))
-		if i < ChefMenu.SLOTS - 1:
-			var lk := _link(i)
-			if lk != "":
-				var mid := Vector2(r.end.x + GAP * 0.5, r.position.y + SLOT * 0.5)
-				ci.draw_string(font, mid + Vector2(-GAP, 4), lk, HORIZONTAL_ALIGNMENT_CENTER, GAP * 2, 10, UISkin.GOLD)
+		var g := _glyphs[i]
+		g.position = Vector2(r.position.x + round((SLOT - g.size.x) * 0.5), r.end.y + 8)
+		g.modulate = UISkin.GOLD if on else Color(1, 1, 1, 0.75)
+		var jn := _joins[i]
+		jn.visible = i < ChefMenu.SLOTS - 1 and _link(i) != ""
+		if jn.visible:
+			var mid := Vector2(r.end.x + GAP * 0.5, r.position.y + SLOT * 0.5)
+			jn.position = (mid - jn.size * 0.5).round()
+			jn.modulate = UISkin.GOLD
+		elif i < ChefMenu.SLOTS - 1:
+			UISkin.draw_bead(ci, Vector2(r.end.x + GAP * 0.5, r.position.y + SLOT * 0.5))
 	# thanh Phục Vụ
-	var bar := Rect2(Vector2(12, _bar.size.y - 12), Vector2(_bar.size.x - 24, 6))
-	ci.draw_rect(bar, Color(0, 0, 0, 0.6))
+	var bar := Rect2(Vector2(12, _bar.size.y - 10), Vector2(_bar.size.x - 24, 4))
+	ci.draw_rect(bar.grow(1.0), UISkin.INK)
 	var k := clampf(menu.meter / menu.need(), 0.0, 1.0)
 	var col := UISkin.GOLD if k < 0.9 else Color(1.0, 0.95, 0.6).lerp(UISkin.GOLD, 0.5 + 0.5 * sin(_t * 14.0))
 	ci.draw_rect(Rect2(bar.position, Vector2(bar.size.x * k, bar.size.y)), col)
@@ -169,7 +200,15 @@ func _redraw_edit() -> void:
 		row.add_child(b)
 		if i < ChefMenu.SLOTS - 1:
 			var lk := _link(i)
-			row.add_child(_label(lk if lk != "" else "·", 13, UISkin.GOLD if lk != "" else Color(UISkin.MIST, 0.4)))
+			var jn := TextureRect.new()
+			jn.texture = glyph("whirl") if lk != "" else UISkin.v3_tex("diamond_small")
+			jn.modulate = UISkin.GOLD if lk != "" else Color(1, 1, 1, 0.5)
+			jn.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+			jn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			jn.custom_minimum_size = Vector2(34, 34)
+			jn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			jn.tooltip_text = ChefMenu.WHIRL_TEXT if lk != "" else ""
+			row.add_child(jn)
 	if not _offers.is_empty() and not _taken:
 		box.add_child(_label("Take one" if not _keep_offers else "Dishes", 18, UISkin.CREAM))
 		var orow := HBoxContainer.new()
@@ -209,39 +248,64 @@ func _label(t: String, sz: int, c: Color) -> Label:
 func _card(id: String, course: String, sel: bool) -> Button:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(150, 190)
+	b.custom_minimum_size = Vector2(140, 200)
+	for st in [&"normal", &"hover", &"pressed", &"focus", &"disabled"]:
+		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 	var f := LarderData.flavor(id) if id != "" else ""
 	var fc: Color = DishDB.FLAVORS[f].color if f != "" else Color(UISkin.MIST, 0.4)
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.12, 0.11, 0.2, 0.95)
-	st.border_color = UISkin.GOLD if sel else Color(fc, 0.7)
-	st.set_border_width_all(4 if sel else 2)
-	st.set_corner_radius_all(4)
-	b.add_theme_stylebox_override(&"normal", st)
-	var hv := st.duplicate() as StyleBoxFlat
-	hv.bg_color = st.bg_color.lightened(0.12)
-	b.add_theme_stylebox_override(&"hover", hv)
-	b.add_theme_stylebox_override(&"pressed", hv)
 	var v := VBoxContainer.new()
 	v.set_anchors_preset(Control.PRESET_FULL_RECT)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override(&"separation", 4)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(v)
-	if course != "":
-		v.add_child(_label(course, 13, Color(UISkin.MIST, 0.8)))
+	var slot := ChefMenu.COURSES.find(course)
+	if slot >= 0:
+		var ci := TextureRect.new()
+		ci.texture = glyph(COURSE_ICON[slot])
+		ci.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		ci.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		ci.custom_minimum_size = Vector2(0, 36)
+		ci.modulate = UISkin.GOLD if sel else Color.WHITE
+		ci.tooltip_text = course
+		ci.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(ci)
+	# đĩa thoi (vàng khi đang chọn) + món đặt giữa
+	var plate := Control.new()
+	plate.custom_minimum_size = Vector2(0, 84)
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(plate)
+	var dia := TextureRect.new()
+	dia.texture = UISkin.v3_tex("diamond_tint")
+	dia.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	dia.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	dia.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dia.modulate = UISkin.GOLD if sel else fc
+	dia.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.add_child(dia)
+	b.mouse_entered.connect(func(): dia.modulate = (UISkin.GOLD if sel else fc).lightened(0.35))
+	b.mouse_exited.connect(func(): dia.modulate = UISkin.GOLD if sel else fc)
 	if id == "":
-		v.add_child(_label("empty", 15, Color(UISkin.MIST, 0.5)))
 		return b
 	var ic := TextureRect.new()
 	ic.texture = icon_of(id)
-	ic.custom_minimum_size = Vector2(56, 56)
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	ic.set_anchors_preset(Control.PRESET_CENTER)
+	ic.offset_left = -26
+	ic.offset_top = -26
+	ic.offset_right = 26
+	ic.offset_bottom = 26
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(ic)
+	plate.add_child(ic)
 	v.add_child(_label(LarderData.ing_name(id), 15, UISkin.CREAM))
-	var slot := ChefMenu.COURSES.find(course)
+	# chỉ vàng có hạt ngăn tên và tác dụng
+	var rule := Control.new()
+	rule.custom_minimum_size = Vector2(0, 8)
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rule.draw.connect(func(): UISkin.draw_rule(rule, Vector2(rule.size.x * 0.5 - 30, 2), 60, 3, 1.0))
+	v.add_child(rule)
 	# trong thực đơn: tác dụng theo món đang đặt; món mời: kỹ năng khi làm Món chính
 	var what := ChefMenu.effect_text(slot, f) if slot >= 0 else "Main: " + String(ChefMenu.BURST_TEXT.get(f, ""))
 	var eff := _label(what, 12, fc)   # màu chữ đã cho biết vị

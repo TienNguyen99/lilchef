@@ -57,6 +57,28 @@ void fragment() {
 			fill = aastep(1.0 - progress, r);
 		}
 	}
+	if (shape == 2) {
+		// đường thẳng: không tô cả tấm (nhiều con cùng lao thì chồng chéo rối mắt)
+		// -> hàng mũi tên >>> ô pixel dọc tâm đường, sáng dần từ gốc theo progress, vạch chặn ở cuối
+		float pxm = pixel_density > 0.0 ? 1.0 / pixel_density : 0.072;
+		vec2 q = floor(w / pxm) * pxm;
+		float cy = abs(q.y - size.y * 0.5);
+		float hw = size.y * 0.5;
+		float per = 0.55;
+		float ch = fract((q.x + cy * 0.9) / per);
+		float arrow = step(ch, 0.22) * step(cy, hw * 0.75) * step(0.15, q.x) * step(q.x, size.x - 0.2);
+		float cap = step(size.x - 0.2, q.x) * step(q.x, size.x - 0.2 + pxm * 2.0) * step(cy, hw * 0.85);
+		float lit = step(q.x / size.x, progress);
+		float m = max(arrow, cap);
+		if (m <= 0.0 && flash <= 0.0) { discard; }
+		vec3 lc = mix(color.rgb, vec3(1.0, 0.95, 0.85), step(0.75, progress) * lit);
+		float la = m * mix(0.28, 0.95, lit);
+		// trúng: vệt sáng mảnh dọc tâm, tắt nhanh
+		float streak = step(cy, pxm * 1.5) * flash;
+		ALBEDO = mix(lc, vec3(1.0), streak);
+		ALPHA = max(la, streak * 0.9) * fade;
+		if (ALPHA <= 0.01) { discard; }
+	} else {
 	float inside = aastep(0.0, edge_d);
 	if (inside <= 0.0) {
 		discard;
@@ -88,4 +110,5 @@ void fragment() {
 	a = mix(a, 0.9, flash);
 	ALBEDO = col;
 	ALPHA = a * fade * inside;
+	}
 }

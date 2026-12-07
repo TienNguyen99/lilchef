@@ -194,6 +194,8 @@ func _shots(spec: String) -> void:
 	var path := parts[0]
 	var every := float(parts[1]) if parts.size() > 1 else 15.0
 	var count := int(parts[2]) if parts.size() > 2 else 20
+	if parts.size() > 3:   # phần 4: chờ bao lâu rồi mới bắt đầu chụp
+		await get_tree().create_timer(float(parts[3]), true, false, true).timeout
 	for k in count:
 		await get_tree().create_timer(every, true, false, true).timeout
 		var sc := get_tree().current_scene

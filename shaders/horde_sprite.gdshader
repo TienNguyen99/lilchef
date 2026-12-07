@@ -66,15 +66,16 @@ void fragment() {
 	float fl = floor(custom.y * 0.5);
 	float fv = custom.y - fl * 2.0;
 	vec3 hc = fv > 0.66 ? vec3(1.0) : FLV[int(clamp(fl, 0.0, 6.0))];
-	float amt = fv > 0.66 ? 1.0 : (fv > 0.33 ? 0.7 : (fv > 0.08 ? 0.4 : 0.0));
+	float amt = fv > 0.66 ? 0.6 : (fv > 0.33 ? 0.45 : (fv > 0.08 ? 0.25 : 0.0));   // không trắng hẳn: vẫn thấy hình con quái
 	// COLOR = màu từng con (trạng thái), nhân vào màu sprite
-	vec3 col = mix(tex.rgb * COLOR.rgb, hc, amt);
 	float on = step(0.001, d);
+	amt *= 1.0 - on;   // đang tan: bỏ nháy trúng đòn (trước đây cả con trắng bệch như bóng ma)
+	vec3 col = mix(tex.rgb * COLOR.rgb, hc, amt);
 	float core = step(hb, front + 0.04) * on;
 	float edge = step(hb, front + 0.11) * on;
 	vec3 ec = mix(dissolve_edge.rgb, vec3(1.0, 0.96, 0.85), core);
 	col = mix(col, ec, edge);
-	col = mix(col, vec3(1.0), on * step(d, 0.1) * 0.85);   // loé trắng nhịp đầu
+	col = mix(col, vec3(1.0), on * step(d, 0.05) * 0.6);   // loé trắng 1 nhịp ngắn
 	ALBEDO = col * lit_amount;
 	EMISSION = col * (1.0 - lit_amount) + hc * amt * 1.2 + ec * edge * 2.2;
 }

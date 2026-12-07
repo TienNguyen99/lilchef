@@ -66,6 +66,7 @@ func _ready() -> void:
 	_wheel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_wheel.draw.connect(_draw_wheel)
 	v.add_child(_wheel)
+	_wheel.visible = false   # user 2026-12-07: tắt Bánh Xe Vị trên HUD (không cần thiết)
 	_tray_box = VBoxContainer.new()
 	_tray_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_tray_box.add_theme_constant_override(&"separation", 8)

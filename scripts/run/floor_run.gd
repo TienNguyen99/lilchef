@@ -21,6 +21,8 @@ const ROOM_INFO := {
 	"harvest": {"name": "Harvest Grove", "color": Color(0.5, 1.0, 0.6)},
 }
 ## Đĩa Thế Giới: mục tiêu của khu (hiện khi vào khu)
+## Thanh Phục Vụ mỗi nhát chặt cây (10 = một lần lên món)
+const TREE_INSP := 1.5
 const OBJ_TEXT := {"hunt": "Clear the zone", "elite": "Hunt the elites", "harvest": "Chop every tree", "boss": "Defeat the boss", "camp": "Rest by the fire"}
 ## Bắc, Đông, Nam, Tây (trên bản đồ: y âm = Bắc = phía xa camera)
 const DIRS := [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
@@ -2168,6 +2170,13 @@ func hit_trees(origin: Vector2, radius: float) -> void:
 		if not tr.alive or tr.pos.distance_to(origin) > radius + 0.8:
 			continue
 		tr.hp -= 1
+		# khu Hái: nhát đầu đánh thức cây, gọi đám nguyên liệu canh cây ra quanh gốc (không đứng chặt suông)
+		if rooms[cur].type == "harvest" and not tr.get("woke", false):
+			tr["woke"] = true
+			var ids := horde.spawn_group(3 + int(rooms[cur].depth), 0.3, 1.0, 1.0)
+			for id in ids:
+				horde.pos[id] = tr.pos + Vector2.from_angle(randf() * TAU) * randf_range(1.6, 2.6)
+			_fx_spawn.rpc(_spawn_points(ids))
 		if tr.hp <= 0:
 			tr.alive = false
 			# quả nổ tung: gây sát thương bầy quái xung quanh
@@ -2187,6 +2196,8 @@ func _tree_hit(i: int, hp_left: int) -> void:
 	if i >= _trees.size():
 		return
 	var tr: Dictionary = _trees[i]
+	# mỗi nhát chặt cây nạp thanh Phục Vụ (cây là nguyên liệu: chặt cũng là nấu)
+	hg.call(&"_menu_gain", TREE_INSP)
 	var canopy: Node3D = tr.node.get_node("Canopy")
 	var tw := canopy.create_tween()
 	var side := 1.0 if randf() < 0.5 else -1.0

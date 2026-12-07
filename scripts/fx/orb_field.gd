@@ -19,6 +19,8 @@ var _streak := 0.0
 var _tick := 0.0
 
 
+const DOT := 0.072  # 2 px ở 0.036 m/px
+
 func _ready() -> void:
 	top_level = true
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -35,9 +37,7 @@ func _ready() -> void:
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	m.vertex_color_use_as_albedo = true
-	# ngôi sao 4 cánh pixel (tools/gen_sprites.py build_star), giữ nét pixel
-	m.albedo_texture = preload("res://assets/sprites/orb_star.png")
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	# chấm sáng 2px vuông (không texture), cỡ cố định DOT
 	m.no_depth_test = true
 	q.material = m
 	mm.mesh = q
@@ -114,10 +114,9 @@ func _process(delta: float) -> void:
 					continue
 		_pos[i] = p
 		_vel[i] = v
-		var pulse := 1.0 + sin(_t[i] * 14.0 + float(i)) * 0.12
-		var s := _size[i] * pulse
-		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(s, s, s)), p))
-		mm.set_instance_color(i, _col[i])
+		var pulse := 1.0 + sin(_t[i] * 14.0 + float(i)) * 0.35
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(DOT, DOT, DOT)), p))
+		mm.set_instance_color(i, _col[i] * pulse)
 		i += 1
 	mm.visible_instance_count = _n
 

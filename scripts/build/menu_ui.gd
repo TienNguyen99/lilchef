@@ -75,23 +75,13 @@ func _slot_rect(i: int) -> Rect2:
 	return Rect2(Vector2(12 + i * (SLOT + GAP), 8), Vector2(SLOT, SLOT))
 
 
-## Luật đang bật giữa chỗ i và chỗ i+1 (chữ ngắn trên nối), "" nếu không có
+## Nối giữa chỗ i và chỗ i+1: cùng vị liền nhau = Lốc (cấp theo độ dài chuỗi), "" nếu không
 func _link(i: int) -> String:
 	var a := menu.flavor(i)
-	var b := menu.flavor(i + 1)
-	if a == "" or b == "":
+	if a == "" or a != menu.flavor(i + 1):
 		return ""
-	if a == "sour":
-		return "x2"
-	if a == "spicy":
-		return "burn+"
-	if b == "shock":
-		return "echo"
-	if b == "boom" and a != "boom":
-		return "big"
-	if a == "umami" or b == "umami":
-		return "+50%"
-	return ""
+	var lv := menu.streak(i + 1) - 1
+	return "Whirl" if lv < 3 else "MEGA"
 
 
 func _draw_bar() -> void:
@@ -251,9 +241,11 @@ func _card(id: String, course: String, sel: bool) -> Button:
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(ic)
 	v.add_child(_label(LarderData.ing_name(id), 15, UISkin.CREAM))
-	v.add_child(_label(DishDB.FLAVORS[f].name + ": " + String(ChefMenu.BURST_TEXT.get(f, "")), 12, fc))
-	var rule := _label(String(ChefMenu.RULE_TEXT.get(f, "")) + "
-" + ChefMenu.WHIRL_TEXT, 11, UISkin.MIST)
+	var slot := ChefMenu.COURSES.find(course)
+	# trong thực đơn: tác dụng theo món đang đặt; món mời: kỹ năng khi làm Món chính
+	var what := ChefMenu.effect_text(slot, f) if slot >= 0 else "Main: " + String(ChefMenu.BURST_TEXT.get(f, ""))
+	v.add_child(_label(DishDB.FLAVORS[f].name + ": " + what, 12, fc))
+	var rule := _label(ChefMenu.WHIRL_TEXT, 11, UISkin.MIST)
 	rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rule.custom_minimum_size.x = 136
 	v.add_child(rule)

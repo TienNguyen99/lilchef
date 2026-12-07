@@ -79,17 +79,17 @@ Tính năng nào không phục vụ ít nhất một trụ cột thì bỏ hoặ
 
 **Trong trận:**
 - Đánh quái làm đầy thanh **Phục Vụ**. Đầy thì món kế tiếp tự lên: món 1 → 2 → … → 5 rồi quay vòng.
-- Lên món = một **màn bùng theo vị** quanh chef. Cay: vòng lửa đốt quái. Nổ: vụ nổ lớn. Sét: tia sét nảy nhiều con. Ngọt: hồi máu. Chua: sóng làm chậm. Đậm: tăng chí mạng.
-- Món đang trên bàn cho thêm **hiệu ứng nền** theo vị của nó (đòn đốt, nổ, nảy sét…) cho tới khi món sau lên.
+- **Món quyết định vai trò, vị quyết định hệ** (lửa, băng, sét…):
+  - **Khai vị:** buff chef tới hết chuyến. Cay +15% sát thương, Đậm +12% chí mạng, Sét +10% tốc độ và giật lan, Nổ: quái chết có thể nổ, Chua: đòn đánh làm chậm, Ngọt: hồi máu dần.
+  - **Canh:** vũng debuff đọng lại 2 s quanh chỗ lên món. Cay đốt, Ngọt đóng băng, Chua làm chậm, Sét làm đứng hình, Nổ nổ dây chuyền, Đậm làm quái nhận thêm sát thương.
+  - **Món chính:** kỹ năng lớn nhất, có cột xoáy riêng. Cay: vòng lửa. Nổ: vụ nổ lớn. Sét: tia sét nảy nhiều con. Ngọt: hồi máu. Chua: sóng làm chậm. Đậm: đòn chí mạng mạnh.
+  - **Món phụ:** dội lại Món chính lên 3 đám quái gần nhất.
+  - **Tráng miệng:** hồi máu, vòng sau thanh Phục Vụ đầy nhanh hơn (Ngọt: hồi nhiều, nhanh gấp rưỡi).
 
-**Luật ghép (món trước đổi món sau, mỗi vị một luật riêng, không có bonus kiểu bộ 2/4/6):**
-- **Chua:** món đứng sau nó bùng 2 lần.
-- **Cay:** món đứng sau nó gây thêm sát thương lên quái đang cháy.
-- **Đậm:** hai món kề nó mạnh thêm 50%.
-- **Sét:** màn bùng của món đứng trước nó dội lại lên 3 con gần nhất.
-- **Nổ:** nổ to gấp đôi nếu món đứng trước khác vị.
-- **Ngọt:** đặt ở Tráng miệng thì vòng sau thanh Phục Vụ đầy nhanh gấp rưỡi.
-- **Lốc Xoáy (hai món cùng vị liền nhau):** món sau thành lốc chạy theo hướng chém, chạm tường arena thì nảy lại như bi-a. Lốc sống 2,5 s, hút quái quanh nó, đánh liên tục và mang hiệu ứng vị (Cay đốt lan, Ngọt đóng băng, Chua làm chậm, Sét giật, Nổ làm quái chết nổ dây chuyền, Đậm đánh mạnh hơn), để lại vệt hiệu ứng dọc đường, cuối cùng bung hất quái ra.
+**Lốc Xoáy cộng dồn (luật ghép duy nhất, không có bonus kiểu bộ 2/4/6):**
+- Món cùng vị đứng liền nhau trong một vòng thì món sau thành lốc. Chuỗi càng dài lốc càng mạnh: món thứ 2 cấp 1, thứ 3 cấp 2, thứ 4 và 5 thành **Đại Lốc** (phễu to hơn, sống 4 s thay vì 2,5 s, hút xa hơn, đánh mạnh hơn). Thực đơn 5 món cùng vị mỗi vòng ra 4 lốc, nhưng chỉ có một hệ.
+- Lốc chạy theo hướng chém, chạm tường arena thì nảy lại như bi-a, hút quái quanh nó, đánh liên tục và mang hiệu ứng vị (Cay đốt lan, Ngọt đóng băng, Chua làm chậm, Sét giật, Nổ làm quái chết nổ dây chuyền, Đậm đánh mạnh hơn), để lại vệt hiệu ứng dọc đường, cuối cùng bung hất quái ra.
+- Lốc đi kèm tác dụng vai trò của món đó (Khai vị vẫn buff, Canh vẫn để vũng…).
 
 **Hên xui:**
 - Chém đúng điểm yếu (mục 3) thì nguyên liệu rơi ra tươi. Mỗi nguyên liệu tươi cùng vị làm các món vị đó mạnh thêm.

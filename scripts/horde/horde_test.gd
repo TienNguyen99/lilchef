@@ -3493,13 +3493,54 @@ func _serve_burst(o: Vector2, ev: Dictionary, peer: int) -> void:
 		# kiểm thử: đồng đội giả lên món Nổ ngay cạnh, 0.6s sau
 		get_tree().create_timer(0.6).timeout.connect(func():
 			_serve_burst(o + Vector2(1.5, 0), {"i": 0, "flavor": "boom", "power": 1.0, "gold": false,
-					"twice": false, "hot": false, "echo": false, "big": false}, 999))
-	_burst_once(o, f, pw, ev)
-	if ev.twice:
-		get_tree().create_timer(0.4).timeout.connect(_burst_once.bind(o, f, pw * 0.8, ev))
-	if ev.get("whirl", false):
+					"role": "main", "whirl": 0, "main": ""}, 999))
+	var gold: bool = ev.gold
+	# món quyết định vai trò (ChefMenu.ROLE), vị quyết định hệ
+	match String(ev.get("role", "main")):
+		"buff":
+			_burst_once(o, f, pw * 0.5, gold, 0.8)
+		"debuff":
+			_burst_once(o, f, pw * 0.4, gold, 0.9)
+			_soup(o, f, pw, 0)
+		"main":
+			_burst_once(o, f, pw * 1.8, gold, 1.3)
+		"side":
+			_burst_once(o, f, pw * 0.5, gold, 0.8)
+			var mf := String(ev.get("main", ""))
+			if mf != "":
+				for j in horde.nearest_alive(o, 3, 10.0, PackedInt32Array()):
+					var tp: Vector2 = horde.pos[j]
+					_fx.rpc(&"zap", o, tp)
+					_burst_once(tp, mf, pw * 0.7, false, 0.6)
+		"dessert":
+			_burst_once(o, f, pw * 0.5, gold, 0.8)
+			_heal_all.rpc(2 if f == "sweet" or gold else 1)
+	var lvl := int(ev.get("whirl", 0))
+	if lvl > 0:
 		var d: Vector2 = ev.get("dir", Vector2.DOWN)
-		_whirl_fx.rpc(o, d if d.length() > 0.1 else Vector2.DOWN, f, pw)
+		_whirl_fx.rpc(o, d if d.length() > 0.1 else Vector2.DOWN, f, pw, lvl)
+
+
+## Canh: vũng debuff đọng lại 2s (5 nhịp x 0.4s) quanh chỗ lên món
+func _soup(o: Vector2, f: String, pw: float, k: int) -> void:
+	if k >= 5 or not is_inside_tree():
+		return
+	var r := 3.2
+	horde.apply_hit(o, Vector2.ZERO, r, (8.0 if f == "boom" else 4.0) * pw, 0.0,
+			10.0 * pw if f == "spicy" else 0.0, 0.8 if f == "sour" else 0.0,
+			HordeManager.STATUS_MARK if f == "umami" else 0)
+	match f:
+		"sweet":
+			for j in horde.last_hits:
+				horde.frozen_t[j] = maxf(horde.frozen_t[j], 1.0)
+		"shock":
+			for j in horde.last_hits:
+				horde.frozen_t[j] = maxf(horde.frozen_t[j], 0.4)
+			for j in horde.nearest_alive(o, 1, r, PackedInt32Array()):
+				_fx.rpc(&"zap", o, horde.pos[j])
+		"boom":
+			_booms(horde.last_kills.duplicate(), 40.0, 20.0 * pw, 1)
+	get_tree().create_timer(0.4).timeout.connect(_soup.bind(o, f, pw, k + 1))
 
 
 ## Lốc Xoáy: chạy thẳng theo hướng chém, chạm tường arena thì nảy lại như bi-a.
@@ -3532,15 +3573,15 @@ func _tick_whirls(delta: float) -> void:
 		if is_instance_valid(w["node"]):
 			(w["node"] as Node3D).global_position = Vector3(p.x, 0.05, p.y)
 		w["trail"] += delta
-		if w["trail"] >= 0.25 and w["t"] < WHIRL_TICKS * 0.25:
+		if w["trail"] >= 0.25 and w["t"] < w["n"] * 0.25:
 			w["trail"] -= 0.25
 			FX.play(self, WHIRL_TRAIL[w["f"]], Vector3(p.x, 0.1, p.y) - Vector3(v.x, 0.0, v.y).normalized() * 0.8)
 		if multiplayer.is_server():
 			w["acc"] += delta
-			while w["acc"] >= 0.25 and w["k"] < WHIRL_TICKS:
+			while w["acc"] >= 0.25 and w["k"] < w["n"]:
 				w["acc"] -= 0.25
 				_whirl_tick(w)
-		if w["t"] >= WHIRL_TICKS * 0.25 + 0.05:
+		if w["t"] >= w["n"] * 0.25 + 0.05:
 			_whirls.erase(w)
 
 
@@ -3550,7 +3591,7 @@ func _whirl_tick(w: Dictionary) -> void:
 	var pw: float = w["pw"]
 	var k: int = w["k"]
 	w["k"] = k + 1
-	horde.pull_toward(o, 5.0, 7.0)
+	horde.pull_toward(o, 4.0 + float(w["lvl"]), 7.0)
 	horde.apply_hit(o, Vector2.ZERO, 1.8, 7.0 * pw * (1.3 if f == "umami" else 1.0), 0.0,
 			6.0 * pw if f == "spicy" else 0.0, 0.5 if f == "sour" else 0.0)
 	# lốc mang hiệu ứng theo vị: cay đốt lan, ngọt (kẹo đá) đóng băng, nổ làm quái chết nổ dây chuyền
@@ -3566,8 +3607,8 @@ func _whirl_tick(w: Dictionary) -> void:
 		for j in horde.nearest_alive(o, 2, 6.0, PackedInt32Array()):
 			horde.hit_one(j, 10.0 * pw)
 			_fx.rpc(&"zap", o, horde.pos[j])
-	if k == WHIRL_TICKS - 1:
-		horde.apply_hit(o, Vector2.ZERO, 3.0, 18.0 * pw, 8.0)
+	if k == int(w["n"]) - 1:
+		horde.apply_hit(o, Vector2.ZERO, 3.0 + 0.5 * float(w["lvl"]), 18.0 * pw, 8.0)
 		if f == "boom":
 			_booms(horde.last_kills.duplicate(), 45.0, 30.0 * pw, 1)
 		elif f == "sweet":
@@ -3575,12 +3616,17 @@ func _whirl_tick(w: Dictionary) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _whirl_fx(o: Vector2, d: Vector2, f: String, pw: float) -> void:
-	var n := FX.play(self, "whirl_" + f, Vector3(o.x, 0.05, o.y))
+func _whirl_fx(o: Vector2, d: Vector2, f: String, pw: float, lvl: int) -> void:
+	var big := lvl >= 3   # cấp 3-4: Đại Lốc (cảnh to hơn, không scale node)
+	var n := FX.play(self, "whirl_" + f + ("_big" if big else ""), Vector3(o.x, 0.05, o.y))
 	_whirls.append({"p": o, "v": d.normalized() * WHIRL_SPEED, "t": 0.0, "acc": 0.0, "trail": 0.0, "k": 0,
-			"f": f, "pw": pw, "node": n})
-	FX.damage_number(self, Vector3(o.x, 3.0, o.y), "TORNADO!", DishDB.FLAVORS[f].color, true)
-	Sfx.play(&"crit", -4.0, 0.6)
+			"f": f, "pw": pw * (1.0 + 0.35 * (lvl - 1)), "lvl": lvl, "n": 16 if big else WHIRL_TICKS,
+			"node": n})
+	FX.damage_number(self, Vector3(o.x, 3.0, o.y), "MEGA TORNADO!" if big else "TORNADO!",
+			DishDB.FLAVORS[f].color, true)
+	Sfx.play(&"crit", -4.0 if not big else 0.0, 0.6 if not big else 0.45)
+	if big:
+		GameState.shake(0.4)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--menu-cap="):
 			# kiểm thử: chụp lốc giữa chừng (số 8)
@@ -3590,9 +3636,9 @@ func _whirl_fx(o: Vector2, d: Vector2, f: String, pw: float) -> void:
 				get_viewport().get_texture().get_image().save_png(path))
 
 
-func _burst_once(o: Vector2, f: String, pw: float, ev: Dictionary) -> void:
-	var r := 3.4 * (1.35 if ev.big else 1.0) * (1.3 if ev.gold else 1.0)
-	var dmg := 26.0 * pw * (2.0 if ev.big else 1.0)
+func _burst_once(o: Vector2, f: String, pw: float, gold: bool, sc: float) -> void:
+	var r := 3.4 * sc * (1.3 if gold else 1.0)
+	var dmg := 26.0 * pw
 	var hits := PackedInt32Array()
 	match f:
 		"spicy":
@@ -3613,26 +3659,14 @@ func _burst_once(o: Vector2, f: String, pw: float, ev: Dictionary) -> void:
 		"sweet":
 			horde.apply_hit(o, Vector2.ZERO, r, dmg * 0.5, 5.0)
 			hits = horde.last_hits.duplicate()
-			_heal_all.rpc(1 if not ev.gold else 3)
+			_heal_all.rpc(1 if not gold else 3)
 		"sour":
 			horde.apply_hit(o, Vector2.ZERO, r * 1.4, dmg * 0.5, 2.0, 0.0, 0.7)
 			hits = horde.last_hits.duplicate()
 		"umami":
 			horde.apply_hit(o, Vector2.ZERO, r, dmg * 0.9, 6.0)
 			hits = horde.last_hits.duplicate()
-	# Cay đứng trước: đánh thêm mọi con đang cháy quanh đó
-	if ev.hot:
-		for j in horde.nearest_alive(o, 24, r + 2.5, PackedInt32Array()):
-			if horde.burn_t[j] > 0.0:
-				horde.hit_one(j, dmg * 0.6)
-	# Sét đứng sau: màn bùng dội lên 3 con gần nhất
-	if ev.echo:
-		for j in horde.nearest_alive(o, 3, 9.0, hits):
-			var tp: Vector2 = horde.pos[j]
-			horde.apply_hit(tp, Vector2.ZERO, r * 0.45, dmg * 0.5, 2.0)
-			_fx.rpc(&"zap", o, tp)
-			_serve_fx.rpc(tp, f, false, 0.45)
-	_serve_fx.rpc(o, f, bool(ev.gold), 1.35 if ev.big else 1.0)
+	_serve_fx.rpc(o, f, gold, sc)
 
 
 ## Món Tiệc: hai màn bùng hợp thành một, hiệu ứng theo cặp vị
@@ -3656,7 +3690,10 @@ func _feast(o: Vector2, a: String, b: String, pw: float) -> void:
 @rpc("authority", "call_local", "reliable")
 func _serve_fx(o: Vector2, f: String, gold: bool, sc: float) -> void:
 	var at := Vector3(o.x, 0.05, o.y)
-	FX.play(self, "serve_gold" if gold else "serve_" + f, at)   # không scale: giữ đúng mật độ pixel 0.036 m/px
+	# không scale: giữ đúng mật độ pixel 0.036 m/px. Cột xoáy (serve_*) dành cho Món chính và vũng Canh,
+	# các món nhẹ (Khai vị, Món phụ, Tráng miệng, dội lại) dùng màn bùng nhỏ flavor_*
+	var nm := "serve_gold" if gold else ("serve_" + f if sc >= 0.85 else "flavor_" + f)
+	FX.play(self, nm, at)
 	if sc >= 1.0:
 		GameState.shake(0.35 if not gold else 0.6)
 		Sfx.play(&"reward" if gold else &"crit", -3.0, 1.0 if gold else 0.8)

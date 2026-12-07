@@ -512,6 +512,26 @@ def build():
                     tangent=7.0)
         s.write()
 
+        # Đại Lốc (chuỗi 4-5 món cùng vị): phễu to + cao hơn, sống ~4 s, hạt cuốn rộng hơn
+        s = Scene("whirl_" + fl + "_big", 4.4)
+        s.stain("Stain", size=7.0, color=sc, amt=0.25, hold=3.0, dur=1.2)
+        s.column("Funnel", radius=0.8, top_radius=2.9, height=6.8, dur=4.1, pal=PAL[fl], twist=1.5,
+                 rise=22.0, spin=-8.0, bands=bd, density=0.6, shoot=0.05, hold=0.8)
+        s.column("Core", radius=0.45, top_radius=1.4, height=5.0, dur=4.0, pal=PAL[fl], twist=2.0,
+                 rise=28.0, spin=-11.0, bands=max(3, bd - 2), density=0.52, shoot=0.05, hold=0.8)
+        s.column("Base", radius=1.6, top_radius=2.2, height=1.2, dur=4.0, pal=PAL[fl], twist=0.6,
+                 rise=10.0, spin=-6.0, bands=bd + 4, density=0.45, shoot=0.05, hold=0.8)
+        s.light("Glow", color=lc, energy=4.5, rng=10.0, y=2.0, dur=4.1)
+        s.particles("Debris", amount=60, life=1.6, pos=(0, 0.2, 0), shape="ring", radius=3.8, inner=2.6,
+                    direction=(0, 1, 0), spread=20, vel=(0.5, 1.5), gravity=(0, 3.0, 0), damping=(0.5, 1.0),
+                    px=5, form=SHARD, colors=cols, erode=0.4, rim="ink", explosive=0.0, radial=-6.0,
+                    tangent=11.0, shadow=True)
+        s.particles("Wisps", amount=36, life=1.2, pos=(0, 0.3, 0), shape="ring", radius=1.3, inner=0.6,
+                    direction=(0, 1, 0), spread=10, vel=(2.5, 4.5), gravity=(0, 1.0, 0), damping=(0.5, 1.0),
+                    px=8, form=BLOB, colors=("white",), ramp=ramp, erode=1.0, rim=None, explosive=0.0,
+                    tangent=9.0)
+        s.write()
+
     # --- Món Vàng: cột vàng cao, vòm to, tia vàng, đèn mạnh
     s = Scene("serve_gold", 3.2)
     s.stain("Stain", size=5.0, color="amber", amt=0.2)

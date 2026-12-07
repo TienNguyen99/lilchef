@@ -124,10 +124,6 @@ initial_velocity_max = 7.5
 gravity = Vector3(0, -2, 0)
 damping_min = 2.0
 damping_max = 3.0
-radial_accel_min = 0.0
-radial_accel_max = 0.0
-tangential_accel_min = 0.0
-tangential_accel_max = 0.0
 color_ramp = SubResource("GradientTexture1D_14")
 color_initial_ramp = SubResource("GradientTexture1D_12")
 
@@ -176,10 +172,6 @@ initial_velocity_max = 8.0
 gravity = Vector3(0, -6, 0)
 damping_min = 3.0
 damping_max = 4.0
-radial_accel_min = 0.0
-radial_accel_max = 0.0
-tangential_accel_min = 0.0
-tangential_accel_max = 0.0
 color_ramp = SubResource("GradientTexture1D_21")
 color_initial_ramp = SubResource("GradientTexture1D_19")
 
@@ -225,10 +217,6 @@ initial_velocity_max = 8.0
 gravity = Vector3(0, -18, 0)
 damping_min = 0.0
 damping_max = 0.0
-radial_accel_min = 0.0
-radial_accel_max = 0.0
-tangential_accel_min = 0.0
-tangential_accel_max = 0.0
 color_ramp = SubResource("GradientTexture1D_28")
 color_initial_ramp = SubResource("GradientTexture1D_26")
 

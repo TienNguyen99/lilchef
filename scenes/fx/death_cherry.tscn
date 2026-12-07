@@ -1,0 +1,210 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/fx_cell.gdshader" id="cell"]
+[ext_resource type="Shader" path="res://shaders/fx_ring.gdshader" id="ring"]
+[ext_resource type="Shader" path="res://shaders/fx_streak.gdshader" id="streak"]
+[ext_resource type="Shader" path="res://shaders/fx_stain.gdshader" id="stain"]
+
+[sub_resource type="Gradient" id="Gradient_1"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0.0, 0.333, 0.667)
+colors = PackedColorArray(0.894, 0.231, 0.267, 1.0, 0.965, 0.459, 0.478, 1.0, 0.894, 0.231, 0.267, 1.0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_2"]
+gradient = SubResource("Gradient_1")
+width = 64
+
+[sub_resource type="Gradient" id="Gradient_3"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0.0)
+colors = PackedColorArray(1.000, 1.000, 1.000, 1.0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_4"]
+gradient = SubResource("Gradient_3")
+width = 64
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_5"]
+emission_shape = 0
+direction = Vector3(0, 1, 0)
+spread = 70
+initial_velocity_min = 2.6
+initial_velocity_max = 4.6
+gravity = Vector3(0, -12, 0)
+damping_min = 0.0
+damping_max = 0.0
+color_ramp = SubResource("GradientTexture1D_4")
+color_initial_ramp = SubResource("GradientTexture1D_2")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6"]
+shader = ExtResource("cell")
+shader_parameter/shape = 1
+shader_parameter/cells = 4.0
+shader_parameter/erode = 0.6
+shader_parameter/core_color = Color(1.000, 1.000, 1.000, 1.0)
+shader_parameter/core_amt = 0.0
+shader_parameter/rim_color = Color(0.635, 0.149, 0.200, 1.0)
+shader_parameter/rim_amt = 1.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_7"]
+material = SubResource("ShaderMaterial_6")
+size = Vector2(0.1440, 0.1440)
+
+[sub_resource type="Gradient" id="Gradient_8"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0.0)
+colors = PackedColorArray(0.918, 0.831, 0.667, 1.0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_9"]
+gradient = SubResource("Gradient_8")
+width = 64
+
+[sub_resource type="Gradient" id="Gradient_10"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0.0)
+colors = PackedColorArray(1.000, 1.000, 1.000, 1.0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_11"]
+gradient = SubResource("Gradient_10")
+width = 64
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_12"]
+emission_shape = 0
+direction = Vector3(0, 1, 0)
+spread = 60
+initial_velocity_min = 2.0
+initial_velocity_max = 3.5
+gravity = Vector3(0, -13, 0)
+damping_min = 0.0
+damping_max = 0.0
+color_ramp = SubResource("GradientTexture1D_11")
+color_initial_ramp = SubResource("GradientTexture1D_9")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_13"]
+shader = ExtResource("cell")
+shader_parameter/shape = 2
+shader_parameter/cells = 3.0
+shader_parameter/erode = 0.4
+shader_parameter/core_color = Color(1.000, 1.000, 1.000, 1.0)
+shader_parameter/core_amt = 0.0
+shader_parameter/rim_color = Color(0.243, 0.153, 0.192, 1.0)
+shader_parameter/rim_amt = 1.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_14"]
+material = SubResource("ShaderMaterial_13")
+size = Vector2(0.1080, 0.1080)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_15"]
+shader = ExtResource("ring")
+shader_parameter/col_a = Color(0.965, 0.459, 0.478, 1.0)
+shader_parameter/col_b = Color(0.635, 0.149, 0.200, 1.0)
+shader_parameter/arc = 1.0
+shader_parameter/fill = 0.0
+shader_parameter/px = 44
+shader_parameter/r0 = 0.3
+shader_parameter/r1 = 0.95
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_16"]
+size = Vector2(1.6, 1.6)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_17"]
+shader = ExtResource("stain")
+shader_parameter/stain = Color(0.952, 0.654, 0.670, 1)
+shader_parameter/px = 39
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_18"]
+size = Vector2(1.4, 1.4)
+
+[sub_resource type="Animation" id="Animation_19"]
+resource_name = "play"
+length = 2.2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Splash:instance_shader_parameters/t")
+tracks/0/interp = 0
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.0000, 0.0833, 0.1667, 0.2500),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0.0000, 0.3333, 0.6667, 1.0000]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Puddle:instance_shader_parameters/t")
+tracks/1/interp = 0
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.0000, 0.7000, 0.7846, 0.8692, 0.9538, 1.0385, 1.1231, 1.2077, 1.2923, 1.3769, 1.4615, 1.5462, 1.6308, 1.7154, 1.8000, 1.8846, 1.9692, 2.0538, 2.1385, 2.2231, 2.3077, 2.3923, 2.4769, 2.5615, 2.6462, 2.7308, 2.8154, 2.9000),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [0.0000, 0.0000, 0.0385, 0.0769, 0.1154, 0.1538, 0.1923, 0.2308, 0.2692, 0.3077, 0.3462, 0.3846, 0.4231, 0.4615, 0.5000, 0.5385, 0.5769, 0.6154, 0.6538, 0.6923, 0.7308, 0.7692, 0.8077, 0.8462, 0.8846, 0.9231, 0.9615, 1.0000]
+}
+tracks/2/type = "method"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(2.2),
+"transitions": PackedFloat32Array(1),
+"values": [{"args": [], "method": &"queue_free"}]
+}
+
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_20"]
+_data = {
+&"play": SubResource("Animation_19")
+}
+
+[node name="death_cherry" type="Node3D"]
+
+[node name="Juice" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+cast_shadow = 0
+emitting = true
+amount = 16
+lifetime = 0.55
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 12
+interpolate = false
+visibility_aabb = AABB(-4, -2, -6, 8, 6, 12)
+process_material = SubResource("ParticleProcessMaterial_5")
+draw_pass_1 = SubResource("QuadMesh_7")
+
+[node name="Seeds" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+cast_shadow = 0
+emitting = true
+amount = 4
+lifetime = 0.5
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 12
+interpolate = false
+visibility_aabb = AABB(-4, -2, -6, 8, 6, 12)
+process_material = SubResource("ParticleProcessMaterial_12")
+draw_pass_1 = SubResource("QuadMesh_14")
+
+[node name="Splash" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+instance_shader_parameters/t = 0.0
+mesh = SubResource("PlaneMesh_16")
+material_override = SubResource("ShaderMaterial_15")
+
+[node name="Puddle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+cast_shadow = 0
+instance_shader_parameters/t = 0.0
+mesh = SubResource("PlaneMesh_18")
+material_override = SubResource("ShaderMaterial_17")
+
+[node name="Anim" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_20")
+}
+autoplay = &"play"

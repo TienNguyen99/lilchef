@@ -72,7 +72,9 @@ var _cook: CanvasLayer      # bảng nấu trong ván (phím C)
 var _selfburn_t := 0.0
 ## Số sát thương + bộ đếm tổng (chỉ máy chủ phòng / chơi đơn có dữ liệu đòn trúng)
 var _dmg_ui: DmgNumbers
-const DEATH_COL := [Color(1.0, 0.35, 0.25), Color(1.0, 0.88, 0.3)]
+const DEATH_COL := [Color(1.0, 0.35, 0.25), Color(1.0, 0.88, 0.3), Color(0.97, 0.46, 0.13), Color(0.71, 0.31, 0.53)]
+## hiệu ứng chết theo loài (scenes/fx/death_*.tscn): cherry, bắp, ớt, nấm
+const DEATH_FX := ["death_cherry", "death_corn", "death_chili", "death_shroom"]
 # ---- món cơ chế (DishDB): trạng thái trên máy người chơi
 var _savory := 0          # Savory Broth: số tầng
 var _static := 0.0        # Static Popcorn: số tầng điện tích
@@ -3784,6 +3786,8 @@ func _death_fx(p: Vector2, kind: int, big: float, fresh := false) -> void:
 	var p3 := Vector3(p.x, 0.6, p.y)
 	# dissolve_ingredient: sprite vỡ ô (shader) + ô pixel văng theo màu loại quái
 	FX.play(self, "dissolve_cells", Vector3(p.x, 0.0, p.y) + Vector3.UP * 0.2 * (big - 1.0), Vector3.ZERO, col)
+	if kind < DEATH_FX.size():
+		FX.play(self, DEATH_FX[kind], Vector3(p.x, 0.0, p.y), Vector3.ZERO)
 	if big > 1.2:
 		FX.debris(self, p3, 6, 2.0, col.darkened(0.3))
 

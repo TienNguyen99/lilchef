@@ -30,7 +30,7 @@ func _ready() -> void:
 	mm.instance_count = MAX
 	mm.visible_instance_count = 0
 	var q := QuadMesh.new()
-	q.size = Vector2.ONE
+	q.size = Vector2(DOT, DOT)   # billboard bỏ qua scale của instance -> cỡ đặt thẳng vào quad
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
@@ -115,7 +115,7 @@ func _process(delta: float) -> void:
 		_pos[i] = p
 		_vel[i] = v
 		var pulse := 1.0 + sin(_t[i] * 14.0 + float(i)) * 0.35
-		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(DOT, DOT, DOT)), p))
+		mm.set_instance_transform(i, Transform3D(Basis(), p))
 		mm.set_instance_color(i, _col[i] * pulse)
 		i += 1
 	mm.visible_instance_count = _n

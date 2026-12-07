@@ -309,8 +309,10 @@ func _card(id: String, course: String, sel: bool) -> Button:
 	ic.texture = icon_of(id)
 	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	ic.position = Vector2(12, 12)
-	ic.size = Vector2(48, 48)
+	# phóng theo bội số nguyên vừa lòng đĩa 48px (icon 16px x3, icon 32px x1) - không phóng lẻ
+	var isz := float(ic.texture.get_width()) * maxf(1.0, floorf(48.0 / ic.texture.get_width()))
+	ic.size = Vector2(isz, isz)
+	ic.position = Vector2(36 - isz * 0.5, 36 - isz * 0.5)
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.add_child(ic)
 	v.add_child(_label(LarderData.ing_name(id), 15, UISkin.CREAM))

@@ -6,7 +6,9 @@ extends CanvasLayer
 
 signal closed
 
-const SLOT := 52.0
+const SLOT := 48.0   # đĩa sứ 24 ô x2 px; icon món 16px hiện đúng x2 = 32px
+const ENDS := 22.0   # chỗ cho nĩa / thìa hai đầu
+const TOP := 18.0    # chỗ cho khói trên đĩa đang lên
 const GAP := 18.0
 ## Icon món (pixel trắng viền đen, tools/gen_menu_svg.py) - không vẽ khung chữ nhật
 const COURSE_ICON := ["course_starter", "course_soup", "course_main", "course_side", "course_dessert"]
@@ -27,6 +29,9 @@ var _keep_offers := false    # làng: món mời không mất khi chọn
 var _sel_offer := -1
 var _sel_slot := -1
 var _dias: Array[TextureRect] = []
+var _bands: Array[TextureRect] = []
+var _ends: Array = []
+var _steam: TextureRect
 var _glyphs: Array[TextureRect] = []
 var _joins: Array[TextureRect] = []
 var _taken := false          # lửa trại: đã nhận 1 món
@@ -38,16 +43,19 @@ func _ready() -> void:
 	_bar = Control.new()
 	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_bar.size = Vector2(SLOT * 5 + GAP * 4 + 24, SLOT + 56)
+	_bar.size = Vector2(SLOT * 5 + GAP * 4 + 24 + ENDS * 2, TOP + SLOT + 50)
 	_bar.draw.connect(_draw_bar)
 	add_child(_bar)
 	# đĩa thoi + icon món (trắng viền đen) + nối lốc: node TextureRect (giữ trong suốt của SVG)
+	_ends = [_tex_node(glyph("fork"), false), _tex_node(glyph("spoon"), false)]
 	for i in ChefMenu.SLOTS:
-		_dias.append(_tex_node(UISkin.v3_tex("diamond_tint"), true))
+		_dias.append(_tex_node(glyph("plate"), false))
+		_bands.append(_tex_node(glyph("plate_band"), false))
 		_glyphs.append(_tex_node(glyph(COURSE_ICON[i] + "_s"), false))
 		_joins.append(_tex_node(glyph("whirl_s"), false))
+	_steam = _tex_node(glyph("steam"), false)
 	for i in ChefMenu.SLOTS:
-		var tr := _icon_rect(Vector2(40, 40))
+		var tr := _icon_rect(Vector2(32, 32))
 		_bar.add_child(tr)
 		_icons.append(tr)
 
@@ -101,7 +109,7 @@ static func icon_of(id: String) -> Texture2D:
 
 
 func _slot_rect(i: int) -> Rect2:
-	return Rect2(Vector2(12 + i * (SLOT + GAP), 8), Vector2(SLOT, SLOT))
+	return Rect2(Vector2(12 + ENDS + i * (SLOT + GAP), TOP), Vector2(SLOT, SLOT))
 
 
 ## Nối giữa chỗ i và chỗ i+1: cùng vị liền nhau = Lốc (cấp theo độ dài chuỗi), "" nếu không
@@ -118,24 +126,31 @@ func _draw_bar() -> void:
 		return
 	var font := UISkin.serif()
 	var ci := _bar
+	var r0 := _slot_rect(0)
+	var r4 := _slot_rect(ChefMenu.SLOTS - 1)
+	UISkin.draw_rule(ci, Vector2(r0.position.x - 4, r0.get_center().y - 1), r4.end.x - r0.position.x + 8, 0, 2.0)
+	_ends[0].position = Vector2(r0.position.x - ENDS - 2, r0.get_center().y - _ends[0].size.y * 0.5).round()
+	_ends[1].position = Vector2(r4.end.x + 6, r4.get_center().y - _ends[1].size.y * 0.5).round()
+	_steam.visible = menu.cur >= 0
 	for i in ChefMenu.SLOTS:
 		var r := _slot_rect(i)
 		var f := menu.flavor(i)
 		var on := i == menu.cur
 		var fc: Color = DishDB.FLAVORS[f].color if f != "" else Color(UISkin.MIST, 0.3)
-		# đĩa thoi theo màu vị; món đang lên: thoi vàng to hơn, vừa lên thì loé
+		# đĩa sứ: viền trong theo màu vị, món đang lên viền vàng + khói, vừa lên thì loé trắng
 		var fl: float = _flash.get(i, 0.0)
-		var dr := r.grow((8.0 if on else 4.0) + 10.0 * fl)
-		_dias[i].position = dr.position
-		_dias[i].size = dr.size
-		_dias[i].modulate = (UISkin.GOLD if on else Color(fc, 0.85)).lerp(Color.WHITE, fl)
+		_dias[i].position = r.position
+		_bands[i].position = r.position
+		_bands[i].modulate = (UISkin.GOLD if on else fc).lerp(Color.WHITE, fl)
+		if on:
+			_steam.position = Vector2(r.position.x + round((SLOT - _steam.size.x) * 0.5), r.position.y - _steam.size.y + 2)
 		_icons[i].visible = f != ""
 		if f != "":
 			_icons[i].texture = icon_of(menu.dishes[i])
-			_icons[i].position = r.position + Vector2(6, 6)
+			_icons[i].position = r.position + Vector2(8, 8)
 			_icons[i].modulate = Color.WHITE if on else Color(0.8, 0.8, 0.85)
 		var g := _glyphs[i]
-		g.position = Vector2(r.position.x + round((SLOT - g.size.x) * 0.5), r.end.y + 8)
+		g.position = Vector2(r.position.x + round((SLOT - g.size.x) * 0.5), r.end.y + 6)
 		g.modulate = UISkin.GOLD if on else Color(1, 1, 1, 0.75)
 		var jn := _joins[i]
 		jn.visible = i < ChefMenu.SLOTS - 1 and _link(i) != ""
@@ -201,8 +216,10 @@ func _redraw_edit() -> void:
 		if i < ChefMenu.SLOTS - 1:
 			var lk := _link(i)
 			var jn := TextureRect.new()
-			jn.texture = glyph("whirl") if lk != "" else UISkin.v3_tex("diamond_small")
-			jn.modulate = UISkin.GOLD if lk != "" else Color(1, 1, 1, 0.5)
+			jn.texture = glyph("whirl") if lk != "" else null
+			jn.modulate = UISkin.GOLD
+			if lk == "":
+				jn.draw.connect(func(): UISkin.draw_bead(jn, jn.size * 0.5))
 			jn.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 			jn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			jn.custom_minimum_size = Vector2(34, 34)
@@ -270,33 +287,30 @@ func _card(id: String, course: String, sel: bool) -> Button:
 		ci.tooltip_text = course
 		ci.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(ci)
-	# đĩa thoi (vàng khi đang chọn) + món đặt giữa
+	# đĩa sứ x3 (viền trong vàng khi đang chọn) + món 16px đặt giữa ở đúng x3
 	var plate := Control.new()
-	plate.custom_minimum_size = Vector2(0, 84)
+	plate.custom_minimum_size = Vector2(72, 72)
+	plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(plate)
-	var dia := TextureRect.new()
-	dia.texture = UISkin.v3_tex("diamond_tint")
-	dia.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	dia.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	dia.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dia.modulate = UISkin.GOLD if sel else fc
-	dia.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	plate.add_child(dia)
-	b.mouse_entered.connect(func(): dia.modulate = (UISkin.GOLD if sel else fc).lightened(0.35))
-	b.mouse_exited.connect(func(): dia.modulate = UISkin.GOLD if sel else fc)
+	for nm in ["plate_l", "plate_band_l"]:
+		var t := TextureRect.new()
+		t.texture = glyph(nm)
+		t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		plate.add_child(t)
+	var band: TextureRect = plate.get_child(1)
+	band.modulate = UISkin.GOLD if sel else fc
+	b.mouse_entered.connect(func(): band.modulate = (UISkin.GOLD if sel else fc).lightened(0.4))
+	b.mouse_exited.connect(func(): band.modulate = UISkin.GOLD if sel else fc)
 	if id == "":
 		return b
 	var ic := TextureRect.new()
 	ic.texture = icon_of(id)
-	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	ic.set_anchors_preset(Control.PRESET_CENTER)
-	ic.offset_left = -26
-	ic.offset_top = -26
-	ic.offset_right = 26
-	ic.offset_bottom = 26
+	ic.position = Vector2(12, 12)
+	ic.size = Vector2(48, 48)
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.add_child(ic)
 	v.add_child(_label(LarderData.ing_name(id), 15, UISkin.CREAM))

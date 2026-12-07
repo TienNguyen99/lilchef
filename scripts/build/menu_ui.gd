@@ -157,7 +157,7 @@ func _redraw_edit() -> void:
 	box.add_theme_constant_override(&"separation", 16)
 	_edit.add_child(box)
 	box.add_child(_label(String(_edit.get_meta(&"title")), 28, UISkin.GOLD))
-	box.add_child(_label("Click a dish, then a course. Click two courses to swap.", 14, UISkin.MIST))
+	box.add_child(_label("Click a dish, then a course. Click two courses to swap.  " + ChefMenu.WHIRL_TEXT + ".", 14, UISkin.MIST))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override(&"separation", 10)
@@ -244,11 +244,10 @@ func _card(id: String, course: String, sel: bool) -> Button:
 	var slot := ChefMenu.COURSES.find(course)
 	# trong thực đơn: tác dụng theo món đang đặt; món mời: kỹ năng khi làm Món chính
 	var what := ChefMenu.effect_text(slot, f) if slot >= 0 else "Main: " + String(ChefMenu.BURST_TEXT.get(f, ""))
-	v.add_child(_label(DishDB.FLAVORS[f].name + ": " + what, 12, fc))
-	var rule := _label(ChefMenu.WHIRL_TEXT, 11, UISkin.MIST)
-	rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	rule.custom_minimum_size.x = 136
-	v.add_child(rule)
+	var eff := _label(what, 12, fc)   # màu chữ đã cho biết vị
+	eff.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	eff.custom_minimum_size.x = 112
+	v.add_child(eff)
 	return b
 
 

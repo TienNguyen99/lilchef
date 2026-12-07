@@ -26,7 +26,7 @@ const ROLE_TEXT := {
 			"shock": "Stunning pool", "boom": "Blast pool", "umami": "Foes take more dmg"},
 }
 const SIDE_TEXT := "Echoes the Main"
-const DESSERT_TEXT := {"sweet": "Big heal, next round x1.5", "": "Heal, next round faster"}
+const DESSERT_TEXT := {"sweet": "Big heal, faster round", "": "Heal, faster round"}
 ## Món cùng vị liền nhau: món sau thành Lốc Xoáy, chuỗi dài hơn lốc to hơn
 const WHIRL_TEXT := "Same flavor in a row: Tornado"
 const BURST_TEXT := {"spicy": "Ring of fire", "boom": "Big blast", "shock": "Chain lightning",

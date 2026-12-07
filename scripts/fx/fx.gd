@@ -317,7 +317,7 @@ const MAT_COL := {"fruit": Color(0.95, 0.12, 0.18), "veg": Color(1.0, 0.85, 0.3)
 static func impact_star(parent: Node, pos: Vector3, color := Color(1, 0.95, 0.75), size := 1.1, life := 0.14) -> void:
 	var mi := MeshInstance3D.new()
 	var qm := QuadMesh.new()
-	qm.size = Vector2.ONE * size
+	qm.size = Vector2.ONE * size * 0.35   # user 2026-12-07: sao 4 cánh khi chém trúng to đùng -> nhỏ lại
 	mi.mesh = qm
 	var mat := ShaderMaterial.new()
 	mat.shader = STAR_SHADER

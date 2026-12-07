@@ -38,7 +38,6 @@ var _steam: TextureRect
 var _glyphs: Array[TextureRect] = []
 var _joins: Array[TextureRect] = []
 var _auras: Array[ColorRect] = []
-var _shadows: Array[TextureRect] = []
 var _knots: Array[TextureRect] = []
 var _meter: ColorRect
 var _taken := false          # lửa trại: đã nhận 1 món
@@ -53,9 +52,7 @@ func _ready() -> void:
 	_bar.size = Vector2(SLOT * 5 + GAP * 4 + 24 + ENDS * 2, TOP + SLOT + 50)
 	_bar.draw.connect(_draw_bar)
 	add_child(_bar)
-	# bóng đổ dưới đĩa, lửa pixel quanh đĩa (shader, sau đĩa) + thanh Phục Vụ dòng lửa chảy
-	for i in ChefMenu.SLOTS:
-		_shadows.append(_tex_node(glyph("plate_shadow"), false))
+	# lửa pixel quanh đĩa (shader, sau đĩa) + thanh Phục Vụ dòng lửa chảy
 	for i in ChefMenu.SLOTS:
 		var a := aura_node(i * 7.3)
 		_bar.add_child(a)
@@ -198,7 +195,6 @@ func _draw_bar() -> void:
 		# đĩa sứ: viền trong theo màu vị, món đang lên viền vàng + khói, vừa lên thì loé trắng
 		var fl: float = _flash.get(i, 0.0)
 		_dias[i].position = r.position
-		_shadows[i].position = Vector2(r.position.x, r.end.y - _shadows[i].size.y * 0.5 + 4)
 		# lửa: món sắp lên nhen dần theo thanh, gần đầy thì phập phồng, vừa lên món thì bùng
 		var pw := 0.0
 		if i == nxt:
@@ -358,12 +354,6 @@ func _card(id: String, course: String, sel: bool) -> Button:
 	plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(plate)
-	var shd := TextureRect.new()
-	shd.texture = glyph("plate_shadow_l")
-	shd.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	shd.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	shd.position = Vector2(0, 108 - shd.texture.get_height() * 0.5 + 6)
-	plate.add_child(shd)
 	if sel and id != "":
 		var au := aura_node(float(id.hash() % 97))
 		au.position = -Vector2.ONE * (AURA - 108.0) * 0.5

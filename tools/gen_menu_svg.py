@@ -103,13 +103,19 @@ def svg(rows, P=P):
 MIST, SLATE, STEEL, WELL, GOLDDOT = "#c0cbdc", "#8b9bb4", "#5a6988", "#262b44", "#feae34"
 
 
-def plate_cells(R=18):
-    """Đĩa sứ hoa văn: viền mực, môi sứ sáng, vành 12 cánh sen (lớp band, tô màu vị) xen chấm vàng,
-    vòng mực + chỉ vàng ôm lòng đĩa, lòng đĩa tối có bóng trong phía trên."""
+def plate_cells(R=36):
+    """Đĩa trong suốt, hoa văn lan toả, nét 1px (R ô = bán kính px): lòng đĩa tối mờ sau icon,
+    vòng mực + chỉ vàng, từ vòng toả ra 10 cánh lớn (nét viền + gân) xen 10 cánh nhỏ, vòng chấm
+    giữa chừng, mờ dần ra ngoài; chấm vàng ở ngọn. base {ô: (màu, alpha)}, band {ô: alpha}."""
     import math
-    base, band = {}, set()
+    base, band = {}, {}
     n = 2 * R
     REP = 10
+    W_IN, RING, GOLD_R = 0.58 * R, 0.62 * R, 0.665 * R
+    L = R - 1.5 - GOLD_R
+    def inside(u, v, width, length):
+        return 0 <= v <= length and abs(u - 0.5) * 2.0 < width * (1.0 - v / length) ** 0.75
+    shape = {}
     for y in range(n):
         for x in range(n):
             dx, dy = x + 0.5 - R, y + 0.5 - R
@@ -117,66 +123,47 @@ def plate_cells(R=18):
             if r > R:
                 continue
             a = math.atan2(dy, dx) % (2 * math.pi)
-            lit = dx + dy < -3          # sáng trên trái
-            dark = dx + dy > 7          # tối dưới phải
-            if r > R - 1:
-                base[(x, y)] = INK
-            elif r > R - 2:
-                base[(x, y)] = WHITE if lit else (SLATE if dark else MIST)     # môi sứ
-            elif r > R - 6.6:
-                # vành hoa văn: cánh sen nhọn hướng vào lòng đĩa, 12 lần quanh vành
-                u = (a * REP / (2 * math.pi)) % 1.0          # 0..1 trong một cánh
-                v = (R - 2 - r) / 4.6                       # 0 mép ngoài -> 1 mép trong
-                w = abs(u - 0.5) * 2.0
-                # cánh mọc từ mép trong ra ngoài, nhọn đầu; chấm vàng giữa hai cánh ở mép ngoài
-                vi = 1.0 - v
-                petal = w < 0.85 * (1.0 - vi) ** 1.4 + 0.04 and vi < 0.95
-                vein = False
-                gap = (u < 0.07 or u > 0.93) and 0.1 < v < 0.45
-                c = MIST if not dark else SLATE
-                if petal:
-                    band.add((x, y))
-                    c = INK if vein else WHITE
-                elif gap:
-                    c = GOLDDOT
-                base[(x, y)] = c
-            elif r > R - 7.6:
-                base[(x, y)] = INK
-            elif r > R - 8.4:
-                base[(x, y)] = GOLDDOT if not dark else "#f77622"     # chỉ vàng ôm lòng đĩa
-            else:
-                c = WELL
-                if r > R - 9.4 and dy < 0:
-                    c = "#181425"                                 # bóng trong phía trên
-                base[(x, y)] = c
-    # cánh sen: viền thép quanh mỗi cánh cho sắc nét
-    for (x, y) in list(band):
-        for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-            if q not in band and base.get(q) in (MIST, SLATE):
-                base[q] = STEEL
+            if r <= W_IN:
+                base[(x, y)] = ("#181425" if (r > W_IN - 2 and dy < 0) else WELL, 0.72)
+                continue
+            if r <= RING:
+                base[(x, y)] = (INK, 1.0)
+                continue
+            if r <= GOLD_R:
+                base[(x, y)] = (GOLDDOT, 1.0)
+                continue
+            v = r - GOLD_R
+            fade = max(0.5, 1.0 - v / L * 0.55)
+            u = (a * REP / (2 * math.pi)) % 1.0
+            u2 = (u + 0.5) % 1.0
+            if inside(u, v, 0.8, L) or inside(u2, v, 0.45, L * 0.55):
+                shape[(x, y)] = fade
+            elif abs(r - (GOLD_R + L * 0.42)) < 0.5 and int(a * R * 0.5) % 2 == 0:
+                base[(x, y)] = (GOLDDOT, 0.55)                       # vòng chấm giữa chừng
+    for (x, y), al in shape.items():
+        nb = ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))
+        dx, dy = x + 0.5 - R, y + 0.5 - R
+        u = (math.atan2(dy, dx) % (2 * math.pi) * REP / (2 * math.pi)) % 1.0
+        vein = abs(u - 0.5) * 2 * math.pi * math.hypot(dx, dy) / REP < 0.5 and math.hypot(dx, dy) < R - 4
+        if any(q not in shape for q in nb) or vein:
+            band[(x, y)] = al
+        else:
+            base.pop((x, y), None)
+            band[(x, y)] = al * 0.18                              # lõi cánh gần trong suốt
+    for k in range(REP):
+        ang = (k + 0.5) / REP * 2 * math.pi
+        for o in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            q = (int(R + math.cos(ang) * (R - 2)) + o[0] - 1, int(R + math.sin(ang) * (R - 2)) + o[1] - 1)
+            base[q] = (GOLDDOT, 0.95)
+            band.pop(q, None)
     return base, band, n
 
 
-def shadow_svg(P, R=18):
-    import math
-    n = 2 * R
-    rects = []
-    for y in range(n // 2):
-        for x in range(n):
-            dx, dy = (x + 0.5 - R) / R, (y + 0.5 - n / 4) / (R * 0.32)
-            if dx * dx + dy * dy <= 1.0:
-                rects.append(f'<rect x="{x * P}" y="{y * P}" width="{P}" height="{P}" fill="{INK}" fill-opacity="0.55"/>')
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{n * P}" height="{n // 2 * P}" '
-            f'viewBox="0 0 {n * P} {n // 2 * P}" shape-rendering="crispEdges">\n' + "\n".join(rects) + "\n</svg>\n")
-
-
-def plate_svg(P, layer):
-    base, band, n = plate_cells()
-    if layer == "band":
-        cells = {q: WHITE for q in band}
-    else:
-        cells = base
-    rects = [f'<rect x="{x * P}" y="{y * P}" width="{P}" height="{P}" fill="{c}"/>' for (x, y), c in sorted(cells.items())]
+def plate_svg(P, layer, R=36):
+    base, band, n = plate_cells(R)
+    cells = {q: (WHITE, al) for q, al in band.items()} if layer == "band" else base
+    rects = [f'<rect x="{x * P}" y="{y * P}" width="{P}" height="{P}" fill="{c}" fill-opacity="{al:.2f}"/>'
+             for (x, y), (c, al) in sorted(cells.items())]
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{n * P}" height="{n * P}" '
             f'viewBox="0 0 {n * P} {n * P}" shape-rendering="crispEdges">\n' + "\n".join(rects) + "\n</svg>\n")
 
@@ -226,10 +213,9 @@ EXTRA = {
 
 
 def main_plates():
-    for nm, P in (("", 2), ("_l", 3)):
-        (OUT / f"plate{nm}.svg").write_text(plate_svg(P, "base"), encoding="utf-8")
-        (OUT / f"plate_band{nm}.svg").write_text(plate_svg(P, "band"), encoding="utf-8")
-        (OUT / f"plate_shadow{nm}.svg").write_text(shadow_svg(P), encoding="utf-8")
+    for nm, P, R in (("", 1, 36), ("_l", 1, 54)):    # nét hoa văn 1px: 72px và 108px
+        (OUT / f"plate{nm}.svg").write_text(plate_svg(P, "base", R), encoding="utf-8")
+        (OUT / f"plate_band{nm}.svg").write_text(plate_svg(P, "band", R), encoding="utf-8")
     for name, rows in EXTRA.items():
         (OUT / f"{name}.svg").write_text(svg(rows, 2), encoding="utf-8")
 

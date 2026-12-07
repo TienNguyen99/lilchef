@@ -10,17 +10,19 @@ signal player_contact(player: Node3D, from: Vector3)
 const MAX := 600
 const CELL := 1.2
 const SHADER := preload("res://shaders/horde_sprite.gdshader")
+## thời gian tan biến khi chết (shader horde_sprite: loé trắng rồi cháy từ chân lên)
+const DISSOLVE_T := 0.6
 const TYPES := [
 	{"tex": "res://assets/sprites/blast_cherry.png", "hp": 30.0, "speed": 2.5, "radius": 0.36, "prep": "slice",
-		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "fruit", "wind": [8, 9, 10, 11]},
+		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "fruit", "death": "juice", "wind": [8, 9, 10, 11]},
 	{"tex": "res://assets/sprites/lightning_corn.png", "hp": 40.0, "speed": 1.8, "radius": 0.34, "prep": "chop",
-		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "veg", "wind": [8, 9, 10, 11]},
+		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "veg", "death": "kernel", "wind": [8, 9, 10, 11]},
 	# Ớt Phun Lửa: áp sát rồi phun lửa hình nón trước mặt (tinh anh: vòng lửa quanh mình)
 	{"tex": "res://assets/sprites/fire_chili.png", "hp": 36.0, "speed": 2.2, "radius": 0.32, "prep": "roast",
-		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "veg", "wind": [8, 9, 10, 11]},
+		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "veg", "death": "ember", "wind": [8, 9, 10, 11]},
 	# Nấm Bào Tử: chậm, đứng xa ném đám bào tử độc vào chỗ người chơi, độc đọng lại vài giây
 	{"tex": "res://assets/sprites/spore_shroom.png", "hp": 55.0, "speed": 1.3, "radius": 0.4, "prep": "pound",
-		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "veg", "wind": [8, 9, 10, 11]},
+		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "veg", "death": "spore", "wind": [8, 9, 10, 11]},
 	# Abyssal Squid (boss vùng 2, chỉ dùng làm boss qua BossArena.boss_kind = 4)
 	{"tex": "res://assets/sprites/abyssal_squid.png", "hp": 30.0, "speed": 1.6, "radius": 0.42,
 		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "fruit", "wind": [8, 9, 10, 11]},
@@ -30,6 +32,25 @@ const TYPES := [
 	{"tex": "res://assets/sprites/boss/rocket_gourd.png", "hp": 30.0, "speed": 2.2, "radius": 0.42,
 		"walk": [0, 1, 2, 3, 4, 5, 6, 7], "hurt": 12, "mat": "veg", "wind": [8, 9, 10, 11]},
 ]
+## Hiệu ứng chết theo nhóm chất liệu ("death" trong TYPES, mặc định theo "mat"): loài mới chỉ cần khai báo
+## nhóm. Mỗi nhóm: cảnh scenes/fx/death_<nhóm>.tscn + màu viền tan biến / mảnh vụn.
+## juice: trái mọng nước, kernel: hạt / ngũ cốc, ember: cay / lửa, spore: nấm, leaf: rau lá, fur: thú
+const DEATH_FAMILY := {
+	"juice": Color(1.0, 0.35, 0.25), "kernel": Color(1.0, 0.88, 0.3), "ember": Color(0.97, 0.46, 0.13),
+	"spore": Color(0.71, 0.31, 0.53), "leaf": Color(0.39, 0.78, 0.3), "fur": Color(0.92, 0.83, 0.67),
+}
+const MAT_DEATH := {"fruit": "juice", "veg": "leaf", "beast": "fur"}
+
+
+static func death_family(k: int) -> String:
+	var t: Dictionary = TYPES[k % TYPES.size()]
+	return String(t.get("death", MAT_DEATH.get(t.get("mat", "fruit"), "juice")))
+
+
+static func death_color(k: int) -> Color:
+	return DEATH_FAMILY[death_family(k)]
+
+
 ## tỉ lệ ớt / nấm khi sinh quái (phần còn lại chia anh đào / bắp)
 const CHILI_RATIO := 0.14
 const SHROOM_RATIO := 0.11
@@ -223,6 +244,7 @@ func _ready() -> void:
 		var mat := ShaderMaterial.new()
 		mat.shader = SHADER
 		mat.set_shader_parameter("sprite_texture", tex)
+		mat.set_shader_parameter("dissolve_edge", death_color(TYPES.find(t)))
 		q.material = mat
 		mm.mesh = q
 		mm.instance_count = MAX
@@ -252,6 +274,7 @@ func _ready() -> void:
 		emat.shader = SHADER
 		emat.set_shader_parameter("sprite_texture", load(ELITE_TEX[ek]))
 		emat.set_shader_parameter("frames", Vector2(8, 4))
+		emat.set_shader_parameter("dissolve_edge", death_color(ek))
 		eq.material = emat
 		emm.mesh = eq
 		emm.instance_count = 64
@@ -429,7 +452,7 @@ func simulate(delta: float) -> void:
 		if st == 2:
 			timer[i] += delta
 			flash[i] = 0.0
-			if timer[i] > 0.45:
+			if timer[i] > DISSOLVE_T:
 				if endless:
 					_spawn(i)
 				else:
@@ -981,7 +1004,7 @@ func make_snapshot(start := 0, count := -1) -> PackedByteArray:
 		sp.put_u8(kind[i] | (state[i] << 4))
 		sp.put_u8(frame[i])
 		sp.put_u8(int(flash[i] * 127.0) << 1 | flip[i])
-		sp.put_u8(int(clampf(timer[i] / 0.45, 0.0, 1.0) * 255.0) if state[i] == 2 else 0)
+		sp.put_u8(int(clampf(timer[i] / DISSOLVE_T, 0.0, 1.0) * 255.0) if state[i] == 2 else 0)
 		sp.put_u8((1 if marin_t[i] > 0.0 else 0) | (2 if tender_t[i] > 0.0 else 0)
 				| (4 if slice_n[i] > 0 else 0) | (8 if skew_owner[i] != 0 else 0)
 				| (16 if soak_t[i] > 0.0 else 0) | (32 if mark_t[i] > 0.0 else 0))
@@ -1135,7 +1158,7 @@ func render() -> void:
 			b[o + 16] = _elite_frame(frame[i], anim_t[i]) if el else frame[i]
 			b[o + 17] = flash[i] + float(flash_fl[i]) * 2.0
 			b[o + 18] = flip[i]
-			b[o + 19] = (timer[i] / 0.45 if is_host else timer[i]) if st == 2 else 0.0
+			b[o + 19] = (timer[i] / DISSOLVE_T if is_host else timer[i]) if st == 2 else 0.0
 			if el:
 				var eo := ec * 20
 				for j in 20:

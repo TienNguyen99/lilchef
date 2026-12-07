@@ -271,7 +271,7 @@ def build():
     s.write()
 
     # --- quái chết theo loài (chơi chồng lên dissolve_cells): mỗi loài vỡ theo chất liệu của nó
-    s = Scene("death_cherry", 2.2)      # trái cây: nước ép bắn tung, vết loang trên nền, hạt văng
+    s = Scene("death_juice", 2.2)      # trái cây: nước ép bắn tung, vết loang trên nền, hạt văng
     drops(s, "Juice", ("red", "pink", "red"), amount=16, vel=(2.6, 4.6), spread=70, px=4, rim="blood")
     s.particles("Seeds", amount=4, life=0.5, pos=(0, 0.45, 0), spread=60, vel=(2.0, 3.5), gravity=(0, -13, 0),
                 px=3, form=SHARD, colors=("cream",), erode=0.4, rim="char")
@@ -279,7 +279,7 @@ def build():
     s.stain("Puddle", size=1.4, color="red", amt=0.45, hold=0.7, dur=2.2)
     s.write()
 
-    s = Scene("death_corn", 0.9)        # bắp: hạt nổ thành bỏng bật cao, vỏ lá xanh rơi, tia vàng
+    s = Scene("death_kernel", 0.9)        # bắp: hạt nổ thành bỏng bật cao, vỏ lá xanh rơi, tia vàng
     s.particles("Popcorn", amount=14, life=0.75, pos=(0, 0.5, 0), spread=40, vel=(3.5, 6.0), gravity=(0, -14, 0),
                 px=5, form=BLOB, colors=("white", "cream", "white"), erode=0.5, core="white", rim="amber",
                 explosive=0.85)
@@ -287,17 +287,32 @@ def build():
     sparks(s, "Pop", ("yellow", "amber"), amount=8, pos=(0, 0.5, 0), vel=(3.0, 5.5), life=0.18)
     s.write()
 
-    s = Scene("death_chili", 1.0)       # ớt: bùng lửa nhỏ, tàn lửa bay lên, khói mỏng
+    s = Scene("death_ember", 1.0)       # ớt: bùng lửa nhỏ, tàn lửa bay lên, khói mỏng
     flames(s, "Puff", amount=12, pos=(0, 0.2, 0), radius=0.3, px=8, life=0.5, vel=(1.4, 2.6))
     sparks(s, "Embers", ("yellow", "orange", "red"), amount=10, pos=(0, 0.5, 0), vel=(1.5, 3.5), life=0.6,
            spread=50, gravity=(0, 2.5, 0))
     smoke(s, "Smoke", amount=4, pos=(0, 0.7, 0), px=11, life=0.8, tone=("slate", "steel", "ink"))
     s.write()
 
-    s = Scene("death_shroom", 1.4)      # nấm: phụt mây bào tử tím, bào tử lơ lửng bay lên
+    s = Scene("death_spore", 1.4)      # nấm: phụt mây bào tử tím, bào tử lơ lửng bay lên
     smoke(s, "Spores", amount=7, pos=(0, 0.4, 0), radius=0.35, px=12, life=1.1, tone=("plum", "grape", "ink"))
     bubbles(s, "Motes", ("pink", "plum"), amount=10, px=3, radius=0.5, life=1.3, vel=(0.3, 0.8))
     s.ring("Puff", size=1.8, dur=0.35, a="plum", b="grape", r0=0.25, r1=0.9)
+    s.write()
+
+    s = Scene("death_leaf", 0.9)        # rau lá: lá xé vụn xoay rơi, nhựa xanh bắn, bụi
+    s.particles("Leaves", amount=10, life=0.8, pos=(0, 0.5, 0), spread=70, vel=(1.8, 3.4), gravity=(0, -6, 0),
+                damping=(1.0, 2.0), px=5, form=SHARD, colors=("lime", "green", "lime"), erode=0.5, rim="forest")
+    drops(s, "Sap", ("lime", "yellow"), amount=8, vel=(2.0, 3.6), px=3, rim="forest")
+    smoke(s, "Dust", amount=3, pos=(0, 0.3, 0), px=10, life=0.5, tone=("mist", "slate", "steel"))
+    s.write()
+
+    s = Scene("death_fur", 1.0)         # thú: bung túm lông bay lơ lửng, sao choáng nhỏ, bụi (không máu)
+    s.particles("Tufts", amount=12, life=0.95, pos=(0, 0.5, 0), spread=80, vel=(1.4, 2.8), gravity=(0, -2.5, 0),
+                damping=(1.5, 2.5), px=5, form=BLOB, colors=("cream", "white", "peach"), erode=0.8, rim="char")
+    sparks(s, "Stars", ("yellow", "white"), amount=6, pos=(0, 0.8, 0), vel=(1.5, 2.5), life=0.4, spread=70,
+           gravity=(0, 1.0, 0))
+    smoke(s, "Dust", amount=5, pos=(0, 0.3, 0), px=11, life=0.6, tone=("mist", "slate", "steel"))
     s.write()
 
     # --- Cleaver: thịt vuông văng + vụn thép

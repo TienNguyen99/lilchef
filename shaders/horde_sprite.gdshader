@@ -50,21 +50,16 @@ void fragment() {
 	if (custom.z > 0.5) {
 		uv.x = 1.0 - uv.x;
 	}
-	// dissolve_ingredient: vỡ thành ô 2px, từng cột ô rơi xuống với tốc độ khác nhau rồi biến mất
+	// tan biến: loé trắng 1 nhịp, rồi tan từ chân lên theo ô 2px, mép đang tan sáng 2 tầng
+	// (lõi trắng ấm + màu loài dissolve_edge), ô tan theo nhiễu nên mép lởm chởm như than cháy giấy
 	float d = custom.w;
-	if (d > 0.0) {
-		float col_id = floor(uv.x * fsize.x * 0.5);
-		float sp = 0.5 + hash(vec2(col_id, 3.7));
-		uv.y -= floor(d * d * sp * fsize.y * 0.45) / fsize.y;   // rơi theo bước pixel
-		if (uv.y < 0.0) {
-			discard;
-		}
-	}
 	vec2 px = floor(uv * fsize);
 	uv = (uv + cell) / frames;
 	vec4 tex = texture(sprite_texture, uv);
 	float n = hash(floor(px * 0.5) + cell * 17.0);
-	if (tex.a < 0.5 || n < d * 1.25 - 0.15) {
+	float hb = (1.0 - (floor(px.y * 0.5) * 2.0 + 1.0) / fsize.y) * 0.72 + n * 0.28;   // cao từ chân + nhiễu
+	float front = d * 1.3 - 0.08;
+	if (tex.a < 0.5 || (d > 0.0 && hb < front)) {
 		discard;
 	}
 	// hit_flash: custom.y = độ nháy (0..1) + 2 x chỉ số vị. Loé trắng ~2 khung, rồi về màu vị, theo bậc
@@ -74,8 +69,12 @@ void fragment() {
 	float amt = fv > 0.66 ? 1.0 : (fv > 0.33 ? 0.7 : (fv > 0.08 ? 0.4 : 0.0));
 	// COLOR = màu từng con (trạng thái), nhân vào màu sprite
 	vec3 col = mix(tex.rgb * COLOR.rgb, hc, amt);
-	float edge = step(n, d * 1.25 + 0.05) * step(0.001, d);
-	col = mix(col, dissolve_edge.rgb, edge);
+	float on = step(0.001, d);
+	float core = step(hb, front + 0.04) * on;
+	float edge = step(hb, front + 0.11) * on;
+	vec3 ec = mix(dissolve_edge.rgb, vec3(1.0, 0.96, 0.85), core);
+	col = mix(col, ec, edge);
+	col = mix(col, vec3(1.0), on * step(d, 0.1) * 0.85);   // loé trắng nhịp đầu
 	ALBEDO = col * lit_amount;
-	EMISSION = col * (1.0 - lit_amount) + hc * amt * 1.2 + dissolve_edge.rgb * edge * 3.0;
+	EMISSION = col * (1.0 - lit_amount) + hc * amt * 1.2 + ec * edge * 2.2;
 }

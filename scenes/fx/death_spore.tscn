@@ -140,7 +140,7 @@ _data = {
 &"play": SubResource("Animation_17")
 }
 
-[node name="death_shroom" type="Node3D"]
+[node name="death_spore" type="Node3D"]
 
 [node name="Spores" type="GPUParticles3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)

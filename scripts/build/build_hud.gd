@@ -9,6 +9,7 @@ const COURSE_COLOR := {"appetizer": Color(1.0, 0.6, 0.3), "main": Color(1.0, 0.4
 	"drink": Color(0.45, 0.75, 1.0), "dessert": Color(1.0, 0.6, 0.85)}
 const WHEEL_SIZE := 150.0
 const WHEEL_R := 54.0
+const BOARD := 144.0   # plate.svg 72px x2
 var _wpn_box: Control
 var _build: RunBuild
 var _weapons: Array = []
@@ -75,11 +76,11 @@ func _ready() -> void:
 	ws.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ws.add_to_group(&"weapon_slot")
 	v.add_child(ws)
-	# thớt đá tròn: vũ khí đang cầm (icon 1:1), phím ở mép dưới
+	# đĩa hoa văn (cùng kiểu đĩa Thực Đơn, x2 = ô 2px như icon): vũ khí đang cầm x2 giữa lòng, phím ở mép dưới
 	_wpn_box = Control.new()
-	_wpn_box.custom_minimum_size = Vector2(134, 134)
+	_wpn_box.custom_minimum_size = Vector2(BOARD, BOARD)
 	_wpn_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_wpn_box.draw.connect(_draw_board)
+	_wpn_box.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_wpn_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(_wpn_box)
 
@@ -116,17 +117,28 @@ func _refresh_weapons() -> void:
 	if _held >= _weapons.size():
 		return
 	var w: String = _weapons[_held]   # mỗi nhân vật chỉ cầm 1 vũ khí
-	var ic := Icons.rect(Icons.weapon_cur(w), 32)
-	ic.size = Vector2(32, 32)
-	ic.position = Vector2(51, 51)
+	for nm in ["plate", "plate_band"]:
+		var t := TextureRect.new()
+		t.texture = MenuUI.glyph(nm)
+		t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		t.scale = Vector2(2, 2)
+		if nm == "plate_band":
+			t.modulate = UISkin.GOLD
+			t.material = MenuUI.wave_mat(72.0, 0.3)
+			t.material.set_shader_parameter("strength", 0.9)
+		_wpn_box.add_child(t)
+	var ic := Icons.rect(Icons.weapon_cur(w), 64)
+	ic.size = Vector2(64, 64)
+	ic.position = Vector2(40, 40)
 	_wpn_box.add_child(ic)
 	var alt := w in ["pan", "spear", "ladle", "sushi", "rolling_pin", "whisk", "blowtorch", "pepper_mill"]
 	var kc := UISkin.keycap("LMB · Shift" if alt else "LMB")
 	_wpn_box.add_child(kc)
 	kc.reset_size()
-	kc.position = Vector2(roundf((134.0 - kc.size.x) * 0.5), 134.0 - kc.size.y + 6.0)
+	kc.position = Vector2(roundf((BOARD - kc.size.x) * 0.5), BOARD - kc.size.y + 4.0)
 	var hz := Control.new()
-	hz.size = Vector2(134, 134)
+	hz.size = Vector2(BOARD, BOARD)
 	RichTip.attach(hz, func(): return Tips.weapon_tip(w, true, _build))
 	_wpn_box.add_child(hz)
 	if "--tip-test" in OS.get_cmdline_user_args():
@@ -134,16 +146,6 @@ func _refresh_weapons() -> void:
 			if is_instance_valid(hz):
 				RichTip.get_inst().pin = hz.global_position
 				RichTip.get_inst().show_tip(hz, Tips.weapon_tip(w, true, _build)))
-
-
-func _draw_board() -> void:
-	var c := Vector2(67, 67)
-	_wpn_box.draw_circle(c, 65.0, UISkin.INK)
-	_wpn_box.draw_circle(c, 61.0, Color(0.545, 0.608, 0.706))   # #8b9bb4
-	_wpn_box.draw_circle(c, 53.0, UISkin.MIST)
-	var grain := Color(0.545, 0.608, 0.706, 0.7)
-	_wpn_box.draw_polyline(PackedVector2Array([Vector2(36, 48), Vector2(67, 38), Vector2(98, 53)]), grain, 1.5, true)
-	_wpn_box.draw_polyline(PackedVector2Array([Vector2(34, 77), Vector2(60, 70), Vector2(101, 84)]), grain, 1.5, true)
 
 
 func refresh(build: RunBuild) -> void:

@@ -3428,14 +3428,22 @@ func _menu_setup() -> void:
 	_menu_ui.closed.connect(func():
 		if multiplayer.get_peers().is_empty():
 			get_tree().paused = false)
+	# lửa trại: nhặt 1 món mới mang về kho món ở làng (thực đơn chỉ sắp ở làng, giữa trận không đổi)
+	_menu_ui.picked.connect(func(id: String): GameState.add_menu_dish(id))
 	floor_run.zone_entered.connect(func(t: String):
 		if t == "camp":
-			_menu_ui.open_edit(ChefMenu.roll_offer(WorldData.cur()), "Campfire  ·  rework your menu")
+			_open_camp_pick()
 			if multiplayer.get_peers().is_empty():
 				get_tree().paused = true)
 	if "--menu-edit" in OS.get_cmdline_user_args():
-		_menu_ui.open_edit(ChefMenu.roll_offer(WorldData.cur()), "Campfire  ·  rework your menu")
+		_open_camp_pick()
 	build.recompute()
+
+
+func _open_camp_pick() -> void:
+	var have := GameState.menu_pantry()
+	var offer := ChefMenu.roll_offer(WorldData.cur(), have)
+	_menu_ui.open_pick(offer, "Campfire  ·  a new dish")
 
 
 ## Lên món trên máy mình: màn bùng tính ở chủ phòng, mọi máy thấy VFX

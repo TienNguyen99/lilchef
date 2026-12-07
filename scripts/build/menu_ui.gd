@@ -5,6 +5,8 @@ extends CanvasLayer
 ## Bấm món mời rồi bấm một chỗ = đặt vào. Bấm hai chỗ = đổi chỗ.
 
 signal closed
+## Lửa trại: món được chọn mang về làng (kho món)
+signal picked(id: String)
 
 const SLOT := 72.0   # đĩa sứ 36 ô x2 px, lòng đĩa ~55px; icon món 32px nằm gọn trong lòng
 const ENDS := 22.0   # chỗ cho nĩa / thìa hai đầu
@@ -45,6 +47,7 @@ var _auras: Array[ColorRect] = []
 var _knots: Array[TextureRect] = []
 var _meter: ColorRect
 var _taken := false          # lửa trại: đã nhận 1 món
+var _pick := false           # lửa trại: chỉ chọn 1 món mang về, không sắp thực đơn giữa trận
 
 
 func _ready() -> void:
@@ -255,6 +258,17 @@ func is_editing() -> bool:
 
 ## offers: id món mời. keep: làng (món mời dùng lại được nhiều lần).
 func open_edit(offers: Array, title: String, keep := false) -> void:
+	_pick = false
+	_open(offers, title, keep)
+
+
+## Lửa trại: chọn 1 trong các món mời để mang về kho món ở làng (sắp thực đơn chỉ ở làng)
+func open_pick(offers: Array, title: String) -> void:
+	_pick = true
+	_open(offers, title, false)
+
+
+func _open(offers: Array, title: String, keep: bool) -> void:
 	_offers = offers.duplicate()
 	_keep_offers = keep
 	_sel_offer = -1
@@ -283,8 +297,12 @@ func _redraw_edit() -> void:
 	box.add_theme_constant_override(&"separation", 16)
 	_edit.add_child(box)
 	box.add_child(_label(String(_edit.get_meta(&"title")), 28, UISkin.GOLD))
-	box.add_child(_label("Click a dish, then a course. Click two courses to swap.  " + ChefMenu.WHIRL_TEXT + ".", 14, UISkin.MIST))
+	if _pick:
+		box.add_child(_label("Take one dish home. Set your menu in the village.", 14, UISkin.MIST))
+	else:
+		box.add_child(_label("Click a dish, then a course. Click two courses to swap.  " + ChefMenu.WHIRL_TEXT + ".", 14, UISkin.MIST))
 	var row := HBoxContainer.new()
+	row.visible = not _pick
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override(&"separation", 10)
 	box.add_child(row)
@@ -305,10 +323,14 @@ func _redraw_edit() -> void:
 			jn.tooltip_text = ChefMenu.WHIRL_TEXT if lk != "" else ""
 			row.add_child(jn)
 	if not _offers.is_empty() and not _taken:
-		box.add_child(_label("Take one" if not _keep_offers else "Dishes", 18, UISkin.CREAM))
-		var orow := HBoxContainer.new()
-		orow.alignment = BoxContainer.ALIGNMENT_CENTER
-		orow.add_theme_constant_override(&"separation", 10)
+		if not _pick:
+			box.add_child(_label("Take one" if not _keep_offers else "Dishes", 18, UISkin.CREAM))
+		# kho món ở làng có thể nhiều: xuống dòng thay vì tràn màn
+		var orow := HFlowContainer.new()
+		orow.alignment = FlowContainer.ALIGNMENT_CENTER
+		orow.custom_minimum_size.x = minf(get_viewport().get_visible_rect().size.x - 80.0, 1100.0)
+		orow.add_theme_constant_override(&"h_separation", 10)
+		orow.add_theme_constant_override(&"v_separation", 6)
 		box.add_child(orow)
 		for k in _offers.size():
 			var b2 := _card(String(_offers[k]), "", k == _sel_offer)
@@ -317,6 +339,9 @@ func _redraw_edit() -> void:
 	var go := Button.new()
 	go.text = "  Serve it!  " if menu.filled() > 0 else "  Pick a dish  "
 	go.disabled = menu.filled() == 0
+	if _pick:
+		go.text = "  Skip  "
+		go.disabled = false
 	go.focus_mode = Control.FOCUS_NONE
 	go.add_theme_font_override(&"font", UISkin.serif())
 	go.add_theme_font_size_override(&"font_size", 22)
@@ -419,6 +444,11 @@ func _card(id: String, course: String, sel: bool) -> Button:
 
 
 func _click_offer(k: int) -> void:
+	if _pick:
+		Sfx.play(&"reward", -6.0, 1.3)
+		picked.emit(String(_offers[k]))
+		_close_edit()
+		return
 	_sel_offer = -1 if _sel_offer == k else k
 	_sel_slot = -1
 	_redraw_edit()

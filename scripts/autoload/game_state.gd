@@ -142,6 +142,23 @@ var meta := {"coins": 150, "buildings": {}, "loadout": ["cleaver", "pan"], "runs
 var run_active := false
 ## Thực Đơn đầu chuyến: 5 món sắp ở làng (MenuUI.open_edit)
 var menu_start: Array = []
+
+
+## Kho món sắp được ở làng: 6 món cơ bản + món nhặt ở lửa trại (meta "menu_dishes", lưu lâu dài)
+func menu_pantry() -> Array:
+	var out: Array = ChefMenu.STARTERS.duplicate()
+	for id in meta.get("menu_dishes", []):
+		if not out.has(id):
+			out.append(id)
+	return out
+
+
+func add_menu_dish(id: String) -> void:
+	if not meta.has("menu_dishes"):
+		meta["menu_dishes"] = []
+	if not menu_pantry().has(id):
+		meta["menu_dishes"].append(id)
+		save_meta()
 var run_coins := 0
 
 

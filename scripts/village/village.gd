@@ -75,7 +75,7 @@ func _ready() -> void:
 		add_child(ui)
 		var m := ChefMenu.new(GameState.menu_start)
 		ui.menu = m
-		ui.open_edit(ChefMenu.STARTERS, "Write your menu", true)
+		ui.open_edit(GameState.menu_pantry(), "Write your menu", true)
 		ui.closed.connect(func():
 			GameState.menu_start = m.dishes.duplicate()
 			WorldData.set_cur(i)

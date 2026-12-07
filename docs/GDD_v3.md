@@ -105,7 +105,7 @@ Tính năng nào không phục vụ ít nhất một trụ cột thì bỏ hoặ
 
 **VFX:** màn lên món làm bằng shader + GPUParticles3D trong .tscn (không dùng tween code): vòng sóng mặt đất, cột sáng theo màu vị, hạt bung, có mở và tắt rõ ràng.
 
-**Giữ giữa các chuyến:** công thức đã mở, dụng cụ, tiến độ truyện. Thực đơn trong chuyến (món nhận ở lửa trại) mất khi về làng hoặc khi chết.
+**Giữ giữa các chuyến:** công thức đã mở, dụng cụ, tiến độ truyện. Kho món: 6 món cơ bản + món nhặt ở lửa trại, giữ mãi. Thực đơn chỉ sắp ở làng trước khi đi; giữa chuyến không đổi.
 
 **Bỏ:** Chảo Lửa 4×4, Nắp Vung, phím E, mở nắp chuông 3 đĩa kiểu cũ, sổ menu 4 nhánh, điểm thành thạo, trường phái, tẩm vị, cây rèn nhiều nhánh, trò đoán chữ ở nồi làng. Lò rèn còn một việc: nâng dụng cụ +1.
 
@@ -161,7 +161,7 @@ Tính năng nào không phục vụ ít nhất một trụ cột thì bỏ hoặ
    - Điểm yếu theo loài, rơi nguyên liệu tươi/dập, phím Q đổi dụng cụ.
    - Mỗi loài 1 đòn báo trước.
 3. **Thực Đơn:**
-   - 5 món theo thứ tự, thanh Phục Vụ tự lên món, luật ghép theo vị, Món Vàng, Bàn Tiệc khi chơi chung, lửa trại mời 3 món.
+   - 5 món theo thứ tự, thanh Phục Vụ tự lên món, luật ghép theo vị, Món Vàng, Bàn Tiệc khi chơi chung, lửa trại mời 3 món, nhặt 1 món mang về kho (sắp thực đơn chỉ ở làng).
    - VFX theo vị.
    - Bỏ mở nắp chuông kiểu cũ.
 4. **Mục tiêu khu:** Hái nóng, Giữ nồi, Đuổi bắt.

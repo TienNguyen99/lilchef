@@ -192,12 +192,14 @@ func put(i: int, id: String) -> void:
 	changed.emit()
 
 
-## Lửa trại: 3 món mời ngẫu nhiên theo vùng (không trùng nhau)
-static func roll_offer(region: int) -> Array:
+## Lửa trại: 3 món mời ngẫu nhiên theo vùng (không trùng nhau), ưu tiên món chưa có trong kho
+static func roll_offer(region: int, have: Array = []) -> Array:
 	var pool: Array = []
+	var old: Array = []
 	for id in LarderData.ING:
 		var r := int(LarderData.ING[id].region)
 		if (r == region or r == 0 or randf() < 0.25) and LarderData.flavor(id) != "":
-			pool.append(id)
+			(old if have.has(id) else pool).append(id)
 	pool.shuffle()
-	return pool.slice(0, 3)
+	old.shuffle()
+	return (pool + old).slice(0, 3)

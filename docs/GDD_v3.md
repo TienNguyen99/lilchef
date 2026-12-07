@@ -89,6 +89,7 @@ Tính năng nào không phục vụ ít nhất một trụ cột thì bỏ hoặ
 - **Sét:** màn bùng của món đứng trước nó dội lại lên 3 con gần nhất.
 - **Nổ:** nổ to gấp đôi nếu món đứng trước khác vị.
 - **Ngọt:** đặt ở Tráng miệng thì vòng sau thanh Phục Vụ đầy nhanh gấp rưỡi.
+- **Lốc Xoáy (hai món cùng vị liền nhau):** món sau thành lốc chạy theo hướng chém, chạm tường arena thì nảy lại như bi-a. Lốc sống 2,5 s, hút quái quanh nó, đánh liên tục và mang hiệu ứng vị (Cay đốt lan, Ngọt đóng băng, Chua làm chậm, Sét giật, Nổ làm quái chết nổ dây chuyền, Đậm đánh mạnh hơn), để lại vệt hiệu ứng dọc đường, cuối cùng bung hất quái ra.
 
 **Hên xui:**
 - Chém đúng điểm yếu (mục 3) thì nguyên liệu rơi ra tươi. Mỗi nguyên liệu tươi cùng vị làm các món vị đó mạnh thêm.

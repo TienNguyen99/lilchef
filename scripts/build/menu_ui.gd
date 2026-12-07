@@ -252,7 +252,8 @@ func _card(id: String, course: String, sel: bool) -> Button:
 	v.add_child(ic)
 	v.add_child(_label(LarderData.ing_name(id), 15, UISkin.CREAM))
 	v.add_child(_label(DishDB.FLAVORS[f].name + ": " + String(ChefMenu.BURST_TEXT.get(f, "")), 12, fc))
-	var rule := _label(String(ChefMenu.RULE_TEXT.get(f, "")), 11, UISkin.MIST)
+	var rule := _label(String(ChefMenu.RULE_TEXT.get(f, "")) + "
+" + ChefMenu.WHIRL_TEXT, 11, UISkin.MIST)
 	rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rule.custom_minimum_size.x = 136
 	v.add_child(rule)

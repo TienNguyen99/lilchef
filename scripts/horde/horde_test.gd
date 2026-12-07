@@ -400,6 +400,7 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_drain_hit_events()
+	_tick_whirls(delta)
 	if role != "" and role != "JOINING":
 		_update_build(delta)
 		_update_weapon_hud()
@@ -3453,6 +3454,8 @@ func _on_served(ev: Dictionary) -> void:
 		return
 	var p3: Vector3 = (lp as Node3D).global_position
 	var o := Vector2(p3.x, p3.z)
+	var fc: Vector3 = lp.get(&"facing") if lp.get(&"facing") != null else Vector3.BACK
+	ev["dir"] = Vector2(fc.x, fc.z)   # Lốc Xoáy bay theo hướng chém
 	var dname := LarderData.ing_name(String(menu.dishes[int(ev.i)]))
 	FX.damage_number(self, p3 + Vector3.UP * 2.2, ("GOLDEN " if ev.gold else "") + dname + "!",
 			UISkin.GOLD if ev.gold else DishDB.FLAVORS[ev.flavor].color, true)
@@ -3494,6 +3497,97 @@ func _serve_burst(o: Vector2, ev: Dictionary, peer: int) -> void:
 	_burst_once(o, f, pw, ev)
 	if ev.twice:
 		get_tree().create_timer(0.4).timeout.connect(_burst_once.bind(o, f, pw * 0.8, ev))
+	if ev.get("whirl", false):
+		var d: Vector2 = ev.get("dir", Vector2.DOWN)
+		_whirl_fx.rpc(o, d if d.length() > 0.1 else Vector2.DOWN, f, pw)
+
+
+## Lốc Xoáy: chạy thẳng theo hướng chém, chạm tường arena thì nảy lại như bi-a.
+## Mọi máy mô phỏng đường đi giống nhau (để di chuyển hiệu ứng); chủ phòng tính sát thương:
+## 10 nhịp x 0.25s hút quái quanh lốc, đánh nhẹ theo vị, nhịp cuối hất văng ra.
+const WHIRL_TICKS := 10
+const WHIRL_SPEED := 4.5
+## vệt hiệu ứng lốc để lại dọc đường (mỗi 0.25s) theo vị
+const WHIRL_TRAIL := {"spicy": "flavor_spicy", "boom": "flavor_boom", "shock": "zap_hit",
+		"sweet": "ice_freeze", "sour": "flavor_sour", "umami": "flavor_umami"}
+var _whirls: Array = []
+
+
+func _tick_whirls(delta: float) -> void:
+	for w: Dictionary in _whirls.duplicate():
+		w["t"] += delta
+		var p: Vector2 = w["p"] + w["v"] * delta
+		var h: Vector2 = horde.arena_half - Vector2(1.2, 1.2)
+		var v: Vector2 = w["v"]
+		if absf(p.x) > h.x:
+			v.x = -v.x
+			p.x = clampf(p.x, -h.x, h.x)
+			Sfx.play(&"crit", -10.0, 1.3)
+		if absf(p.y) > h.y:
+			v.y = -v.y
+			p.y = clampf(p.y, -h.y, h.y)
+			Sfx.play(&"crit", -10.0, 1.3)
+		w["v"] = v
+		w["p"] = p
+		if is_instance_valid(w["node"]):
+			(w["node"] as Node3D).global_position = Vector3(p.x, 0.05, p.y)
+		w["trail"] += delta
+		if w["trail"] >= 0.25 and w["t"] < WHIRL_TICKS * 0.25:
+			w["trail"] -= 0.25
+			FX.play(self, WHIRL_TRAIL[w["f"]], Vector3(p.x, 0.1, p.y) - Vector3(v.x, 0.0, v.y).normalized() * 0.8)
+		if multiplayer.is_server():
+			w["acc"] += delta
+			while w["acc"] >= 0.25 and w["k"] < WHIRL_TICKS:
+				w["acc"] -= 0.25
+				_whirl_tick(w)
+		if w["t"] >= WHIRL_TICKS * 0.25 + 0.05:
+			_whirls.erase(w)
+
+
+func _whirl_tick(w: Dictionary) -> void:
+	var o: Vector2 = w["p"]
+	var f: String = w["f"]
+	var pw: float = w["pw"]
+	var k: int = w["k"]
+	w["k"] = k + 1
+	horde.pull_toward(o, 5.0, 7.0)
+	horde.apply_hit(o, Vector2.ZERO, 1.8, 7.0 * pw * (1.3 if f == "umami" else 1.0), 0.0,
+			6.0 * pw if f == "spicy" else 0.0, 0.5 if f == "sour" else 0.0)
+	# lốc mang hiệu ứng theo vị: cay đốt lan, ngọt (kẹo đá) đóng băng, nổ làm quái chết nổ dây chuyền
+	match f:
+		"spicy":
+			_ignite_near(o, 2.2)
+		"sweet":
+			for j in horde.last_hits:
+				horde.frozen_t[j] = maxf(horde.frozen_t[j], 1.2)
+		"boom":
+			_booms(horde.last_kills.duplicate(), 35.0, 20.0 * pw, 1)
+	if f == "shock" and k % 3 == 0:
+		for j in horde.nearest_alive(o, 2, 6.0, PackedInt32Array()):
+			horde.hit_one(j, 10.0 * pw)
+			_fx.rpc(&"zap", o, horde.pos[j])
+	if k == WHIRL_TICKS - 1:
+		horde.apply_hit(o, Vector2.ZERO, 3.0, 18.0 * pw, 8.0)
+		if f == "boom":
+			_booms(horde.last_kills.duplicate(), 45.0, 30.0 * pw, 1)
+		elif f == "sweet":
+			_heal_all.rpc(1)
+
+
+@rpc("authority", "call_local", "reliable")
+func _whirl_fx(o: Vector2, d: Vector2, f: String, pw: float) -> void:
+	var n := FX.play(self, "whirl_" + f, Vector3(o.x, 0.05, o.y))
+	_whirls.append({"p": o, "v": d.normalized() * WHIRL_SPEED, "t": 0.0, "acc": 0.0, "trail": 0.0, "k": 0,
+			"f": f, "pw": pw, "node": n})
+	FX.damage_number(self, Vector3(o.x, 3.0, o.y), "TORNADO!", DishDB.FLAVORS[f].color, true)
+	Sfx.play(&"crit", -4.0, 0.6)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--menu-cap="):
+			# kiểm thử: chụp lốc giữa chừng (số 8)
+			var path := a.trim_prefix("--menu-cap=") % [8, Time.get_ticks_msec()]
+			get_tree().create_timer(1.0).timeout.connect(func():
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png(path))
 
 
 func _burst_once(o: Vector2, f: String, pw: float, ev: Dictionary) -> void:

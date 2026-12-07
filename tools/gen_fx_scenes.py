@@ -49,7 +49,7 @@ class Scene:
                   radius=0.0, inner=0.0, direction=(0, 1, 0), spread=45.0, vel=(2.0, 3.0),
                   gravity=(0, -9.8, 0), damping=(0.0, 0.0), px=2, form=SQUARE, colors=("white",),
                   ramp=(("white", 0.0),), erode=0.8, core=None, rim="night", explosive=1.0, fps=12,
-                  shadow=False):
+                  shadow=False, radial=0.0, tangent=0.0):
         init = self.gradient([(round(i / len(colors), 3), col(c)) for i, c in enumerate(colors)])
         over = self.gradient([(o, col(c)) for c, o in ramp])
         shp = {"point": 0, "sphere": 1, "box": 3, "ring": 6}[shape]
@@ -67,6 +67,8 @@ class Scene:
                       f"spread = {spread}\ninitial_velocity_min = {vel[0]}\ninitial_velocity_max = {vel[1]}\n"
                       f"gravity = Vector3({gravity[0]}, {gravity[1]}, {gravity[2]})\n"
                       f"damping_min = {damping[0]}\ndamping_max = {damping[1]}\n"
+                      f"radial_accel_min = {radial}\nradial_accel_max = {radial}\n"
+                      f"tangential_accel_min = {tangent}\ntangential_accel_max = {tangent}\n"
                       f'color_ramp = SubResource("{over}")\ncolor_initial_ramp = SubResource("{init}")')
         mat = self.sub("ShaderMaterial",
                        'shader = ExtResource("cell")\n'
@@ -133,7 +135,8 @@ class Scene:
                             ", ".join(f"{x:.4f}" for x in vs), len(ts)))
 
     def column(self, node, *, radius, height, dur, pal=("white", "amber", "orange", "red"), twist=0.5, rise=4.0,
-               density=0.55, bands=6, shoot=0.2, dome=False, grow0=1.0, delay=0.0, top_cut=None):
+               density=0.55, bands=6, shoot=0.2, dome=False, grow0=1.0, delay=0.0, top_cut=None,
+               hold=0.0, spin=0.0, top_radius=None):
         """cột xoáy (CylinderMesh) hoặc vòm sóng (SphereMesh tâm ở mặt đất) - shaders/fx_column.gdshader"""
         base = 0.0 if dome else -height / 2
         core, a, sh, b = pal
@@ -143,12 +146,14 @@ class Scene:
                        f"shader_parameter/height = {height}\nshader_parameter/base = {base}\n"
                        f"shader_parameter/grow0 = {grow0}\nshader_parameter/shoot = {shoot}\n"
                        f"shader_parameter/twist = {twist}\nshader_parameter/rise = {rise}\n"
-                       f"shader_parameter/density = {density}\nshader_parameter/bands = {float(bands)}")
+                       f"shader_parameter/density = {density}\nshader_parameter/bands = {float(bands)}\n"
+                       f"shader_parameter/top_cut = {top_cut if top_cut is not None else (0.55 if dome else 1.0)}\n"
+                       f"shader_parameter/hold = {hold}\nshader_parameter/spin = {spin}")
         if dome:
             mesh = self.sub("SphereMesh", f"radius = {radius}\nheight = {radius * 2}\nradial_segments = 32\nrings = 12")
             y = 0.0
         else:
-            mesh = self.sub("CylinderMesh", f"top_radius = {radius}\nbottom_radius = {radius}\nheight = {height}\n"
+            mesh = self.sub("CylinderMesh", f"top_radius = {top_radius or radius}\nbottom_radius = {radius}\nheight = {height}\n"
                             "radial_segments = 32\nrings = 1\ncap_top = false\ncap_bottom = false")
             y = height / 2
         self.nodes.append(
@@ -471,7 +476,7 @@ def build():
         s.ring("Ring", size=7.5, dur=0.45, a=a, b=b, r0=0.08, r1=0.97)
         s.ring("Inner", size=3.2, dur=0.3, a="white", b=a, r0=0.15, r1=0.9)
         boom = fl == "boom"
-        s.column("Column", radius=1.15 if boom else 0.85, height=2.2 if boom else 3.4, dur=0.95,
+        s.column("Column", radius=1.15 if boom else 0.85, height=2.2 if boom else 3.4, dur=1.7, hold=0.4,
                  pal=PAL[fl], twist=tw, rise=rs, bands=bd, density=0.62, shoot=0.15)
         s.column("Dome", radius=3.2 if boom else 2.6, height=3.2 if boom else 2.6, dur=0.55, pal=PAL[fl],
                  dome=True, grow0=0.35, twist=0.0, rise=1.0, bands=12, density=0.38 if boom else 0.32)
@@ -487,12 +492,32 @@ def build():
                     colors=cols, erode=0.35, rim="ink", shadow=True)
         s.write()
 
+    # --- Lốc Xoáy (hai món cùng vị liền nhau): nón xoáy quay tại chỗ ~2.5 s, hút quái vào giữa.
+    # Hạt cuốn quanh trục (gia tốc tiếp tuyến + hướng tâm) bay lên, đèn le lói suốt lúc lốc đứng.
+    for fl, (a, b, ramp, cols, lc, sc, tw, rs, bd) in SERVE.items():
+        s = Scene("whirl_" + fl, 3.0)
+        s.stain("Stain", size=5.0, color=sc, amt=0.22, hold=1.8, dur=1.0)
+        s.column("Funnel", radius=0.55, top_radius=1.9, height=4.6, dur=2.6, pal=PAL[fl], twist=1.3,
+                 rise=14.0, spin=-5.0, bands=bd, density=0.58, shoot=0.06, hold=0.75)
+        s.column("Core", radius=0.3, top_radius=0.9, height=3.4, dur=2.5, pal=PAL[fl], twist=1.8,
+                 rise=18.0, spin=-7.0, bands=max(3, bd - 2), density=0.5, shoot=0.06, hold=0.75)
+        s.light("Glow", color=lc, energy=3.0, rng=7.0, y=1.6, dur=2.6)
+        s.particles("Debris", amount=36, life=1.4, pos=(0, 0.2, 0), shape="ring", radius=2.6, inner=1.8,
+                    direction=(0, 1, 0), spread=20, vel=(0.5, 1.5), gravity=(0, 2.5, 0), damping=(0.5, 1.0),
+                    px=5, form=SHARD, colors=cols, erode=0.4, rim="ink", explosive=0.0, radial=-5.0,
+                    tangent=9.0, shadow=True)
+        s.particles("Wisps", amount=24, life=1.0, pos=(0, 0.3, 0), shape="ring", radius=0.9, inner=0.4,
+                    direction=(0, 1, 0), spread=10, vel=(2.0, 3.5), gravity=(0, 1.0, 0), damping=(0.5, 1.0),
+                    px=7, form=BLOB, colors=("white",), ramp=ramp, erode=1.0, rim=None, explosive=0.0,
+                    tangent=7.0)
+        s.write()
+
     # --- Món Vàng: cột vàng cao, vòm to, tia vàng, đèn mạnh
     s = Scene("serve_gold", 3.2)
     s.stain("Stain", size=5.0, color="amber", amt=0.2)
     s.ring("Ring", size=10.0, dur=0.55, a="yellow", b="amber", r0=0.05, r1=0.98)
     s.ring("Inner", size=4.5, dur=0.35, a="white", b="yellow", r0=0.1, r1=0.9)
-    s.column("Column", radius=1.05, height=5.0, dur=1.1, pal=("white", "yellow", "amber", "orange"), twist=0.7, rise=6.0,
+    s.column("Column", radius=1.05, height=5.0, dur=1.9, hold=0.4, pal=("white", "yellow", "amber", "orange"), twist=0.7, rise=6.0,
              bands=7, density=0.65, shoot=0.15)
     s.column("Dome", radius=3.4, height=3.4, dur=0.45, pal=("white", "yellow", "amber", "orange"), dome=True, grow0=0.35,
              twist=0.0, rise=1.0, bands=12, density=0.34)
@@ -514,9 +539,9 @@ def build():
     s.stain("Stain", size=7.0, color="navy", amt=0.22)
     s.ring("Ring", size=13.0, dur=0.6, a="white", b="amber", r0=0.04, r1=0.98)
     s.ring("Ring2", size=8.0, dur=0.45, a="cyan", b="plum", r0=0.1, r1=0.95)
-    s.column("Column", radius=1.6, height=6.0, dur=1.2, pal=("white", "cyan", "sky", "navy"), twist=0.9, rise=6.0,
+    s.column("Column", radius=1.6, height=6.0, dur=2.1, hold=0.4, pal=("white", "cyan", "sky", "navy"), twist=0.9, rise=6.0,
              bands=6, density=0.6, shoot=0.15)
-    s.column("Column2", radius=0.9, height=4.2, dur=1.1, pal=("yellow", "amber", "orange", "red"), twist=-1.1, rise=7.0,
+    s.column("Column2", radius=0.9, height=4.2, dur=1.9, hold=0.4, pal=("yellow", "amber", "orange", "red"), twist=-1.1, rise=7.0,
              bands=5, density=0.6, shoot=0.15)
     s.column("Dome", radius=4.6, height=4.6, dur=0.5, pal=("white", "mist", "cyan", "sky"), dome=True, grow0=0.15,
              twist=0.0, rise=1.0, bands=14, density=0.32)

@@ -25,6 +25,8 @@ const RULE_TEXT := {
 	"boom": "x2 blast after another flavor",
 	"sweet": "As Dessert: next round serves faster",
 }
+## Hai món cùng vị đứng liền nhau: món sau thành Lốc Xoáy (hút quái, đánh liên tục rồi bung)
+const WHIRL_TEXT := "Same flavor twice in a row: Tornado"
 const BURST_TEXT := {"spicy": "Ring of fire", "boom": "Big blast", "shock": "Chain lightning",
 		"sweet": "Heal", "sour": "Slowing wave", "umami": "Crit surge"}
 
@@ -111,6 +113,7 @@ func serve(force_gold := false) -> Dictionary:
 		"twice": prev == "sour", "hot": prev == "spicy",
 		"echo": flavor(cur + 1) == "shock",
 		"big": f == "boom" and prev != "" and prev != "boom",
+		"whirl": f != "" and prev == f,
 	}
 	changed.emit()
 	served.emit(ev)

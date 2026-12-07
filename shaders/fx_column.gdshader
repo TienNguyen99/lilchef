@@ -35,6 +35,10 @@ uniform float density = 0.55;
 uniform float bands = 6.0;
 /** cắt phần trên (theo chiều cao chuẩn hoá): vòm < 1 thành bức tường cong nở ra */
 uniform float top_cut = 1.0;
+/** giữ nguyên hình tới mốc t này rồi mới xói mòn (cột sống lâu, lốc xoáy) */
+uniform float hold = 0.0;
+/** số vòng quay quanh trục trong cả màn (lốc xoáy) */
+uniform float spin = 0.0;
 
 const float PX = 0.036;
 varying vec3 lp;
@@ -58,7 +62,7 @@ float grow(float tt) {
 }
 // mật độ dải tại ô (u: 0..1 quanh thân, y: mét) -> dùng lại cho ô bên cạnh để vẽ viền 1 pixel
 float field(float u, float y, float hc) {
-	vec2 p = vec2((u + hc * twist) * bands, y * 0.9 - t * rise);
+	vec2 p = vec2((u + hc * twist + t * spin) * bands, y * 0.9 - t * rise);
 	return pnoise(p, bands) * 0.8 + pnoise(p * 2.0 + 13.0, bands * 2.0) * 0.2;
 }
 
@@ -74,7 +78,7 @@ void fragment() {
 	}
 	float k = grow(t);
 	float ang = atan(lp.x, lp.z) / TAU + 0.5;
-	float uc = max(8.0, round(TAU * radius * k / PX));
+	float uc = max(8.0, round(TAU * length(lp.xz) * k / PX));   // nón: mỗi hàng đúng chu vi của nó
 	float h = (lp.y - base) * k;
 	vec2 cell = vec2(floor(ang * uc), floor(h / PX));
 	float u = cell.x / uc;
@@ -84,7 +88,8 @@ void fragment() {
 	if (h < 0.0 || hc > top_cut || hc > clamp(t / max(shoot, 0.001), 0.06, 1.0)) {
 		discard;
 	}
-	float th = mix(1.0 - density, 1.02, pow(t, 1.6)) + hc * hc * 0.4;
+	float te = max(t - hold, 0.0) / max(1.0 - hold, 0.001);
+	float th = mix(1.0 - density, 1.02, pow(te, 1.6)) + hc * hc * 0.4;
 	float n = field(u, y, hc);
 	if (n < th) {
 		discard;

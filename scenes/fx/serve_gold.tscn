@@ -55,6 +55,9 @@ shader_parameter/twist = 0.7
 shader_parameter/rise = 6.0
 shader_parameter/density = 0.65
 shader_parameter/bands = 7.0
+shader_parameter/top_cut = 1.0
+shader_parameter/hold = 0.4
+shader_parameter/spin = 0.0
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_8"]
 top_radius = 1.05
@@ -80,6 +83,9 @@ shader_parameter/twist = 0.0
 shader_parameter/rise = 1.0
 shader_parameter/density = 0.34
 shader_parameter/bands = 12.0
+shader_parameter/top_cut = 0.55
+shader_parameter/hold = 0.0
+shader_parameter/spin = 0.0
 
 [sub_resource type="SphereMesh" id="SphereMesh_10"]
 radius = 3.4
@@ -118,6 +124,10 @@ initial_velocity_max = 10.0
 gravity = Vector3(0, -2, 0)
 damping_min = 1.5
 damping_max = 2.5
+radial_accel_min = 0.0
+radial_accel_max = 0.0
+tangential_accel_min = 0.0
+tangential_accel_max = 0.0
 color_ramp = SubResource("GradientTexture1D_14")
 color_initial_ramp = SubResource("GradientTexture1D_12")
 
@@ -202,6 +212,10 @@ initial_velocity_max = 9.0
 gravity = Vector3(0, -18, 0)
 damping_min = 0.0
 damping_max = 0.0
+radial_accel_min = 0.0
+radial_accel_max = 0.0
+tangential_accel_min = 0.0
+tangential_accel_max = 0.0
 color_ramp = SubResource("GradientTexture1D_28")
 color_initial_ramp = SubResource("GradientTexture1D_26")
 
@@ -265,10 +279,10 @@ tracks/3/path = NodePath("Column:instance_shader_parameters/t")
 tracks/3/interp = 0
 tracks/3/loop_wrap = true
 tracks/3/keys = {
-"times": PackedFloat32Array(0.0000, 0.0846, 0.1692, 0.2538, 0.3385, 0.4231, 0.5077, 0.5923, 0.6769, 0.7615, 0.8462, 0.9308, 1.0154, 1.1000),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0.0000, 0.0826, 0.1652, 0.2478, 0.3304, 0.4130, 0.4957, 0.5783, 0.6609, 0.7435, 0.8261, 0.9087, 0.9913, 1.0739, 1.1565, 1.2391, 1.3217, 1.4043, 1.4870, 1.5696, 1.6522, 1.7348, 1.8174, 1.9000),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 1,
-"values": [0.0000, 0.0769, 0.1538, 0.2308, 0.3077, 0.3846, 0.4615, 0.5385, 0.6154, 0.6923, 0.7692, 0.8462, 0.9231, 1.0000]
+"values": [0.0000, 0.0435, 0.0870, 0.1304, 0.1739, 0.2174, 0.2609, 0.3043, 0.3478, 0.3913, 0.4348, 0.4783, 0.5217, 0.5652, 0.6087, 0.6522, 0.6957, 0.7391, 0.7826, 0.8261, 0.8696, 0.9130, 0.9565, 1.0000]
 }
 tracks/4/type = "value"
 tracks/4/imported = false

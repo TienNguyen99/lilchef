@@ -2337,6 +2337,9 @@ func _drop_hazard(d: Dictionary, delta: float) -> bool:
 
 func _collect(d: Dictionary) -> void:
 	GameState.add_item(ITEM_IDS[d.kind], 2 if d.golden else 1)
+	var iid := String(ITEM_IDS[d.kind])
+	GameState.loot(LarderData.icon(iid), LarderData.ing_name(iid), 2 if d.golden else 1,
+			DishDB.FLAVORS[LarderData.flavor(iid)].color)
 	hg.set(&"_insp", float(hg.get(&"_insp")) + (5.0 if d.golden else 2.0))
 	GameState.run_coins += 4 if d.golden else 1
 	_update_coins()

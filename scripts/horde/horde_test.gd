@@ -165,6 +165,7 @@ func _ready() -> void:
 	_build_ui()
 	_orbs = OrbField.new()
 	add_child(_orbs)
+	add_child(LootFeed.new())   # dòng "Got N <món>" bên trái
 	_cloche = CanvasLayer.new()
 	_cloche.set_script(load("res://scripts/build/cloche_ui.gd"))
 	add_child(_cloche)
@@ -2056,6 +2057,11 @@ func _prime_taken(id: int, peer: int) -> void:
 			menu.add_fresh(fl)
 		if LarderData.ING.has(key):
 			GameState.bag_add(key)
+		var fcol: Color = DishDB.FLAVORS[fl].color if DishDB.FLAVORS.has(fl) else Color(1, 0.9, 0.5)
+		if key == "star":
+			GameState.loot(Icons.ui("star"), "Star", 1, Color(1, 0.9, 0.5))
+		elif LarderData.ING.has(key):
+			GameState.loot(LarderData.icon(key), ("Fresh " if role_key.ends_with("|fresh") else "") + LarderData.ing_name(key), 1, fcol)
 		# nạp Hứng Bếp; cùng vị với trường phái dụng cụ đang cầm thì gấp đôi
 		var same: bool = fl == String(build.style.get("flavor", ""))
 		_insp += ING_INSP * (2.0 if same else 1.0)
@@ -2067,6 +2073,9 @@ func _prime_taken(id: int, peer: int) -> void:
 		return
 	var lv0 := MenuBookData.menu_level(role_key)
 	MenuBookData.add_prime(role_key, 1)
+	var pd: Dictionary = MenuBookData.PRIMES.get(role_key, {})
+	GameState.loot(MenuBookData.prime_tex(role_key), String(pd.get("name", role_key)), 1,
+			DishDB.FLAVORS.get(String(pd.get("flavor", "")), {}).get("color", Color(1, 0.9, 0.5)))
 	_on_build_changed()
 	# không chữ: hình bay từ chỗ nhặt vào ô túi góc trái, ô nháy sáng (lên cấp menu: nháy vàng lâu hơn)
 	var cam := get_viewport().get_camera_3d()
@@ -2124,6 +2133,7 @@ func _give_seeds(p: Vector2, fl: PackedStringArray) -> void:
 	for k in fl.size():
 		GameState.add_seed(fl[k])
 		var f: String = GameState.seed_flavor(fl[k])
+		GameState.loot(Icons.flavor(f), DishDB.FLAVORS[f].name + " Seed", 1, DishDB.FLAVORS[f].color)
 		if _orbs:
 			_orbs.burst(Vector3(p.x, 0.0, p.y), 1, DishDB.FLAVORS[f].color, 0.12, 2.2, 0.8)
 		var col: Color = DishDB.FLAVORS[f].color

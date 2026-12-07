@@ -8,6 +8,7 @@ signal buffs_changed
 signal toast(text: String, color: Color)
 ## Thông báo gọn: vài icon pixel + vài ký tự (★, +3...) thay cho cả câu chữ
 signal icon_toast(icons: Array, text: String, color: Color)
+signal loot_got(icon: Texture2D, name: String, n: int, color: Color)
 signal player_hurt
 ## Hoàn thành nhiệm vụ (thưởng đã cộng): QuestToast chạy animation nhận thưởng
 signal quest_done(quest: Dictionary)
@@ -1152,6 +1153,11 @@ func end_run(rooms_cleared: int) -> int:
 
 
 # ------------------------------------------------------------------ túi đồ
+## Dòng "Got N <món>" bên trái màn hình (LootFeed).
+func loot(icon: Texture2D, name: String, n := 1, color := Color.WHITE) -> void:
+	loot_got.emit(icon, name, n, color)
+
+
 func add_item(id: StringName, n := 1) -> void:
 	inventory[id] = inventory.get(id, 0) + n
 	inventory_changed.emit()

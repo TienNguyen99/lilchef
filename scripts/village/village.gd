@@ -13,6 +13,7 @@ var _world: WorldMap
 @onready var _rack: Node3D = $ToolRack
 @onready var _pot: VillagePot = $VillagePot
 ## Bảng Nồi Làng
+const DEFAULT_MENU := ["acid_lime", "dragon_chili", "blast_cherry", "abyss_salt", "hail_candy"]
 var _pot_ui: CanvasLayer
 @onready var _coins: Label = %Coins
 @onready var _info: Label = %Info
@@ -70,22 +71,15 @@ func _ready() -> void:
 	_world = WorldMap.new()
 	add_child(_world)
 	_world.travel.connect(func(i: int):
-		# Thực Đơn: sắp 5 món rồi mới lên đường
-		var ui := MenuUI.new()
-		add_child(ui)
-		# lần đầu: thực đơn gợi ý sẵn 5 món (đủ 5 vị khác nhau), đổi chỗ / thay món tùy ý
-		var start: Array = GameState.menu_start if not GameState.menu_start.is_empty() 				else ["acid_lime", "dragon_chili", "blast_cherry", "abyss_salt", "hail_candy"]
-		var m := ChefMenu.new(start)
-		ui.menu = m
-		ui.open_edit(GameState.menu_pantry(), "Write your menu", true)
-		ui.closed.connect(func():
-			GameState.menu_start = m.dishes.duplicate()
-			WorldData.set_cur(i)
-			PlateData.start_run(PlateData.entry_zone(i))
-			GameState.begin_run()
-			get_tree().change_scene_to_file(_gate.hunt_scene)))
-	if "--menu-village" in OS.get_cmdline_user_args():   # thử: mở thẳng màn sắp thực đơn như khi chọn vùng 1
-		get_tree().create_timer(1.0).timeout.connect(func(): _world.travel.emit(1))
+		# chọn vùng là lên đường luôn, mang thực đơn đã viết ở Bếp [M]
+		_world.close_map()
+		GameState.menu_start = saved_menu()
+		WorldData.set_cur(i)
+		PlateData.start_run(PlateData.entry_zone(i))
+		GameState.begin_run()
+		get_tree().change_scene_to_file(_gate.hunt_scene))
+	if "--menu-village" in OS.get_cmdline_user_args():   # thử: mở thẳng màn viết thực đơn ở Bếp
+		get_tree().create_timer(1.0).timeout.connect(open_menu)
 	if "--world-map" in OS.get_cmdline_user_args():
 		get_tree().create_timer(1.0).timeout.connect(_world.open)
 	# chuồng nuôi cạnh Bếp
@@ -169,6 +163,28 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo 			and event.physical_keycode == KEY_G and _near is VillageBuilding and _near.id == "kitchen" 			and not _garden.visible:
 		_garden.call(&"open")
 		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo 			and event.physical_keycode == KEY_M and _near is VillageBuilding and _near.id == "kitchen":
+		open_menu()
+		get_viewport().set_input_as_handled()
+
+
+## Thực đơn đã viết (lưu trong meta), chưa viết thì dùng thực đơn gợi ý.
+func saved_menu() -> Array:
+	var mm: Array = GameState.meta.get("menu_start", [])
+	return (mm if not mm.is_empty() else DEFAULT_MENU).duplicate()
+
+
+## Viết Thực Đơn ở Bếp [M]: sắp 5 món mang theo chuyến sau.
+func open_menu() -> void:
+	var ui := MenuUI.new()
+	add_child(ui)
+	var m := ChefMenu.new(saved_menu())
+	ui.menu = m
+	ui.open_edit(GameState.menu_pantry(), "Write your menu", true)
+	ui.closed.connect(func():
+		GameState.meta["menu_start"] = m.dishes.duplicate()
+		GameState.save_meta()
+		ui.queue_free())
 
 
 func open_forge_tree() -> void:
@@ -287,7 +303,7 @@ func _refresh_prompt() -> void:
 		if b.id == "forge" and lv > 0:
 			_prompt.text = "[F] Tools (%d)   " % GameState.forge_points() + _prompt.text
 		if b.id == "kitchen":
-			_prompt.text = "[G] Garden   " + _prompt.text
+			_prompt.text = "[M] Menu   [G] Garden   " + _prompt.text
 
 
 ## Kiểm thử: --village-test xây Lò Rèn và Bếp.

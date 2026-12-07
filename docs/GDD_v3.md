@@ -105,7 +105,7 @@ Tính năng nào không phục vụ ít nhất một trụ cột thì bỏ hoặ
 
 **VFX:** màn lên món làm bằng shader + GPUParticles3D trong .tscn (không dùng tween code): vòng sóng mặt đất, cột sáng theo màu vị, hạt bung, có mở và tắt rõ ràng.
 
-**Giữ giữa các chuyến:** công thức đã mở, dụng cụ, tiến độ truyện. Kho món: 6 món cơ bản + món nhặt ở lửa trại, giữ mãi. Thực đơn chỉ sắp ở làng trước khi đi; giữa chuyến không đổi.
+**Giữ giữa các chuyến:** công thức đã mở, dụng cụ, tiến độ truyện. Kho món: 6 món cơ bản + món nhặt ở lửa trại, giữ mãi. Thực đơn viết ở Bếp trong làng (phím M), lưu lại; chọn vùng trên bản đồ là đi luôn với thực đơn đó. Giữa chuyến không đổi.
 
 **Bỏ:** Chảo Lửa 4×4, Nắp Vung, phím E, mở nắp chuông 3 đĩa kiểu cũ, sổ menu 4 nhánh, điểm thành thạo, trường phái, tẩm vị, cây rèn nhiều nhánh, trò đoán chữ ở nồi làng. Lò rèn còn một việc: nâng dụng cụ +1.
 

@@ -338,7 +338,7 @@ func _redraw_edit() -> void:
 			b2.pressed.connect(_click_offer.bind(k))
 			orow.add_child(b2)
 	var go := Button.new()
-	go.text = "  Serve it!  " if menu.filled() > 0 else "  Pick a dish  "
+	go.text = "  Done  " if menu.filled() > 0 else "  Pick a dish  "
 	go.disabled = menu.filled() == 0
 	if _pick:
 		go.text = "  Skip  "

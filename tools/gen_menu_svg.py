@@ -103,7 +103,7 @@ def svg(rows, P=P):
 MIST, SLATE, STEEL, WELL, GOLDDOT = "#c0cbdc", "#8b9bb4", "#5a6988", "#262b44", "#feae34"
 
 
-def plate_cells(R=12):
+def plate_cells(R=18):
     import math
     base, band = {}, set()
     n = 2 * R

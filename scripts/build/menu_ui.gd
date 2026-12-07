@@ -6,10 +6,13 @@ extends CanvasLayer
 
 signal closed
 
-const SLOT := 48.0   # đĩa sứ 24 ô x2 px; icon món 16px hiện đúng x2 = 32px
+const SLOT := 72.0   # đĩa sứ 36 ô x2 px, lòng đĩa ~55px; icon món 32px nằm gọn trong lòng
 const ENDS := 22.0   # chỗ cho nĩa / thìa hai đầu
-const TOP := 18.0    # chỗ cho khói trên đĩa đang lên
-const GAP := 18.0
+const TOP := 30.0    # chỗ cho lửa + khói trên đĩa đang lên
+const GAP := 14.0
+const AURA := 136.0  # vùng lửa shader quanh đĩa (ui_dish_aura), ô 2px
+const AURA_SH := preload("res://shaders/ui_dish_aura.gdshader")
+const METER_SH := preload("res://shaders/ui_serve_meter.gdshader")
 ## Icon món (pixel trắng viền đen, tools/gen_menu_svg.py) - không vẽ khung chữ nhật
 const COURSE_ICON := ["course_starter", "course_soup", "course_main", "course_side", "course_dessert"]
 const MENU_SVG := "res://assets/ui/svg/menu/"
@@ -34,6 +37,8 @@ var _ends: Array = []
 var _steam: TextureRect
 var _glyphs: Array[TextureRect] = []
 var _joins: Array[TextureRect] = []
+var _auras: Array[ColorRect] = []
+var _meter: ColorRect
 var _taken := false          # lửa trại: đã nhận 1 món
 
 
@@ -46,6 +51,19 @@ func _ready() -> void:
 	_bar.size = Vector2(SLOT * 5 + GAP * 4 + 24 + ENDS * 2, TOP + SLOT + 50)
 	_bar.draw.connect(_draw_bar)
 	add_child(_bar)
+	# lửa pixel quanh đĩa (shader, sau đĩa) + thanh Phục Vụ dòng lửa chảy
+	for i in ChefMenu.SLOTS:
+		var a := aura_node(i * 7.3)
+		_bar.add_child(a)
+		_auras.append(a)
+	_meter = ColorRect.new()
+	_meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_meter.material = ShaderMaterial.new()
+	_meter.material.shader = METER_SH
+	_meter.size = Vector2(_bar.size.x - 24, 8)
+	_meter.position = Vector2(12, _bar.size.y - 12)
+	_meter.material.set_shader_parameter("cells", _meter.size / 2.0)
+	_bar.add_child(_meter)
 	# đĩa thoi + icon món (trắng viền đen) + nối lốc: node TextureRect (giữ trong suốt của SVG)
 	_ends = [_tex_node(glyph("fork"), false), _tex_node(glyph("spoon"), false)]
 	for i in ChefMenu.SLOTS:
@@ -58,6 +76,29 @@ func _ready() -> void:
 		var tr := _icon_rect(Vector2(32, 32))
 		_bar.add_child(tr)
 		_icons.append(tr)
+
+
+## Vùng lửa shader AURA x AURA, tâm đặt trùng tâm đĩa 72px (lệch -18)
+static func aura_node(seed: float) -> ColorRect:
+	var a := ColorRect.new()
+	a.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	a.size = Vector2(AURA, AURA)
+	var m := ShaderMaterial.new()
+	m.shader = AURA_SH
+	m.set_shader_parameter("px", AURA / 2.0)
+	m.set_shader_parameter("r_in", SLOT / AURA)
+	m.set_shader_parameter("seed", seed)
+	m.set_shader_parameter("power", 0.0)
+	a.material = m
+	return a
+
+
+## Màu lửa theo vị: lõi sáng, giữa = màu vị, mép tối
+static func aura_colors(a: ColorRect, c: Color) -> void:
+	var m: ShaderMaterial = a.material
+	m.set_shader_parameter("c_core", c.lerp(Color(1, 0.97, 0.8), 0.6))
+	m.set_shader_parameter("c_mid", c)
+	m.set_shader_parameter("c_edge", c.darkened(0.45))
 
 
 func _tex_node(t: Texture2D, stretch: bool) -> TextureRect:
@@ -132,6 +173,15 @@ func _draw_bar() -> void:
 	_ends[0].position = Vector2(r0.position.x - ENDS - 2, r0.get_center().y - _ends[0].size.y * 0.5).round()
 	_ends[1].position = Vector2(r4.end.x + 6, r4.get_center().y - _ends[1].size.y * 0.5).round()
 	_steam.visible = menu.cur >= 0
+	var k := clampf(menu.meter / menu.need(), 0.0, 1.0)
+	var hot := smoothstep(0.8, 1.0, k)
+	# món sắp lên: món có mặt kế sau món đang trên bàn - lửa nhen theo thanh Phục Vụ
+	var nxt := -1
+	for s in ChefMenu.SLOTS:
+		var j := posmod(menu.cur + 1 + s, ChefMenu.SLOTS)
+		if menu.dishes[j] != "":
+			nxt = j
+			break
 	for i in ChefMenu.SLOTS:
 		var r := _slot_rect(i)
 		var f := menu.flavor(i)
@@ -140,6 +190,15 @@ func _draw_bar() -> void:
 		# đĩa sứ: viền trong theo màu vị, món đang lên viền vàng + khói, vừa lên thì loé trắng
 		var fl: float = _flash.get(i, 0.0)
 		_dias[i].position = r.position
+		# lửa: món sắp lên nhen dần theo thanh, gần đầy thì phập phồng, vừa lên món thì bùng
+		var pw := 0.0
+		if i == nxt:
+			pw = 0.25 + 0.75 * k + hot * (0.3 + 0.3 * sin(_t * 9.0))
+		pw += fl * 3.0
+		_auras[i].visible = pw > 0.01
+		_auras[i].position = r.position - Vector2.ONE * (AURA - SLOT) * 0.5
+		_auras[i].material.set_shader_parameter("power", pw)
+		aura_colors(_auras[i], fc if f != "" else UISkin.GOLD)
 		_bands[i].position = r.position
 		_bands[i].modulate = (UISkin.GOLD if on else fc).lerp(Color.WHITE, fl)
 		if on:
@@ -147,7 +206,7 @@ func _draw_bar() -> void:
 		_icons[i].visible = f != ""
 		if f != "":
 			_icons[i].texture = icon_of(menu.dishes[i])
-			_icons[i].position = r.position + Vector2(8, 8)
+			_icons[i].position = r.position + Vector2(20, 20)
 			_icons[i].modulate = Color.WHITE if on else Color(0.8, 0.8, 0.85)
 		var g := _glyphs[i]
 		g.position = Vector2(r.position.x + round((SLOT - g.size.x) * 0.5), r.end.y + 6)
@@ -160,12 +219,9 @@ func _draw_bar() -> void:
 			jn.modulate = UISkin.GOLD
 		elif i < ChefMenu.SLOTS - 1:
 			UISkin.draw_bead(ci, Vector2(r.end.x + GAP * 0.5, r.position.y + SLOT * 0.5))
-	# thanh Phục Vụ
-	var bar := Rect2(Vector2(12, _bar.size.y - 10), Vector2(_bar.size.x - 24, 4))
-	ci.draw_rect(bar.grow(1.0), UISkin.INK)
-	var k := clampf(menu.meter / menu.need(), 0.0, 1.0)
-	var col := UISkin.GOLD if k < 0.9 else Color(1.0, 0.95, 0.6).lerp(UISkin.GOLD, 0.5 + 0.5 * sin(_t * 14.0))
-	ci.draw_rect(Rect2(bar.position, Vector2(bar.size.x * k, bar.size.y)), col)
+	# thanh Phục Vụ: viền mực, ruột là shader lửa chảy
+	ci.draw_rect(Rect2(_meter.position, _meter.size).grow(2.0), UISkin.INK)
+	_meter.material.set_shader_parameter("fill", k)
 
 
 # ------------------------------------------------------------------ màn sắp thực đơn
@@ -287,19 +343,26 @@ func _card(id: String, course: String, sel: bool) -> Button:
 		ci.tooltip_text = course
 		ci.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(ci)
-	# đĩa sứ x3 (viền trong vàng khi đang chọn) + món 16px đặt giữa ở đúng x3
+	# đĩa sứ lớn 108px (lòng ~83px) + món 16px x3 đặt giữa, không chạm vành
 	var plate := Control.new()
-	plate.custom_minimum_size = Vector2(72, 72)
+	plate.custom_minimum_size = Vector2(108, 108)
 	plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(plate)
+	if sel and id != "":
+		var au := aura_node(float(id.hash() % 97))
+		au.position = -Vector2.ONE * (AURA - 108.0) * 0.5
+		au.material.set_shader_parameter("r_in", 108.0 / AURA)
+		au.material.set_shader_parameter("power", 0.8)
+		aura_colors(au, fc)
+		plate.add_child(au)
 	for nm in ["plate_l", "plate_band_l"]:
 		var t := TextureRect.new()
 		t.texture = glyph(nm)
 		t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		plate.add_child(t)
-	var band: TextureRect = plate.get_child(1)
+	var band: TextureRect = plate.get_child(plate.get_child_count() - 1)
 	band.modulate = UISkin.GOLD if sel else fc
 	b.mouse_entered.connect(func(): band.modulate = (UISkin.GOLD if sel else fc).lightened(0.4))
 	b.mouse_exited.connect(func(): band.modulate = UISkin.GOLD if sel else fc)
@@ -309,10 +372,10 @@ func _card(id: String, course: String, sel: bool) -> Button:
 	ic.texture = icon_of(id)
 	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	# phóng theo bội số nguyên vừa lòng đĩa 48px (icon 16px x3, icon 32px x1) - không phóng lẻ
-	var isz := float(ic.texture.get_width()) * maxf(1.0, floorf(48.0 / ic.texture.get_width()))
+	# phóng theo bội số nguyên vừa lòng đĩa 64px (icon 16px x4, icon 32px x2) - không phóng lẻ
+	var isz := float(ic.texture.get_width()) * maxf(1.0, floorf(64.0 / ic.texture.get_width()))
 	ic.size = Vector2(isz, isz)
-	ic.position = Vector2(36 - isz * 0.5, 36 - isz * 0.5)
+	ic.position = Vector2(54 - isz * 0.5, 54 - isz * 0.5)
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.add_child(ic)
 	v.add_child(_label(LarderData.ing_name(id), 15, UISkin.CREAM))

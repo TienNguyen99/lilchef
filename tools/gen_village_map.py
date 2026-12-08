@@ -98,10 +98,10 @@ fill(lambda x, z: abs(z - 18.9) < 0.6 and abs(x + 0.6) < 2.0, "dock")
 # --- hồ câu ---
 fill(lambda x, z: inblob(x, z, *POND, 1.7), "sand")   # bãi cát quanh hồ (khớp pond.gd beach_width + cát khô)
 fill(lambda x, z: inblob(x, z, *POND), "water")
-if DRAFT:   # suối thoát: hồ câu -> hồ lớn, vẽ SAU hai bãi cát để không bị cát cắt đứt
-    ox = lambda z: 12.2 + 0.7 * math.sin(z * 1.3)
-    fill(lambda x, z: 9.6 < z < LAKE_Z(x) + 0.5 and abs(x - ox(z)) < 1.0 and not inblob(x, z, *POND), "sand")
-    fill(lambda x, z: 9.6 < z < LAKE_Z(x) + 0.5 and abs(x - ox(z)) < 0.6, "water")
+if DRAFT:   # hồ câu thành vịnh của hồ lớn: cửa vịnh rộng, không còn dải cát chắn giữa
+    mouth = lambda z: 2.6 - 0.5 * max(0.0, min(1.0, (z - POND[1]) / 4.0))   # nửa bề rộng cửa vịnh (m)
+    fill(lambda x, z: POND[1] < z < LAKE_Z(x) + 0.6 and abs(x - POND[0]) < mouth(z) + 1.0 and not inblob(x, z, *POND), "sand")
+    fill(lambda x, z: POND[1] < z < LAKE_Z(x) + 0.6 and abs(x - POND[0]) < mouth(z), "water")
 fill(lambda x, z: inblob(x, z, *POND, -2.0), "deep")
 # --- sân (node trung tâm): méo, lệch tây bắc ---
 fill(lambda x, z: inblob(x, z, -0.8, -0.6, r=5.4, amp=0.22, seed=4.0), "stone")

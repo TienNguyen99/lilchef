@@ -2316,6 +2316,10 @@ func _enemy_attacks() -> void:
 					_etele.rpc(FX.Tele.LINE, p, Vector2(ROLL_LEN, 0.9), d, dur)
 				HordeManager.Atk.SLAM:
 					_etele.rpc(FX.Tele.CIRCLE, p, Vector2(6.0, 6.0), d, dur)
+				HordeManager.Atk.TORNADO:
+					var tr := HordeManager.TORNADO_R * 2.0
+					_etele.rpc(FX.Tele.CIRCLE, p + d, Vector2(tr, tr), d, dur)
+					_efx.rpc(&"tornado", p, p + d)
 				HordeManager.Atk.CONE:
 					_etele.rpc(FX.Tele.CONE, p, Vector2(CONE_LEN * 2.0, CONE_LEN * 2.0), d, dur, CONE_HALF)
 				HordeManager.Atk.RING:
@@ -2351,6 +2355,10 @@ func _enemy_attacks() -> void:
 				_enemy_hurt(from, func(pp: Vector2) -> bool:
 					var t := clampf((pp - p).dot(d), 0.0, ROLL_LEN)
 					return pp.distance_to(p + d * t) < 0.8)
+			HordeManager.Atk.TORNADO:
+				var tp := p + d
+				_enemy_hurt(Vector3(tp.x, 0, tp.y), func(pp: Vector2) -> bool: return pp.distance_to(tp) < HordeManager.TORNADO_R + 0.2)
+				_efx.rpc(&"tornado_hit", tp, Vector2.ZERO)
 			HordeManager.Atk.SLAM:
 				_enemy_hurt(from, func(pp: Vector2) -> bool: return pp.distance_to(p) < 3.1)
 				_efx.rpc(&"slam", p, Vector2.ZERO)
@@ -2418,6 +2426,15 @@ func _efx(kind: StringName, a: Vector2, b: Vector2) -> void:
 		&"bomb":
 			FX.explosion(self, pa, 1.9)
 			GameState.shake(0.2)
+		&"tornado":
+			# sói tốc biến: bụi tung chỗ cũ, lốc trắng hình thành trên điểm đạp (cảnh tự chạy 1.3 s rồi cắm xuống)
+			FX.play(self, "dust_kick", pa)
+			FX.play(self, "wolf_tornado", Vector3(b.x, 0, b.y))
+			Sfx.play(&"tech_fire", -10.0, 1.6, 0.1, 0.3)
+		&"tornado_hit":
+			FX.ground_impact(self, pa, HordeManager.TORNADO_R + 0.4, Color(0.95, 0.97, 1.0))
+			FX.play(self, "dust_land", pa)
+			Sfx.play(&"boom", -7.0, 1.3, 0.05, 0.5)
 		&"slam":
 			FX.ground_impact(self, pa, 3.0, Color(1.0, 0.3, 0.35))
 			Sfx.play(&"boom", -6.0, 1.2, 0.05, 0.6)

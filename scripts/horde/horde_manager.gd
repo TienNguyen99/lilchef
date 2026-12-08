@@ -118,8 +118,13 @@ var whip_t := PackedFloat32Array()    # Đánh Bông (Phới Lồng): lơ lửng
 ## ---- Đòn đánh của quái (chủ phòng). Bắp: bắn sét theo đường thẳng từ xa (tinh anh: quạt 3 tia).
 ## Anh Đào: lại gần rồi phình lên tự nổ (tinh anh: dậm đất vòng tròn, không chết).
 ## Mọi đòn đều gồng trước (cảnh báo đỏ trên đất) -> người chơi né được; giết quái lúc gồng là huỷ đòn.
-enum Atk { BOLT, FAN, BOMB, SLAM, CONE, RING, SPORE, SPORE3, ROLL }
-const ATK_WIND := [0.9, 1.0, 1.0, 1.1, 0.75, 1.1, 1.2, 1.3, 0.8]
+enum Atk { BOLT, FAN, BOMB, SLAM, CONE, RING, SPORE, SPORE3, ROLL, TORNADO }
+const ATK_WIND := [0.9, 1.0, 1.0, 1.1, 0.75, 1.1, 1.2, 1.3, 0.8, 1.3]
+## Lốc Xoáy (Sói Lửa): gồng 0.3 s rồi biến mất (ô trống 13 của sheet, máy khách cũng thấy),
+## lốc trắng hình thành trên điểm đã khoá, hết gồng thì lốc cắm xuống và sói hiện ra ở đó
+const TORNADO_HIDE := 0.25   # tiến độ gồng (0-1) lúc sói biến vào lốc
+const TORNADO_R := 1.5       # bán kính vùng đạp xuống
+const HIDDEN_FRAME := 13
 const MAX_WINDING := 5
 ## khoảng nghỉ chung giữa hai lần bắt đầu gồng (để cảnh báo không đè kín màn hình)
 const ATK_GAP := 0.22
@@ -577,6 +582,9 @@ func simulate(delta: float) -> void:
 					attack_events.append([atk_kind[i], i, p, atk_dir[i], 1])
 					if atk_kind[i] == Atk.ROLL:
 						roll_t[i] = ROLL_TIME
+					elif atk_kind[i] == Atk.TORNADO:   # sói hiện ra ngay tâm cú đạp
+						p += atk_dir[i]
+						vel[i] = Vector2.ZERO
 			else:
 				atk_cd[i] -= delta
 				if atk_cd[i] <= 0.0 and _winding < MAX_WINDING and _atk_gap <= 0.0 and tender_t[i] <= 0.0:
@@ -585,6 +593,8 @@ func simulate(delta: float) -> void:
 						a = Atk.FAN if big[i] >= 1.4 else Atk.BOLT
 					elif k == 0 and big[i] >= 1.4 and dl < 3.2:
 						a = Atk.SLAM
+					elif k == WOLF and dl < 7.5 and dl > 2.5 and randf() < 0.45 and i != boss_idx:
+						a = Atk.TORNADO
 					elif (k == 0 or k == WOLF) and dl < 6.0 and dl > 1.5 and i != boss_idx:
 						a = Atk.ROLL  # anh đào lăn thẳng một đường (báo trước bằng vạch)
 					elif k == 2 and big[i] >= 1.4 and dl < 3.5:
@@ -597,7 +607,7 @@ func simulate(delta: float) -> void:
 						atk_kind[i] = a
 						atk_wind[i] = ATK_WIND[a]
 						# bào tử: lưu cả khoảng cách (điểm rơi = vị trí quái + atk_dir)
-						atk_dir[i] = to_pl * dl if (a == Atk.SPORE or a == Atk.SPORE3) else to_pl
+						atk_dir[i] = to_pl * dl if (a == Atk.SPORE or a == Atk.SPORE3 or a == Atk.TORNADO) else to_pl
 						_winding += 1
 						_atk_gap = ATK_GAP
 						attack_events.append([a, i, p, atk_dir[i], 0])
@@ -651,6 +661,8 @@ func simulate(delta: float) -> void:
 			var wf := _t_wind[k]
 			var prog := 1.0 - atk_wind[i] / float(ATK_WIND[atk_kind[i]])
 			frame[i] = wf[clampi(int(prog * wf.size()), 0, wf.size() - 1)]
+			if atk_kind[i] == Atk.TORNADO and prog > TORNADO_HIDE:
+				frame[i] = HIDDEN_FRAME   # đang ở trong lốc
 		else:
 			frame[i] = _t_hurt[k] if f > 0.3 else walk[int(at * 8.0) % walk.size()]
 
@@ -1194,6 +1206,8 @@ func render() -> void:
 		var ss := big[i] * (1.0 - clampf(rise[i] / RISE, 0.0, 1.0) * 0.7)
 		if whip_t[i] > 0.0:
 			ss *= 0.6   # đang bay: bóng nhỏ lại
+		if frame[i] == HIDDEN_FRAME and kind[i] == WOLF:
+			ss = 0.0   # sói trong lốc: không bóng
 		sb[o] = ss; sb[o + 1] = 0.0; sb[o + 2] = 0.0; sb[o + 3] = p.x
 		sb[o + 4] = 0.0; sb[o + 5] = 1.0; sb[o + 6] = 0.0; sb[o + 7] = 0.02
 		sb[o + 8] = 0.0; sb[o + 9] = 0.0; sb[o + 10] = ss; sb[o + 11] = p.y

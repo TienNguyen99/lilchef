@@ -58,7 +58,7 @@ func init_module():
 
 	# load data
 	load_window_data(window)
-	get_module_opt().screen_overlay = load_module_data("screen_overlay", ScreenOverlayDisplayMode.AlwaysShow)
+	get_module_opt().screen_overlay = load_module_data("screen_overlay", ScreenOverlayDisplayMode.ShowIfShellVisible)
 	get_module_opt().screen_overlay_alpha = load_module_data("screen_overlay_alpha", 0.3)
 	get_module_opt().screen_overlay_color = load_module_data("screen_overlay_color", Color(1, 1, 1, 0.878))
 	get_module_opt().screen_overlay_font_shadow = load_module_data("screen_overlay_font_shadow", false)

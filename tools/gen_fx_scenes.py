@@ -485,6 +485,20 @@ def build():
               vel=(8.0, 12.0), damping=(10.0, 14.0), colors=("white", "yellow", "white"),
               ramp=(("white", 0.0), ("amber", 0.45), ("orange", 0.75)), w_px=1, len_px=16, end_len=0.12)
     s.write()
+    # --- trúng đòn (mọi con trúng): tia trắng 1 px toả tròn, rất nhanh + vụn 2 px theo chất liệu
+    #     (học Riteborn: hiệu ứng mảnh, sắc, nhiều hạt nhỏ thay vì quả cầu sáng mờ)
+    s = Scene("hit_streaks", 0.3)
+    s.streaks("Rays", amount=9, life=0.13, pos=(0, 0, 0), direction=(0, 0.2, -1), spread=180,
+              vel=(9.0, 14.0), damping=(14.0, 18.0), colors=("white", "white", "yellow"),
+              ramp=(("white", 0.0), ("yellow", 0.5), ("amber", 0.8)), w_px=1, len_px=14, end_len=0.1)
+    s.write()
+    for mat, cols in {"fruit": ("red", "pink", "blood"), "veg": ("lime", "yellow", "green"),
+                      "beast": ("cream", "peach", "white")}.items():
+        s = Scene("hit_chips_" + mat, 0.6)
+        s.particles("Chips", amount=12, life=0.45, pos=(0, 0, 0), shape="sphere", radius=0.12,
+                    direction=(0, 1, 0), spread=75, vel=(2.5, 5.0), gravity=(0, -16, 0), px=2, form=SHARD,
+                    colors=cols, erode=0.3, rim=None, explosive=1.0)
+        s.write()
     # --- vạch tốc độ: vài nét trắng mảnh lao về trước mũi cung
     s = Scene("speed_lines", 0.25)
     s.streaks("Lines", amount=4, life=0.16, pos=(0, 0.5, 0), direction=(0, 0, -1), spread=12,

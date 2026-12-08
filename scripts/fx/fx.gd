@@ -448,8 +448,11 @@ static func ambient(parent: Node, kind: String, color: Color, half := Vector2(16
 
 static func material_hit(parent: Node, pos: Vector3, mat: String, heavy := false) -> void:
 	impact_star(parent, pos, Color(1, 0.95, 0.8), 1.5 if heavy else 1.0)
-	sparks(parent, pos, Color(1.0, 0.95, 0.7), 12 if heavy else 7, 8.0, 0.18, false, 0.13)
-	sparks(parent, pos, MAT_COL.get(mat, Color.WHITE), 14 if heavy else 8, 4.5, 0.45, false, 0.16)
+	# tia trắng mảnh toả ra + vụn pixel theo chất liệu (trước: 2 chùm cầu sáng mờ, nhìn bệt)
+	play(parent, "hit_streaks", pos)
+	play(parent, "hit_chips_" + (mat if mat in ["fruit", "veg", "beast"] else "veg"), pos)
+	if heavy:
+		play(parent, "hit_streaks", pos)
 
 
 static func hit_burst(parent: Node, pos: Vector3, fire := 0.4, light := false) -> void:

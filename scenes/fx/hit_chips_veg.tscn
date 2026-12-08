@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/fx_cell.gdshader" id="cell"]
+[ext_resource type="Shader" path="res://shaders/fx_ring.gdshader" id="ring"]
+[ext_resource type="Shader" path="res://shaders/fx_streak.gdshader" id="streak"]
+
+[sub_resource type="Gradient" id="Gradient_1"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0.0, 0.333, 0.667)
+colors = PackedColorArray(0.388, 0.780, 0.302, 1.0, 0.996, 0.906, 0.380, 1.0, 0.243, 0.537, 0.282, 1.0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_2"]
+gradient = SubResource("Gradient_1")
+width = 64
+
+[sub_resource type="Gradient" id="Gradient_3"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0.0)
+colors = PackedColorArray(1.000, 1.000, 1.000, 1.0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_4"]
+gradient = SubResource("Gradient_3")
+width = 64
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_5"]
+emission_shape = 1
+emission_sphere_radius = 0.12
+direction = Vector3(0, 1, 0)
+spread = 75
+initial_velocity_min = 2.5
+initial_velocity_max = 5.0
+gravity = Vector3(0, -16, 0)
+damping_min = 0.0
+damping_max = 0.0
+color_ramp = SubResource("GradientTexture1D_4")
+color_initial_ramp = SubResource("GradientTexture1D_2")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6"]
+shader = ExtResource("cell")
+shader_parameter/shape = 2
+shader_parameter/cells = 2.0
+shader_parameter/erode = 0.3
+shader_parameter/core_color = Color(1.000, 1.000, 1.000, 1.0)
+shader_parameter/core_amt = 0.0
+shader_parameter/rim_color = Color(0.149, 0.169, 0.267, 1.0)
+shader_parameter/rim_amt = 0.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_7"]
+material = SubResource("ShaderMaterial_6")
+size = Vector2(0.0720, 0.0720)
+
+[sub_resource type="Animation" id="Animation_8"]
+resource_name = "play"
+length = 0.6
+tracks/0/type = "method"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.6),
+"transitions": PackedFloat32Array(1),
+"values": [{"args": [], "method": &"queue_free"}]
+}
+
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_9"]
+_data = {
+&"play": SubResource("Animation_8")
+}
+
+[node name="hit_chips_veg" type="Node3D"]
+
+[node name="Chips" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+emitting = true
+amount = 12
+lifetime = 0.45
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 12
+interpolate = false
+visibility_aabb = AABB(-4, -2, -6, 8, 6, 12)
+process_material = SubResource("ParticleProcessMaterial_5")
+draw_pass_1 = SubResource("QuadMesh_7")
+
+[node name="Anim" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_9")
+}
+autoplay = &"play"

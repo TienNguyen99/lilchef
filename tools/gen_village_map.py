@@ -12,6 +12,8 @@ import math, random, os
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
+import sys
+DRAFT = "--draft" in sys.argv   # bản nháp 2D: ghi ra docs/art_tests, không đè bản đồ game
 W, H, PX, X0, Z0 = 80, 72, 0.5, -20.0, -14.0   # cao 72: thêm hồ lớn phía nam (z tới 22)
 C = {"grass": (99, 199, 77), "meadow": (62, 137, 72), "forest": (38, 92, 66), "tree": (25, 60, 62), "dirt": (184, 111, 80),
      "trail": (194, 133, 105), "stone": (139, 155, 180), "sand": (228, 166, 114), "water": (0, 153, 219), "deep": (18, 78, 137),
@@ -78,7 +80,8 @@ fill(lambda x, z: z > 9.0 and abs(x - (12.2 + 0.7 * math.sin(z * 1.3))) < 1.15, 
 fill(lambda x, z: z < 5.0 and abs(x - sx(z)) < 0.85, "water")
 fill(lambda x, z: z < 5.0 and abs(x - sx(z)) < 0.3, "deep")
 fill(lambda x, z: z > 9.5 and abs(x - (12.2 + 0.7 * math.sin(z * 1.3))) < 0.7, "water")
-fill(lambda x, z: is_cliff(x, z) and abs(x - sx(z)) > 1.3, "cliff")
+# 2D (2026-12-09): bỏ vách núi 3D -> mép bắc/tây bắc là rừng dày (cây sprite chắn đường)
+fill(lambda x, z: is_cliff(x, z) and abs(x - sx(z)) > 1.3, "forest" if DRAFT else "cliff")
 # --- hồ lớn phía nam (vùng câu cá chính): bờ lượn, bãi cát, chỗ sâu xa bờ; đảo nhỏ làm điểm mốc,
 #     mũi đá phía tây (câu trên đá), cầu câu dài nối từ đường nam ---
 LAKE_Z = lambda x: 13.4 + 0.9 * math.sin(x * 0.33 + 0.5) + 0.4 * math.sin(x * 0.95 + 2.0)
@@ -124,8 +127,10 @@ fill(lambda x, z: abs(z + 4.2) < 0.55 and abs(x - sx(z)) < 1.15, "dock")
 ux, uz = -math.cos(a), -math.sin(a)
 fill(lambda x, z: abs((x - dock0[0]) * -uz + (z - dock0[1]) * ux) < 0.5 and -0.6 < (x - dock0[0]) * ux + (z - dock0[1]) * uz < 2.3, "dock")
 # --- district nông: ruộng có rào, cổng rào mở về phía kho ---
-fill(lambda x, z: -14.0 < x < -8.2 and 7.0 < z < 9.6, "field")
-fill(lambda x, z: (-14.4 < x < -7.8 and 6.6 < z < 10.0) and not (-14.0 < x < -8.2 and 7.0 < z < 9.6) and not (-10.9 < x < -9.9 and z < 7.1), "fence")
+FIELD = (-15.0, -7.4, 6.4, 10.2) if DRAFT else (-14.0, -8.2, 7.0, 9.6)   # bản 2D: vừa vườn 5x3 (garden_field.gd)
+fx0, fx1, fz0, fz1 = FIELD
+fill(lambda x, z: fx0 < x < fx1 and fz0 < z < fz1, "field")
+fill(lambda x, z: (fx0 - 0.4 < x < fx1 + 0.4 and fz0 - 0.4 < z < fz1 + 0.4) and not (fx0 < x < fx1 and fz0 < z < fz1) and not (-10.9 < x < -9.9 and z < fz0 + 0.1), "fence")
 # chuồng nuôi (rào tròn, cửa mở về phía bắc ra đường)
 PEN = (-5.0, 8.4)
 fill(lambda x, z: math.hypot(x - PEN[0], z - PEN[1]) < 2.3, "trail")
@@ -155,7 +160,7 @@ for n, (x, z) in LANDMARKS.items():
         for dj in (0, 1):
             px[i + di, j + dj] = C["landmark"]
 os.makedirs(os.path.join(ROOT, "assets", "maps"), exist_ok=True)
-im.save(os.path.join(ROOT, "assets", "maps", "village_map.png"))
+im.save(os.path.join(ROOT, "docs", "art_tests", "village_map_v2.png") if DRAFT else os.path.join(ROOT, "assets", "world", "maps", "village_map.png"))
 
 # --- bản xem trước ---
 K = 10
@@ -191,5 +196,5 @@ for n, lab in LEGEND:
     y += 23
 d.text((W * K + 14, y + 8), "1 chấm = 0.5 m", fill=(200, 200, 200), font=f)
 d.text((W * K + 14, y + 28), "khung trắng = vùng đi được", fill=(200, 200, 200), font=f)
-prev.save(os.path.join(ROOT, "docs", "art_tests", "village_map_plan.png"))
+prev.save(os.path.join(ROOT, "docs", "art_tests", "village_map_plan_v2.png" if DRAFT else "village_map_plan.png"))
 print("map", im.size)

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lilchef · Art Review</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#0d1712; --panel:#182a20; --panel2:#1f3529; --line:#2c4636; --text:#eef3e8; --muted:#9fb3a3;
+  --red:#e43b44; --gold:#fee761; --leaf:#63c74d; --r:12px; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.55 "Be Vietnam Pro", system-ui, sans-serif; }
+.wrap { max-width:1280px; margin:0 auto; padding:0 20px; }
+header { padding:28px 0 8px; }
+h1 { font-family:Silkscreen, monospace; font-size:34px; margin:0 0 6px; letter-spacing:1px; }
+h2 { font-family:Silkscreen, monospace; font-size:18px; margin:26px 0 10px; }
+a { color:var(--gold); }
+.muted { color:var(--muted); }
+.box { background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:14px 16px; }
+ol { margin:6px 0 0; padding-left:20px; }
+code { background:#0a120e; padding:1px 6px; border-radius:6px; font-size:13px; }
+.pal { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; }
+.pal span { width:26px; height:26px; border-radius:4px; border:1px solid #0006; cursor:pointer; }
+.refs { display:flex; gap:14px; flex-wrap:wrap; margin-top:8px; }
+.refs figure { margin:0; text-align:center; font-size:12px; color:var(--muted); }
+.px { image-rendering:pixelated; background:repeating-conic-gradient(#26332c 0 25%, #1c2822 0 50%) 0 0/12px 12px; border-radius:8px; }
+.tabs { display:flex; gap:8px; margin:22px 0 6px; flex-wrap:wrap; position:sticky; top:0; background:var(--bg); padding:10px 0; z-index:2; }
+.tabs button { font:700 14px "Be Vietnam Pro"; color:var(--text); background:var(--panel2); border:1px solid var(--line);
+  border-radius:999px; padding:7px 16px; cursor:pointer; }
+.tabs button.on { background:var(--gold); color:#1a1408; border-color:var(--gold); }
+.tabs input { margin-left:auto; background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:999px; padding:7px 14px; min-width:220px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:14px; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:12px; display:flex; flex-direction:column; gap:8px; }
+.card .top { display:flex; gap:12px; align-items:center; }
+.card img { width:96px; height:96px; object-fit:contain; flex:none; }
+.card .name { font-weight:800; word-break:break-all; }
+.card .meta { font-size:12px; color:var(--muted); word-break:break-all; }
+.card .top > div { min-width:0; }
+.tag { display:inline-block; font:700 11px Silkscreen, monospace; padding:2px 8px; border-radius:6px; margin-right:6px; }
+.redraw .tag { background:var(--red); } .tune .tag { background:#f77622; } .keep .tag { background:#265c42; }
+.p1 { border-color:var(--red); }
+.why { font-size:13px; }
+details { font-size:12.5px; }
+summary { cursor:pointer; color:var(--gold); font-weight:700; }
+.prompt { white-space:pre-wrap; background:#0a120e; border-radius:8px; padding:8px; margin:6px 0; color:#d8e2d5; }
+.copy { font:700 12px "Be Vietnam Pro"; background:var(--leaf); color:#0d1712; border:0; border-radius:8px; padding:5px 10px; cursor:pointer; }
+.keepgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:8px; }
+.keepgrid figure { margin:0; font-size:10.5px; color:var(--muted); text-align:center; word-break:break-all; }
+.keepgrid img { width:84px; height:84px; object-fit:contain; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a href="index.html">← Showcase</a>
+  <h1>Art Review</h1>
+  <div class="muted">Mọi sprite đang dùng trong game, đã chấm: <b>vẽ lại</b>, <b>chỉnh màu</b> (Claude tự làm) hoặc <b>giữ</b>. Mỗi ảnh cần vẽ lại có sẵn prompt cho Gemini.</div>
+</header>
+
+<h2>Cách làm với Gemini</h2>
+<div class="box">
+  <ol>
+    <li>Mở thẻ ảnh cần vẽ lại, bấm <b>Copy prompt</b>, đưa cho Gemini kèm <b>ảnh hiện tại</b> và <b>3 ảnh mẫu</b> bên dưới.</li>
+    <li>Gemini vẽ phóng 8x (mỗi pixel game = khối 8×8) vì nó không vẽ pixel đúng từng điểm.</li>
+    <li>Lưu ảnh vào <code>art_src/gemini/&lt;tên file gốc&gt;.png</code> (ví dụ <code>art_src/gemini/kitchen.png</code>).</li>
+    <li>Báo Claude: Claude thu về đúng kích thước, khoá bảng màu 20 màu, so trước/sau trong game rồi mới thay.</li>
+  </ol>
+  <div style="margin-top:10px"><b>Bảng màu khoá</b> <span class="muted">(bấm ô để copy mã)</span><div class="pal" id="pal"></div></div>
+  <div style="margin-top:12px"><b>Ảnh mẫu phong cách</b> <span class="muted">(đưa kèm mọi prompt)</span><div class="refs" id="refs"></div></div>
+</div>
+
+<div class="tabs" id="tabs">
+  <button data-v="redraw" class="on">Vẽ lại</button>
+  <button data-v="tune">Chỉnh màu</button>
+  <button data-v="keep">Giữ</button>
+  <input id="q" placeholder="Lọc theo tên…">
+</div>
+<div id="list"></div>
+</div>
+<script src="art_review.js"></script>
+<script>
+const D = window.ART_REVIEW;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+$("#pal").innerHTML = D.palette.map((h) => `<span title="${h}" style="background:${h}" onclick="navigator.clipboard.writeText('${h}')"></span>`).join("");
+$("#refs").innerHTML = D.refs.map((r) => `<figure><img class="px" src="${r}" style="width:112px;height:112px;object-fit:contain"><br>${esc(r.split("/").pop())}</figure>`).join("");
+let view = "redraw";
+function render() {
+  const q = $("#q").value.trim().toLowerCase();
+  const rows = D.items.filter((e) => e.verdict === view && (!q || e.path.toLowerCase().includes(q)));
+  if (view === "keep") {
+    $("#list").innerHTML = `<div class="keepgrid">` + rows.map((e) =>
+      `<figure title="${esc(e.path)} · ${e.w}×${e.h}\n${esc(e.why)}"><img class="px" src="${e.img}"><br>${esc(e.path.split("/").pop())}</figure>`).join("") + `</div>`;
+    return;
+  }
+  $("#list").innerHTML = `<div class="grid">` + rows.map((e, i) => `
+    <div class="card ${e.verdict} p${e.prio}">
+      <div class="top"><img class="px" src="${e.img}">
+        <div><div class="name">${esc(e.path.split("/").pop())}</div>
+          <div class="meta">${esc(e.path)}<br>${e.w}×${e.h} px</div>
+          <span class="tag">${e.verdict === "redraw" ? "VẼ LẠI" : "CHỈNH"}</span><span class="tag" style="background:#3a4466">ƯU TIÊN ${e.prio}</span></div></div>
+      <div class="why">${esc(e.why)}</div>
+      ${e.prompt ? `<details><summary>Prompt Gemini</summary><div class="prompt" id="p${i}">${esc(e.prompt)}</div>
+        <button class="copy" onclick="navigator.clipboard.writeText(document.getElementById('p${i}').textContent);this.textContent='Đã copy'">Copy prompt</button></details>` : ""}
+    </div>`).join("") + `</div>`;
+}
+document.querySelectorAll("#tabs button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("on", x === b));
+  view = b.dataset.v; render();
+});
+$("#q").oninput = render;
+for (const b of document.querySelectorAll("#tabs button")) b.textContent += ` (${D.items.filter((e) => e.verdict === b.dataset.v).length})`;
+render();
+</script>
+</body>
+</html>

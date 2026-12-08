@@ -16,8 +16,9 @@ uniform sampler2D pebble_tex : source_color, filter_nearest, repeat_enable;
 uniform sampler2D floor_tex : source_color, filter_nearest, repeat_enable;
 uniform float texel_m = 0.036;
 uniform float tile_px = 32.0;
-uniform float edge_jitter = 0.32;              // mét: độ lởm chởm của mép vùng
-uniform float cloud_strength = 0.35;
+uniform float edge_jitter = 0.0;               // mét: lốm đốm mép vùng (0 = mép cong liền, viền 1 px)
+uniform float cloud_strength = 0.0;
+uniform bool palette_lock = true;   // khoá màu nền về bảng ít màu (Endesga)
 // lỗ hồ trũng (x, z, bán kính): bỏ nền trong đúng hình bờ (scripts/life/pond.gd dựng lòng hồ + vách bờ)
 #include "res://shaders/blob_shape.gdshaderinc"
 uniform vec3 hole = vec3(0.0, 0.0, 0.0);
@@ -30,6 +31,36 @@ float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); 
 #include "res://shaders/map_jitter.gdshaderinc"
 
 bool near(vec3 a, vec3 b) { return distance(a, b) < 0.06; }
+
+// Bảng màu nền (Endesga 32, 13 màu): 4 lục, 3 đất, 2 cát, 3 đá, 1 mực
+const vec3 PAL[13] = vec3[13](
+	vec3(0.098, 0.235, 0.243), vec3(0.149, 0.361, 0.259), vec3(0.243, 0.537, 0.282), vec3(0.388, 0.780, 0.302),
+	vec3(0.243, 0.153, 0.192), vec3(0.451, 0.243, 0.224), vec3(0.722, 0.435, 0.314),
+	vec3(0.894, 0.651, 0.447), vec3(0.918, 0.831, 0.667),
+	vec3(0.149, 0.169, 0.267), vec3(0.227, 0.267, 0.400), vec3(0.353, 0.412, 0.533),
+	vec3(0.094, 0.078, 0.145));
+
+vec3 snap(vec3 lin) {
+	vec3 c = pow(max(lin, vec3(0.0)), vec3(1.0 / 2.2));   // texture source_color ở không gian tuyến tính -> so trong sRGB
+	vec3 best = PAL[0];
+	float bd = 1e9;
+	for (int i = 0; i < 13; i++) {
+		vec3 d = c - PAL[i];
+		float e = d.r * d.r * 2.0 + d.g * d.g * 4.0 + d.b * d.b * 3.0;
+		if (e < bd) { bd = e; best = PAL[i]; }
+	}
+	return pow(best, vec3(2.2));
+}
+
+// loại địa hình ở một ô texel (đọc bản đồ có uốn lượn, giống hệt fragment)
+vec3 kind_at(vec2 cell) {
+	vec2 w = (cell + 0.5) * texel_m;
+	return map_smooth(map_tex, w + map_jit(w, texel_m, meander_m, edge_jitter), map_origin, map_cell, vec3(0.243, 0.537, 0.282));
+}
+
+bool grassy(vec3 k) {
+	return near(k, vec3(0.243, 0.537, 0.282)) || near(k, vec3(0.149, 0.361, 0.259)) || near(k, vec3(0.098, 0.235, 0.243));
+}
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -46,9 +77,7 @@ vec3 tile(sampler2D t, vec2 cell, bool vary) {
 }
 
 vec3 map_k(vec2 w) {
-	vec2 muv = (w - map_origin) / (map_cell * vec2(textureSize(map_tex, 0)));
-	if (muv.x < 0.0 || muv.y < 0.0 || muv.x > 1.0 || muv.y > 1.0) return vec3(0.0);
-	return texture(map_tex, muv).rgb;
+	return map_smooth(map_tex, w, map_origin, map_cell, vec3(0.0));
 }
 
 bool is_water(vec3 k) { return near(k, vec3(0.0, 0.6, 0.859)) || near(k, vec3(0.071, 0.306, 0.537)); }
@@ -60,9 +89,7 @@ void fragment() {
 	// đọc bản đồ ở vị trí lệch: (1) uốn lượn lớn theo nhiễu -> mép vùng cong tự nhiên, không theo ô 0.5 m;
 	// (2) rải chấm theo cụm 2 texel -> dải chuyển tiếp lốm đốm pixel (cát lẫn đất, đất lẫn cỏ)
 	vec2 jit = map_jit((cell + 0.5) * texel_m, texel_m, meander_m, edge_jitter);
-	vec2 muv = (wpos.xz + jit - map_origin) / (map_cell * vec2(textureSize(map_tex, 0)));
-	vec3 k = vec3(0.24, 0.53, 0.28);   // ngoài bản đồ = rừng
-	if (muv.x >= 0.0 && muv.y >= 0.0 && muv.x <= 1.0 && muv.y <= 1.0) k = texture(map_tex, muv).rgb;
+	vec3 k = kind_at(cell);   // ngoài bản đồ = cỏ cao
 	vec3 g = tile(grass_tex, cell, true);
 	vec3 c = g;
 	if (near(k, vec3(0.243, 0.537, 0.282))) c = g * vec3(0.82, 0.9, 0.85);          // cỏ cao
@@ -95,6 +122,18 @@ void fragment() {
 		c = tile(dirt_tex, cell, true) * (mod(floor(wpos.z / 0.36), 2.0) < 1.0 ? 0.8 : 1.0);
 	}
 	else if (near(k, vec3(0.710, 0.314, 0.533))) c = tile(dirt_tex, cell, true) * 0.85; // vườn thơm
-	ALBEDO = c * (1.0 - cloud_strength * cloud_cover(wpos.xz));
+	c *= (1.0 - cloud_strength * cloud_cover(wpos.xz));
+	// mép vùng: viền 1 texel sẫm; cỏ phía trên (bắc) đổ mép 2 texel xuống lối đi -> có độ nổi, không khối vuông
+	vec3 k0 = k;
+	bool g0 = grassy(k0);
+	vec3 kn = kind_at(cell + vec2(0.0, -1.0));
+	vec3 kn2 = kind_at(cell + vec2(0.0, -2.0));
+	vec3 ks = kind_at(cell + vec2(0.0, 1.0));
+	vec3 ke = kind_at(cell + vec2(1.0, 0.0));
+	vec3 kw = kind_at(cell + vec2(-1.0, 0.0));
+	if (!g0 && (grassy(kn) || grassy(kn2))) c *= 0.55;                       // bóng mép cỏ
+	else if (g0 && (!grassy(ks) && !is_water(ks) && distance(ks, k0) > 0.06)) c *= 0.6;   // viền dưới mép cỏ
+	else if (distance(ke, k0) > 0.06 || distance(kw, k0) > 0.06) c *= 0.78;   // viền cạnh bên
+	ALBEDO = palette_lock ? snap(c) : c;
 	ROUGHNESS = 1.0;
 }

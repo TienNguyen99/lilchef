@@ -46,12 +46,10 @@ void vertex() {
 
 #include "res://shaders/map_jitter.gdshaderinc"
 uniform float meander_m = 0.45;    // khớp terrain_map (mép nước = mép lòng suối)
-uniform float edge_jitter = 0.32;
+uniform float edge_jitter = 0.0;   // khớp terrain_map
 
 float map_water(vec2 w) {
-	vec2 muv = (w - map_origin) / (map_cell * vec2(textureSize(map_tex, 0)));
-	if (muv.x < 0.0 || muv.y < 0.0 || muv.x > 1.0 || muv.y > 1.0) return 0.0;
-	vec3 k = texture(map_tex, muv).rgb;
+	vec3 k = map_smooth(map_tex, w, map_origin, map_cell, vec3(0.0));   // bo tròn như terrain_map
 	if (distance(k, vec3(0.071, 0.306, 0.537)) < 0.06) return 2.0;   // sâu
 	if (distance(k, vec3(0.0, 0.6, 0.859)) < 0.06) return 1.0;
 	return 0.0;

@@ -15,6 +15,8 @@ extends Node3D
 	set(v):
 		golden = v
 		_apply()
+## Style 2D pixel: có sprite thì ẩn khối 3D (thân, tán, quả) và vẽ sprite này trong Canopy (vẫn rung / nổ như cũ)
+@export var sprite: Texture2D
 @export_group("Golden look")
 @export var golden_fruit_material: Material
 ## Để trống nếu tán lá không đổi màu khi là cây vàng
@@ -26,7 +28,16 @@ var _leaf_mat: Material
 var _light_col: Color
 
 
+var _spr: Sprite3D
+
+
 func _ready() -> void:
+	if sprite and not Engine.is_editor_hint():
+		for m in find_children("*", "MeshInstance3D", true, false):
+			(m as MeshInstance3D).visible = false
+		_spr = GroundSprite.make(sprite)
+		$Canopy.add_child(_spr)
+		_spr.position.y = -($Canopy as Node3D).position.y   # chân sprite chạm đất
 	var f := get_node_or_null("Canopy/Fruits")
 	if f and f.get_child_count() > 0:
 		_fruit_mat = (f.get_child(0) as MeshInstance3D).material_override
@@ -56,6 +67,8 @@ func _apply() -> void:
 	var lt: OmniLight3D = $Light
 	lt.light_color = golden_light_color if golden else _light_col
 	lt.light_energy = 1.6 if golden else 0.8
+	if _spr:
+		_spr.modulate = Color(1.0, 0.86, 0.35) if golden else Color.WHITE   # cây vàng: ánh vàng
 	$Sparkles.visible = golden
 	$Sparkles.emitting = golden
 	var lab: Label3D = $Label

@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/run/ingredient_tree.gd" id="1_eev3m"]
+[ext_resource type="Texture2D" path="res://assets/sprites/regions/r1_prop_a.png" id="spr_tree"]
 [ext_resource type="Material" path="res://assets/materials/run/fruit_golden.tres" id="2_ijunv"]
 [ext_resource type="Material" path="res://assets/materials/run/leaf_firework_golden.tres" id="3_1fndi"]
 [ext_resource type="Material" path="res://assets/materials/nature/bark.tres" id="4_4uqpk"]
@@ -124,6 +125,7 @@ radius = 0.4
 
 [node name="FireworkTree" type="Node3D" unique_id=1778682482]
 script = ExtResource("1_eev3m")
+sprite = ExtResource("spr_tree")
 golden_fruit_material = ExtResource("2_ijunv")
 golden_leaf_material = ExtResource("3_1fndi")
 

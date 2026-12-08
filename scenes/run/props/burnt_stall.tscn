@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://assets/materials/run/burnt_wood.tres" id="1_g02c4"]
-[ext_resource type="Material" path="res://assets/materials/run/burnt_cloth.tres" id="2_opq3s"]
-[ext_resource type="Material" path="res://assets/materials/run/stall_lamp.tres" id="3_wd6ky"]
-[ext_resource type="Texture2D" path="res://assets/sprites/soft_dot.png" id="4_4dxc7"]
+[ext_resource type="Material" path="res://assets/world/materials/run/burnt_wood.tres" id="1_g02c4"]
+[ext_resource type="Material" path="res://assets/world/materials/run/burnt_cloth.tres" id="2_opq3s"]
+[ext_resource type="Material" path="res://assets/world/materials/run/stall_lamp.tres" id="3_wd6ky"]
+[ext_resource type="Texture2D" path="res://assets/fx/particles/soft_dot.png" id="4_4dxc7"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_rqi87"]
 size = Vector3(0.14, 2, 0.14)

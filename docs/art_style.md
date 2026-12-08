@@ -32,4 +32,4 @@
 
 ## Còn lệch (cần sửa)
 - UISkin cũ (hud_panel, panel_ornate, hud_slot) vẫn màu nâu/vàng.
-- Một số ảnh tự vẽ còn sót: `assets/textures/hd2d/*`, `assets/fx/smoke_puff.png`.
+- Một số ảnh tự vẽ còn sót: `assets/world/textures/hd2d/*`, `assets/fx/smoke_puff.png`.

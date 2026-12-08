@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/run/run_region.gd" id="1_pyoap"]
-[ext_resource type="Environment" path="res://assets/env/firework_grove_env.tres" id="2_dsnhr"]
-[ext_resource type="Material" path="res://assets/materials/run/ground_grass.tres" id="3_kyrdb"]
+[ext_resource type="Environment" path="res://assets/world/env/firework_grove_env.tres" id="2_dsnhr"]
+[ext_resource type="Material" path="res://assets/world/materials/run/ground_grass.tres" id="3_kyrdb"]
 [ext_resource type="PackedScene" path="res://scenes/run/layouts/four_corners.tscn" id="4_7ttgf"]
 [ext_resource type="PackedScene" path="res://scenes/run/layouts/tight_square.tscn" id="5_u4wui"]
 [ext_resource type="PackedScene" path="res://scenes/run/layouts/cross.tscn" id="6_hlps4"]
@@ -12,8 +12,8 @@
 [ext_resource type="PackedScene" path="res://scenes/nature/tree.tscn" id="11_dnw0h"]
 [ext_resource type="PackedScene" path="res://scenes/nature/bush.tscn" id="12_78uoy"]
 [ext_resource type="Script" path="res://scripts/world/grass_field.gd" id="13_upa5l"]
-[ext_resource type="Material" path="res://assets/materials/nature/leaf_grass.tres" id="14_8gxbc"]
-[ext_resource type="Texture2D" path="res://assets/sprites/soft_dot.png" id="15_dot"]
+[ext_resource type="Material" path="res://assets/world/materials/nature/leaf_grass.tres" id="14_8gxbc"]
+[ext_resource type="Texture2D" path="res://assets/fx/particles/soft_dot.png" id="15_dot"]
 
 [sub_resource type="Gradient" id="Gradient_0oxer"]
 offsets = PackedFloat32Array(0, 0.3, 0.7, 1)

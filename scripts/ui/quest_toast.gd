@@ -80,7 +80,7 @@ func _show(q: Dictionary) -> void:
 	add_child(root)
 
 	# tia sáng xoay phía sau rương
-	var rays := _icon(load("res://assets/sprites/orb_star.png"), 260)
+	var rays := _icon(load("res://assets/fx/particles/orb_star.png"), 260)
 	rays.modulate = Color(col.r, col.g, col.b, 0.0)
 	rays.position = Vector2(vp.x * 0.5 - 130, 70)
 	root.add_child(rays)

@@ -1,4 +1,4 @@
-"""Gắn bản đồ pixel (assets/maps/village_map.png) vào scenes/village.tscn. Chạy lại được sau mỗi lần sửa bản đồ.
+"""Gắn bản đồ pixel (assets/world/maps/village_map.png) vào scenes/village.tscn. Chạy lại được sau mỗi lần sửa bản đồ.
 - nền: Ground dùng terrain_map.gdshader đọc bản đồ; bỏ mesh sân/đường cũ
 - nhà, sân trước nhà (Decor/<nhà>), cổng, hồ: dời về vị trí trên bản đồ (khớp tools/gen_village_map.py)
 - cây: đặt lại theo chấm "cây" trên bản đồ + cây cổ thụ làm điểm mốc
@@ -58,7 +58,7 @@ def set_tf(header_re, new_tf):
 
 # --- nền ---
 if "terrain_map_mat" not in s:
-    s = s.replace('path="res://assets/materials/hd2d/ground_grass.tres" id="3_lvn8r"', 'path="res://assets/materials/hd2d/terrain_village.tres" id="3_lvn8r"')
+    s = s.replace('path="res://assets/world/materials/hd2d/ground_grass.tres" id="3_lvn8r"', 'path="res://assets/world/materials/hd2d/terrain_village.tres" id="3_lvn8r"')
 for n in ("Plaza", "Path", "Paths"):
     drop_node(n)
 # --- nhà + sân trước ---
@@ -92,13 +92,13 @@ s = s[:start] + body + s[e.start():]
 if 'name="AncientOak"' not in s:
     if 'id="oak_landmark"' not in s:
         last = [mm.end() for mm in re.finditer(r'\[ext_resource[^\n]*\]\n', s)][-1]
-        s = s[:last] + '[ext_resource type="Texture2D" path="res://assets/sprites/village/ancient_oak.png" id="oak_landmark"]\n' + s[last:]
+        s = s[:last] + '[ext_resource type="Texture2D" path="res://assets/world/village/sprites/ancient_oak.png" id="oak_landmark"]\n' + s[last:]
     s = s.rstrip("\n") + '\n\n[node name="AncientOak" parent="." instance=ExtResource("deco_prop")]\ntransform = %s\nart = ExtResource("oak_landmark")\nsway = 0.5\n' % tf(*LANDMARK_TREE)
 # cỏ: rải theo bản đồ thay cho danh sách lỗ
 s = re.sub(r'(\[node name="Grass" type="MultiMeshInstance3D"[^\n]*\]\n(?:[^\[\n][^\n]*\n)*?)holes = [^\n]*\n', r'\1map = ExtResource("village_map_tex")\n', s)
 if 'id="village_map_tex"' not in s:
     last = [mm.end() for mm in re.finditer(r'\[ext_resource[^\n]*\]\n', s)][-1]
-    s = s[:last] + '[ext_resource type="Texture2D" path="res://assets/maps/village_map.png" id="village_map_tex"]\n' + s[last:]
+    s = s[:last] + '[ext_resource type="Texture2D" path="res://assets/world/maps/village_map.png" id="village_map_tex"]\n' + s[last:]
 # --- ruộng, chuồng, sinh vật (xóa bản cũ rồi thêm lại) ---
 drop_node("Life")
 def ext(typ, path, rid):
@@ -110,7 +110,7 @@ def ext(typ, path, rid):
 gf = ext("Script", "res://scripts/life/garden_field.gd", "garden_field_sc")
 rp = ext("Script", "res://scripts/village/ranch_pen.gd", "ranch_pen_sc")
 cr = ext("Script", "res://scripts/life/critter.gd", "critter_sc")
-L = lambda n: ext("Texture2D", "res://assets/sprites/life/%s.png" % n, "life_" + n)
+L = lambda n: ext("Texture2D", "res://assets/world/life/%s.png" % n, "life_" + n)
 NL = chr(10)
 def node(name, parent, lines):
     return NL.join(['[node name="%s" type="Node3D" parent="%s"]' % (name, parent)] + lines)

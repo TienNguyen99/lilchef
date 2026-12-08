@@ -2,7 +2,7 @@
   scenes/life/pond.tscn       hồ: nước HD-2D, cá bơi dưới nước (Path3D + AnimationPlayer), lá sen, ếch nhảy xuống nước
                               (splash GPUParticles3D + gợn sóng), chuồn chuồn, vịt + vịt con, rùa trên đá, sậy/hoa đung đưa.
   scenes/life/season_fx.tscn  theo mùa: lá rơi (thu), cánh hoa (xuân), bướm (xuân/hè), bụi nắng (ngày), sương mù sát đất (FogVolume).
-Hình đều từ PixelLab (assets/sprites/life). python -I tools/gen_life.py
+Hình đều từ PixelLab (assets/world/life). python -I tools/gen_life.py
 """
 import math, os
 
@@ -10,7 +10,7 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 OUT = os.path.join(ROOT, "scenes", "life")
 os.makedirs(OUT, exist_ok=True)
 PX = 0.036
-LIFE = "res://assets/sprites/life/%s.png"
+LIFE = "res://assets/world/life/%s.png"
 
 
 class Scene:
@@ -159,7 +159,7 @@ sc.res("Script", "res://scripts/life/pond.gd", "pond_sc")
 SHAPE = "\nshader_parameter/shape_amp = %.2f\nshader_parameter/shape_seed = %.2f" % (AMP, SEED)
 water_mat = sc.add_sub("ShaderMaterial", "water_mat", "shader = %s\nshader_parameter/size_m = %.2f%s" % (water_sh, 2 * R, SHAPE))
 bed_mat = sc.add_sub("ShaderMaterial", "bed_mat", "shader = %s\nshader_parameter/tex_a = %s\nshader_parameter/tex_b = %s\nshader_parameter/b_amount = 0.4\nshader_parameter/vary_tiles = true%s"
-                     % (ground_sh, sc.tex("sand", "res://assets/textures/hd2d/sand.png"), sc.tex("pebbles", "res://assets/textures/hd2d/tiles/pebbles.png"), SHAPE))
+                     % (ground_sh, sc.tex("sand", "res://assets/world/textures/hd2d/sand.png"), sc.tex("pebbles", "res://assets/world/textures/hd2d/tiles/pebbles.png"), SHAPE))
 sc.node("Pond", "Node3D", None, 'script = ExtResource("pond_sc")\nradius = %.2f\nwater_y = %.2f\nshape_amp = %.2f\nshape_seed = %.2f' % (R, WATER_Y, AMP, SEED))
 # lòng hồ cát: cùng hình bờ, rộng hơn 15% -> viền cát quanh bờ
 bed = sc.add_sub("PlaneMesh", "bed_mesh", "size = Vector2(%.2f, %.2f)" % (2 * R * 1.15, 2 * R * 1.15))
@@ -188,7 +188,7 @@ sc.node("Shape", "CollisionPolygon3D", "Collider", "transform = Transform3D(1, 0
 sc.node("Life", "Node3D", ".", "transform = %s" % pos(0, WATER_Y, 0))   # mọi thứ trong Life nằm ở mặt nước
 
 # --- cầu gỗ câu cá (ván PixelLab, cọc chìm xuống nước) ---
-plank_tex = sc.tex("planks", "res://assets/textures/hd2d/beam.png")
+plank_tex = sc.tex("planks", "res://assets/world/textures/hd2d/beam.png")
 plank_m = sc.add_sub("StandardMaterial3D", "plank_m", "albedo_texture = %s\ntexture_filter = 0\nuv1_scale = Vector3(0.868, 0.868, 0.868)\nuv1_triplanar = true\nuv1_world_triplanar = true\nroughness = 1.0" % plank_tex)
 dock_len = DOCK_IN + DOCK_OUT
 cx, cz = (rs - (DOCK_IN - DOCK_OUT) / 2) * math.cos(DOCK_A), (rs - (DOCK_IN - DOCK_OUT) / 2) * math.sin(DOCK_A)
@@ -357,7 +357,7 @@ prop(sc, "Snail", "Life", "snail", sx, sz, y=-WATER_Y)
 tx, tz = shore(DOCK_A - 1.0, 1.3)
 prop(sc, "Toad", "Life", "toad", tx, tz, flip=True, y=-WATER_Y)
 
-# --- âm thanh: nạp file nếu có (assets/sfx/pond_ambience.* ) ---
+# --- âm thanh: nạp file nếu có (assets/audio/sfx/pond_ambience.* ) ---
 sc.node("Ambience", "AudioStreamPlayer3D", ".", "unit_size = 3.0\nmax_distance = 16.0\nvolume_db = -8.0")
 sc.save("pond.tscn")
 
@@ -392,7 +392,7 @@ sc.node("Butterflies", "GPUParticles3D", ".", 'transform = %s\namount = 12\nlife
         'metadata/seasons = "spring,summer"\nmetadata/day_only = true' % (pos(0, 0.9, 0), BIG, bpm, bmesh))
 
 # bụi nắng lấp lánh (ngày, trừ đông)
-dmesh = particle_mat_quad(sc, "dust_q", sc.tex("sparkle", "res://assets/fx/sparkle.png"), unshaded=True, alpha_blend=True, size=8)
+dmesh = particle_mat_quad(sc, "dust_q", sc.tex("sparkle", "res://assets/fx/particles/sparkle.png"), unshaded=True, alpha_blend=True, size=8)
 dgrad = sc.add_sub("Gradient", "dust_grad", "offsets = PackedFloat32Array(0, 0.3, 0.7, 1)\ncolors = PackedColorArray(1, 0.95, 0.7, 0, 1, 0.95, 0.7, 0.8, 1, 0.95, 0.7, 0.8, 1, 0.95, 0.7, 0)")
 dgt = sc.add_sub("GradientTexture1D", "dust_gt", "gradient = %s" % dgrad)
 dpm = sc.add_sub("ParticleProcessMaterial", "dust_pm",
@@ -450,7 +450,7 @@ for i, (tex, cx, cz, rx, rz, period) in enumerate(LFISH):
     sc.node("Follow", "PathFollow3D", cname, "rotation_mode = 1\nloop = true")
     flat_sprite(sc, "Body", cname + "/Follow", tex + "_swim", 0.0, "hframes = 8")
     anim_player(sc, "Anim", cname, {"swim": anim(sc, "a_lswim%d" % i, period, [("value", "Follow:progress_ratio", [(0, "0.0"), (period, "1.0")])])}, "swim")
-    # vẫy đuôi: 8 khung PixelLab (assets/sprites/life/<cá>_swim.png), 0.8 s một vòng
+    # vẫy đuôi: 8 khung PixelLab (assets/world/life/<cá>_swim.png), 0.8 s một vòng
     wag = 0.8 + 0.1 * (i % 3)
     anim_player(sc, "Wag", cname, {"wag": anim(sc, "a_lwag%d" % i, wag, [("value", "Follow/Body:frame", [(wag * f / 8, str(f)) for f in range(8)], 1)])}, "wag")
 

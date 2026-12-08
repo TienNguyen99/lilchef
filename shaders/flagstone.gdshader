@@ -1,6 +1,6 @@
 // Sàn đá phiến tự vẽ bằng shader: phiến đá có gờ vát, khe đất, vết nứt, sỏi, mặt đá lồi lõm.
 // Độ lồi lõm được tính thành pháp tuyến nên đèn chiếu xiên sẽ bắt từng gờ đá.
-// Mọi thông số chỉnh trong vật liệu (assets/materials/run/arena_floor.tres).
+// Mọi thông số chỉnh trong vật liệu (assets/world/materials/run/arena_floor.tres).
 shader_type spatial;
 #include "res://shaders/cloud_shadow.gdshaderinc"
 render_mode diffuse_burley;

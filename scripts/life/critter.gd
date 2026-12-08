@@ -140,7 +140,7 @@ func _fly_away() -> void:
 		var f := Critter.new()
 		f.display_name = "Ember Feather"
 		f.item = drop_item
-		f.art = load("res://assets/sprites/life/%s.png" % drop_item)
+		f.art = load("res://assets/world/life/%s.png" % drop_item)
 		f.needs_net = false
 		f.punish = "none"
 		f.respawn_time = 0.0

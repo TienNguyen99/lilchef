@@ -16,7 +16,7 @@ func _ready() -> void:
 	qm.size = Vector2(2.6, 2.6)
 	q.mesh = qm
 	_mat = ShaderMaterial.new()
-	_mat.shader = preload("res://assets/shaders/anomaly.gdshader")
+	_mat.shader = preload("res://shaders/ui/anomaly.gdshader")
 	q.material_override = _mat
 	q.position.y = 1.3
 	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

@@ -1,6 +1,6 @@
 """Lốc xoáy trắng của Sói Lửa thành sprite sheet (đúng hình trong fire_wolf_skill.gif mà người dùng thích).
 8 khung xoay vòng, ô 64x56, vẽ 1:1 (0.036 m/px). Dùng: python tools/gen_tornado_sheet.py
-Ra: assets/sprites/vfx/wolf_tornado.png"""
+Ra: assets/fx/sprites/wolf_tornado.png"""
 import math
 from PIL import Image, ImageDraw
 
@@ -38,5 +38,5 @@ for f in range(N):
     cell = Image.new('RGBA', (CW, CH))
     tornado(ImageDraw.Draw(cell), CW // 2, 7, CH - 4, f)
     sheet.paste(cell, (f * CW, 0))
-sheet.save('assets/sprites/vfx/wolf_tornado.png')
+sheet.save('assets/fx/sprites/wolf_tornado.png')
 print(sheet.size)

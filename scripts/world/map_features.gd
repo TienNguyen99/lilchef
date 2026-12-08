@@ -1,11 +1,11 @@
 class_name MapFeatures
 extends Node3D
-## Dựng từ bản đồ pixel (assets/maps/village_map.png): mặt nước suối, cầu gỗ qua suối, va chạm cho nước
+## Dựng từ bản đồ pixel (assets/world/maps/village_map.png): mặt nước suối, cầu gỗ qua suối, va chạm cho nước
 ## (chấm cầu gỗ thì đi qua được). Hồ có cảnh riêng (scenes/life/pond.tscn) nên bỏ vùng tròn pond_exclude.
 
 const WATER := preload("res://shaders/water_hd2d.gdshader")
-const PLANKS := preload("res://assets/textures/hd2d/beam.png")
-@export var map: Texture2D = preload("res://assets/maps/village_map.png")
+const PLANKS := preload("res://assets/world/textures/hd2d/beam.png")
+@export var map: Texture2D = preload("res://assets/world/maps/village_map.png")
 @export var map_origin := Vector2(-20, -14)
 @export var map_cell := 0.5
 ## hồ: x, z, bán kính (không phủ nước suối lên hồ)
@@ -17,7 +17,7 @@ const C_DOCK := Color8(232, 183, 150)
 const C_CLIFF := Color8(58, 68, 102)
 const C_CTREE := Color8(90, 105, 136)
 const CLIFF_SHADER := preload("res://shaders/cliff.gdshader")
-const CLIFF_DIR := "res://assets/textures/hd2d/cliff/"
+const CLIFF_DIR := "res://assets/world/textures/hd2d/cliff/"
 ## Vách núi: độ cao nền, lượn mềm theo x. tools/apply_village_map.py dùng cùng công thức để đặt cây trên núi.
 @export var cliff_height := 2.4
 ## bước lưới dựng vách (mét): nhỏ hơn = mép cong mịn hơn
@@ -245,8 +245,8 @@ func _build_cliffs(img: Image) -> void:
 	mat.shader = CLIFF_SHADER
 	for k in ["rock", "rock_b", "moss", "dark", "lip"]:
 		mat.set_shader_parameter(StringName(k + "_tex"), load(CLIFF_DIR + "cliff_%s.png" % k))
-	mat.set_shader_parameter(&"top_tex", load("res://assets/textures/hd2d/tiles/grass.png"))
-	mat.set_shader_parameter(&"snow_tex", load("res://assets/textures/hd2d/winter/snow_ground.png"))
+	mat.set_shader_parameter(&"top_tex", load("res://assets/world/textures/hd2d/tiles/grass.png"))
+	mat.set_shader_parameter(&"snow_tex", load("res://assets/world/textures/hd2d/winter/snow_ground.png"))
 	var gs := get_node_or_null(^"/root/GameState")
 	if gs and gs.season() == "winter":
 		mat.set_shader_parameter(&"snow", 1.0)
@@ -350,10 +350,10 @@ func _build_lake() -> void:
 	st.generate_normals()
 	var bed := ShaderMaterial.new()
 	bed.shader = load("res://shaders/lakebed.gdshader")
-	bed.set_shader_parameter(&"sand_tex", load("res://assets/textures/hd2d/sand.png"))
-	bed.set_shader_parameter(&"pebble_tex", load("res://assets/textures/hd2d/tiles/pebbles.png"))
-	bed.set_shader_parameter(&"grass_tex", load("res://assets/textures/hd2d/tiles/grass.png"))
-	bed.set_shader_parameter(&"stone_tex", load("res://assets/textures/hd2d/tiles/flagstone.png"))
+	bed.set_shader_parameter(&"sand_tex", load("res://assets/world/textures/hd2d/sand.png"))
+	bed.set_shader_parameter(&"pebble_tex", load("res://assets/world/textures/hd2d/tiles/pebbles.png"))
+	bed.set_shader_parameter(&"grass_tex", load("res://assets/world/textures/hd2d/tiles/grass.png"))
+	bed.set_shader_parameter(&"stone_tex", load("res://assets/world/textures/hd2d/tiles/flagstone.png"))
 	bed.set_shader_parameter(&"rocks", rock_point)
 	bed.set_shader_parameter(&"water_y", lake_water_y)
 	bed.set_shader_parameter(&"silt_depth", 0.9)

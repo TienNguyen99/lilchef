@@ -1,11 +1,11 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://assets/materials/nature/leaf_bush_0.tres" id="1_0jlfm"]
-[ext_resource type="Material" path="res://assets/materials/nature/leaf_bush_1.tres" id="2_hyanc"]
-[ext_resource type="Material" path="res://assets/materials/nature/leaf_bush_2.tres" id="3_jb01c"]
+[ext_resource type="Material" path="res://assets/world/materials/nature/leaf_bush_0.tres" id="1_0jlfm"]
+[ext_resource type="Material" path="res://assets/world/materials/nature/leaf_bush_1.tres" id="2_hyanc"]
+[ext_resource type="Material" path="res://assets/world/materials/nature/leaf_bush_2.tres" id="3_jb01c"]
 [ext_resource type="Script" path="res://scripts/world/pixel_swap.gd" id="ps_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/bush_a.png" id="ps_bush_a"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/bush_b.png" id="ps_bush_b"]
+[ext_resource type="Texture2D" path="res://assets/world/props/bush_a.png" id="ps_bush_a"]
+[ext_resource type="Texture2D" path="res://assets/world/props/bush_b.png" id="ps_bush_b"]
 
 [sub_resource type="SphereMesh" id="SphereMesh_1jtik"]
 radius = 0.45

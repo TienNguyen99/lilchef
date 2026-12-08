@@ -5,7 +5,7 @@ import math, os
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 os.makedirs(os.path.join(ROOT, "scenes", "hd2d"), exist_ok=True)
-T = "res://assets/textures/hd2d/%s.png"
+T = "res://assets/world/textures/hd2d/%s.png"
 TILE = 1.0 / 1.152   # 32px * 0.036
 
 
@@ -84,20 +84,20 @@ S = []
 S.append("""[gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/hd2d/cottage.tscn" id="cottage"]
-[ext_resource type="Material" path="res://assets/materials/village/grass_ground.tres" id="ground"]
+[ext_resource type="Material" path="res://assets/world/materials/village/grass_ground.tres" id="ground"]
 [ext_resource type="Shader" path="res://shaders/water_hd2d.gdshader" id="water"]
 [ext_resource type="Shader" path="res://shaders/grass_blade.gdshader" id="grass_sh"]
-[ext_resource type="Texture2D" path="res://assets/textures/hd2d/grass_blade.png" id="blade"]
-[ext_resource type="Texture2D" path="res://assets/textures/hd2d/sand.png" id="sand"]
+[ext_resource type="Texture2D" path="res://assets/world/textures/hd2d/grass_blade.png" id="blade"]
+[ext_resource type="Texture2D" path="res://assets/world/textures/hd2d/sand.png" id="sand"]
 [ext_resource type="Script" path="res://scripts/world/grass_field.gd" id="grass_sc"]
 [ext_resource type="Script" path="res://scripts/world/sprite_shadows.gd" id="shadows"]
 [ext_resource type="PackedScene" path="res://scenes/village/prop.tscn" id="prop"]
-[ext_resource type="Texture2D" path="res://assets/sprites/village/oak_a.png" id="oak"]
-[ext_resource type="Texture2D" path="res://assets/sprites/village/pine_b.png" id="pine"]
-[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/milk_can.png" id="barrel"]
-[ext_resource type="Texture2D" path="res://assets/sprites/village/barrel.png" id="barrel2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/village/deco/flower_box.png" id="fbox"]
-[ext_resource type="Texture2D" path="res://assets/sprites/chef/chef_south-east.png" id="chef"]
+[ext_resource type="Texture2D" path="res://assets/world/village/sprites/oak_a.png" id="oak"]
+[ext_resource type="Texture2D" path="res://assets/world/village/sprites/pine_b.png" id="pine"]
+[ext_resource type="Texture2D" path="res://assets/world/village/sprites/deco/milk_can.png" id="barrel"]
+[ext_resource type="Texture2D" path="res://assets/world/village/sprites/barrel.png" id="barrel2"]
+[ext_resource type="Texture2D" path="res://assets/world/village/sprites/deco/flower_box.png" id="fbox"]
+[ext_resource type="Texture2D" path="res://assets/characters/chef/chef_south-east.png" id="chef"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1

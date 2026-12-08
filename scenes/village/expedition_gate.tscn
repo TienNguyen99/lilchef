@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/village/expedition_gate.gd" id="1_25e5e"]
-[ext_resource type="Material" path="res://assets/materials/village/stone.tres" id="2_p7ycp"]
-[ext_resource type="Material" path="res://assets/materials/village/gate_veil.tres" id="3_xucpe"]
+[ext_resource type="Material" path="res://assets/world/materials/village/stone.tres" id="2_p7ycp"]
+[ext_resource type="Material" path="res://assets/world/materials/village/gate_veil.tres" id="3_xucpe"]
 [ext_resource type="Script" path="res://scripts/world/interact_zone.gd" id="4_vx55h"]
-[ext_resource type="Texture2D" path="res://assets/sprites/village/gate.png" id="art_gate"]
+[ext_resource type="Texture2D" path="res://assets/world/village/sprites/gate.png" id="art_gate"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_2ujug"]
 size = Vector3(0.7, 3.4, 0.7)

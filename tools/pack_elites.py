@@ -40,6 +40,6 @@ for name, oid in ELITES.items():
         assert im.size == (CELL, CELL), (f, im.size)
         sheet.paste(im, (i * CELL, r * CELL))
     assert rows == {0, 1, 2, 3}, (name, rows)
-    out = os.path.join(ROOT, "assets/sprites/elite_%s.png" % name)
+    out = os.path.join(ROOT, "assets/characters/mobs/elite_%s.png" % name)
     sheet.save(out)
     print("saved", out)

@@ -1,4 +1,4 @@
-// Nền làng vẽ theo bản đồ pixel (assets/maps/village_map.png, tools/gen_village_map.py):
+// Nền làng vẽ theo bản đồ pixel (assets/world/maps/village_map.png, tools/gen_village_map.py):
 // mỗi chấm màu = một loại địa hình -> texture PixelLab tương ứng, trải đúng 0.036 m/texel.
 // Mép giữa các vùng lởm chởm theo ô pixel (rung vị trí đọc bản đồ) để không thành ô vuông 0.5 m.
 shader_type spatial;

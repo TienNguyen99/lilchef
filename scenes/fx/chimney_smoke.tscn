@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/fx/smoke_puff.png" id="puff"]
+[ext_resource type="Texture2D" path="res://assets/fx/particles/smoke_puff.png" id="puff"]
 
 [sub_resource type="Gradient" id="Grad"]
 offsets = PackedFloat32Array(0, 0.15, 0.7, 1)

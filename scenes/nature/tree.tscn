@@ -2,11 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/world/pixel_tree.gd" id="0_ptree"]
 
-[ext_resource type="Material" path="res://assets/materials/nature/bark.tres" id="1_orht0"]
-[ext_resource type="Material" path="res://assets/materials/nature/leaf_tree_0.tres" id="2_4dcl8"]
-[ext_resource type="Material" path="res://assets/materials/nature/leaf_tree_1.tres" id="3_tov7x"]
-[ext_resource type="Material" path="res://assets/materials/nature/leaf_tree_2.tres" id="4_vu35r"]
-[ext_resource type="Material" path="res://assets/materials/nature/leaf_tree_3.tres" id="5_bbkbf"]
+[ext_resource type="Material" path="res://assets/world/materials/nature/bark.tres" id="1_orht0"]
+[ext_resource type="Material" path="res://assets/world/materials/nature/leaf_tree_0.tres" id="2_4dcl8"]
+[ext_resource type="Material" path="res://assets/world/materials/nature/leaf_tree_1.tres" id="3_tov7x"]
+[ext_resource type="Material" path="res://assets/world/materials/nature/leaf_tree_2.tres" id="4_vu35r"]
+[ext_resource type="Material" path="res://assets/world/materials/nature/leaf_tree_3.tres" id="5_bbkbf"]
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_vav3s"]
 top_radius = 0.14

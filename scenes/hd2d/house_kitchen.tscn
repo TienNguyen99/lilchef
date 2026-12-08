@@ -1,11 +1,11 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/textures/hd2d/door.png" id="t_door"]
-[ext_resource type="Texture2D" path="res://assets/textures/hd2d/beam.png" id="t_planks"]
-[ext_resource type="Texture2D" path="res://assets/textures/hd2d/plaster.png" id="t_plaster"]
-[ext_resource type="Texture2D" path="res://assets/textures/hd2d/stone.png" id="t_stone"]
-[ext_resource type="Texture2D" path="res://assets/textures/hd2d/thatch.png" id="t_thatch"]
-[ext_resource type="Texture2D" path="res://assets/textures/hd2d/window.png" id="t_window"]
+[ext_resource type="Texture2D" path="res://assets/world/textures/hd2d/door.png" id="t_door"]
+[ext_resource type="Texture2D" path="res://assets/world/textures/hd2d/beam.png" id="t_planks"]
+[ext_resource type="Texture2D" path="res://assets/world/textures/hd2d/plaster.png" id="t_plaster"]
+[ext_resource type="Texture2D" path="res://assets/world/textures/hd2d/stone.png" id="t_stone"]
+[ext_resource type="Texture2D" path="res://assets/world/textures/hd2d/thatch.png" id="t_thatch"]
+[ext_resource type="Texture2D" path="res://assets/world/textures/hd2d/window.png" id="t_window"]
 [ext_resource type="PackedScene" path="res://scenes/fx/chimney_smoke.tscn" id="smoke"]
 
 [sub_resource type="StandardMaterial3D" id="m_planks"]

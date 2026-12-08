@@ -5,7 +5,7 @@ extends Node3D
 ## Rãnh lưu trong một ảnh nhỏ (mỗi ô ~0.22 m), shader snow_field.gdshader đọc để vẽ rãnh + gờ tuyết.
 
 const SNOW_SHADER := preload("res://shaders/snow_field.gdshader")
-const DOT := preload("res://assets/sprites/soft_dot.png")
+const DOT := preload("res://assets/fx/particles/soft_dot.png")
 
 ## Vùng phủ tuyết (mét, mặt phẳng XZ)
 @export var area := Rect2(-35, -25, 70, 50)
@@ -24,8 +24,8 @@ var _last := {}
 var _fall: GPUParticles3D
 ## Dấu chân: Decal in lên lớp tuyết (lớp hiển thị riêng để không in lên nhân vật)
 const PRINT_LAYER := 1 << 9
-const BOOT := preload("res://assets/sprites/life/print_boot.png")
-const ANIMAL_PRINTS := [preload("res://assets/sprites/life/print_fox.png"), preload("res://assets/sprites/life/print_rabbit.png"), preload("res://assets/sprites/life/print_bird.png")]
+const BOOT := preload("res://assets/world/life/print_boot.png")
+const ANIMAL_PRINTS := [preload("res://assets/world/life/print_fox.png"), preload("res://assets/world/life/print_rabbit.png"), preload("res://assets/world/life/print_bird.png")]
 @export var step_len := 0.45
 @export var max_prints := 80
 var _prints: Array[Decal] = []

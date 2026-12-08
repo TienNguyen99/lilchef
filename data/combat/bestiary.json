@@ -44,7 +44,7 @@
   "mobs": [
     {
       "id": "blast_cherry", "name_vi": "Anh Đào Bùng Nổ", "name_en": "Blast Cherry", "region": "firework_grove", "status": "ingame",
-      "sprite": "res://assets/sprites/blast_cherry.png", "stats": { "hp": 30, "speed": 2.5, "radius": 0.4 },
+      "sprite": "res://assets/characters/mobs/blast_cherry.png", "stats": { "hp": 30, "speed": 2.5, "radius": 0.4 },
       "drop": "blast_cherry", "spawn": "chui từ đất (0.5 s), bầy hàng trăm; 1/3 là loại tự nổ",
       "behavior": "lao thẳng tới người chơi gần nhất, tách bầy bằng lực đẩy",
       "anims": {
@@ -69,7 +69,7 @@
     },
     {
       "id": "lightning_corn", "name_vi": "Bắp Sấm Sét", "name_en": "Lightning Corn", "region": "firework_grove", "status": "ingame",
-      "sprite": "res://assets/sprites/lightning_corn.png", "stats": { "hp": 40, "speed": 1.8, "radius": 0.4 },
+      "sprite": "res://assets/characters/mobs/lightning_corn.png", "stats": { "hp": 40, "speed": 1.8, "radius": 0.4 },
       "drop": "lightning_corn", "behavior": "giữ khoảng cách 4.5-6.5 m, lùi khi bị áp sát, đi vòng quanh",
       "anims": {
         "idle":  { "frames": 4, "fps": 6, "loop": true, "desc": "râu bắp tóe điện lách tách" },
@@ -90,7 +90,7 @@
     },
     {
       "id": "fire_chili", "name_vi": "Ớt Phun Lửa", "name_en": "Fire Chili", "region": "firework_grove", "status": "ingame",
-      "sprite": "res://assets/sprites/fire_chili.png", "stats": { "hp": 36, "speed": 2.2, "radius": 0.4, "spawn_ratio": 0.14 },
+      "sprite": "res://assets/characters/mobs/fire_chili.png", "stats": { "hp": 36, "speed": 2.2, "radius": 0.4, "spawn_ratio": 0.14 },
       "drop": "dragon_chili", "behavior": "áp sát nhanh, tới 3 m thì phun",
       "anims": {
         "idle":  { "frames": 4, "fps": 6, "loop": true, "desc": "cuống xanh rung, hơi nóng bốc" },
@@ -111,7 +111,7 @@
     },
     {
       "id": "spore_shroom", "name_vi": "Nấm Bào Tử", "name_en": "Spore Shroom", "region": "firework_grove", "status": "ingame",
-      "sprite": "res://assets/sprites/spore_shroom.png", "stats": { "hp": 55, "speed": 1.3, "radius": 0.4, "spawn_ratio": 0.11 },
+      "sprite": "res://assets/characters/mobs/spore_shroom.png", "stats": { "hp": 55, "speed": 1.3, "radius": 0.4, "spawn_ratio": 0.11 },
       "drop": "spore_cap", "behavior": "chậm, trâu, đứng xa 5.5-7.5 m",
       "anims": {
         "idle":  { "frames": 4, "fps": 5, "loop": true, "desc": "mũ nấm phập phồng, bụi bào tử lơ lửng" },
@@ -217,7 +217,7 @@
   "bosses": [
     {
       "id": "molten_blast_cherry", "name_vi": "Anh Đào Dung Nham", "name_en": "Molten Blast Cherry", "tier": "lord", "region": "firework_grove", "status": "ingame",
-      "sprite": "res://assets/sprites/boss/molten_blast_cherry.png", "px": 96, "scale": 3.2,
+      "sprite": "res://assets/characters/boss/molten_blast_cherry.png", "px": 96, "scale": 3.2,
       "stats": { "hp_mult": 55, "poise": 100, "poise_growth": 0.45, "stagger_time": 4.0, "stagger_dmg_mult": 1.5, "speed": 2.0 },
       "anims": {
         "intro":  { "frames": 10, "fps": 10, "desc": "hai quả anh đào khổng lồ trồi khỏi hố dung nham, ngòi bùng cháy" },
@@ -271,7 +271,7 @@
     },
     {
       "id": "rocket_gourd", "name_vi": "Bầu Tên Lửa", "tier": "gate", "region": "firework_grove", "status": "ingame",
-      "sprite": "res://assets/sprites/boss/rocket_gourd.png", "px": 96,
+      "sprite": "res://assets/characters/boss/rocket_gourd.png", "px": 96,
       "stats": { "hp_mult": 35, "poise": 80, "speed": 2.2 },
       "anims": {
         "idle": { "frames": 6, "fps": 6, "desc": "quả bầu đứng thẳng, vòi phụt khói, ngòi đầu đỉnh cháy" },
@@ -317,7 +317,7 @@
     },
     {
       "id": "abyssal_squid", "name_vi": "Mực Vực Thẳm", "tier": "lord", "region": "coral_abyss", "status": "ingame",
-      "sprite": "res://assets/sprites/abyssal_squid.png", "px": 96, "stats": { "hp_mult": 55, "poise": 110, "speed": 1.6 },
+      "sprite": "res://assets/characters/mobs/abyssal_squid.png", "px": 96, "stats": { "hp_mult": 55, "poise": 110, "speed": 1.6 },
       "anims": { "intro": { "frames": 10, "fps": 10, "desc": "xúc tu phá đất trồi lên trước, thân mực nổi lên sau" }, "idle": { "frames": 6, "fps": 6, "desc": "xúc tu uốn lượn, mắt to chớp" },
         "walk": { "frames": 8, "fps": 8, "desc": "trườn bằng xúc tu" }, "atk_slap": { "frames": 8, "fps": 12, "hit_frame": 5, "desc": "vung xúc tu quét ngang" },
         "atk_ink": { "frames": 8, "fps": 10, "hit_frame": 4, "desc": "phồng túi mực, phun mực" }, "atk_pin": { "frames": 6, "fps": 10, "hit_frame": 4, "desc": "cắm xúc tu xuống đất" },
@@ -486,6 +486,6 @@
       "anims": { "peck": { "frames": 4, "fps": 8, "desc": "mổ đất, đuôi toé tàn lửa" }, "fly": { "frames": 4, "fps": 14, "desc": "vỗ cánh bay vụt" } } },
     { "id": "lake_fish", "name_vi": "Cá hồ lớn", "where": "hồ phía nam", "status": "ingame (chưa câu được)",
       "species": ["ember_carp", "thunder_eel", "spike_puffer", "ink_squid", "mist_fish", "ice_perch"],
-      "anims": { "swim": { "frames": 8, "fps": 10, "loop": true, "sheet": "assets/sprites/life/<loài>_swim.png" }, "jump": { "frames": 1, "note": "cá lớn nhảy ở vùng cá sôi; cá con 12 px bay bằng GPUParticles3D" } } }
+      "anims": { "swim": { "frames": 8, "fps": 10, "loop": true, "sheet": "assets/world/life/<loài>_swim.png" }, "jump": { "frames": 1, "note": "cá lớn nhảy ở vùng cá sôi; cá con 12 px bay bằng GPUParticles3D" } } }
   ]
 }

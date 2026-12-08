@@ -1,7 +1,7 @@
 // Dữ liệu showcase Lilchef. ID trùng với ID trong code game (nếu đã có trong game).
 // status: "ingame" = đã chạy trong bản thử · "design" = mới có trên thiết kế.
 window.LILCHEF = (() => {
-  const S = "../../assets/sprites/";
+  const S = "../../assets/items/";   // icon món/nguyên liệu (sau khi sắp xếp assets 2026-12-09)
   const items = [];
   const add = (o) => items.push(Object.assign({ status: "design", region: "firework_grove", tags: [], links: [], stats: {} }, o));
 

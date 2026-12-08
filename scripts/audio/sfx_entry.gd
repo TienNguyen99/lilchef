@@ -1,7 +1,7 @@
 @tool
 class_name SfxEntry
 extends Resource
-## Một hiệu ứng âm thanh trong assets/sfx/sfx_bank.tres.
+## Một hiệu ứng âm thanh trong assets/audio/sfx/sfx_bank.tres.
 ## Kéo file mp3/ogg/wav vào "sounds" (nhiều file = chọn ngẫu nhiên). Bấm "Nghe thử" để nghe.
 
 ## Tên game gọi (Sfx.play("tên")) — đừng đổi

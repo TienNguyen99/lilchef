@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/village/lantern.gd" id="1_58fah"]
-[ext_resource type="Texture2D" path="res://assets/sprites/village/tribal_lamp.png" id="2_lamp"]
+[ext_resource type="Texture2D" path="res://assets/world/village/sprites/tribal_lamp.png" id="2_lamp"]
 
 [node name="Lantern" type="Node3D" unique_id=1969529896]
 script = ExtResource("1_58fah")

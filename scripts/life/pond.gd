@@ -4,7 +4,7 @@ extends Node3D
 ## Hồ trũng thật: mặt nước thấp hơn mặt đất (water_y), lòng chảo sâu dần vào giữa, bờ đất dựng đứng có cỏ rủ
 ## Bờ là bãi cát thoai thoải (cát ướt ở mép nước). Nền làng khoét lỗ đúng mép bãi (terrain_map.gdshader, hole).
 ## Mùa đông: hồ đóng băng (tuyết phủ), sự sống ẩn, đi lên mặt băng được.
-## Đêm: chuồn chuồn, vịt về tổ. Âm thanh: thả file assets/sfx/pond_ambience.(ogg|mp3|wav) là có.
+## Đêm: chuồn chuồn, vịt về tổ. Âm thanh: thả file assets/audio/sfx/pond_ambience.(ogg|mp3|wav) là có.
 
 @export var radius := 4.6
 @export var water_y := -0.35
@@ -30,7 +30,7 @@ func _ready() -> void:
 		($Water.material_override as ShaderMaterial).set_shader_parameter(&"frozen", 1.0)
 		return
 	for ext in ["ogg", "mp3", "wav"]:
-		var p: String = "res://assets/sfx/pond_ambience." + ext
+		var p: String = "res://assets/audio/sfx/pond_ambience." + ext
 		if ResourceLoader.exists(p):
 			var st: AudioStream = load(p)
 			if "loop" in st:
@@ -82,15 +82,15 @@ func _build_basin() -> void:
 	# vật liệu theo độ cao: cát khô -> cát ướt -> sỏi mép nước -> cát -> bùn (shaders/lakebed.gdshader)
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://shaders/lakebed.gdshader")
-	mat.set_shader_parameter(&"sand_tex", load("res://assets/textures/hd2d/sand.png"))
-	mat.set_shader_parameter(&"pebble_tex", load("res://assets/textures/hd2d/tiles/pebbles.png"))
+	mat.set_shader_parameter(&"sand_tex", load("res://assets/world/textures/hd2d/sand.png"))
+	mat.set_shader_parameter(&"pebble_tex", load("res://assets/world/textures/hd2d/tiles/pebbles.png"))
 	mat.set_shader_parameter(&"water_y", global_position.y + water_y)
 	var mi := $Bed as MeshInstance3D
 	mi.position = Vector3.ZERO
 	mi.mesh = st.commit()
 	mi.material_override = mat
 	# khoét nền làng đúng mép ngoài bãi cát
-	var ground: ShaderMaterial = load("res://assets/materials/hd2d/terrain_village.tres")
+	var ground: ShaderMaterial = load("res://assets/world/materials/hd2d/terrain_village.tres")
 	if ground:
 		ground.set_shader_parameter(&"hole", Vector3(global_position.x, global_position.z, radius * fb))
 		ground.set_shader_parameter(&"shape_amp", shape_amp)

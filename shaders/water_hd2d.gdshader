@@ -21,7 +21,7 @@ uniform float clarity = 0.75;      // gần bờ trong cỡ nào (1 = thấy rõ
 // mùa đông: 1 = mặt băng (đứng yên, trắng xanh, vết nứt pixel)
 uniform float frozen : hint_range(0.0, 1.0) = 0.0;
 
-// chế độ bản đồ (suối): nước chỉ ở chấm nước của assets/maps/village_map.png; bỏ vùng tròn exclude (hồ có nước riêng)
+// chế độ bản đồ (suối): nước chỉ ở chấm nước của assets/world/maps/village_map.png; bỏ vùng tròn exclude (hồ có nước riêng)
 uniform bool use_map = false;
 // hồ lớn: mặt nước mở (không hình blob), bọt bờ theo độ sâu thật; suối thì dừng ở đầu bãi hồ lớn
 #include "res://shaders/lake_shape.gdshaderinc"

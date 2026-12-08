@@ -4,7 +4,7 @@
 pixelart_workbench (ô vuông, khung nhỏ hơn được đặt giữa-đáy).
 Hàng đầu ra: 0 idle(4) · 1 run=run(6) (hop vẽ to hơn idle nên bỏ) · 2-4 attack1..3 = attack1(6) · 5 roll = run(6) · 6 hurt = idle(2).
 Mọi hàng được canh để chân (đáy bbox thấp nhất) trùng chân của idle, nên hop nảy lên đúng 1-2px.
-Đầu ra: assets/sprites/chef/chef_<hướng>.png (288x336). Sprite3D offset = (0, 24).
+Đầu ra: assets/characters/chef/chef_<hướng>.png (288x336). Sprite3D offset = (0, 24).
 
     python tools/pack_chef.py <thư mục vào>
 """

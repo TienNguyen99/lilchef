@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://assets/materials/run/pillar_stone.tres" id="1_yqm6n"]
+[ext_resource type="Material" path="res://assets/world/materials/run/pillar_stone.tres" id="1_yqm6n"]
 [ext_resource type="PackedScene" path="res://scenes/nature/bush.tscn" id="2_gbfy0"]
 [ext_resource type="Script" path="res://scripts/world/pixel_swap.gd" id="ps_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/pillar.png" id="ps_pillar"]
+[ext_resource type="Texture2D" path="res://assets/world/props/pillar.png" id="ps_pillar"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_drtib"]
 height = 3.0

@@ -289,7 +289,7 @@ func flip_to(to: int) -> void:
 func _curl_group(page: Panel, at: Vector2, spine_right: bool) -> CanvasGroup:
 	var g := CanvasGroup.new()
 	var m := ShaderMaterial.new()
-	m.shader = preload("res://assets/shaders/page_curl.gdshader")
+	m.shader = preload("res://shaders/ui/page_curl.gdshader")
 	m.set_shader_parameter(&"page_size", PAGE)
 	m.set_shader_parameter(&"spine_right", spine_right)
 	m.set_shader_parameter(&"fold", 1.0)

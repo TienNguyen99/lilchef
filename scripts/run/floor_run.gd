@@ -42,8 +42,8 @@ const EXIT_SCENE := preload("res://scenes/run/props/room_exit.tscn")
 const GAP := [Vector2(0, -9.7 * ROOM_SCALE), Vector2(12.7 * ROOM_SCALE, 0), Vector2(0, 9.7 * ROOM_SCALE), Vector2(-12.7 * ROOM_SCALE, 0)]
 ## Quả anh đào bom boss ném (chiêu Mưa Bom)
 const LOB_SCENE := preload("res://scenes/fx/lobbed_bomb.tscn")
-const ICONS := {"firework": preload("res://assets/sprites/icon_blast_cherry.png"),
-		"thunder": preload("res://assets/sprites/icon_lightning_corn.png")}
+const ICONS := {"firework": preload("res://assets/items/icon_blast_cherry.png"),
+		"thunder": preload("res://assets/items/icon_lightning_corn.png")}
 const ITEM_IDS := {"firework": &"blast_cherry", "thunder": &"lightning_corn"}
 ## Chảo Lửa: dọn xong một đợt (trước đợt kế, và lúc dọn sạch khu) -> mở Nắp Vung; vào khu (loại khu)
 signal wave_cleared
@@ -230,14 +230,14 @@ func _dress_region() -> void:
 	if c <= 0:
 		return
 	if _ground_mat:
-		var g := "res://assets/textures/regions/ground_%d.png" % c
+		var g := "res://assets/world/regions/textures/ground_%d.png" % c
 		if ResourceLoader.exists(g):
 			_ground_mat.set_shader_parameter(&"tiles", load(g))
 			_ground_mat.set_shader_parameter(&"use_tiles", true)
 	var props: Array[Texture2D] = []
 	for k in ["a", "b"]:
 		var pp: String = WorldData.region().get("props", "r%d" % c) + "_prop_%s.png" % k
-		pp = "res://assets/sprites/regions/" + pp
+		pp = "res://assets/world/regions/sprites/" + pp
 		if ResourceLoader.exists(pp):
 			props.append(load(pp))
 	if props.is_empty():
@@ -388,7 +388,7 @@ func _room_decor(idx: int) -> void:
 		return
 	var texs: Array[Texture2D] = []
 	for k in ["a", "b"]:
-		var pp := "res://assets/sprites/regions/%s_prop_%s.png" % [WorldData.region().get("props", "r%d" % c), k]
+		var pp := "res://assets/world/regions/sprites/%s_prop_%s.png" % [WorldData.region().get("props", "r%d" % c), k]
 		if ResourceLoader.exists(pp):
 			texs.append(load(pp))
 	if texs.is_empty():

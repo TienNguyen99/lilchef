@@ -2,7 +2,7 @@
 
 Cần Pillow:  python -m pip install pillow
 Chạy:        python tools/gen_sprites.py
-Kết quả ghi vào assets/sprites/.
+Kết quả ghi vào assets/ (characters/mobs, items).
 """
 import math
 import os
@@ -200,7 +200,7 @@ def build_misc():
     outline(he).save(os.path.join(OUT, "heart_empty.png"))
 
 
-# Chef (assets/sprites/chef/, tools/pack_chef.py) và mọi quái (blast_cherry, lightning_corn, fire_chili,
+# Chef (assets/characters/chef/, tools/pack_chef.py) và mọi quái (blast_cherry, lightning_corn, fire_chili,
 # spore_shroom): vẽ bằng PixelLab, không sinh ở đây.
 # Sheet 128x128 = 4x4 khung 32px: hàng 0 idle, 1 đi, 2 gồng đòn, 3 bị đánh.
 

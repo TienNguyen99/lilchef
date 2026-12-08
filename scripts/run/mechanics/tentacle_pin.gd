@@ -22,8 +22,8 @@ extends BossMechanic
 @export var ink_color := Color(0.35, 0.2, 0.55)
 @export var tentacle_color := Color(0.45, 0.25, 0.6)
 
-const TENTACLE_TEX := preload("res://assets/sprites/boss/tentacle.png")
-const INK_TEX := preload("res://assets/sprites/boss/ink_puddle.png")
+const TENTACLE_TEX := preload("res://assets/characters/boss/tentacle.png")
+const INK_TEX := preload("res://assets/characters/boss/ink_puddle.png")
 
 var _t := 0.0
 ## máy chủ: các lần ghim {peer, pos, hp, squeeze, life}
@@ -162,7 +162,7 @@ func _show(peer: int, at: Vector2, on: bool) -> void:
 	var root := Node3D.new()
 	add_child(root)
 	root.global_position = Vector3(at.x, 0, at.y)
-	# vũng mực + xúc tu vẽ bằng PixelLab (assets/sprites/boss/)
+	# vũng mực + xúc tu vẽ bằng PixelLab (assets/characters/boss/)
 	var ink := Sprite3D.new()
 	ink.texture = INK_TEX
 	ink.axis = Vector3.AXIS_Y

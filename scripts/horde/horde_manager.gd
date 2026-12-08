@@ -13,27 +13,27 @@ const SHADER := preload("res://shaders/horde_sprite.gdshader")
 ## thời gian tan biến khi chết (shader horde_sprite: loé trắng rồi cháy từ chân lên)
 const DISSOLVE_T := 0.6
 const TYPES := [
-	{"tex": "res://assets/sprites/blast_cherry.png", "hp": 30.0, "speed": 2.5, "radius": 0.36, "prep": "slice",
+	{"tex": "res://assets/characters/mobs/blast_cherry.png", "hp": 30.0, "speed": 2.5, "radius": 0.36, "prep": "slice",
 		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "fruit", "death": "juice", "wind": [8, 9, 10, 11]},
-	{"tex": "res://assets/sprites/lightning_corn.png", "hp": 40.0, "speed": 1.8, "radius": 0.34, "prep": "chop",
+	{"tex": "res://assets/characters/mobs/lightning_corn.png", "hp": 40.0, "speed": 1.8, "radius": 0.34, "prep": "chop",
 		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "veg", "death": "kernel", "wind": [8, 9, 10, 11]},
 	# Ớt Phun Lửa: áp sát rồi phun lửa hình nón trước mặt (tinh anh: vòng lửa quanh mình)
-	{"tex": "res://assets/sprites/fire_chili.png", "hp": 36.0, "speed": 2.2, "radius": 0.32, "prep": "roast",
+	{"tex": "res://assets/characters/mobs/fire_chili.png", "hp": 36.0, "speed": 2.2, "radius": 0.32, "prep": "roast",
 		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "veg", "death": "ember", "wind": [8, 9, 10, 11]},
 	# Nấm Bào Tử: chậm, đứng xa ném đám bào tử độc vào chỗ người chơi, độc đọng lại vài giây
-	{"tex": "res://assets/sprites/spore_shroom.png", "hp": 55.0, "speed": 1.3, "radius": 0.4, "prep": "pound",
+	{"tex": "res://assets/characters/mobs/spore_shroom.png", "hp": 55.0, "speed": 1.3, "radius": 0.4, "prep": "pound",
 		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "veg", "death": "spore", "wind": [8, 9, 10, 11]},
 	# Abyssal Squid (boss vùng 2, chỉ dùng làm boss qua BossArena.boss_kind = 4)
-	{"tex": "res://assets/sprites/abyssal_squid.png", "hp": 30.0, "speed": 1.6, "radius": 0.42,
+	{"tex": "res://assets/characters/mobs/abyssal_squid.png", "hp": 30.0, "speed": 1.6, "radius": 0.42,
 		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "fruit", "wind": [8, 9, 10, 11]},
 	# Molten Blast Cherry (boss vùng 1, sprite PixelLab không mặt; BossArena.boss_kind = 5)
-	{"tex": "res://assets/sprites/boss/molten_blast_cherry.png", "hp": 30.0, "speed": 2.0, "radius": 0.42,
+	{"tex": "res://assets/characters/boss/molten_blast_cherry.png", "hp": 30.0, "speed": 2.0, "radius": 0.42,
 		"walk": [0, 1, 2, 3, 4, 5, 6, 7], "hurt": 12, "mat": "fruit", "wind": [8, 9, 10, 11]},	# Rocket Gourd (boss gác cổng vùng 1, cơ chế Pass the Fuse; BossArena.boss_kind = 6)
-	{"tex": "res://assets/sprites/boss/rocket_gourd.png", "hp": 30.0, "speed": 2.2, "radius": 0.42,
+	{"tex": "res://assets/characters/boss/rocket_gourd.png", "hp": 30.0, "speed": 2.2, "radius": 0.42,
 		"walk": [0, 1, 2, 3, 4, 5, 6, 7], "hurt": 12, "mat": "veg", "wind": [8, 9, 10, 11]},
 	# Sói Lửa (thú hoang đầu tiên, 2026-12-08): sheet 4x4 ô 56 px (idle, chạy, gồng vồ, đau), vẽ 1:1.
 	# Vồ: gồng rồi lao thẳng theo vạch báo (dùng chung Atk.ROLL). Lật ngang khi chạy sang trái.
-	{"tex": "res://assets/sprites/beasts/fire_wolf.png", "hp": 48.0, "speed": 3.0, "radius": 0.4, "cell": 56,
+	{"tex": "res://assets/characters/beasts/fire_wolf.png", "hp": 48.0, "speed": 3.0, "radius": 0.4, "cell": 56,
 		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "beast", "death": "ember", "wind": [8, 9, 10, 11]},
 ]
 ## Hiệu ứng chết theo nhóm chất liệu ("death" trong TYPES, mặc định theo "mat"): loài mới chỉ cần khai báo
@@ -214,8 +214,8 @@ var _shadow_mm: MultiMesh
 var _shadow_buf := PackedFloat32Array()
 var _buf: Array[PackedFloat32Array] = []
 ## Tinh anh (big > 1.2): sheet PixelLab riêng 8x4 ô 56 px (idle, walk, wind, hurt), vẽ đúng 1:1, không phóng to
-const ELITE_TEX := {0: "res://assets/sprites/elite_blast_cherry.png", 1: "res://assets/sprites/elite_lightning_corn.png",
-	2: "res://assets/sprites/elite_fire_chili.png", 3: "res://assets/sprites/elite_spore_shroom.png"}
+const ELITE_TEX := {0: "res://assets/characters/mobs/elite_blast_cherry.png", 1: "res://assets/characters/mobs/elite_lightning_corn.png",
+	2: "res://assets/characters/mobs/elite_fire_chili.png", 3: "res://assets/characters/mobs/elite_spore_shroom.png"}
 var _elite_mm := {}
 var _elite_buf := {}
 var _row := PackedFloat32Array()
@@ -308,7 +308,7 @@ func _ready() -> void:
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(0.9, 0.9)
 	var sm := StandardMaterial3D.new()
-	sm.albedo_texture = load("res://assets/sprites/blob_shadow.png")
+	sm.albedo_texture = load("res://assets/fx/particles/blob_shadow.png")
 	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	sm.albedo_color = Color(1, 1, 1, 0.75)

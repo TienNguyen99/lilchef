@@ -1,9 +1,9 @@
 extends Node
-## Âm thanh hiệu ứng. Chọn tiếng cho từng hiệu ứng trong assets/sfx/sfx_bank.tres
+## Âm thanh hiệu ứng. Chọn tiếng cho từng hiệu ứng trong assets/audio/sfx/sfx_bank.tres
 ## (mở file đó trong Inspector: kéo mp3 vào, bấm "Nghe thử", chỉnh dB / độ dài / giãn cách).
 ## Tên không có trong bảng thì im lặng, không lỗi.
 
-const BANK := preload("res://assets/sfx/sfx_bank.tres")
+const BANK := preload("res://assets/audio/sfx/sfx_bank.tres")
 const POOL := 16
 ## Cùng tiếng lặp lại nhanh (trong khoảng này) thì nhỏ dần, tránh "spam" chói tai
 const STREAK_MS := 500

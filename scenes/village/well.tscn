@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://assets/materials/village/stone.tres" id="1_a3e0d"]
-[ext_resource type="Material" path="res://assets/materials/village/water.tres" id="2_ljalb"]
-[ext_resource type="Texture2D" path="res://assets/sprites/village/well.png" id="art_well"]
+[ext_resource type="Material" path="res://assets/world/materials/village/stone.tres" id="1_a3e0d"]
+[ext_resource type="Material" path="res://assets/world/materials/village/water.tres" id="2_ljalb"]
+[ext_resource type="Texture2D" path="res://assets/world/village/sprites/well.png" id="art_well"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_mqnmp"]
 size = Vector3(1.6, 0.8, 1.6)

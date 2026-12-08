@@ -10,9 +10,9 @@
 [ext_resource type="Script" path="res://scripts/world/camera_rig.gd" id="6_vlvnj"]
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="7_7hr3k"]
 [ext_resource type="Script" path="res://scripts/world/pixel_swap.gd" id="ps_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/boulder_a.png" id="ps_boulder_a"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/boulder_b.png" id="ps_boulder_b"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/pebble.png" id="ps_pebble"]
+[ext_resource type="Texture2D" path="res://assets/world/props/boulder_a.png" id="ps_boulder_a"]
+[ext_resource type="Texture2D" path="res://assets/world/props/boulder_b.png" id="ps_boulder_b"]
+[ext_resource type="Texture2D" path="res://assets/world/props/pebble.png" id="ps_pebble"]
 
 [sub_resource type="Environment" id="Environment_1tvp3"]
 background_mode = 1

@@ -1,11 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/run/boss_arena.gd" id="1_6nipq"]
-[ext_resource type="Material" path="res://assets/materials/run/abyss_crack.tres" id="2_dktt3"]
+[ext_resource type="Material" path="res://assets/world/materials/run/abyss_crack.tres" id="2_dktt3"]
 [ext_resource type="PackedScene" path="res://scenes/run/props/burnt_stall.tscn" id="3_go2kq"]
 [ext_resource type="Script" path="res://scripts/run/mechanics/tentacle_pin.gd" id="m_twin"]
 [ext_resource type="PackedScene" path="res://scenes/run/props/rock_cliff.tscn" id="p_cliff"]
-[ext_resource type="Material" path="res://assets/materials/run/arena_floor_reef.tres" id="m_floor"]
+[ext_resource type="Material" path="res://assets/world/materials/run/arena_floor_reef.tres" id="m_floor"]
 [ext_resource type="Script" path="res://scripts/run/boss_phase.gd" id="s_phase"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_cl6y0"]

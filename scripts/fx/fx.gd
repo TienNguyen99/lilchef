@@ -4,12 +4,12 @@ extends RefCounted
 ## Tất cả đều là node Godot thật (MeshInstance3D + shader, GPUParticles3D, OmniLight3D, Label3D).
 
 ## Vệt chém mặt đất: chỉnh màu/độ cong/độ sáng trong Inspector khi mở file này.
-const SLASH_MAT := preload("res://assets/materials/fx/slash_ground.tres")
-const GLOW_TEX := preload("res://assets/sprites/fx_glow.png")
-const STAR_TEX := preload("res://assets/sprites/fx_star.png")
-const STAR_SHADER := preload("res://assets/shaders/impact_star.gdshader")
-const FLIP_SHADER := preload("res://assets/shaders/vfx_flip.gdshader")
-## Hiệu ứng pixel vẽ bằng PixelLab vfx_workbench (assets/sprites/vfx): [rộng, cao, số khung, fps, tâm]
+const SLASH_MAT := preload("res://assets/fx/materials/slash_ground.tres")
+const GLOW_TEX := preload("res://assets/fx/particles/fx_glow.png")
+const STAR_TEX := preload("res://assets/fx/particles/fx_star.png")
+const STAR_SHADER := preload("res://shaders/ui/impact_star.gdshader")
+const FLIP_SHADER := preload("res://shaders/ui/vfx_flip.gdshader")
+## Hiệu ứng pixel vẽ bằng PixelLab vfx_workbench (assets/fx/sprites): [rộng, cao, số khung, fps, tâm]
 const VFX := {
 	"boom": [96, 96, 10, 14, Vector2(0.5, 0.5)],
 	"hit": [64, 64, 5, 16, Vector2(0.5, 0.5)],
@@ -18,11 +18,11 @@ const VFX := {
 	"flambe": [80, 78, 11, 14, Vector2(0.487, 0.5)],
 }
 const VFX_TEX := {
-	"boom": preload("res://assets/sprites/vfx/boom.png"),
-	"hit": preload("res://assets/sprites/vfx/hit.png"),
-	"crit": preload("res://assets/sprites/vfx/crit.png"),
-	"slam": preload("res://assets/sprites/vfx/slam.png"),
-	"flambe": preload("res://assets/sprites/vfx/flambe.png"),
+	"boom": preload("res://assets/fx/sprites/boom.png"),
+	"hit": preload("res://assets/fx/sprites/hit.png"),
+	"crit": preload("res://assets/fx/sprites/crit.png"),
+	"slam": preload("res://assets/fx/sprites/slam.png"),
+	"flambe": preload("res://assets/fx/sprites/flambe.png"),
 }
 const SHOCK_SHADER := preload("res://shaders/shockwave.gdshader")
 const BOLT_SHADER := preload("res://shaders/lightning.gdshader")
@@ -275,7 +275,7 @@ static func sparks(parent: Node, pos: Vector3, color: Color, amount := 16, speed
 	if smoke:
 		# khói: chấm tròn mềm, mờ dần (không còn ô vuông xám)
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.albedo_texture = preload("res://assets/sprites/soft_dot.png")
+		m.albedo_texture = preload("res://assets/fx/particles/soft_dot.png")
 		var g := Gradient.new()
 		g.set_color(0, Color(1, 1, 1, 0.22))
 		g.set_color(1, Color(1, 1, 1, 0.0))

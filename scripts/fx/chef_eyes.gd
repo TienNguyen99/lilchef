@@ -58,7 +58,7 @@ func set_face(f: String, hold := 1.2) -> void:
 
 
 ## Vị trí mặt mỗi ô, tính sẵn bởi tools/pack_chef_hood.py --eyes (không quét pixel lúc chạy).
-const ANCHORS_PATH := "res://assets/sprites/chef/chef_eyes.json"
+const ANCHORS_PATH := "res://assets/characters/chef/chef_eyes.json"
 static var _anchor_db := {}
 
 

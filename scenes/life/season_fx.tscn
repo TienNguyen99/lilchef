@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/life/season_fx.gd" id="sfx_sc"]
-[ext_resource type="Texture2D" path="res://assets/sprites/life/atlas_leaves_autumn.png" id="t_atlas_leaves_autumn"]
-[ext_resource type="Texture2D" path="res://assets/sprites/life/atlas_spring.png" id="t_atlas_spring"]
-[ext_resource type="Texture2D" path="res://assets/sprites/life/atlas_butterflies.png" id="t_atlas_butterflies"]
-[ext_resource type="Texture2D" path="res://assets/fx/sparkle.png" id="t_sparkle"]
+[ext_resource type="Texture2D" path="res://assets/world/life/atlas_leaves_autumn.png" id="t_atlas_leaves_autumn"]
+[ext_resource type="Texture2D" path="res://assets/world/life/atlas_spring.png" id="t_atlas_spring"]
+[ext_resource type="Texture2D" path="res://assets/world/life/atlas_butterflies.png" id="t_atlas_butterflies"]
+[ext_resource type="Texture2D" path="res://assets/fx/particles/sparkle.png" id="t_sparkle"]
 
 [sub_resource type="StandardMaterial3D" id="Leaves_q_m"]
 transparency = 2

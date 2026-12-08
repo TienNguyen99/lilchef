@@ -1,4 +1,4 @@
-"""Vẽ lều bộ lạc nhìn từ trên xuống (góc camera cao) cho làng, 4 mùa: assets/sprites/village/<id>_<mùa>.png
+"""Vẽ lều bộ lạc nhìn từ trên xuống (góc camera cao) cho làng, 4 mùa: assets/world/village/sprites/<id>_<mùa>.png
 
 Chạy:  python tools/gen_village.py      (rồi Godot --headless --import)
 Vẽ tay bằng hình khối (không AI): mái nhìn từ trên, thấy một dải tường + cửa phía trước.

@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/run/room_exit.gd" id="1_exit"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/boulder_a.png" id="2_ba"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/boulder_b.png" id="3_bb"]
+[ext_resource type="Texture2D" path="res://assets/world/props/boulder_a.png" id="2_ba"]
+[ext_resource type="Texture2D" path="res://assets/world/props/boulder_b.png" id="3_bb"]
 [ext_resource type="Texture2D" path="res://assets/icons/rooms/hunt.svg" id="4_ic"]
 
 [node name="RoomExit" type="Node3D"]

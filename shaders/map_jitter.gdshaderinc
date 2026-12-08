@@ -1,4 +1,4 @@
-// Đọc bản đồ pixel (assets/maps/village_map.png) ở vị trí lệch để mép vùng không ra ô vuông 0.5 m:
+// Đọc bản đồ pixel (assets/world/maps/village_map.png) ở vị trí lệch để mép vùng không ra ô vuông 0.5 m:
 // (1) uốn lượn lớn theo nhiễu -> mép cong tự nhiên; (2) rải theo cụm 2 texel -> dải chuyển tiếp lốm đốm pixel.
 // Dùng chung cho nền (terrain_map) và nước suối (water_hd2d) để mép nước khớp đúng mép lòng suối.
 float mj_h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }

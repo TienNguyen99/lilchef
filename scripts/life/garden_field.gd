@@ -11,7 +11,7 @@ const REACH := 1.3
 
 @export var spacing := Vector2(1.6, 1.1)
 ## Chín vị Shock = cụm bắp cao: các ô cạnh nhau ghép thành ruộng bắp.
-@export var corn_tex: Texture2D = preload("res://assets/sprites/regions/thunder_corn.png")
+@export var corn_tex: Texture2D = preload("res://assets/world/regions/sprites/thunder_corn.png")
 
 var _plots: Array[Sprite3D] = []
 var _player: Node3D
@@ -100,8 +100,8 @@ func _tex_for(p: Dictionary) -> Texture2D:
 		name = "crop_" + str(p.f)
 	elif int(p.g) >= 1:
 		name = "crop_young"
-	var path := "res://assets/sprites/life/%s.png" % name
-	return load(path) if ResourceLoader.exists(path) else load("res://assets/sprites/life/crop_young.png")
+	var path := "res://assets/world/life/%s.png" % name
+	return load(path) if ResourceLoader.exists(path) else load("res://assets/world/life/crop_young.png")
 
 
 func _refresh() -> void:

@@ -1,7 +1,7 @@
 class_name SeasonFX
 extends Node3D
 ## Hiệu ứng theo mùa: mỗi node con có metadata "seasons" (vd "autumn" / "spring,summer");
-## "day_only" = chỉ hiện ban ngày (bướm, bụi nắng). Âm thanh gió: assets/sfx/wind_<mùa>.* hoặc wind.*
+## "day_only" = chỉ hiện ban ngày (bướm, bụi nắng). Âm thanh gió: assets/audio/sfx/wind_<mùa>.* hoặc wind.*
 
 
 var _day_only: Array[Node] = []
@@ -20,7 +20,7 @@ func _ready() -> void:
 				c.process_mode = Node.PROCESS_MODE_DISABLED
 			elif c.get_meta(&"day_only", false):
 				_day_only.append(c)
-	for p in ["res://assets/sfx/wind_%s." % season, "res://assets/sfx/wind."]:
+	for p in ["res://assets/audio/sfx/wind_%s." % season, "res://assets/audio/sfx/wind."]:
 		for ext in ["ogg", "mp3", "wav"]:
 			if ResourceLoader.exists(p + ext):
 				var st: AudioStream = load(p + ext)

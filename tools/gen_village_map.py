@@ -1,4 +1,4 @@
-"""Bản thiết kế làng dạng ảnh pixel (1 chấm = 0.5 m) -> assets/maps/village_map.png + bản xem trước có chú thích.
+"""Bản thiết kế làng dạng ảnh pixel (1 chấm = 0.5 m) -> assets/world/maps/village_map.png + bản xem trước có chú thích.
 Theo nguyên tắc level design (Kevin Lynch: path / edge / district / node / landmark):
 - Landmark: cây cổ thụ ở sân + cổng bắc + cầu câu, nhìn thấy từ xa, định hướng không cần bản đồ.
 - Path có thứ bậc: đường chính (cổng -> sân -> nam), đường nhánh tới cửa nhà, lối mòn (desire path) tới hồ/ruộng.

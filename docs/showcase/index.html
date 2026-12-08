@@ -80,13 +80,13 @@ h1.logo { font-family: "Silkscreen", monospace; font-weight: 400; font-size: cla
 .stage .blade { position: absolute; bottom: 0; width: 4px; background: #5c9a3e; border-radius: 3px 3px 0 0; transform-origin: bottom; animation: sway 2.6s ease-in-out infinite; }
 @keyframes sway { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(7deg); } }
 .sprite.chef { position: absolute; left: 50%; bottom: 46px; width: 128px; height: 128px; margin-left: -64px;
-  background: url("../../assets/sprites/chef.png") 0 -128px / 768px 896px; animation: walk6 .7s steps(6) infinite, bob 1.4s ease-in-out infinite; }
+  background: url("../../assets/characters/chef.png") 0 -128px / 768px 896px; animation: walk6 .7s steps(6) infinite, bob 1.4s ease-in-out infinite; }
 @keyframes walk6 { to { background-position-x: -768px; } }
 @keyframes bob { 50% { translate: 0 -3px; } }
 .sprite.cherry { position: absolute; bottom: 40px; width: 64px; height: 64px;
-  background: url("../../assets/sprites/blast_cherry.png") 0 -64px / 256px 256px; animation: walk4 .5s steps(4) infinite, run 6s linear infinite; }
+  background: url("../../assets/characters/mobs/blast_cherry.png") 0 -64px / 256px 256px; animation: walk4 .5s steps(4) infinite, run 6s linear infinite; }
 .sprite.corn { position: absolute; bottom: 42px; width: 64px; height: 64px;
-  background: url("../../assets/sprites/lightning_corn.png") 0 0 / 256px 256px; animation: walk4 .6s steps(4) infinite, run 8s linear infinite; }
+  background: url("../../assets/characters/mobs/lightning_corn.png") 0 0 / 256px 256px; animation: walk4 .6s steps(4) infinite, run 8s linear infinite; }
 @keyframes walk4 { to { background-position-x: -256px; } }
 @keyframes run { from { left: -80px; } to { left: 105%; } }
 .spark { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--ember); animation: rise 3s linear infinite; opacity: 0; }

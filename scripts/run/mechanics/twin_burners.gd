@@ -33,7 +33,7 @@ extends BossMechanic
 @export var lit_color := Color(1.0, 0.85, 0.35)
 
 ## 64 px PixelLab vẽ đúng cỡ (64 x 0.036 = 2.3 m ~ đường kính bếp), không phóng to
-const BURNER_TEX := preload("res://assets/sprites/boss/arena_burner.png")
+const BURNER_TEX := preload("res://assets/characters/boss/arena_burner.png")
 
 ## Mọi máy: idle · shell (đang đóng vỏ) · cracked (vỏ nứt)
 var state := "idle"

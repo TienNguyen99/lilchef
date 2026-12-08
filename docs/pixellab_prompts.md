@@ -10,7 +10,7 @@ Approved, in-game style anchors: Abyssal Squid, tentacle, cherry bomb, firework 
 | Tool | `create_1_direction_object` |
 | `size` | `32` → 64 candidates per call = **10 generations** (cheapest tier) |
 | `view` | `top-down` |
-| `style_images` | 4 anchors, base64 PNG: `assets/sprites/boss/tentacle.png`, `assets/sprites/boss/cherry_bomb.png`, `assets/sprites/primes/marrow_bone.png`, squid frame 0 (top-left 32×32 cell of `assets/sprites/abyssal_squid.png`) |
+| `style_images` | 4 anchors, base64 PNG: `assets/characters/boss/tentacle.png`, `assets/characters/boss/cherry_bomb.png`, `assets/items/primes/marrow_bone.png`, squid frame 0 (top-left 32×32 cell of `assets/characters/mobs/abyssal_squid.png`) |
 | `palette_name` | `Lilchef Ember Abyss` |
 | `palette` | see below (taken from the approved sprites, 28 colours) |
 | Animation | `animate_object` v3, 4 frames, `keep_first_frame=false` (1 gen per animation) |

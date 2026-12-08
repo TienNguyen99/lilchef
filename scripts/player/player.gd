@@ -367,7 +367,7 @@ func _remote_update(delta: float) -> void:
 	light.shadow_enabled = false
 
 
-## Sprite 8 hướng: mỗi hướng một sheet cùng bố cục 6x7 (assets/sprites/chef/chef_<hướng>.png),
+## Sprite 8 hướng: mỗi hướng một sheet cùng bố cục 6x7 (assets/characters/chef/chef_<hướng>.png),
 ## AnimationPlayer vẫn đặt frame như cũ, ở đây chỉ đổi texture theo hướng nhìn.
 const DIR_NAMES := ["south", "south-east", "east", "north-east", "north", "north-west", "west", "south-west"]
 var _dir_tex: Array[Texture2D] = []
@@ -379,7 +379,7 @@ func _update_dir_sprite() -> void:
 		if _dir_idx == -1:
 			_dir_idx = -2
 			for n in DIR_NAMES:
-				var path := "res://assets/sprites/chef/chef_%s.png" % n
+				var path := "res://assets/characters/chef/chef_%s.png" % n
 				if not ResourceLoader.exists(path):
 					_dir_tex.clear()
 					break

@@ -42,7 +42,7 @@ func _ready() -> void:
 	# sương mù: shader phủ kín bản đồ, vén quanh vùng đã mở
 	_fog = ColorRect.new()
 	var fm := ShaderMaterial.new()
-	fm.shader = preload("res://assets/shaders/map_fog.gdshader")
+	fm.shader = preload("res://shaders/ui/map_fog.gdshader")
 	_fog.material = fm
 	_fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_fog)

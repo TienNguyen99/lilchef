@@ -1,8 +1,8 @@
 extends CanvasLayer
 ## HUD: tim máu, đợt quái, túi nguyên liệu, buff đang có, thông báo, viền tối + nháy đỏ.
 
-const HEART := preload("res://assets/sprites/heart.png")
-const HEART_EMPTY := preload("res://assets/sprites/heart_empty.png")
+const HEART := preload("res://assets/ui/hud/heart.png")
+const HEART_EMPTY := preload("res://assets/ui/hud/heart_empty.png")
 const VIGNETTE := preload("res://shaders/vignette.gdshader")
 
 const BUFF_NAMES := {

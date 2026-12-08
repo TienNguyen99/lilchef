@@ -24,7 +24,7 @@ extends BossMechanic
 @export var stun_mult := 1.8
 @export var spark_color := Color(1.0, 0.7, 0.25)
 
-const FUSE_TEX := preload("res://assets/sprites/boss/firework_seed.png")
+const FUSE_TEX := preload("res://assets/characters/boss/firework_seed.png")
 
 # máy chủ
 var _t := 0.0

@@ -1,7 +1,7 @@
 """Đóng gói chef mũ trùm (PixelLab 5f2c4719, pixminimax idle_v2/run_v2) vào bố cục 8x7 ô 48px của player.
 
 Hàng: 0 idle(4) · 1 run(8) · 2-4 attack(6) = idle (code nghiêng/giãn) · 5 roll = run · 6 hurt = idle(2).
-Chân mọi khung canh theo chân idle. Đầu ra assets/sprites/chef/chef_<hướng>.png (384x336).
+Chân mọi khung canh theo chân idle. Đầu ra assets/characters/chef/chef_<hướng>.png (384x336).
 
     python tools/pack_chef_hood.py docs/chef_redraw/hood_v2/Idle/animations
 """

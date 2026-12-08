@@ -4,14 +4,14 @@ extends Node3D
 ## Variant -1 = tự chọn theo vị trí (mỗi cây một kiểu, không đổi giữa các lần chơi).
 
 const TEXTURES: Array[Texture2D] = [
-	preload("res://assets/sprites/village/oak_a.png"),
-	preload("res://assets/sprites/village/oak_b.png"),
-	preload("res://assets/sprites/village/pine_a.png"),
-	preload("res://assets/sprites/village/pine_b.png"),
-	preload("res://assets/sprites/village/oak_a.png"),
-	preload("res://assets/sprites/village/blossom.png"),
-	preload("res://assets/sprites/village/oak_b.png"),
-	preload("res://assets/sprites/village/autumn.png"),
+	preload("res://assets/world/village/sprites/oak_a.png"),
+	preload("res://assets/world/village/sprites/oak_b.png"),
+	preload("res://assets/world/village/sprites/pine_a.png"),
+	preload("res://assets/world/village/sprites/pine_b.png"),
+	preload("res://assets/world/village/sprites/oak_a.png"),
+	preload("res://assets/world/village/sprites/blossom.png"),
+	preload("res://assets/world/village/sprites/oak_b.png"),
+	preload("res://assets/world/village/sprites/autumn.png"),
 ]
 
 @export_range(-1, 7) var variant := -1

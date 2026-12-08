@@ -10,15 +10,15 @@ OUT = os.path.join(ROOT, "scenes", "hd2d")
 TILE = 1.0 / 1.152   # 32px * 0.036
 PX = 0.036
 TEX = {
-    "plaster": "res://assets/textures/hd2d/plaster.png",
-    "planks": "res://assets/textures/hd2d/beam.png",
-    "thatch": "res://assets/textures/hd2d/thatch.png",
-    "stone": "res://assets/textures/hd2d/stone.png",
-    "brick": "res://assets/textures/hd2d/tiles/brick_moss.png",
-    "roof_red": "res://assets/textures/hd2d/tiles/roof_red.png",
-    "roof_slate": "res://assets/textures/hd2d/tiles/roof_slate.png",
-    "door": "res://assets/textures/hd2d/door.png",
-    "window": "res://assets/textures/hd2d/window.png",
+    "plaster": "res://assets/world/textures/hd2d/plaster.png",
+    "planks": "res://assets/world/textures/hd2d/beam.png",
+    "thatch": "res://assets/world/textures/hd2d/thatch.png",
+    "stone": "res://assets/world/textures/hd2d/stone.png",
+    "brick": "res://assets/world/textures/hd2d/tiles/brick_moss.png",
+    "roof_red": "res://assets/world/textures/hd2d/tiles/roof_red.png",
+    "roof_slate": "res://assets/world/textures/hd2d/tiles/roof_slate.png",
+    "door": "res://assets/world/textures/hd2d/door.png",
+    "window": "res://assets/world/textures/hd2d/window.png",
 }
 HOUSES = {
     # id: rộng, sâu, cao tường, cao mái, tường, mái, ống khói

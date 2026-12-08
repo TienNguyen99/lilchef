@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/vfx/wolf_tornado.png" id="tex"]
+[ext_resource type="Texture2D" path="res://assets/fx/sprites/wolf_tornado.png" id="tex"]
 
 [sub_resource type="Animation" id="anim_play"]
 resource_name = "play"

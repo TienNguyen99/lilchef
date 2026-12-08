@@ -10,12 +10,12 @@ from PIL import Image
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 # (đường dẫn, kiểu): "foliage" = bụi/lá (lá ngả lạnh + tuyết phủ đỉnh), "ground" = chỉ mảng cỏ dưới chân thành tuyết
 TARGETS = [
-    ("assets/sprites/props/bush_a.png", "foliage"),
-    ("assets/sprites/props/bush_b.png", "foliage"),
-    ("assets/sprites/village/pine_a.png", "foliage"),
-    ("assets/sprites/village/pine_b.png", "foliage"),
-    ("assets/sprites/village/tribal_lamp.png", "ground"),
-    ("assets/sprites/village/torch.png", "ground"),
+    ("assets/world/props/bush_a.png", "foliage"),
+    ("assets/world/props/bush_b.png", "foliage"),
+    ("assets/world/village/sprites/pine_a.png", "foliage"),
+    ("assets/world/village/sprites/pine_b.png", "foliage"),
+    ("assets/world/village/sprites/tribal_lamp.png", "ground"),
+    ("assets/world/village/sprites/torch.png", "ground"),
 ]
 SNOW = (236, 242, 250)
 SNOW_D = (198, 212, 230)

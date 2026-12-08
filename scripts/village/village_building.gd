@@ -11,7 +11,7 @@ extends Node3D
 @export var display_name := "Chef's Kitchen"
 ## Icon nổi trên nhà (để trống = assets/icons/buildings/<id>.svg)
 @export var icon: Texture2D
-## Hình pixel của nhà (để trống = assets/sprites/village/<id>.png nếu có; không có thì dùng mesh cũ)
+## Hình pixel của nhà (để trống = assets/world/village/sprites/<id>.png nếu có; không có thì dùng mesh cũ)
 @export var art: Texture2D
 @export_multiline var desc := ""
 ## Giá nâng từng cấp (số phần tử = cấp tối đa)
@@ -97,12 +97,12 @@ func _apply_roof() -> void:
 
 
 ## Có hình pixel thì ẩn mesh nhà, hiện một Sprite3D đứng thay.
-## Lều bếp: tiếng lửa củi lách tách lặp lại (thả file vào assets/sfx/fire_crackle.ogg / .mp3 / .wav là có)
+## Lều bếp: tiếng lửa củi lách tách lặp lại (thả file vào assets/audio/sfx/fire_crackle.ogg / .mp3 / .wav là có)
 func _fire_sound() -> void:
 	if id != "kitchen" or Engine.is_editor_hint() or _house.get_node_or_null("Crackle"):
 		return
 	for ext in ["ogg", "mp3", "wav"]:
-		var p: String = "res://assets/sfx/fire_crackle." + ext
+		var p: String = "res://assets/audio/sfx/fire_crackle." + ext
 		if ResourceLoader.exists(p):
 			var a := AudioStreamPlayer3D.new()
 			a.name = "Crackle"
@@ -156,10 +156,10 @@ func _apply_model() -> bool:
 	return true
 
 
-## Mùa đông: mái phủ tuyết (texture PixelLab assets/textures/hd2d/winter/snow_<mái>.png)
+## Mùa đông: mái phủ tuyết (texture PixelLab assets/world/textures/hd2d/winter/snow_<mái>.png)
 func _snow_roof(inst: Node3D) -> void:
 	var roof := str(inst.get_meta(&"roof", "thatch")).trim_prefix("roof_")
-	var p := "res://assets/textures/hd2d/winter/snow_%s.png" % roof
+	var p := "res://assets/world/textures/hd2d/winter/snow_%s.png" % roof
 	if not ResourceLoader.exists(p):
 		return
 	var m := StandardMaterial3D.new()
@@ -182,7 +182,7 @@ func _apply_art() -> void:
 	var tex := art
 	if tex == null:
 		# lều vẽ tay theo mùa (tools/gen_village.py): <id>_<mùa>.png, không có thì <id>.png
-		for p in ["res://assets/sprites/village/%s_%s.png" % [id, _season()], "res://assets/sprites/village/%s.png" % id]:
+		for p in ["res://assets/world/village/sprites/%s_%s.png" % [id, _season()], "res://assets/world/village/sprites/%s.png" % id]:
 			if ResourceLoader.exists(p):
 				tex = load(p)
 				break

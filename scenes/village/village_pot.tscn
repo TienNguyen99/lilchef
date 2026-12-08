@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/village/village_pot.gd" id="1_pot"]
-[ext_resource type="Texture2D" path="res://assets/village/village_pot.png" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/world/village/props/village_pot.png" id="2_art"]
 [ext_resource type="Script" path="res://scripts/world/interact_zone.gd" id="3_zone"]
-[ext_resource type="Texture2D" path="res://assets/sprites/soft_dot.png" id="4_dot"]
+[ext_resource type="Texture2D" path="res://assets/fx/particles/soft_dot.png" id="4_dot"]
 
 [sub_resource type="CylinderShape3D" id="Cyl_body"]
 height = 1.2

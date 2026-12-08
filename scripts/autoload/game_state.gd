@@ -971,7 +971,7 @@ const RANCH_MAX := 4
 
 
 static func animal_tex(id: String) -> Texture2D:
-	return load("res://assets/sprites/animals/%s.png" % id)
+	return load("res://assets/characters/animals/%s.png" % id)
 
 
 func ranch() -> Array:

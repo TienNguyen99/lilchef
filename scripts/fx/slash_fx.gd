@@ -5,7 +5,7 @@ extends Node3D
 ##  - tia lửa kim loại và hạt lửa CHỈ văng ra tại chỗ trúng quái (FX.hit_burst)
 
 ## Chỉnh thông số trong Inspector: mở file này (độ sáng, màu đuôi thép).
-const TRAIL_MAT := preload("res://assets/materials/fx/blade_trail.tres")
+const TRAIL_MAT := preload("res://assets/fx/materials/blade_trail.tres")
 const MAX_POINTS := 24
 
 var _trail_mi: MeshInstance3D

@@ -74,27 +74,51 @@ for k, col in enumerate((ORANGE, PLUM)):
     if k == 1:
         put(bg, silhouette(lunge, WHITE), X1, AIR)
     emit(bg, 50)
-# 4. xoáy vòng trên không: xoay 90 độ x2 vòng + vệt cung lửa
-rots = [lunge, lunge.transpose(Image.ROTATE_90), lunge.transpose(Image.ROTATE_180), lunge.transpose(Image.ROTATE_270)]
-cy = AIR - F + 13 + F // 2   # tâm sprite trên không
+# 4. lốc xoáy trắng: sói biến vào lốc (không xoay sprite)
+STEEL, PALE = (90, 105, 136), (192, 203, 220)
+cy = AIR - F + 13 + F // 2   # tâm sói trên không
+
+
+def tornado(d, cx, top, bot, ph):
+    """Phễu lốc: vòng elip xếp chồng, rộng trên hẹp dưới; cung trước trắng, cung sau xám, khe hở xoay theo ph."""
+    n = max(3, (bot - top) // 4)
+    for k in range(n + 1):
+        y = top + (bot - top) * k // n
+        w = int(22 - 18 * k / n)
+        h = max(2, w // 3)
+        sway = int(3 * ((k + ph) % 4 - 1.5) / 1.5) if k > n // 2 else 0   # đuôi lốc lắc
+        box = [cx - w + sway, y - h, cx + w + sway, y + h]
+        st = (ph * 70 + k * 45) % 360
+        d.arc(box, st + 180, st + 300, fill=STEEL)          # cung sau
+        d.arc(box, st, st + 130, fill=WHITE, width=2 if w > 9 else 1)   # cung trước
+        d.arc(box, st + 140, st + 175, fill=PALE)
+    for j in range(6):   # hạt quay quanh: gió trắng + tàn lửa của sói bên trong
+        t = (ph * 0.9 + j / 6) % 1
+        yy = top + int((bot - top) * ((j * 37) % 100) / 100)
+        ww = int(22 - 18 * (yy - top) / max(1, bot - top)) + 3
+        import math
+        xx = cx + int(ww * math.cos(t * 6.283))
+        d.point([(xx, yy), (xx + 1, yy)], WHITE if j % 3 else ORANGE)
+    for j in range(3):   # vệt gió văng ngang
+        yy = top + 6 + j * (bot - top) // 3
+        sx = (-1) ** (ph + j) * (26 + (ph * 5 + j * 3) % 8)
+        d.line([(cx + sx, yy), (cx + sx + (-1) ** (ph + j) * 6, yy)], fill=PALE)
+
+
 for i in range(10):
     bg = base_bg(); shadow(bg, X1, 50)
     d = ImageDraw.Draw(bg)
-    r = 25
-    start = -i * 90
-    d.arc([X1 - r, cy - r, X1 + r, cy + r], start, start + 200, fill=ORANGE, width=2)
-    d.arc([X1 - r + 3, cy - r + 3, X1 + r - 3, cy + r - 3], start + 40, start + 160, fill=LEMON, width=1)
-    put(bg, rots[(-i) % 4], X1, AIR)
+    tornado(d, X1, cy - 22, cy + 22, i)
     emit(bg, 45)
-# 5. đạp xuống: chúi đầu, rơi nhanh
-dive = lunge.transpose(Image.ROTATE_270)
-for t, y in enumerate((AIR + 14, AIR + 34, GROUND)):
-    bg = base_bg(); shadow(bg, X1, max(0, GROUND - y))
+# 5. lốc lao xuống: mũi phễu cắm đất, kéo dài thân lốc
+for t, (top, bot) in enumerate(((cy - 14, cy + 34), (cy, GROUND - 8), (GROUND - 40, GROUND))):
+    bg = base_bg(); shadow(bg, X1, max(0, GROUND - bot))
     d = ImageDraw.Draw(bg)
-    for k in range(4):   # vệt rơi
-        d.line([(X1 - 8 + k * 5, y - 50 - k * 3), (X1 - 8 + k * 5, y - 36 - k * 3)], fill=GOLD if k % 2 else WHITE)
-    put(bg, dive, X1, y)
-    emit(bg, 40)
+    tornado(d, X1, top, bot, 10 + t)
+    if t == 2:   # bụi tung ở chân lốc
+        for k in range(10):
+            d.point([(X1 - 20 + k * 4, GROUND - 1 - (k * 3) % 4)], PALE if k % 2 else WHITE)
+    emit(bg, 45)
 # 6. chạm đất: vòng chấn động + nứt + tàn lửa, rung nhẹ (không đóng băng)
 land = pounce[7]
 for t in range(7):
@@ -116,7 +140,7 @@ for f in idle[:4]:
 
 frames[0].save('docs/art_tests/fire_wolf_skill.gif', save_all=True, append_images=frames[1:], duration=durs, loop=0)
 # bảng tĩnh để duyệt nhanh
-pick = [6, 9, 11, 13, 15, 19, 23, 24, 26, 29]
+pick = [7, 9, 11, 13, 16, 20, 22, 23, 24, 26]
 sheet = Image.new('RGB', (W * 5, H * 2))
 for n, i in enumerate(pick):
     sheet.paste(frames[i].resize((W, H), Image.NEAREST), ((n % 5) * W, (n // 5) * H))

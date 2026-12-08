@@ -68,7 +68,6 @@
 [ext_resource type="Texture2D" uid="uid://rgugyxg5coyr" path="res://assets/world/life/bug_net.png" id="life_bug_net"]
 [ext_resource type="Texture2D" uid="uid://7kjvjb0kpwvl" path="res://assets/world/life/ember_sparrow.png" id="life_ember_sparrow"]
 [ext_resource type="Texture2D" uid="uid://chyvmkkpegowf" path="res://assets/world/life/ember_sparrow_fly.png" id="life_ember_sparrow_fly"]
-[ext_resource type="PackedScene" path="res://scenes/life/pond.tscn" id="life_pond"]
 [ext_resource type="PackedScene" path="res://scenes/life/season_fx.tscn" id="life_season"]
 [ext_resource type="Texture2D" uid="uid://c627jxxdofgqs" path="res://assets/world/life/stone_frog.png" id="life_stone_frog"]
 [ext_resource type="Texture2D" uid="uid://chxdw5yf302sp" path="res://assets/world/life/stone_frog_leap.png" id="life_stone_frog_leap"]
@@ -524,16 +523,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.394, 0, 7.064)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.443, 0, 7.914)
 
 [node name="Tree79" parent="Trees" unique_id=2014309922 instance=ExtResource("18_csdd4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.67, 0, 8.935)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.2, 0, 8.9)
 
 [node name="Tree80" parent="Trees" unique_id=150982345 instance=ExtResource("18_csdd4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.059, 0, 8.804)
 
 [node name="Tree81" parent="Trees" unique_id=550854136 instance=ExtResource("18_csdd4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.257, 0, 9.342)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0, 10.2)
 
 [node name="Tree82" parent="Trees" unique_id=926491902 instance=ExtResource("18_csdd4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.822, 0, 9.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.8, 0, 11.4)
 
 [node name="Tree83" parent="Trees" unique_id=1920222419 instance=ExtResource("18_csdd4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.92, 0, 9.768)
@@ -979,9 +978,6 @@ art = ExtResource("deco_grass_tuft")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.8, 0, -7.8)
 art = ExtResource("deco_yellow_flowers")
 
-[node name="Pond" parent="." unique_id=1570124097 instance=ExtResource("life_pond")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, 8.6)
-
 [node name="SeasonFX" parent="." unique_id=1432318293 instance=ExtResource("life_season")]
 
 [node name="AncientOak" parent="." unique_id=914174516 instance=ExtResource("deco_prop")]
@@ -991,12 +987,14 @@ sway = 0.5
 
 [node name="MapFeatures" type="Node3D" parent="." unique_id=1516760435]
 script = ExtResource("map_features_sc")
+pond_exclude = Vector3(0, 0, 0)
 
 [node name="Life" type="Node3D" parent="." unique_id=254551974]
 
 [node name="Garden" type="Node3D" parent="Life" unique_id=1556576908]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.1, 0, 8.3)
 script = ExtResource("garden_field_sc")
+spacing = Vector2(1.5, 1.1)
 
 [node name="Ranch" type="Node3D" parent="Life" unique_id=1787347247]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 8.4)
@@ -1005,7 +1003,7 @@ script = ExtResource("ranch_pen_sc")
 [node name="LakeLife" parent="Life" unique_id=776219450 instance=ExtResource("lake_life_scn")]
 
 [node name="StoneFrog1" type="Node3D" parent="Life" unique_id=457679051]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0, 10.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.0, 0, 7.2)
 script = ExtResource("critter_sc")
 art = ExtResource("life_stone_frog")
 art_alt = ExtResource("life_stone_frog_leap")
@@ -1013,7 +1011,7 @@ wander = 0.8
 respawn_time = 60.0
 
 [node name="StoneFrog2" type="Node3D" parent="Life" unique_id=1242994244]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 0, 13)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.9, 0, 10.6)
 script = ExtResource("critter_sc")
 art = ExtResource("life_stone_frog")
 art_alt = ExtResource("life_stone_frog_leap")

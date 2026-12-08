@@ -294,6 +294,8 @@ static func lake_z(x: float) -> float:
 
 ## mép ngoài bãi cát của hồ câu nhỏ (giống Pond.shore_r * fb)
 func _pond_rim(p: Vector2) -> float:
+	if pond_exclude.z <= 0.0:   # làng 2D: không còn hồ câu
+		return -1e9
 	var d := p - Vector2(pond_exclude.x, pond_exclude.y)
 	var a := atan2(d.y, d.x)
 	var s := 0.5 + 0.5 * (0.5 * sin(2.0 * a + POND_SEED) + 0.3 * sin(3.0 * a + 1.7 * POND_SEED) + 0.2 * sin(5.0 * a + 2.3 * POND_SEED))

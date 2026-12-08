@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 import sys
-DRAFT = "--draft" in sys.argv   # bản nháp 2D: ghi ra docs/art_tests, không đè bản đồ game
+DRAFT = "--old" not in sys.argv   # bố cục 2D (đã áp 2026-12-09); --old = bản cũ, chỉ ghi ảnh xem trước
 W, H, PX, X0, Z0 = 80, 72, 0.5, -20.0, -14.0   # cao 72: thêm hồ lớn phía nam (z tới 22)
 C = {"grass": (99, 199, 77), "meadow": (62, 137, 72), "forest": (38, 92, 66), "tree": (25, 60, 62), "dirt": (184, 111, 80),
      "trail": (194, 133, 105), "stone": (139, 155, 180), "sand": (228, 166, 114), "water": (0, 153, 219), "deep": (18, 78, 137),
@@ -166,7 +166,7 @@ for n, (x, z) in LANDMARKS.items():
         for dj in (0, 1):
             px[i + di, j + dj] = C["landmark"]
 os.makedirs(os.path.join(ROOT, "assets", "maps"), exist_ok=True)
-im.save(os.path.join(ROOT, "docs", "art_tests", "village_map_v2.png") if DRAFT else os.path.join(ROOT, "assets", "world", "maps", "village_map.png"))
+im.save(os.path.join(ROOT, "assets", "world", "maps", "village_map.png") if DRAFT else os.path.join(ROOT, "docs", "art_tests", "village_map_old.png"))
 
 # --- bản xem trước ---
 K = 10
@@ -202,5 +202,5 @@ for n, lab in LEGEND:
     y += 23
 d.text((W * K + 14, y + 8), "1 chấm = 0.5 m", fill=(200, 200, 200), font=f)
 d.text((W * K + 14, y + 28), "khung trắng = vùng đi được", fill=(200, 200, 200), font=f)
-prev.save(os.path.join(ROOT, "docs", "art_tests", "village_map_plan_v2.png" if DRAFT else "village_map_plan.png"))
+prev.save(os.path.join(ROOT, "docs", "art_tests", "village_map_plan.png" if DRAFT else "village_map_plan_old.png"))
 print("map", im.size)

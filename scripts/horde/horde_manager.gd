@@ -31,6 +31,10 @@ const TYPES := [
 		"walk": [0, 1, 2, 3, 4, 5, 6, 7], "hurt": 12, "mat": "fruit", "wind": [8, 9, 10, 11]},	# Rocket Gourd (boss gác cổng vùng 1, cơ chế Pass the Fuse; BossArena.boss_kind = 6)
 	{"tex": "res://assets/sprites/boss/rocket_gourd.png", "hp": 30.0, "speed": 2.2, "radius": 0.42,
 		"walk": [0, 1, 2, 3, 4, 5, 6, 7], "hurt": 12, "mat": "veg", "wind": [8, 9, 10, 11]},
+	# Sói Lửa (thú hoang đầu tiên, 2026-12-08): sheet 4x4 ô 56 px (idle, chạy, gồng vồ, đau), vẽ 1:1.
+	# Vồ: gồng rồi lao thẳng theo vạch báo (dùng chung Atk.ROLL). Lật ngang khi chạy sang trái.
+	{"tex": "res://assets/sprites/beasts/fire_wolf.png", "hp": 48.0, "speed": 3.0, "radius": 0.4, "cell": 56,
+		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "beast", "death": "ember", "wind": [8, 9, 10, 11]},
 ]
 ## Hiệu ứng chết theo nhóm chất liệu ("death" trong TYPES, mặc định theo "mat"): loài mới chỉ cần khai báo
 ## nhóm. Mỗi nhóm: cảnh scenes/fx/death_<nhóm>.tscn + màu viền tan biến / mảnh vụn.
@@ -53,6 +57,8 @@ static func death_color(k: int) -> Color:
 
 ## tỉ lệ ớt / nấm khi sinh quái (phần còn lại chia anh đào / bắp)
 const CHILI_RATIO := 0.14
+## chỉ số loại Sói Lửa trong TYPES
+const WOLF := 7
 const SHROOM_RATIO := 0.11
 
 @export var target_count := 300
@@ -239,7 +245,8 @@ func _ready() -> void:
 		mm.use_custom_data = true
 		mm.use_colors = true  # màu từng con: tô màu theo trạng thái
 		var q := QuadMesh.new()
-		q.size = Vector2(32, 32) * (pixel_size if tex.get_width() > 128 else mob_pixel_size)
+		var cell := int(t.get("cell", 0))   # ô sheet riêng (thú 56 px): vẽ 1:1, không phải boss
+		q.size = Vector2(cell, cell) * mob_pixel_size if cell > 0 else Vector2(32, 32) * (pixel_size if tex.get_width() > 128 else mob_pixel_size)
 		q.center_offset = Vector3(0, q.size.y * 0.5, 0)
 		var mat := ShaderMaterial.new()
 		mat.shader = SHADER
@@ -255,7 +262,7 @@ func _ready() -> void:
 		mmi.custom_aabb = AABB(Vector3(-20, -1, -20), Vector3(40, 6, 40))
 		add_child(mmi)
 		_mm.append(mm)
-		_draw_scale.append(3.0 if tex.get_width() > 128 else 1.0)
+		_draw_scale.append(3.0 if tex.get_width() > 128 and cell == 0 else 1.0)
 		var b := PackedFloat32Array()
 		b.resize(MAX * 20)
 		_buf.append(b)
@@ -321,7 +328,7 @@ func _spawn(i: int, anywhere := false) -> void:
 	fresh[i] = 0
 	shell[i] = 0
 	roll_t[i] = 0.0
-	var k := pick_kind(0.3)
+	var k := kind_pool[randi() % kind_pool.size()] if not kind_pool.is_empty() else pick_kind(0.3)
 	var p := Vector2.ZERO
 	if anywhere:
 		p = Vector2(randf_range(-arena_half.x, arena_half.x), randf_range(-arena_half.y, arena_half.y))
@@ -578,7 +585,7 @@ func simulate(delta: float) -> void:
 						a = Atk.FAN if big[i] >= 1.4 else Atk.BOLT
 					elif k == 0 and big[i] >= 1.4 and dl < 3.2:
 						a = Atk.SLAM
-					elif k == 0 and dl < 6.0 and dl > 1.5 and i != boss_idx:
+					elif (k == 0 or k == WOLF) and dl < 6.0 and dl > 1.5 and i != boss_idx:
 						a = Atk.ROLL  # anh đào lăn thẳng một đường (báo trước bằng vạch)
 					elif k == 2 and big[i] >= 1.4 and dl < 3.5:
 						a = Atk.RING

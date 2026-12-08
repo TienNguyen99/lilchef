@@ -229,6 +229,8 @@ func _ready() -> void:
 						_host_spawn_prime("ing:" + String(LarderData.ING.keys()[(k / 2) * 3]) + ("|fresh" if k % 2 == 0 else "|bruised"), Vector3(at.x, 0, at.y), 0)
 					var sc := Vector2(lp.global_position.x, lp.global_position.z) + Vector2(0, 2.0)
 					_host_spawn_prime("ing:spore_cap", Vector3(sc.x, 0, sc.y), 0))
+		elif a == "--wolves":
+			horde.kind_pool = PackedInt32Array([HordeManager.WOLF])   # thử: cả sân chỉ có Sói Lửa
 		elif a == "--no-hud":
 			# chụp cảnh sạch (làm mockup UI): ẩn mọi CanvasLayer
 			get_tree().create_timer(1.0).timeout.connect(func():

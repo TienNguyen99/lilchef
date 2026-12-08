@@ -1,7 +1,8 @@
 shader_type spatial;
 // Sàn đất sân đấu 2D (2026-12-08): một màu đất, thêm vài vết nứt mảnh, sỏi và hoa nhỏ.
-// Mỗi ô = 1 texel 0.036 m theo toạ độ thế giới (cùng mật độ sprite). Màu Endesga 32, unshaded.
-render_mode unshaded;
+// Mỗi ô = 1 texel 0.036 m theo toạ độ thế giới (cùng mật độ sprite). Màu Endesga 32.
+// Ánh sáng tự viết: chỗ sáng giữ đúng màu đất, chỉ bóng nắng (đèn hướng) làm tối đi; bóng chia 4 nấc cho ra pixel.
+render_mode ambient_light_disabled, specular_disabled;
 
 uniform float texel = 0.036;
 uniform vec4 soil : source_color = vec4(0.243, 0.153, 0.192, 1.0);    // 3e2731
@@ -15,6 +16,7 @@ uniform float crack_cell = 70.0;   // cỡ mạng nứt (texel)
 uniform float crack_keep = 0.38;   // tỉ lệ đoạn nứt được giữ
 uniform float flower_rate = 0.08;
 uniform float pebble_rate = 0.03;
+uniform float shadow_dark = 0.55;   // độ sáng trong bóng (1 = không bóng)
 
 varying vec3 wpos;
 
@@ -70,4 +72,11 @@ void fragment() {
 		else if (l == vec2(1.0, 2.0)) { col = leaf.rgb; }
 	}
 	ALBEDO = col;
+}
+
+void light() {
+	if (LIGHT_IS_DIRECTIONAL) {
+		float a = floor(clamp(ATTENUATION, 0.0, 1.0) * 4.0 + 0.5) / 4.0;
+		DIFFUSE_LIGHT += vec3(mix(shadow_dark, 1.0, a));
+	}
 }

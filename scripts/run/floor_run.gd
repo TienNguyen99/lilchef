@@ -33,6 +33,9 @@ const ROOM_COUNT := 10
 const REGION_SCENE := preload("res://scenes/run/regions/firework_grove.tscn")
 const RAVINE_SCENE := preload("res://scenes/run/ravine_arena.tscn")
 const RAVINE_FLOOR := preload("res://shaders/ravine_floor.gdshader")
+## Style 2D pixel (2026-12-08): sàn đất một màu thay mọi nền cũ (_flat_2d gọi lại sau mỗi chỗ đổi nền), môi trường phẳng.
+const SOIL_SHADER := preload("res://shaders/arena_soil.gdshader")
+var _soil: ShaderMaterial
 var _ravine: RavineArena   # Firework Grove: khu kiểu khe núi (concept arena_concept_ravine.png)
 const EXIT_SCENE := preload("res://scenes/run/props/room_exit.tscn")
 ## Giữa khe hở mỗi vách (N, E, S, W): đường mòn chạy tới đây, đá lấp khe đứng ở đây
@@ -187,6 +190,7 @@ func _apply_look() -> void:
 		_ground_mat.set_shader_parameter(&"grass_b", wr.grass[1])
 	_dress_region.call_deferred()
 	_region_ambient.call_deferred()
+	_flat_2d.call_deferred()
 	if _env:
 		_env.adjustment_enabled = WorldData.cur() > 0
 	if _env and WorldData.cur() > 0:
@@ -266,6 +270,7 @@ func _set_ravine(on: bool) -> void:
 		if fl and _ground_mat and _ground_mat.shader == RAVINE_FLOOR and region.ground_material:
 			_ground_mat = region.ground_material.duplicate()
 			fl.material_override = _ground_mat
+		_flat_2d()
 		return
 	if _ravine == null:
 		_ravine = RAVINE_SCENE.instantiate()
@@ -335,6 +340,45 @@ func _set_ravine(on: bool) -> void:
 	if cur >= 0 and cur < rooms.size():
 		_ravine.build([_doors[0] != null, _doors[1] != null, _doors[2] != null, _doors[3] != null],
 				rooms[cur].cell.x * 7919 + rooms[cur].cell.y * 104729)
+	_flat_2d()
+
+
+## Style 2D pixel: sàn đất phẳng + bỏ ánh sáng thật / hậu kỳ / cỏ 3D. Gọi sau mọi chỗ dựng môi trường.
+func _flat_2d() -> void:
+	var fl := hg.get_node_or_null("Floor") as MeshInstance3D
+	if fl:
+		if _soil == null:
+			_soil = ShaderMaterial.new()
+			_soil.shader = SOIL_SHADER
+		fl.material_override = _soil   # _ground_mat cũ vẫn nhận tham số nhưng không còn hiện ra
+		# vách 3D đã ẩn: sàn phải trải kín khung hình, không lộ trời ở mép
+		var pm := fl.mesh as PlaneMesh
+		if pm and pm.size.x < 90.0:
+			pm = pm.duplicate()
+			pm.size = Vector2(maxf(pm.size.x, 90.0), maxf(pm.size.y, 70.0))
+			fl.mesh = pm
+	if _env:
+		_env.glow_enabled = false
+		_env.ssao_enabled = false
+		_env.ssil_enabled = false
+		_env.sdfgi_enabled = false
+		_env.volumetric_fog_enabled = false
+		_env.fog_enabled = false
+		_env.adjustment_enabled = false
+		_env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+		_env.tonemap_exposure = 1.0
+		_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		_env.ambient_light_color = Color(0.9, 0.9, 0.92)
+		_env.ambient_light_energy = 0.85
+	if is_instance_valid(_ravine):
+		# vách khe núi là khối 3D: ẩn đi, mép sân do hàng trang trí sprite (dương xỉ, đèn lồng, đá) đánh dấu
+		for m in _ravine.find_children("*", "MeshInstance3D", true, false):
+			(m as MeshInstance3D).visible = false
+	if region:
+		for n in ["Grass", "Pollen"]:   # cỏ lá 3D + phấn hoa mờ: không hợp sàn phẳng
+			var nd := region.get_node_or_null(n) as Node3D
+			if nd:
+				nd.visible = false
 
 
 ## Vài cụm trang trí của vùng nằm sát mép sân (cố định theo ô bản đồ), đung đưa nhẹ
@@ -655,6 +699,7 @@ func _dress_room(idx: int, t: String, entry_d := -1) -> void:
 	if is_instance_valid(_ravine):
 		_ravine.build([_doors[0] != null, _doors[1] != null, _doors[2] != null, _doors[3] != null],
 				rooms[idx].cell.x * 7919 + rooms[idx].cell.y * 104729)
+		_flat_2d()
 	if _ground_mat:
 		var ex := Vector4.ZERO
 		for d in 4:
@@ -1221,6 +1266,7 @@ func _boss_arena(on: bool) -> void:
 	var fl := hg.get_node_or_null("Floor") as MeshInstance3D
 	if fl:
 		fl.material_override = a.ground_material if a and a.ground_material else _ground_mat
+		_flat_2d()
 	var moon := hg.get_node_or_null("MoonLight") as DirectionalLight3D
 	if moon and a:
 		moon.light_energy = a.sun_energy

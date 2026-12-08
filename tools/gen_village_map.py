@@ -76,10 +76,10 @@ def is_cliff(x, z):
 # --- suối: từ rừng bắc, uốn qua lò rèn, đổ vào hồ, ra mép nam ---
 sx = lambda z: 11.0 + 1.3 * math.sin(z * 0.33 + 0.4)
 fill(lambda x, z: z < 5.6 and abs(x - sx(z)) < 1.3, "sand")   # bờ cát dọc suối
-fill(lambda x, z: z > 9.0 and abs(x - (12.2 + 0.7 * math.sin(z * 1.3))) < 1.15, "sand")
+fill(lambda x, z: not DRAFT and z > 9.0 and abs(x - (12.2 + 0.7 * math.sin(z * 1.3))) < 1.15, "sand")
 fill(lambda x, z: z < 5.0 and abs(x - sx(z)) < 0.85, "water")
 fill(lambda x, z: z < 5.0 and abs(x - sx(z)) < 0.3, "deep")
-fill(lambda x, z: z > 9.5 and abs(x - (12.2 + 0.7 * math.sin(z * 1.3))) < 0.7, "water")
+fill(lambda x, z: not DRAFT and z > 9.5 and abs(x - (12.2 + 0.7 * math.sin(z * 1.3))) < 0.7, "water")
 # 2D (2026-12-09): bỏ vách núi 3D -> mép bắc/tây bắc là rừng dày (cây sprite chắn đường)
 fill(lambda x, z: is_cliff(x, z) and abs(x - sx(z)) > 1.3, "forest" if DRAFT else "cliff")
 # --- hồ lớn phía nam (vùng câu cá chính): bờ lượn, bãi cát, chỗ sâu xa bờ; đảo nhỏ làm điểm mốc,
@@ -95,14 +95,15 @@ fill(lambda x, z: inblob(x, z, *ISLAND, r=1.5, seed=3.1), "grass")
 fill(lambda x, z: inblob(x, z, *ROCKS, r=2.0, seed=0.7), "stone")
 fill(lambda x, z: abs(x + 0.6) < 0.5 and LAKE_Z(x) - 1.2 < z < 19.4, "dock")
 fill(lambda x, z: abs(z - 18.9) < 0.6 and abs(x + 0.6) < 2.0, "dock")
-# --- hồ câu ---
-fill(lambda x, z: inblob(x, z, *POND, 1.7), "sand")   # bãi cát quanh hồ (khớp pond.gd beach_width + cát khô)
-fill(lambda x, z: inblob(x, z, *POND), "water")
-if DRAFT:   # hồ câu thành vịnh của hồ lớn: cửa vịnh rộng, không còn dải cát chắn giữa
-    mouth = lambda z: 2.6 - 0.5 * max(0.0, min(1.0, (z - POND[1]) / 4.0))   # nửa bề rộng cửa vịnh (m)
-    fill(lambda x, z: POND[1] < z < LAKE_Z(x) + 0.6 and abs(x - POND[0]) < mouth(z) + 1.0 and not inblob(x, z, *POND), "sand")
-    fill(lambda x, z: POND[1] < z < LAKE_Z(x) + 0.6 and abs(x - POND[0]) < mouth(z), "water")
-fill(lambda x, z: inblob(x, z, *POND, -2.0), "deep")
+# --- hồ câu --- (bản 2D: bỏ hồ câu cạnh biển; suối chảy thẳng ra biển, câu cá ở biển + suối)
+if not DRAFT:
+    fill(lambda x, z: inblob(x, z, *POND, 1.7), "sand")   # bãi cát quanh hồ (khớp pond.gd beach_width + cát khô)
+    fill(lambda x, z: inblob(x, z, *POND), "water")
+else:
+    fill(lambda x, z: 4.6 < z < LAKE_Z(x) + 0.4 and abs(x - sx(z)) < 1.3, "sand")
+    fill(lambda x, z: 4.6 < z < LAKE_Z(x) + 0.4 and abs(x - sx(z)) < 0.85, "water")
+    fill(lambda x, z: 4.6 < z < LAKE_Z(x) - 1.0 and abs(x - sx(z)) < 0.3, "deep")
+fill(lambda x, z: not DRAFT and inblob(x, z, *POND, -2.0), "deep")
 # --- sân (node trung tâm): méo, lệch tây bắc ---
 fill(lambda x, z: inblob(x, z, -0.8, -0.6, r=5.4, amp=0.22, seed=4.0), "stone")
 # --- đường chính: cổng bắc -> sân -> nam (cong) ---
@@ -122,14 +123,15 @@ path([DOOR["Chợ"], (3.9, 6.6), (1.4, 6.4)], 0.6, "dirt")
 a = math.atan2(-(POND[1] - 5.6), -(POND[0] - 4.5))
 rs = blob(a)
 dock0 = (POND[0] + rs * math.cos(a), POND[1] + rs * math.sin(a))
-path([(5.5, 6.4), (7.2, 6.4), dock0], 0.45, "trail")
+if not DRAFT:
+    path([(5.5, 6.4), (7.2, 6.4), dock0], 0.45, "trail")
 path([(8.9, -4.6), (9.9, -4.2)], 0.4, "trail")
 path([(-9.2, -2.4), (-10.6, -2.0)], 0.4, "trail")
 path([(-9.8, 6.0), (-10.4, 7.2)], 0.45, "trail")
 # cầu gỗ qua suối (lò rèn sang bờ đông) + cầu câu vào hồ
 fill(lambda x, z: abs(z + 4.2) < 0.55 and abs(x - sx(z)) < 1.15, "dock")
 ux, uz = -math.cos(a), -math.sin(a)
-fill(lambda x, z: abs((x - dock0[0]) * -uz + (z - dock0[1]) * ux) < 0.5 and -0.6 < (x - dock0[0]) * ux + (z - dock0[1]) * uz < 2.3, "dock")
+fill(lambda x, z: not DRAFT and abs((x - dock0[0]) * -uz + (z - dock0[1]) * ux) < 0.5 and -0.6 < (x - dock0[0]) * ux + (z - dock0[1]) * uz < 2.3, "dock")
 # --- district nông: ruộng có rào, cổng rào mở về phía kho ---
 FIELD = (-15.0, -7.4, 6.4, 10.2) if DRAFT else (-14.0, -8.2, 7.0, 9.6)   # bản 2D: vừa vườn 5x3 (garden_field.gd)
 fx0, fx1, fz0, fz1 = FIELD
@@ -186,9 +188,9 @@ for n, (hx, hz, w, dd) in HOUSES.items():
     label(n, hx, hz)
 for n, (x, z) in LANDMARKS.items():
     label(n, x + 1.6, z + 1.2)
-for t, (x, z) in {"Sân": (0.6, 0.4), "Hồ câu": (11.6, 9.4), "Suối": (12.8, -8.0), "Ruộng": (-11.0, 8.3), "Vườn thơm": (-10.8, -6.2),
+for t, (x, z) in {**({} if DRAFT else {"Hồ câu": (11.6, 9.4)}), "Sân": (0.6, 0.4), "Suối": (12.8, -8.0), "Ruộng": (-11.0, 8.3), "Vườn thơm": (-10.8, -6.2),
                   "Cầu": (12.6, -5.2), "Đường nam": (1.8, 11.0), "Chuồng": (-5.0, 8.6),
-                  "HỒ LỚN": (-7.0, 18.5), "Cầu câu": (3.4, 18.9), "Đảo": (8.5, 18.9), "Mũi đá": (-13.5, 15.2)}.items():
+                  ("BIỂN" if DRAFT else "HỒ LỚN"): (-7.0, 18.5), "Cầu câu": (3.4, 18.9), "Đảo": (8.5, 18.9), "Mũi đá": (-13.5, 15.2)}.items():
     label(t, x, z)
 a0, b0 = cell(-15, -11)
 c0, e0 = cell(15, 19.6)

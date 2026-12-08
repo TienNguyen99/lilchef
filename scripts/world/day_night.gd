@@ -12,6 +12,8 @@ static var current_night := 0.0
 
 @export var sun_path: NodePath
 @export var env_path: NodePath
+## Phẳng 2D pixel: tắt glow/SSAO/sương/chỉnh màu, tonemap tuyến tính (giữ bóng nắng + màu ngày đêm).
+@export var flat_2d := false
 ## Độ dài một ngày (giây thật)
 @export var day_length := 480.0
 ## Giờ lúc vào scene
@@ -48,6 +50,12 @@ func _ready() -> void:
 	if we and we.environment:
 		_env = we.environment.duplicate()   # không sửa tài nguyên env dùng chung trên đĩa
 		we.environment = _env
+		if flat_2d:
+			for k in [&"glow_enabled", &"ssao_enabled", &"ssil_enabled", &"sdfgi_enabled",
+					&"volumetric_fog_enabled", &"fog_enabled", &"adjustment_enabled"]:
+				_env.set(k, false)
+			_env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+			_env.tonemap_exposure = 1.0
 		_amb0 = _env.ambient_light_energy
 		_amb_col0 = _env.ambient_light_color
 		_fog_col0 = _env.volumetric_fog_albedo

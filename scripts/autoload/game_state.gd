@@ -837,8 +837,8 @@ func begin_run() -> void:
 ## Boss / quái tinh anh rơi hạt giống theo vị -> trồng ở Vườn (Bếp, phím G) -> mỗi chuyến thám hiểm
 ## lớn một nấc, 2 nấc là chín -> thu nông sản -> nấu món vào Hộp Cơm mang theo chuyến sau.
 ## Hai cây kề nhau có vị ghép được (Bánh Xe Vị) dễ lai ra cây hiếm: thu nhiều hơn + Sao (cho Đĩa Vàng).
-const GARDEN_PLOTS := 6   # lưới 3 x 2
-const GARDEN_COLS := 3
+const GARDEN_PLOTS := 15   # lưới 5 x 3: đủ rộng thành ruộng
+const GARDEN_COLS := 5
 const RIPE := 2
 const HYBRID_CHANCE := 0.4
 signal garden_changed

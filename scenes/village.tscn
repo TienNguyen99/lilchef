@@ -548,7 +548,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.345, 0, 9.831)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.367, 0, 9.916)
 
 [node name="Tree87" parent="Trees" unique_id=168756655 instance=ExtResource("18_csdd4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.309, 0, 10.824)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.6, 0, 11.2)
 
 [node name="Tree88" parent="Trees" unique_id=1833702182 instance=ExtResource("18_csdd4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.41, 0, 10.898)
@@ -682,9 +682,9 @@ bounds = Rect2(-9, -6.5, 18, 24.5)
 
 [node name="Camera3D" type="Camera3D" parent="CameraRig" unique_id=63824472]
 transform = Transform3D(1, 0, 0, 0, 0.6156615, 0.7880107, 0, -0.7880107, 0.6156615, 0, 14.972204, 11.697568)
-attributes = SubResource("CameraAttributesPractical_y8taa")
 current = true
-fov = 32.0
+projection = 1
+size = 12.96
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1518464234]
 script = ExtResource("25_o0j8d")
@@ -759,6 +759,7 @@ script = ExtResource("snow_sc")
 script = ExtResource("daynight_sc")
 sun_path = NodePath("../Sun")
 env_path = NodePath("../WorldEnvironment")
+flat_2d = true
 night_only = Array[NodePath]([NodePath("../Fireflies")])
 
 [node name="SpriteShadows" type="Node" parent="." unique_id=1204927857]
@@ -931,7 +932,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -4.4)
 art = ExtResource("deco_mushrooms")
 
 [node name="grass_tuft1" parent="Decor/Edge" unique_id=1176017023 instance=ExtResource("deco_prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.2, 0, 7.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.0, 0, 6.9)
 art = ExtResource("deco_grass_tuft")
 
 [node name="grass_tuft2" parent="Decor/Edge" unique_id=1898208633 instance=ExtResource("deco_prop")]
@@ -959,7 +960,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.3, 0, 7.8)
 art = ExtResource("deco_mushrooms")
 
 [node name="log1" parent="Decor/Edge" unique_id=1074536849 instance=ExtResource("deco_prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 0, 9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0, 10.9)
 art = ExtResource("deco_log")
 
 [node name="grass_tuft3" parent="Decor/Edge" unique_id=1405107116 instance=ExtResource("deco_prop")]

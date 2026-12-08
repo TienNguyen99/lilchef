@@ -15,13 +15,14 @@ func _ready() -> void:
 	var z := InteractZone.new()
 	var sh := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(spacing.x * GameState.GARDEN_COLS + 1.6, 2, spacing.y * 2 + 1.6)
+	var rows := GameState.GARDEN_PLOTS / GameState.GARDEN_COLS
+	box.size = Vector3(spacing.x * GameState.GARDEN_COLS + 1.6, 2, spacing.y * rows + 1.6)
 	sh.shape = box
 	z.add_child(sh)
 	add_child(z)
 	var soil := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(spacing.x * GameState.GARDEN_COLS + 0.4, spacing.y * 2 + 0.6)
+	pm.size = Vector2(spacing.x * GameState.GARDEN_COLS + 0.4, spacing.y * rows + 0.6)
 	soil.mesh = pm
 	var sm := ShaderMaterial.new()
 	sm.shader = preload("res://shaders/garden_furrow.gdshader")
@@ -33,7 +34,7 @@ func _ready() -> void:
 		s.set_meta(&"sway", 0.4)
 		var c := i % GameState.GARDEN_COLS
 		var r := i / GameState.GARDEN_COLS
-		s.position = Vector3((c - (GameState.GARDEN_COLS - 1) / 2.0) * spacing.x, 0, (r - 0.5) * spacing.y)
+		s.position = Vector3((c - (GameState.GARDEN_COLS - 1) / 2.0) * spacing.x, 0, (r - (rows - 1) / 2.0) * spacing.y)
 		add_child(s)
 		_sprites.append(s)
 	if "--corn" in OS.get_cmdline_user_args():   # thử: cả vườn bắp chín

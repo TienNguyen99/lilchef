@@ -2133,12 +2133,21 @@ func _seed_drop(p: Vector2, kind: int, big: float) -> void:
 	if n == 0:
 		return
 	var fl := PackedStringArray()
+	var zone: int = floor_run.zone if floor_run else -1
 	for k in n:
-		var f: String = KIND_FLAVOR[kind % KIND_FLAVOR.size()] if randf() < 0.55 else DishDB.WHEEL[randi() % DishDB.WHEEL.size()]
+		# hạt theo vùng: vị của nguyên liệu vùng/đĩa đang đánh (loài này 55%, còn lại theo tỉ lệ vùng)
+		var ing := (PlateData.drop(zone, kind) if randf() < 0.55 else PlateData.drop(zone, kind, true)) if zone >= 0 				else (LarderData.kind_drop(kind, _seed_region()) if randf() < 0.55 else LarderData.roll(_seed_region()))
+		var f: String = LarderData.flavor(ing)
+		if not DishDB.FLAVORS.has(f):
+			f = KIND_FLAVOR[kind % KIND_FLAVOR.size()]
 		# phẩm hạt: boss 1 Premium, còn lại 25% Fine
 		var q := 2 if (big >= 2.4 and k == 0) else (1 if randf() < 0.25 else 0)
 		fl.append(GameState.seed_key(f, q))
 	_give_seeds.rpc(p, fl)
+
+
+func _seed_region() -> int:
+	return WorldData.cur() if floor_run else 0
 
 
 @rpc("authority", "call_local", "reliable")

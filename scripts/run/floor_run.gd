@@ -2159,7 +2159,7 @@ func _roll_trees(r: Dictionary) -> void:
 				ok = false
 		if not ok:
 			continue
-		var kind := "firework" if randf() < 0.6 else "thunder"
+		var kind: String = region.ingredient_trees.keys().pick_random()   # bắp sấm trồng ở vườn làng, không mọc ngoài run
 		var golden := (depth >= (3 if zone >= 0 else 4) and randf() < 0.2) or ("--trees" in OS.get_cmdline_user_args() and data.size() == 1)
 		data.append([p.x, p.y, kind, golden])
 	if not data.is_empty():

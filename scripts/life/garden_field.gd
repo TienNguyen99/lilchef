@@ -5,6 +5,8 @@ extends Node3D
 ## Bấm [E] đứng cạnh ruộng = mở bảng Vườn (gieo / thu hoạch).
 
 @export var spacing := Vector2(1.6, 1.1)
+## Chín vị Shock = cụm bắp cao: các ô cạnh nhau ghép thành ruộng bắp.
+@export var corn_tex: Texture2D = preload("res://assets/sprites/regions/thunder_corn.png")
 
 var _sprites: Array[Sprite3D] = []
 
@@ -17,6 +19,15 @@ func _ready() -> void:
 	sh.shape = box
 	z.add_child(sh)
 	add_child(z)
+	var soil := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(spacing.x * GameState.GARDEN_COLS + 0.4, spacing.y * 2 + 0.6)
+	soil.mesh = pm
+	var sm := ShaderMaterial.new()
+	sm.shader = preload("res://shaders/garden_furrow.gdshader")
+	soil.material_override = sm
+	soil.position.y = 0.02
+	add_child(soil)
 	for i in GameState.GARDEN_PLOTS:
 		var s := Sprite3D.new()
 		s.set_meta(&"sway", 0.4)
@@ -25,6 +36,11 @@ func _ready() -> void:
 		s.position = Vector3((c - (GameState.GARDEN_COLS - 1) / 2.0) * spacing.x, 0, (r - 0.5) * spacing.y)
 		add_child(s)
 		_sprites.append(s)
+	if "--corn" in OS.get_cmdline_user_args():   # thử: cả vườn bắp chín
+		var g: Array = []
+		for i in GameState.GARDEN_PLOTS:
+			g.append({"f": "shock", "g": GameState.RIPE, "h": "", "q": 0})
+		GameState.meta.garden = g
 	GameState.garden_changed.connect(_refresh)
 	_refresh()
 
@@ -36,12 +52,17 @@ func _refresh() -> void:
 		var tex: Texture2D = null
 		if not p.is_empty():
 			var name := "crop_seedling"
-			if int(p.g) >= GameState.RIPE:
+			if int(p.g) >= GameState.RIPE and str(p.f) == "shock" and corn_tex:
+				name = ""
+			elif int(p.g) >= GameState.RIPE:
 				name = "crop_" + str(p.f)
 			elif int(p.g) >= 1:
 				name = "crop_young"
 			var path := "res://assets/sprites/life/%s.png" % name
-			tex = load(path) if ResourceLoader.exists(path) else load("res://assets/sprites/life/crop_young.png")
+			if name == "":
+				tex = corn_tex
+			else:
+				tex = load(path) if ResourceLoader.exists(path) else load("res://assets/sprites/life/crop_young.png")
 		_sprites[i].visible = tex != null
 		if tex:
 			GroundSprite.apply(_sprites[i], tex)

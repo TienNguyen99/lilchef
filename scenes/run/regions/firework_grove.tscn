@@ -9,7 +9,6 @@
 [ext_resource type="PackedScene" path="res://scenes/run/layouts/scattered.tscn" id="7_3u3aa"]
 [ext_resource type="PackedScene" path="res://scenes/run/boss_arena.tscn" id="8_5cwrp"]
 [ext_resource type="PackedScene" path="res://scenes/run/props/firework_tree.tscn" id="9_08sab"]
-[ext_resource type="PackedScene" path="res://scenes/run/props/thunder_corn.tscn" id="10_ny0vs"]
 [ext_resource type="PackedScene" path="res://scenes/nature/tree.tscn" id="11_dnw0h"]
 [ext_resource type="PackedScene" path="res://scenes/nature/bush.tscn" id="12_78uoy"]
 [ext_resource type="Script" path="res://scripts/world/grass_field.gd" id="13_upa5l"]
@@ -61,8 +60,7 @@ ground_material = ExtResource("3_kyrdb")
 layouts = Array[PackedScene]([ExtResource("4_7ttgf"), ExtResource("5_u4wui"), ExtResource("6_hlps4"), ExtResource("7_3u3aa")])
 boss_arena = ExtResource("8_5cwrp")
 ingredient_trees = {
-"firework": ExtResource("9_08sab"),
-"thunder": ExtResource("10_ny0vs")
+"firework": ExtResource("9_08sab")
 }
 
 [node name="Forest" type="Node3D" parent="." unique_id=930733236]

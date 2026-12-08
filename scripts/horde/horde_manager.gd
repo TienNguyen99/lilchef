@@ -257,6 +257,7 @@ func _ready() -> void:
 		mat.shader = SHADER
 		mat.set_shader_parameter("sprite_texture", tex)
 		mat.set_shader_parameter("dissolve_edge", death_color(TYPES.find(t)))
+		mat.set_shader_parameter("lit_amount", 0.0)   # 2D pixel: màu phẳng, không nhận ánh đèn
 		q.material = mat
 		mm.mesh = q
 		mm.instance_count = MAX
@@ -287,6 +288,7 @@ func _ready() -> void:
 		emat.set_shader_parameter("sprite_texture", load(ELITE_TEX[ek]))
 		emat.set_shader_parameter("frames", Vector2(8, 4))
 		emat.set_shader_parameter("dissolve_edge", death_color(ek))
+		emat.set_shader_parameter("lit_amount", 0.0)
 		eq.material = emat
 		emm.mesh = eq
 		emm.instance_count = 64

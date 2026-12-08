@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/world/sprite_shadows.gd" id="sprshadow_sc"]
 
 [ext_resource type="Script" path="res://scripts/horde/horde_test.gd" id="1_lq0vn"]
-[ext_resource type="Shader" path="res://shaders/stone_floor.gdshader" id="2_oqil5"]
+[ext_resource type="Shader" path="res://shaders/arena_soil.gdshader" id="2_oqil5"]
 [ext_resource type="PackedScene" path="res://scenes/world/torch.tscn" id="3_lsy7b"]
 [ext_resource type="Script" path="res://scripts/world/torch.gd" id="4_ovkjn"]
 [ext_resource type="Script" path="res://scripts/horde/horde_manager.gd" id="5_tndsm"]
@@ -22,34 +22,26 @@ ambient_light_color = Color(0.9, 0.9, 0.92, 1)
 ambient_light_energy = 0.85
 tonemap_mode = 0
 tonemap_exposure = 1.0
-ssao_enabled = true
+ssao_enabled = false
 ssao_radius = 1.4
 ssao_intensity = 2.5
-glow_enabled = true
+glow_enabled = false
 glow_intensity = 0.45
 glow_strength = 1.1
 glow_bloom = 0.04
 glow_hdr_threshold = 1.2
-volumetric_fog_enabled = true
+volumetric_fog_enabled = false
 volumetric_fog_density = 0.006
 volumetric_fog_albedo = Color(0.7, 0.7, 0.8, 1)
 volumetric_fog_anisotropy = 0.5
 volumetric_fog_length = 40.0
-adjustment_enabled = true
+adjustment_enabled = false
 adjustment_contrast = 1.0
 adjustment_saturation = 1.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_3dqlv"]
 render_priority = 0
 shader = ExtResource("2_oqil5")
-shader_parameter/stone_a = null
-shader_parameter/stone_b = null
-shader_parameter/grout = null
-shader_parameter/moss = null
-shader_parameter/ember = null
-shader_parameter/tile_scale = null
-shader_parameter/pixel_density = null
-shader_parameter/ember_amount = null
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_wc631"]
 size = Vector2(34, 28)
@@ -494,10 +486,10 @@ material = SubResource("StandardMaterial3D_p1ylq")
 size = Vector2(0.05, 0.05)
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_smgif"]
-dof_blur_far_enabled = true
+dof_blur_far_enabled = false
 dof_blur_far_distance = 30.0
 dof_blur_far_transition = 9.0
-dof_blur_near_enabled = true
+dof_blur_near_enabled = false
 dof_blur_near_distance = 17.5
 dof_blur_near_transition = 5.0
 dof_blur_amount = 0.045
@@ -513,7 +505,7 @@ transform = Transform3D(0.81915206, 0.48642042, -0.3039492, 0, 0.52991927, 0.848
 light_color = Color(0.55, 0.65, 1, 1)
 light_energy = 0.25
 light_angular_distance = 0.0
-shadow_enabled = true
+shadow_enabled = false
 shadow_bias = 0.04
 shadow_normal_bias = 1.2
 shadow_opacity = 0.82
@@ -1006,56 +998,6 @@ transform = Transform3D(0.0060214275, -0.075228475, -0.6785576, 0.29367948, 0.35
 material_override = SubResource("StandardMaterial3D_ynmhk")
 mesh = SubResource("SphereMesh_ivxt4")
 
-[node name="Pillars" type="Node3D" parent="." unique_id=1878950397]
-
-[node name="Pillar0" type="StaticBody3D" parent="Pillars" unique_id=43783835]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -3)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Pillars/Pillar0" unique_id=356537234]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
-shape = SubResource("CylinderShape3D_hk5ic")
-
-[node name="Mesh" type="MeshInstance3D" parent="Pillars/Pillar0" unique_id=2122311253]
-transform = Transform3D(0.880911, 0, -0.47328198, 0, 1, 0, 0.47328198, 0, 0.880911, 0, 1.2009215, 0)
-material_override = SubResource("StandardMaterial3D_c3q4h")
-mesh = SubResource("CylinderMesh_vqnqn")
-
-[node name="Pillar1" type="StaticBody3D" parent="Pillars" unique_id=1046425753]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -3)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Pillars/Pillar1" unique_id=1659020603]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
-shape = SubResource("CylinderShape3D_7vd3p")
-
-[node name="Mesh" type="MeshInstance3D" parent="Pillars/Pillar1" unique_id=822531194]
-transform = Transform3D(0.5630479, 0, -0.8264243, 0, 1, 0, 0.8264243, 0, 0.5630479, 0, 1.1019995, 0)
-material_override = SubResource("StandardMaterial3D_c3q4h")
-mesh = SubResource("CylinderMesh_ri138")
-
-[node name="Pillar2" type="StaticBody3D" parent="Pillars" unique_id=166521001]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, 3.5)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Pillars/Pillar2" unique_id=1912716542]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
-shape = SubResource("CylinderShape3D_317fp")
-
-[node name="Mesh" type="MeshInstance3D" parent="Pillars/Pillar2" unique_id=637579097]
-transform = Transform3D(0.18016319, 0, -0.98363674, 0, 1, 0, 0.98363674, 0, 0.18016319, 0, 1.1752502, 0)
-material_override = SubResource("StandardMaterial3D_c3q4h")
-mesh = SubResource("CylinderMesh_to6ws")
-
-[node name="Pillar3" type="StaticBody3D" parent="Pillars" unique_id=635481346]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, 3.5)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Pillars/Pillar3" unique_id=2062378793]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
-shape = SubResource("CylinderShape3D_arw1x")
-
-[node name="Mesh" type="MeshInstance3D" parent="Pillars/Pillar3" unique_id=159702165]
-transform = Transform3D(0.560653, 0, 0.82805085, 0, 1, 0, -0.82805085, 0, 0.560653, 0, 0.92294586, 0)
-material_override = SubResource("StandardMaterial3D_c3q4h")
-mesh = SubResource("CylinderMesh_we31w")
-
 [node name="Torches" type="Node3D" parent="." unique_id=818346329]
 
 [node name="Torch0" type="Node3D" parent="Torches" unique_id=586170245 instance=ExtResource("3_lsy7b")]
@@ -1098,6 +1040,7 @@ spawn_path = NodePath("../Players")
 
 [node name="Horde" type="Node3D" parent="." unique_id=870540185]
 script = ExtResource("5_tndsm")
+pillars = Array[Vector3]([])
 
 [node name="CameraRig" type="Node3D" parent="." unique_id=750213972]
 script = ExtResource("6_vlvnj")
@@ -1107,6 +1050,8 @@ bounds = Rect2(-5.5, -3.5, 11, 8)
 transform = Transform3D(1, 0, 0, 0, 0.6156615, 0.7880107, 0, -0.7880107, 0.6156615, 0, 18.715255, 14.62196)
 attributes = SubResource("CameraAttributesPractical_smgif")
 current = true
+projection = 1
+size = 12.96
 fov = 32.0
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1164820020]

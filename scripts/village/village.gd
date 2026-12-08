@@ -140,6 +140,11 @@ func buildings() -> Array[VillageBuilding]:
 	return out
 
 
+func _process(_d: float) -> void:
+	if _near is GardenField:   # ruộng: lời nhắc đổi theo ô đang đứng
+		_refresh_prompt()
+
+
 func _on_near(target: Node) -> void:
 	_near = target
 	_refresh_prompt()

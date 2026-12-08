@@ -108,7 +108,7 @@ func _build() -> void:
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override(&"separation", 12)
 	pc.add_child(root)
-	root.add_child(UISkin.title("GARDEN  ·  BENTO"))
+	root.add_child(UISkin.title("BENTO  ·  RANCH"))
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override(&"separation", 28)
 	root.add_child(cols)
@@ -124,6 +124,8 @@ func _build() -> void:
 	_seeds = HBoxContainer.new()
 	_seeds.add_theme_constant_override(&"separation", 6)
 	left.add_child(_seeds)
+	_plots.visible = false   # vườn chơi ngay trên ruộng (garden_field.gd), bảng này chỉ còn Hộp Cơm + Trại
+	_seeds.visible = false
 	left.add_child(_lbl("RANCH", 14, Color(0.7, 0.8, 0.95)))
 	_ranch = HBoxContainer.new()
 	_ranch.add_theme_constant_override(&"separation", 6)

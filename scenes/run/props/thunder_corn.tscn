@@ -4,6 +4,7 @@
 [ext_resource type="Material" path="res://assets/materials/run/fruit_golden.tres" id="2_rpxr6"]
 [ext_resource type="Material" path="res://assets/materials/run/leaf_corn_stalk.tres" id="3_wbfhj"]
 [ext_resource type="Material" path="res://assets/materials/run/fruit_thunder.tres" id="4_j3gxv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/regions/thunder_corn.png" id="spr_corn"]
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_i8jor"]
 top_radius = 0.03
@@ -99,6 +100,7 @@ radius = 0.4
 
 [node name="ThunderCorn" type="Node3D" unique_id=1013432852]
 script = ExtResource("1_sio86")
+sprite = ExtResource("spr_corn")
 kind = "thunder"
 display_name = "Thunder Corn"
 golden_fruit_material = ExtResource("2_rpxr6")

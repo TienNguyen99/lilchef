@@ -112,8 +112,8 @@ func _build() -> void:
 	dm.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	dm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var in_run := GameState.run_active or "--run" in OS.get_cmdline_user_args()
-	dm.add_theme_constant_override(&"margin_top", 4 if in_run else 40)
-	dm.add_theme_constant_override(&"margin_right", 205 if in_run else 0)
+	dm.add_theme_constant_override(&"margin_top", 66 if in_run else 40)
+	dm.add_theme_constant_override(&"margin_right", 244 if in_run else 0)
 	root.add_child(dm)
 	var clock := ClockDial.new(true)   # kéo mặt trời để chỉnh giờ, nút nhỏ = sang mùa kế
 	clock.season_picked.connect(func(se: String):
@@ -147,7 +147,22 @@ func _build() -> void:
 	strip.add_theme_stylebox_override(&"panel", ssb)
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mm.add_child(strip)
-	strip.add_child(_menu_label)
+	var mrow := HBoxContainer.new()
+	mrow.alignment = BoxContainer.ALIGNMENT_END
+	mrow.add_theme_constant_override(&"separation", 8)
+	mrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.add_child(mrow)
+	var bk := TextureRect.new()   # icon sổ (svg trắng đặc), căn giữa dọc theo chữ
+	var bt: Texture2D = load("res://assets/ui/svg/clock/book.svg")
+	bk.texture = ImageTexture.create_from_image(bt.get_image())
+	bk.custom_minimum_size = Vector2(22, 22)
+	bk.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bk.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	bk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mrow.add_child(bk)
+	_menu_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	mrow.add_child(_menu_label)
 
 	# đáy trái (HUD v4): túi nguyên liệu ở trên, dải phím ở dưới, cùng lề 28, không nền
 	var run := GameState.run_active or "--run" in OS.get_cmdline_user_args()

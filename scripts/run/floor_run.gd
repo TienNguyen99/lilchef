@@ -2049,12 +2049,13 @@ func _draw_map() -> void:
 		_draw_radar(mc, k)   # user 2026-12-06: bản đồ cả đảo trong trận rối → radar tròn quanh người chơi
 		return
 	_minimap.draw_circle(mc, 102.0 * k, UISkin.INK)
-	_minimap.draw_circle(mc, 98.0 * k, UISkin.CREAM)
+	_minimap.draw_circle(mc, 98.0 * k, Color("5a6988"))
+	_map_badge(mc, 102.0 * k)
 	var dots := 72
 	for i in dots:
 		var a := TAU * i / dots
-		_minimap.draw_circle(mc + Vector2.from_angle(a) * 89.0 * k, 1.2, UISkin.MIST)
-	_minimap.draw_circle(mc, 80.0 * k, UISkin.MIST)
+		_minimap.draw_circle(mc + Vector2.from_angle(a) * 89.0 * k, 1.2, Color("c0cbdc"))
+	_minimap.draw_circle(mc, 80.0 * k, Color("c0cbdc"))
 	_minimap.draw_circle(mc, 76.0 * k, Color(0.149, 0.169, 0.267))
 	if rooms.is_empty() or cur < 0:
 		return
@@ -2104,6 +2105,21 @@ func _draw_map() -> void:
 					Color(1, 1, 1, 1.0 if r.visited else 0.55))
 
 
+static var _badge_tex: Texture2D
+
+
+## Huy hiệu tròn giữa mép trên bản đồ: lòng mực, viền bạc, icon la bàn trắng đặc
+func _map_badge(mc: Vector2, rim: float) -> void:
+	if _badge_tex == null:
+		var t: Texture2D = load("res://assets/ui/svg/clock/compass.svg")
+		_badge_tex = ImageTexture.create_from_image(t.get_image())
+	var c := (mc + Vector2(0, -rim)).round()
+	_minimap.draw_circle(c, 15.0, UISkin.INK)
+	_minimap.draw_circle(c, 13.0, Color("3a4466"))
+	_minimap.draw_arc(c, 13.0, 0.0, TAU, 32, Color("c0cbdc"), 2.0, true)
+	_minimap.draw_texture_rect(_badge_tex, Rect2(c - Vector2(9, 9), Vector2(18, 18)), false)
+
+
 ## Radar trong khu: vành sứ, tâm = người chơi, quái = chấm đỏ, trùm = chấm lớn. Bản đồ đảo xem ở Nhật Ký (B).
 const RADAR_M := 24.0
 func _draw_radar(mc: Vector2, k: float) -> void:
@@ -2111,10 +2127,11 @@ func _draw_radar(mc: Vector2, k: float) -> void:
 	_minimap.draw_circle(mc, rr + 4.0, UISkin.INK)
 	_minimap.draw_circle(mc, rr, Color(0.11, 0.13, 0.2, 0.82))
 	_minimap.draw_arc(mc, rr * 0.5, 0.0, TAU, 48, Color(UISkin.MIST, 0.18), 1.0, true)
-	_minimap.draw_arc(mc, rr - 2.0, 0.0, TAU, 64, Color(UISkin.CREAM, 0.7), 2.0, true)
+	_minimap.draw_arc(mc, rr - 2.0, 0.0, TAU, 64, Color("c0cbdc"), 2.0, true)
 	for i in 4:
 		var d := Vector2.from_angle(TAU * i / 4.0)
-		_minimap.draw_line(mc + d * (rr - 10.0), mc + d * (rr - 3.0), UISkin.CREAM, 2.0)
+		_minimap.draw_line(mc + d * (rr - 10.0), mc + d * (rr - 3.0), Color("c0cbdc"), 2.0)
+	_map_badge(mc, rr + 4.0)
 	var lp: Node3D = hg.local_player() if hg else null
 	if lp == null or horde == null:
 		return

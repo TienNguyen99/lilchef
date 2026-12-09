@@ -2,6 +2,8 @@ class_name DayNight
 extends Node
 ## giá trị đêm hiện tại (0 ngày .. 1 đêm) cho node khác đọc (hồ, hiệu ứng mùa)
 static var current_night := 0.0
+## giờ chung giữa các scene (làng -> màn chiến đấu -> làng): -1 = chưa có, dùng start_time
+static var clock := -1.0
 ## Chu kỳ ngày đêm: lái DirectionalLight3D (mặt trời ban ngày, mặt trăng ban đêm) + môi trường + đèn.
 ## Mặt trời mọc ở đông, lên cao nhất buổi trưa, lặn ở tây: hướng bóng xoay theo giờ, bóng dài lúc sáng/chiều,
 ## ngắn lúc trưa. Gần chân trời ánh sáng tắt dần rồi đổi sang trăng (đổi hướng lúc tối nhất nên không thấy giật).
@@ -63,7 +65,7 @@ func _ready() -> void:
 	_sun_grad.offsets = PackedFloat32Array([0.0, 0.12, 0.5, 0.88, 1.0])
 	_sun_grad.colors = PackedColorArray([Color(1.0, 0.55, 0.35), Color(1.0, 0.8, 0.6), Color(1.0, 0.95, 0.86),
 			Color(1.0, 0.66, 0.4), Color(1.0, 0.45, 0.24)])
-	time = start_time
+	time = start_time if clock < 0.0 else clock
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--time="):
 			time = float(a.trim_prefix("--time="))
@@ -76,6 +78,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not frozen:
 		time = fposmod(time + delta * speed / day_length, 1.0)
+	clock = time
 	_apply()
 
 

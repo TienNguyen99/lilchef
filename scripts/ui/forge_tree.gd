@@ -119,7 +119,7 @@ func _refresh_styles() -> void:
 		sc.weapon_id = _selected
 		sc.style_idx = i
 		sc.accent = f.color
-		sc.set_icon(Icons.gear(_gear_name(i)))
+		sc.set_icon(Icons.weapon(_selected))   # vũ khí thật (SVG), đồ rèn chỉ khác tên
 		if not owned:
 			sc.state = ForgeCell.State.LOCKED
 		elif cur == i:

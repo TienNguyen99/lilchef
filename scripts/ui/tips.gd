@@ -24,16 +24,16 @@ const DMG_COLORS := [
 
 ## Mô tả ngắn từng dụng cụ (chữ trong game)
 const WEAPON_DESC := {
-	"cleaver": "Fast 3-hit chops. Builds Slice stacks on enemies.",
-	"pan": "Heavy swings fill Heat; at full Heat the next step is a fiery slam.",
-	"shaker": "Shake and throw bottles that burst where they land.",
+	"cleaver": "Fast 3-hit cuts. Builds Slice stacks on enemies.",
+	"pan": "Heavy swings fill Heat; at full Heat the next swing is a fiery slam.",
+	"shaker": "Charge and throw axes that burst where they land.",
 	"spear": "Long thrusts that pierce a whole line of enemies.",
 	"sushi": "Strike on the 0.5s beat for PERFECT x2.2 damage.",
-	"ladle": "Scoop broth puddles: stand inside to run faster and heal.",
-	"rolling_pin": "Hold to grow a dough wheel, release to roll it through enemies.",
-	"whisk": "Hold to spin a whirlpool that pulls enemies in.",
-	"blowtorch": "Hold to roast a cone; release on the beat for a perfect burst.",
-	"pepper_mill": "Hold to grind: every 8 peppercorns fire a spicy volley.",
+	"ladle": "Wide sweeps leave war-cry zones: stand inside to run faster and heal.",
+	"rolling_pin": "Hold to charge a smash, release to crush everything in front.",
+	"whisk": "Hold to spin the chain weight; it pulls enemies in.",
+	"blowtorch": "Hold to burn a cone; release on the beat for a perfect burst.",
+	"pepper_mill": "Hold to throw: every 8 darts fire a spread volley.",
 }
 
 const BASE_HIT := 12.0

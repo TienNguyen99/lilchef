@@ -182,7 +182,7 @@ func _build() -> void:
 	hb.add_theme_constant_override(&"separation", 18)
 	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bl.add_child(hb)
-	var keys := [["B", "book"], ["Esc", "gear"]]   # phím + icon, không chữ
+	var keys := [["B", "book"], ["I", "sword"], ["Esc", "gear"]]   # phím + icon, không chữ
 	if run:
 		keys.push_front(["C", "pot"])
 	for k in keys:

@@ -11,8 +11,18 @@ const ROOT := "res://assets/icons/%s/%s.svg"
 
 ## Vũ khí: ưu tiên bản pixel art 32x32 (tools/gen_weapons.py), không có thì dùng SVG cũ
 static func weapon(id: String) -> Texture2D:
+	# vũ khí thật (đao, katana, đại kiếm...): bóng trắng đặc SVG, đồng bộ HUD
+	var real := "res://assets/ui/svg/weapons/%s.svg" % id
+	if ResourceLoader.exists(real):
+		if not _real.has(id):
+			var t: Texture2D = load(real)
+			_real[id] = ImageTexture.create_from_image(t.get_image())
+		return _real[id]
 	var px := _px("weapon_" + id)
 	return px if px else _load("weapons", id)
+
+
+static var _real := {}
 
 
 ## Vũ khí cầm trên tay chef (cùng mật độ pixel): món dựng đứng (hũ, đèn khò, cối tiêu) có bản 16px
@@ -36,8 +46,7 @@ static func gear_slug(name: String) -> String:
 
 ## Dụng cụ theo trường phái đang chọn: T2 = gear, đã tinh thông = gear3; chưa chọn thì icon gốc
 static func weapon_cur(id: String) -> Texture2D:
-	var t := _cur_gear(id)
-	return t if t else weapon(id)
+	return weapon(id)   # HUD: luôn là bóng vũ khí thật (SVG); đồ rèn chỉ đổi tên
 
 
 ## Bản cầm tay 16px (cùng mật độ pixel với chef): đồ rèn có gear_<tên>_held, không có thì dùng icon

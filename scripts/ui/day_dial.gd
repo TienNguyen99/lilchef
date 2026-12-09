@@ -20,7 +20,16 @@ var _t := 0.0   # thời gian thực cho nhấp nháy / xoay tia
 
 func _init() -> void:
 	custom_minimum_size = Vector2((R * 2 + 3) * P, (R + 9) * P)
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	tooltip_text = ""
+
+
+## bấm vào vòm trời: mở đồng hồ thế giới (Settings) để chỉnh giờ / mùa
+func _gui_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		Settings.open()
+		accept_event()
 
 
 func _process(d: float) -> void:
@@ -33,7 +42,7 @@ func _cell(c: Vector2i, col: Color) -> void:
 	draw_rect(Rect2(o + Vector2(c) * P, Vector2(P, P)), col)
 
 
-func _sky(time: float) -> Color:
+static func sky_color(time: float) -> Color:
 	var keys := [[0.0, Color("181425")], [0.2, Color("262b44")], [0.235, Color("e43b44")], [0.26, Color("f77622")],
 			[0.3, Color("feae34")], [0.36, Color("0099db")],
 			[0.67, Color("0099db")], [0.74, Color("e43b44")], [0.8, Color("262b44")], [1.0, Color("181425")]]
@@ -48,7 +57,7 @@ func _sky(time: float) -> Color:
 
 func _draw() -> void:
 	var time := DayNight.clock if DayNight.clock >= 0.0 else 0.38
-	var sky := _sky(time)
+	var sky := sky_color(time)
 	var night := DayNight.current_night
 	# vòm trời: 2 dải màu (trên đậm hơn), viền ngoài tối + viền trong xám xanh
 	for y in range(-R, 1):

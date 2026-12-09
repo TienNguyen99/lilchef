@@ -1023,6 +1023,7 @@ const ANIMALS := {
 	"thunder_pig": {"name": "Thunder Pig", "flavor": "shock", "cost": 60, "item": "Static Bacon"},
 	"fluff_sheep": {"name": "Candy Sheep", "flavor": "sweet", "cost": 60, "item": "Sweet Cream", "hates": "hot"},
 	"moo_cow": {"name": "Shroom Cow", "flavor": "umami", "cost": 80, "item": "Umami Beef", "hates": "hot"},
+	"frost_sheep": {"name": "Frost Sheep", "flavor": "sweet", "cost": 90, "item": "Frost Cream", "hates": "hot"},
 }
 const RANCH_MAX := 4
 

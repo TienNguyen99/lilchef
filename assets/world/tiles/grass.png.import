@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b5fafwuqccgw8"
-path="res://.godot/imported/village_map.png-138d6e431d4d129e26adc101cbc863f1.ctex"
+uid="uid://bh8kmyb75xdfq"
+path="res://.godot/imported/grass.png-0cecf66d994c596f6709204eb29a5135.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/world/maps/village_map.png"
-dest_files=["res://.godot/imported/village_map.png-138d6e431d4d129e26adc101cbc863f1.ctex"]
+source_file="res://assets/world/tiles/grass.png"
+dest_files=["res://.godot/imported/grass.png-0cecf66d994c596f6709204eb29a5135.ctex"]
 
 [params]
 
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1

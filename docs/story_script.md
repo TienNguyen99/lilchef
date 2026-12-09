@@ -1,10 +1,6 @@
 # Kịch bản chi tiết: Đĩa Thế Giới
 
-> **Chưa đồng bộ (2026-12-09):** kịch bản này theo bản cốt truyện 04/12 (gom 6 mảnh, ném mảnh vào nồi, 2 kết).
-> `docs/story_design.md` đã viết lại: bỏ gom mảnh, cú phản bội là **chén Canh Đoàn Viên** cướp vị giác, Trà Lửa,
-> 7 cú lật bàn, 5 kết. Sẽ viết lại các cảnh 2.2–2.4, Hồi 3, trận cuối, phần kết, phiếu và lửa trại sau khi bản mới được duyệt.
-
-**Đã duyệt 2026-12-04.** Đi kèm `docs/story_design.md`. Lời thoại tiếng Việt để duyệt; trong game dùng bảng tên tiếng Anh như hiện tại. Mỗi khung thoại tối đa 2 câu.
+**Viết lại 2026-12-09 theo `docs/story_design.md` (đã duyệt):** không gom mảnh; Trà Lửa; chén Canh Đoàn Viên cướp vị giác; 7 cú lật bàn; 5 kết. Bản đầu duyệt 2026-12-04. Đi kèm `docs/story_design.md`. Lời thoại tiếng Việt để duyệt; trong game dùng bảng tên tiếng Anh như hiện tại. Mỗi khung thoại tối đa 2 câu.
 
 **Ký hiệu**
 - **[Cảnh]**: chuyện gì xảy ra trên màn hình.
@@ -39,6 +35,14 @@
 - **[Cảnh]** Đánh tan nó thì màn hình loé trắng, ký ức chớp 1 giây: một bàn tay đặt nồi giữa chiếc đĩa lớn.
 - **Ông Gác Lửa** *(về làng)*: Con thấy gì à? ... Sương hay làm người ta mơ. Đừng tin nó.
 
+### Cảnh 0.5: Chén Trà Lửa đầu tiên
+*(Kích hoạt: mỗi lần về làng; lần đầu có thoại)*
+- **[Cảnh]** Bé Tiêu bưng ra một chén trà bốc khói cam. Gác Lửa đẩy chén về phía đầu bếp.
+- **Ông Gác Lửa:** Uống đi, cho ấm lưỡi. Lưỡi con tốt lắm, ta nhìn là biết.
+- **[Lựa chọn]** Uống (hồi đầy máu, nếm món tinh hơn chuyến sau) / Đặt xuống (không buff).
+- **Ông Gác Lửa** *(nếu đặt xuống)*: Con chê trà ta à? ...Thôi, lần sau vậy.
+- *(Game đếm số lần từ chối; ≥ 5 lần mở Kết 5. Uống xong, một nhãn vị trên HUD chớp xám nửa giây.)*
+
 ---
 
 ## HỒI 1: Vành trong
@@ -46,7 +50,8 @@
 ### Cảnh 1.1: Bản đồ
 *(Kích hoạt: mở Đĩa Thế Giới lần đầu)*
 - **Ông Gác Lửa:** Thế giới này là một chiếc đĩa. Từng có Bánh Xe Vị đặt trên đó.
-- **Ông Gác Lửa:** Một đêm, đĩa nứt làm sáu. Sáu kẻ tham lam chia nhau sáu mảnh.
+- **Ông Gác Lửa:** Một đêm, đĩa nứt làm sáu. Sáu học trò của thầy hoá điên, mỗi người bị một vị nuốt.
+- **Ông Gác Lửa:** Nấu cho họ vị ngược lại. Ngọt chữa chua, umami chữa cay. Vậy là vùng lành.
 - *(Lời nói dối đầu tiên. Lần chơi lại, người chơi sẽ nhận ra.)*
 
 ### Cảnh 1.2: Đường Ghép đầu tiên
@@ -63,14 +68,15 @@ Gặp lần lượt khi làng có đủ danh tiếng:
 
 ### Cảnh 1.4: Mở đường tới Mụ Giấm
 *(Kích hoạt: danh tiếng 3 + dọn 3 khu vùng Chua + có món đặc trưng "Dưa Chua Tuyết")*
-- **Ông Gác Lửa:** Phía nam, Mụ Giấm giữ một mảnh. Bà ta ngâm cả người sống vào hũ.
-- **Ông Gác Lửa:** Mang mảnh về đây. Bếp làng sẽ giữ nó an toàn.
+- **Ông Gác Lửa:** Phía nam, Mụ Giấm bị vị chua nuốt. Bà ta ngâm cả người sống vào hũ.
+- **Ông Gác Lửa:** Mang vị ngọt tới. Và nhớ nếm thật kỹ mọi thứ trên đường, lưỡi con cần học lại.
 
 ### TRẬN: Mụ Giấm (Chua)
 - **Trước trận:** Để ta giữ con. Mãi mãi.
-- **Giữa trận (còn nửa máu):** Con đang mang nó về cho ai, con có biết không?
-- **Thua:** ...Đi đi. Nhưng đừng để lửa chạm vào nó.
-- **[Cảnh]** Mảnh đĩa Chua bay về. Cả làng có lại màu xanh lá.
+- **Giữa trận (còn nửa máu):** Con nếm cho ai vậy, con có biết không?
+- **Thua:** Ta không điên. Ta ngâm cả làng để giấu họ khỏi sương... và khỏi lão.
+- **Thua:** Đi đi. Nhưng đừng uống thứ gì lão rót.
+- **[Cảnh]** Khiên chua vỡ khi trúng vị ngọt. Hũ giấm mở ra, người làng bước ra. Vùng Chua lành, cả làng có lại màu xanh lá. *(Cú lật 1)*
 
 ### Ký ức 1: Dưa chua mùa đông
 *(Kích hoạt: nấu "Dưa Chua Tuyết" lần đầu)*
@@ -87,7 +93,7 @@ Gặp lần lượt khi làng có đủ danh tiếng:
 ### TRẬN: Lão Tương (Umami)
 - **Trước trận:** Chưa đủ lâu. Chưa bao giờ đủ lâu.
 - **Giữa trận:** Ta ủ ký ức của họ để không ai lấy được. Kể cả... lão ta.
-- **Thua (thì thầm):** Đừng mang nó về bếp làng.
+- **Thua (thì thầm):** Đừng uống gì ở bếp làng.
 
 ### Ký ức 2: Nồi tương một năm
 - **[Hình]** Hai người ngồi chờ bên chum tương dưới trăng. Sau lưng họ, cửa hầm hé mở, có ai đó đứng nhìn.
@@ -115,150 +121,170 @@ Gặp lần lượt khi làng có đủ danh tiếng:
 *(Kích hoạt: giao phiếu 3 của Bà Mơ)*
 - **Bà Mơ:** Đêm đó ta thấy hai người bên nồi. Một người cầm nồi, một người ôm củi.
 - **Bà Mơ:** Người cầm nồi... không có mặt. Giống con.
-- **[Cảnh]** Bà Mơ nhìn đầu bếp thật lâu. Đầu bếp lùi lại.
+- **[Cảnh]** Bà Mơ nhìn đầu bếp thật lâu. Đầu bếp lùi lại. *(Cú lật 2)*
+
+### Cảnh 2.2b: Trang công thức Trà Lửa
+*(Kích hoạt: nhặt trang sổ thất lạc ở vùng Ngọt hoặc Umami, sau 2 Bếp Trưởng)*
+- **[Cảnh]** Trang sổ cháy mép: "Trà Lửa. Cho đứa nhỏ nhất. Mỗi ngày một chén."
+- **[Cảnh]** Đầu bếp đặt tay mình cạnh nét chữ. Giống hệt. *(Cú lật 3)*
+- **Ông Gác Lửa** *(về làng, nếu đưa trang cho ông)*: Ồ, công thức cũ. Thầy ta viết đấy. ...Uống đi, nguội mất.
 
 ### Cảnh 2.3: Bé Tiêu lén lút
-*(Kích hoạt: sau trận Bếp Trưởng thứ 3)*
-- **[Cảnh]** Đêm. Đầu bếp đi ngang bếp làng, thấy Bé Tiêu thì thầm với Gác Lửa. Hai người im bặt.
-- **Bé Tiêu:** Con... con hỏi ông cách nhóm lửa thôi!
+- **[Cảnh]** Đêm. Bé Tiêu múc nước từ dưới bếp làng vào ấm trà. Thấy đầu bếp, nó giật mình làm đổ một ít; nước loang ra, cỏ chỗ đó hoá xám.
+- **Bé Tiêu:** Con... pha trà cho chú mà. Ông bảo vậy.
 
-### CẢNH 2.4: PHẢN BỘI
-*(Kích hoạt: mang mảnh thứ 4 về làng)*
-- **[Cảnh]** Cả làng tụ quanh bếp ăn mừng. Gác Lửa đỡ lấy 4 mảnh đĩa.
-- **Ông Gác Lửa:** Bốn mảnh. Đủ để lửa nhớ ra nó đang nấu gì.
-- **[Cảnh]** Ông ném cả 4 mảnh vào bếp. Lửa đổi màu tím. Bếp đá nứt ra, lộ cái **nồi khổng lồ** đã giấu bên dưới từ đầu. Sương phun ra, dân làng đứng bất động như tượng.
-- **Bé Tiêu** *(đứng sau ông)*: Con xin lỗi... Ông hứa sẽ dạy con vị của riêng con.
-- **[Cảnh]** Gác Lửa quay lại. Lần đầu khung hình lấy rõ mặt ông: đó là **gương mặt trong mọi ký ức**, gương mặt người thầy.
-- **Ông Gác Lửa:** Thầy vẫn chưa nhận ra à? Gương mặt này là của thầy.
-- **Ông Gác Lửa:** Thầy dạy sáu đứa kia sáu vị. Còn con, thầy gọi là "đứa Vô Vị".
-- **[Cảnh]** Một cú quét lửa. Đầu bếp văng khỏi làng, rơi xuống vành đĩa. Màn đen.
+### CẢNH 2.4: CANH ĐOÀN VIÊN *(Cú lật 4)*
+*(Kích hoạt: chữa xong vùng thứ 4 rồi về làng)*
+- **[Cảnh]** Tiệc mừng. Đèn lồng, bàn dài, dân làng cười. Gác Lửa bưng ra một chén canh trong veo.
+- **Ông Gác Lửa:** Chén này ta nấu cả đời. Con xứng đáng uống đầu tiên.
+- **[Lựa chọn, chỉ khi đã từ chối Trà Lửa ≥ 5 lần]** Uống / **Đặt chén xuống** (sang nhánh Kết 5, xem cảnh 2.4b).
+- **[Cảnh]** Đầu bếp uống. Không có vị gì. Rồi các nhãn vị trên HUD tắt xám từng cái một. Đầu bếp nếm món trên bàn, đứng im.
+- **[Cảnh]** Gác Lửa múc một muỗng từ bếp làng, nếm, và nước mắt chảy dài.
+- **Ông Gác Lửa:** Cảm ơn con. Giờ ta mới biết món ăn có vị.
+- **[Cảnh]** Bếp làng nứt ra thành nồi khổng lồ, sương tràn ngập làng, dân làng đứng bất động.
+- **Bé Tiêu** *(sau lưng ông)*: Con xin lỗi... ông hứa dạy con.
+- **[Cảnh]** Gác Lửa quay lại. Lần đầu thấy rõ mặt ông: gương mặt trong các ký ức.
+- **Ông Gác Lửa:** Thầy vẫn chưa nhận ra à? Mặt này của thầy. Giờ cả cái lưỡi cũng vậy.
+- **[Cảnh]** Một cú vung muôi, đầu bếp văng ra rìa đĩa. Màn hình đen.
+
+### Cảnh 2.4b: Chén Không Uống *(nhánh Kết 5)*
+- **[Cảnh]** Đầu bếp đặt chén xuống. Cả làng im lặng.
+- **Ông Gác Lửa:** ...Con biết rồi à. Vậy thì ta lấy cái lưỡi khác.
+- **[Cảnh]** Ông chụp lấy Bé Tiêu, đổ chén canh vào miệng nó. Bé Tiêu ngã xuống, nhãn vị trên đầu nó tắt xám.
+- **[Cảnh]** Đầu bếp lao tới, bị đánh văng ra rìa đĩa. Hồi 3 nhánh này: mình còn vị giác, đi cứu Bé Tiêu mất vị.
 
 ---
 
-## HỒI 3: Lật kèo
+## HỒI 3: Nấu bằng ký ức
 
 ### Cảnh 3.1: Rìa đĩa
-- **[Cảnh]** Tỉnh dậy trong trại lều ở vành đĩa. Mụ Giấm ngồi bên, đắp thuốc chua lên vết thương.
-- **Mụ Giấm:** Ta đã cố nói. "Đừng để lửa chạm vào nó."
-- **Mụ Giấm:** Nó là học trò thứ bảy của thầy. Đứa duy nhất không sinh ra với vị nào.
-- **[Cảnh]** Lão Tương, Bà Hoả, Ông Mật lần lượt bước vào trại.
-- **Bà Hoả:** Ngươi đánh bọn ta để lấy mảnh cho nó. Giờ thì giúp bọn ta lấy lại.
+- **[Cảnh]** Tỉnh dậy cạnh lửa trại nhỏ. Mụ Giấm đang khuấy nồi. HUD vị toàn "???".
+- **Mụ Giấm:** Ăn đi.
+- **[Cảnh]** Đầu bếp ăn. Không phản ứng. Mụ Giấm nhìn rất lâu.
+- **Mụ Giấm:** Con... không nếm được nữa phải không.
+- **Mụ Giấm:** Thì ta nếm cho. Ta nợ con chuyện hũ giấm.
+- *(Từ đây: món nấu ra màu xám, gợi ý món kết hợp ẩn. Mụ Giấm nói 1 câu sau mỗi món: "Chua quá." "Thiếu cay." "Được rồi đấy.")*
 
 ### Cảnh 3.2: Trại mới thay làng
-- Trại ở rìa đĩa thay chỗ làng làm nơi nghỉ. Mỗi Bếp Trưởng đã giải thoát dạy một **món buff riêng**, mang vào trận cuối.
-- **Lão Tương:** Hai mảnh cuối ở chỗ Thầy Sấm và lão Pháo. Phải lấy trước nó.
+- **[Cảnh]** Các Bếp Trưởng đã chữa lần lượt về trại. Lão Tương mang chum, Bà Hoả mang than, Ông Mật mang hũ mật.
+- **Ông Mật:** Vị không ở trên lưỡi đâu. Nấu lại món con nhớ nhất xem.
+- **[Cảnh]** Nấu món ký ức cùng Ông Mật và Mụ Giấm (theo công thức trong Sổ Thực Đơn): **Ngọt · Chua** sáng lại trên HUD. Ngọt về trước.
+- **Bà Hoả:** Tới ta. Khóc một trận cho ra hồn nào.
+- **[Cảnh]** Nấu cùng Bà Hoả và Lão Tương: **Cay · Umami** sáng lại.
+- *(Lời ở lửa trại hồi này đổi: đầu bếp đưa món cho người khác trước, chờ họ gật.)*
 
-### TRẬN: Thầy Sấm (Sét)
-*(Đi qua cầu Tương Phản)*
+### TRẬN: Thầy Sấm (Sét) *(Cú lật 5)*
+*(Đánh khi chưa có lại vị Sét: khiên chỉ mòn bằng vị Nổ đoán theo màu khói)*
 - **Trước trận:** Thầy đặt nồi. Đừng giả vờ vô tội.
-- **Giữa trận:** Sáu vị chưa đủ với thầy sao? Thầy muốn vị thứ bảy để làm gì?!
-- **Thua:** ...Nhưng thầy không thổi lửa. Là nó. Ta thấy nó ôm củi chạy tới.
+- **Giữa trận:** Thầy biết đĩa không chịu nổi vị thứ bảy. Thầy vẫn nấu.
+- **Thua:** Thầy đặt nồi, còn lão thổi lửa. Cả hai đều có tội.
+- **[Cảnh]** Vị **Sét** sáng lại.
 
 ### Ký ức 5: Câu hỏi
-- **[Hình]** Học trò áo xanh hỏi thầy giữa cơn mưa. Lần này cậu bé ôm củi đứng **rõ ràng** trong khung.
-- **Chữ:** "Sao thầy không hài lòng với sáu vị?"
+- **[Hình]** Thầy Sấm lúc trẻ hỏi thầy. Sau lưng, một cậu bé ôm ấm trà.
+- **Chữ:** "Sao thầy không hài lòng với 6 vị?"
 
-### Cảnh 3.3: Bếp Trưởng Pháo
-*(Không đánh)*
-- **Bếp Trưởng Pháo:** Ta đợi thầy lâu lắm rồi. Mảnh này, thầy cầm lấy.
-- **Bếp Trưởng Pháo:** Đến lúc đập nồi, cho ta đi cùng. Ta còn một quả pháo cuối.
+### Cảnh 3.3: Bếp Trưởng Pháo *(Cú lật 6 ở trận cuối)*
+- **Bếp Trưởng Pháo:** Không đánh nữa. Ta đi với thầy. Một màn pháo hoa cuối, cho đẹp.
+- **[Cảnh]** Ông đi theo vào trận cuối. Vị **Nổ** chỉ sáng lại khi ông nổ.
 
 ### Ký ức 6: Pháo hoa mừng Bánh Xe
-- **[Hình]** Pháo hoa trên chiếc đĩa nguyên vẹn. Bảy học trò đứng thành hàng. Người thứ bảy đứng xa nhất, không ai nhìn cậu.
-- **Chữ:** "Đêm đẹp nhất. Trước đêm tệ nhất."
+- **[Hình]** Pháo hoa trên chiếc đĩa lành. Cả 6 học trò ngửa mặt nhìn. Đứa thứ bảy nhìn xuống chén trà.
+- **Chữ:** "Mừng Bánh Xe Vị. Mừng mọi người."
 
 ---
 
 ## TRẬN CUỐI: Vị Thứ Bảy
 
-*(Kích hoạt: đủ 2 mảnh cuối. Đánh ở làng cũ, quanh nồi khổng lồ.)*
+*(Làng cũ, quanh nồi khổng lồ. Gác Lửa đeo mặt thầy, mang lưỡi thầy.)*
 
-### Giai đoạn 1: Gác Lửa
-- **Ông Gác Lửa:** Sáu vị trong nồi rồi. Chỉ thiếu một thứ: ngọn lửa của thầy.
-- Đòn: dùng lần lượt 4 vị đã cướp (Chua, Umami, Cay, Ngọt).
+### Giai đoạn 1: Cái lưỡi hoàn hảo
+- **Ông Gác Lửa:** Ta nếm được hết rồi, thầy ạ. Thầy định nấu gì, ta biết trước.
+- *(Cơ chế: ông "nếm" chảo của người chơi và chặn món kết hợp đang nấu; phải đổi món liên tục.)*
 
 ### Giai đoạn 2: Nắp nồi
-- **[Cảnh]** Gác Lửa nhảy vào nồi, nắp đóng sập, nồi mọc khiên.
-- **Bếp Trưởng Pháo:** Thầy lùi lại! Màn pháo hoa này... cho thầy!
-- **[Cảnh]** Ông ôm quả pháo lao vào nắp nồi. Nổ thành pháo hoa rực trời, nắp vỡ tung. **Ông không trở lại.**
+- **[Cảnh]** Bếp Trưởng Pháo ôm bom lao vào nắp nồi.
+- **Bếp Trưởng Pháo:** Đẹp không, thầy? *(Cú lật 6: ông nổ thành pháo hoa, nắp nồi vỡ, vị Nổ sáng lại.)*
+- *(Nếu đủ chuỗi phiếu Bé Tiêu)* **Bé Tiêu** hất đổ ấm Trà Lửa vào bếp, dập lửa nồi: Con không pha nữa! Gác Lửa mất khiên.
 
-### Giai đoạn 3: Củi
-- Gác Lửa mạnh nhất, dùng cả 6 vị.
-- *(Chỉ khi đã giao đủ 3 phiếu của Bé Tiêu)* **Bé Tiêu** chạy vào, đá đổ thùng củi dưới nồi:
-  - **Bé Tiêu:** Chú dạy con rồi! Vị ngon là vị nấu cho người khác!
-  - Lửa nồi tắt, Gác Lửa mất khiên.
-- *(Nếu chưa giao đủ)* Bé Tiêu đứng khóc ở góc, không làm gì. Trận khó hơn, và chỉ mở được kết 1.
+### Giai đoạn 3: Gương mặt *(Cú lật 7, chỉ đủ khi đã có Ký ức 7 trọn vẹn)*
+- **[Cảnh]** Gác Lửa tháo mặt thầy. Bên dưới cũng không có mặt.
+- **Ông Gác Lửa:** Ta không sinh ra vô vị. Năm ta lên năm, thầy cho ta uống trà mỗi ngày.
+- **Ông Gác Lửa:** Lửa Bánh Xe Vị là cái lưỡi của ta. Ta chỉ lấy lại, đúng cách thầy dạy.
+- *(Thiếu điều kiện: ông chỉ nói "Thầy nợ ta." rồi đánh tiếp.)*
+- **Đòn quyết định: Món Ký Ức.** Nấu không cần vị: món của bữa ăn chung với 6 học trò. Gác Lửa nếm không ra, không chặn được.
 
 ### Ký ức 7: Đêm nứt đĩa
-*(Đòn cuối, trước khi chọn kết)*
-- **[Hình]** Đầy đủ: người thầy đặt nồi; cậu học trò thứ bảy ôm củi, ném hết vào lửa; lửa bùng; đĩa nứt; cậu bé lao tới gỡ gương mặt của thầy đang ngã.
-- **Chữ:** "Con chỉ muốn được nếm một lần."
+- **[Hình]** Đặt nồi giữa đĩa. Lần này khung hình đủ: cậu học trò thứ bảy ném củi vào lửa, và ngay cạnh lò, chén trà của thầy vẫn còn bốc khói.
+- **Chữ:** "Cả hai đều có tội."
 
 ---
 
-## HAI KẾT
+## NĂM KẾT
 
-### Lựa chọn
-- **[Cảnh]** Gác Lửa quỳ, gương mặt của thầy nứt dần trên mặt ông. Hai lựa chọn hiện ra:
-  - **Lấy lại gương mặt**
-  - **Nấu cho nó** (chỉ hiện nếu đã giao đủ chuỗi phiếu của Gác Lửa)
+### Lựa chọn ở đòn cuối
+- **[Cảnh]** Gác Lửa quỳ bên nồi, cái lưỡi phát sáng trong tay đầu bếp. Hiện các lựa chọn đã mở: **Lấy lại** / **Chia đôi** / **Trả lại** / **Uống nồi**.
 
-### Kết 1: Gương mặt
-- **[Cảnh]** Đầu bếp gỡ gương mặt về mình. Lần đầu người chơi thấy mặt nhân vật chính, nhưng chỉ ngược sáng, mờ.
-- **[Cảnh]** Gác Lửa tan thành sương. Bé Tiêu chạy theo làn sương ra khỏi làng.
-- **Bé Tiêu:** Ông ơi! Đợi con!
-- **[Cảnh]** Đĩa liền lại, làng có lại màu, nhưng ghế của Bé Tiêu bỏ trống.
-- **Chữ cuối:** "Đĩa đã liền. Nhưng có những vết nứt không gắn được."
+### Kết 1: Lưỡi Của Ta *(Lấy lại)*
+- **[Cảnh]** Đầu bếp nếm lại được. Gác Lửa tan thành sương xám. Đĩa liền.
+- **[Cảnh]** Làng mở tiệc, ghế của Bé Tiêu trống. Chữ: "Ngon. Nhưng thiếu một người."
 
-### Kết 2: Đại Tiệc (kết thật)
-- **[Cảnh]** Đầu bếp quay lưng với gương mặt, bước tới nồi, nấu một món có đủ 6 vị.
-- **[Cảnh]** Đưa bát cho Gác Lửa. Ông nếm.
-- **Ông Gác Lửa:** ...Đây là... vị sao?
-- **[Cảnh]** Ông khóc. Gương mặt của thầy rơi khỏi mặt ông. Bên dưới là gương mặt của chính ông, già nua, lần đầu có cảm xúc.
-- **Ông Gác Lửa:** Gương mặt của thầy đây. Con trả lại.
-- **[Cảnh]** Đầu bếp lắc đầu, đặt bát thứ hai vào tay Bé Tiêu.
-- **Chữ (lời đầu bếp, lần duy nhất có chữ):** "Vị của ta là vị của mọi người."
-- **[Cảnh]** Đại Tiệc. Cả làng, 5 Bếp Trưởng và Gác Lửa ngồi chung bàn. Trên trời là pháo hoa bắn cho Bếp Trưởng Pháo.
-- **Chữ cuối:** "Người đầu bếp vẫn không có mặt. Nhưng ai cũng nhớ món ông nấu."
+### Kết 2: Chia Đôi *(kết thật; cần đủ chuỗi phiếu Bé Tiêu + Gác Lửa)*
+- **[Cảnh]** Đầu bếp bẻ đôi ánh sáng, đặt một nửa vào tay ông.
+- **Ông Gác Lửa** *(nếm, khóc)*: Ngọt... Đây là ngọt sao.
+- **[Cảnh]** Ông đưa lại gương mặt. Đầu bếp lắc đầu, đẩy về phía ông.
+- **Chữ:** "Vị của ta là vị của mọi người."
+- **[Cảnh]** Bàn dài, đủ mặt: 6 Bếp Trưởng (ghế của Bếp Trưởng Pháo đặt một quả pháo), Bé Tiêu, Gác Lửa. Sau truyện, món của nhân vật kém đi một chút mãi mãi.
+
+### Kết 3: Trả Lại *(cần thấy Cú lật 7)*
+- **[Cảnh]** Đầu bếp trả hết ánh sáng cho Gác Lửa.
+- **Ông Gác Lửa:** Thầy... sẽ không bao giờ nếm được nữa.
+- **[Cảnh]** Nhiều năm sau. Đầu bếp không mặt ngồi giữ bếp làng, rót trà cho một khách lạ vừa tỉnh dậy. Trà này chỉ là trà.
+- **Chữ:** "Uống đi, cho ấm lưỡi."
+
+### Kết 4: Vô Vị *(thua trận cuối, hoặc chọn Uống nồi)*
+- **[Cảnh]** Gác Lửa nếm trọn nồi. Cả đĩa thành màu xám.
+- **[Cảnh]** Đầu bếp ngồi xuống bên nồi, nhận chén trà từ tay ông. Chữ: "Học trò thứ tám." Quay lại trước trận cuối.
+
+### Kết 5: Chén Không Uống *(nhánh 2.4b)*
+- **[Cảnh]** Đánh bại Gác Lửa bằng chính vị giác của mình, nhưng không lấy lại được lưỡi cho Bé Tiêu: lưỡi nó đã tan vào nồi.
+- **[Cảnh]** Nhiều tháng sau, đầu bếp dạy Bé Tiêu nấu bằng Sổ Thực Đơn và màu khói. Nó nấu món đầu tiên, cả làng vỗ tay.
+- **Bé Tiêu:** Con không nếm được. Nhưng con thấy mọi người cười.
+- **Chữ:** "Điều ngày xưa không ai làm cho lão."
 
 ---
 
 ## SAU TRUYỆN: Đĩa Vàng
-- **Ông Gác Lửa** *(chỉ kết thật)*: Ta còn nợ thầy nhiều món. Bắt đầu từ việc giữ lửa, lần này cho đúng.
-- Mở Đĩa Vàng: quái mạnh hơn, món bí mật, và các Bếp Trưởng làm NPC ở làng.
-
----
+- Chơi lại với quái mạnh hơn; Sổ Menu có tab **Kết** hiện ô "???" cho kết chưa mở.
+- Gợi ý chơi lại: "Có ai từng đặt chén trà xuống chưa?"
 
 ## PHỤ LỤC: 15 phiếu gọi món (lời khi giao)
 
 | Dân làng | Phiếu | Lời khi giao xong |
 |---|---|---|
 | Ông Gác Lửa | 1. Củi khô (Nổ v1) | "Củi tốt. Lửa này phải cháy thật lâu." |
-| | 2. Than đỏ (Cay v2) | "Nóng hơn nữa. Vẫn chưa đủ nóng." |
+| | 2. Than đỏ (Cay v2) | "Nóng hơn nữa. Trà phải đủ nóng." *(than cho ấm Trà Lửa)* |
 | | 3. "Món ta chưa từng nếm được" | "...Ta không nếm được vị. Từ nhỏ đã vậy. Đừng kể ai." (mở lựa chọn kết thật) |
 | Bà Mơ | 1. Chanh rừng (Chua v1) | "Quán có mùi chanh lại rồi. Cảm ơn con." |
 | | 2. Nấm + rong (Umami v1–2) | "Canh này... giống canh một người khách hay ăn. Lâu lắm rồi." |
 | | 3. Trà Mật Chanh | "Đêm đó ta thấy hai người bên nồi. Người cầm nồi không có mặt. Giống con." |
 | Thợ rèn Đồng | 1. Ngô sét (Sét v1) | "Lò rèn sống lại rồi!" |
 | | 2. Bột nổ (Nổ v2) | "Ta từng rèn bảy con dao. Sáu con có tên. Con thứ bảy... chẳng ai đặt tên." |
-| | 3. Thép sét (Sét v2) | "Con dao này của thầy họ. Nó vừa tay con đấy." (vũ khí mới) |
+| | 3. Thép sét (Sét v2) | "Con dao này của thầy họ. Nó vừa tay con đấy. Lạ ghê." (vũ khí mới) |
 | Cô Lúa | 1. Mật hoa (Ngọt v1) | "Ong về rồi!" |
 | | 2. Hạt từ 3 vùng | "Ruộng mọc lại rồi. Đất vẫn nhớ, chỉ người là quên." |
 | | 3. Rễ sâu (vòng 3) | "Gốc rễ không bao giờ quên đâu. Con cũng vậy." |
 | Bé Tiêu | 1. Ớt (Cay v1) | "Cay quá! Con muốn nấu cay hơn cả chú!" |
-| | 2. Món tự nấu bất kỳ | "Ông Gác Lửa bảo con chỉ nấu ngon khi có vị của riêng mình..." |
+| | 2. Món tự nấu bất kỳ | "Ông bảo pha trà cho chú đủ 30 chén thì ông dạy con vị của riêng con..." |
 | | 3. Món Đôi (nấu cùng) | "Nấu với chú vui hơn nấu một mình. Lạ ghê." (mở Bé Tiêu quay đầu ở trận cuối) |
 
 ## PHỤ LỤC: Các mầm gieo trước (chơi lại mới thấy)
-- Cảnh 0.2: Gác Lửa nhìn ngọn lửa, không nhìn đầu bếp.
-- Cảnh 1.1: "sáu kẻ tham lam" là lời nói dối.
-- Ký ức 1–4: bóng cậu bé thứ bảy luôn ở mép khung, bị cắt hoặc bị che.
-- Lời thoại giữa trận của Bếp Trưởng ở Hồi 1–2 nghe như đe doạ, nhưng thật ra là cảnh báo.
-- Phiếu của Gác Lửa luôn đòi củi và than: ông đang nuôi lửa cho nồi.
-- Thợ rèn nhắc "con dao thứ bảy không ai đặt tên".
-- Chết ở bất kỳ đâu cũng tỉnh lại cạnh bếp làng: ông cần người chơi sống để gom mảnh.
-
----
+- Trà Lửa luôn do Bé Tiêu pha; Gác Lửa không bao giờ uống chung.
+- Uống trà xong, nhãn vị chớp xám; từ vùng thứ 3 chớp lâu hơn.
+- Gác Lửa khen lưỡi đầu bếp, không bao giờ khen món.
+- Mọi ký ức đều có một cậu bé với chén trà ở mép khung.
+- Cỏ chỗ nước trà đổ hoá xám (cảnh 2.3).
+- Phiếu của Gác Lửa luôn dẫn tới vị người chơi chưa từng nếm.
 
 # PHẦN 2: NỘI DUNG KÉO DÀI (để đủ 2–3 tiếng)
 
@@ -324,9 +350,9 @@ Ngồi ở lửa trại (nấu xong) thì có thể nghe một đoạn, mở d�
 ### Hồi 1: với Ông Gác Lửa (qua "lửa truyền tin", ông nói từ bếp làng)
 1. **Gác Lửa:** Lửa trại nào cũng nối về bếp làng. Ta nghe được con. Con không cô đơn đâu.
 2. **Gác Lửa:** Con nấu càng ngon, lửa càng mạnh. Lửa mạnh thì sương sợ.
-3. **Gác Lửa:** Sáu kẻ giữ mảnh từng là học trò một người thầy giỏi. Thầy dạy chúng hết. Chúng phụ thầy.
+3. **Gác Lửa:** Sáu Bếp Trưởng từng là học trò một người thầy giỏi. Thầy dạy chúng hết. Chúng phụ thầy.
 4. **Gác Lửa:** Ta à? Ta chỉ là người giữ lửa. Không có tài nấu nướng gì đâu. *(cười nhạt)*
-5. **Gác Lửa:** Đừng nghe lời Bếp Trưởng. Chúng nói gì cũng là để giữ mảnh cho mình.
+5. **Gác Lửa:** Đừng nghe lời Bếp Trưởng. Chúng nói gì cũng là vị đã nuốt chúng nói. Uống trà đi.
 6. **Gác Lửa:** Mảnh đầu tiên về rồi. Ta cảm thấy lửa ấm hơn hẳn. ...Còn năm.
 
 ### Hồi 2: Gác Lửa lộ dần, xen giọng Bếp Trưởng vọng từ sương
@@ -347,18 +373,18 @@ Ngồi ở lửa trại (nấu xong) thì có thể nghe một đoạn, mở d�
 
 Đoạn 15–17 làm Gác Lửa **đáng thương** trước trận cuối: người chơi hiểu ông là kẻ bị bỏ rơi. Vì vậy lựa chọn "Nấu cho nó" ở kết có sức nặng.
 
-## C. Tám cảnh chuyển hồi ở làng (sau mỗi mảnh và mốc lớn)
+## C. Tám cảnh chuyển hồi ở làng (sau mỗi vùng chữa xong và mốc lớn)
 
 | Sau | Cảnh làng | Lời |
 |---|---|---|
-| Mảnh 1 (Chua) | Cỏ xanh lại, Bà Mơ mở cửa quán | **Bà Mơ:** Khách đầu tiên sau bao năm. Ngồi đi, ta nấu cho. |
-| Mảnh 2 | Lò rèn đỏ lửa, có tiếng búa | **Thợ rèn:** Nghe tiếng búa chưa? Làng sống lại rồi! |
-| Mảnh 3 | Ruộng Cô Lúa nảy mầm | **Cô Lúa:** Đất vẫn nhớ. Đất không bao giờ quên. |
-| Mảnh 4 | Cảnh phản bội (Cảnh 2.4) | — |
+| Vùng 1 (Chua) | Cỏ xanh lại, Bà Mơ mở cửa quán | **Bà Mơ:** Khách đầu tiên sau bao năm. Ngồi đi, ta nấu cho. |
+| Vùng 2 | Lò rèn đỏ lửa, có tiếng búa | **Thợ rèn:** Nghe tiếng búa chưa? Làng sống lại rồi! |
+| Vùng 3 | Ruộng Cô Lúa nảy mầm | **Cô Lúa:** Đất vẫn nhớ. Đất không bao giờ quên. |
+| Vùng 4 | Tiệc Canh Đoàn Viên (Cảnh 2.4) | — |
 | Tỉnh dậy ở trại | Trại lều, Mụ Giấm đắp thuốc | (Cảnh 3.1) |
-| Mảnh 5 (Sét) | Trại có thêm lều xanh, sét chiếu sáng trại | **Thầy Sấm:** Ta theo thầy lần này. Nhưng chỉ lần này. |
-| Mảnh 6 (Nổ) | Bếp Trưởng Pháo dựng giàn pháo bên trại | **Pháo:** Đủ thuốc cho một màn cuối. Đẹp lắm, thầy sẽ thấy. |
-| Sau trận cuối | Đại Tiệc hoặc ghế trống (2 kết) | (xem Hai kết) |
+| Vị Sét về | Trại có thêm lều xanh, sét chiếu sáng trại | **Thầy Sấm:** Ta theo thầy lần này. Nhưng chỉ lần này. |
+| Trước trận cuối | Bếp Trưởng Pháo dựng giàn pháo bên trại | **Pháo:** Đủ thuốc cho một màn cuối. Đẹp lắm, thầy sẽ thấy. |
+| Sau trận cuối | Theo 5 kết | (xem Năm kết) |
 
 ## D. Mười hai câu khi chết
 
@@ -388,7 +414,7 @@ Gác Lửa nói khi người chơi tỉnh lại cạnh bếp. Ở Hồi 1–2 ng
 - Lần 1: **Muối:** Muối không bao giờ hỏng. Như sự thật vậy. Mua không?
 - Lần 2: **Muối:** Ngươi không có mặt mà vẫn nấu được? Lạ. Ta từng biết một người như vậy.
 - Lần 3: **Muối:** Đêm đó ta thấy lửa bùng từ giữa đĩa. Có hai bóng người. Một bóng bỏ chạy, mang theo thứ gì sáng lắm.
-- Lần 4: **Muối:** Thứ sáng ấy là một gương mặt. Cẩn thận người giữ lửa của ngươi. *(cảnh báo trước cú phản bội, nếu gặp đủ 4 lần trước mảnh 4)*
+- Lần 4: **Muối:** Đừng uống thứ người giữ lửa rót. Lưỡi ngươi quý lắm. *(cảnh báo trước cú phản bội, nếu gặp đủ 4 lần trước vùng 4)*
 
 ### Con Mèo Mướp
 - Con mèo ở làng, đi theo đầu bếp. Chỉ có cảnh, không có lời.

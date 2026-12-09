@@ -112,12 +112,15 @@ func _init() -> void:
 		var a := rng.randf() * TAU
 		var rr := rng.randf_range(8.5, 11.5)
 		place.call(["oak", "pine", "pine", "rock"][i % 4], c + Vector2(cos(a), sin(a)) * rr, "Tree%d" % i)
-	var lt := GradientTexture2D.new(); var g := Gradient.new(); g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0)]); lt.gradient = g
+	var lt := GradientTexture2D.new(); var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.3, 0.55, 0.8]); g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.62), Color(1, 1, 1, 0.3), Color(1, 1, 1, 0)])
+	g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT   # quầng sáng thành 3 vành rõ, hợp pixel
+	lt.gradient = g
 	lt.width = 160; lt.height = 160; lt.fill = GradientTexture2D.FILL_RADIAL; lt.fill_from = Vector2(0.5, 0.5); lt.fill_to = Vector2(0.5, 0.0)
 	var glow_tex := PlaceholderTexture2D.new(); glow_tex.size = Vector2(12, 56)
 	var gm := ShaderMaterial.new(); gm.shader = load("res://shaders/demo/lamp_glow.gdshader")
 	for t in torches:
-		var l := PointLight2D.new(); l.name = "Light"; l.position = Vector2(0, -30); l.color = Color(1, 0.62, 0.3); l.energy = 1.4; l.texture_scale = 1.1; l.texture = lt; t.add_child(l)
+		var l := PointLight2D.new(); l.name = "Light"; l.position = Vector2(0, -30); l.color = Color(1, 0.62, 0.3); l.energy = 1.4; l.texture_scale = 1.6; l.texture = lt; t.add_child(l)
 		var gl := Sprite2D.new(); gl.name = "Glow" + t.name; gl.texture = glow_tex; gl.material = gm; gl.centered = false
 		gl.position = t.position + Vector2(-6, 10); water.add_child(gl)
 	var pl := CharacterBody2D.new(); pl.name = "Player"; pl.set_script(load("res://scripts/demo/iso_player.gd"))
@@ -128,6 +131,13 @@ func _init() -> void:
 	var cs := CollisionShape2D.new(); cs.name = "Feet"; var circ := CircleShape2D.new(); circ.radius = 4.0; cs.shape = circ; pl.add_child(cs)
 	var cam := Camera2D.new(); cam.name = "Camera"; cam.zoom = Vector2(3, 3); cam.position_smoothing_enabled = true; pl.add_child(cam)
 	var dusk := CanvasModulate.new(); dusk.name = "Dusk"; dusk.color = Color(0.62, 0.64, 0.74); root.add_child(dusk)
+	var env := WorldEnvironment.new(); env.name = "Env"
+	var e := Environment.new(); e.background_mode = Environment.BG_CANVAS
+	e.glow_enabled = true; e.glow_intensity = 0.8; e.glow_bloom = 0.0; e.glow_hdr_threshold = 0.9; e.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+	env.environment = e; root.add_child(env)
+	var key := PointLight2D.new(); key.name = "Key"; key.texture = lt; key.texture_scale = 9.0; key.energy = 0.0
+	key.position = ground.map_to_local(Vector2i(c)); root.add_child(key)
+	var stl := Node.new(); stl.name = "Style"; stl.set_script(load("res://scripts/demo/iso_style.gd")); root.add_child(stl)
 	own(root, root)
 	var ps := PackedScene.new(); ps.pack(root)
 	print(ResourceSaver.save(ps, "res://scenes/demo/iso_water_map.tscn"))

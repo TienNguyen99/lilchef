@@ -10,12 +10,7 @@ extends Node
 ## Bỏ qua sprite có đường dẫn khớp mẫu (String.match): lều vẽ nhìn từ trên xuống, icon nổi...
 @export var skip: Array[String] = ["*Icon", "*WeaponIcon"]
 
-## Làng 2D: bóng là bản sao sprite nằm phẳng trên đất, một màu, quay + dài theo giờ mặt trời
-## (thay bản đồ bóng 3D mờ). Tắt bóng thật của đèn mặt trời.
-@export var flat := false
-
 const WORLD_SPRITE := preload("res://shaders/world_sprite.gdshader")
-const FLAT_SHADOW := preload("res://shaders/flat_shadow.gdshader")
 
 var _pairs: Array = []   # [gốc, tấm bóng]
 var _sun: DirectionalLight3D
@@ -24,9 +19,6 @@ var _sun: DirectionalLight3D
 func _ready() -> void:
 	if "--no-sprite-shadows" in OS.get_cmdline_user_args():
 		return
-	if flat:
-		for l in get_tree().root.find_children("*", "DirectionalLight3D", true, false):
-			l.shadow_enabled = false
 	get_tree().node_added.connect(_on_added)
 	_scan.call_deferred(get_tree().current_scene if get_tree().current_scene else get_parent())
 
@@ -60,7 +52,7 @@ func _attach(s: Sprite3D) -> void:
 			s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			return
 	# vật billboard thường (không shader riêng) -> nhận bóng thật qua world_sprite
-	if s.material_override == null and not flat:
+	if s.material_override == null:
 		var m := ShaderMaterial.new()
 		m.shader = WORLD_SPRITE
 		m.set_shader_parameter(&"sprite_texture", s.texture)
@@ -69,15 +61,7 @@ func _attach(s: Sprite3D) -> void:
 		s.set_meta(&"world_sprite", true)
 	var c := Sprite3D.new()
 	c.set_meta(&"is_shadow_card", true)
-	if flat:
-		var fm := ShaderMaterial.new()
-		fm.shader = FLAT_SHADOW
-		fm.set_shader_parameter(&"tex", s.texture)
-		c.material_override = fm
-		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		c.sorting_offset = -50.0
-	else:
-		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	c.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	c.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	c.shaded = true
@@ -110,7 +94,7 @@ func _sun_dir() -> Vector3:
 	if not is_instance_valid(_sun) and Engine.get_process_frames() % 30 == 0:
 		_sun = null
 		for l in get_tree().root.find_children("*", "DirectionalLight3D", true, false):
-			if l.visible and (l.shadow_enabled or flat):
+			if l.visible and l.shadow_enabled:
 				_sun = l
 				break
 	if not is_instance_valid(_sun):
@@ -135,16 +119,6 @@ func _process(_d: float) -> void:
 		if r.length() > 0.01:
 			r = r.normalized()
 			card_basis = Basis(r, Vector3.UP, r.cross(Vector3.UP))
-	var flat_alpha := 0.0
-	if flat:
-		# bóng nằm đất: trục Y của tấm = hướng bóng (ngược mặt trời), Z = lên trời; nắng thấp -> bóng dài
-		var len_k := 0.8
-		if is_instance_valid(_sun):
-			var f := -_sun.global_basis.z
-			var elev := asin(clampf(-f.y, 0.05, 1.0))
-			len_k = clampf(0.55 / tan(elev), 0.35, 1.6)
-			flat_alpha = 0.32 * clampf(_sun.light_energy / 1.0, 0.0, 1.0)
-		card_basis = Basis(d.cross(Vector3.UP), d * len_k, Vector3.UP)
 	var i := _pairs.size() - 1
 	while i >= 0:
 		var so = _pairs[i][0]
@@ -156,15 +130,9 @@ func _process(_d: float) -> void:
 			var c: Sprite3D = co
 			if c.texture != s.texture or c.frame != s.frame or c.flip_h != s.flip_h or c.region_rect != s.region_rect:
 				_copy(s, c)
-				if flat:
-					(c.material_override as ShaderMaterial).set_shader_parameter(&"tex", s.texture)
 				if s.get_meta(&"world_sprite", false):
 					(s.material_override as ShaderMaterial).set_shader_parameter(&"sprite_texture", s.texture)
 			var sc := s.global_basis.get_scale()
 			var cb := card_basis
 			c.global_basis = Basis(cb.x * sc.x, cb.y * sc.y, cb.z * sc.z)
-			if flat:
-				c.global_position.y = 0.015
-				c.visible = flat_alpha > 0.02 and s.is_visible_in_tree()
-				(c.material_override as ShaderMaterial).set_shader_parameter(&"opacity", flat_alpha)
 		i -= 1

@@ -150,7 +150,12 @@ func _ready() -> void:
 		tm.timeout.connect(func():
 			var lp := local_player() as Node3D
 			if lp:
-				_spear_throw(multiplayer.get_unique_id(), Vector2(lp.global_position.x, lp.global_position.z), Vector2(1, 0), 1.0))
+				var o0 := Vector2(lp.global_position.x, lp.global_position.z)
+				var f0 := Vector2(1, 0)
+				for ci in _cuts:   # thử: nhắm vào điểm yếu đầu tiên (ưu tiên trùm)
+					if not _cuts[ci].is_empty() and (ci == horde.boss_idx or f0 == Vector2(1, 0)):
+						f0 = (_cut_point(ci, _cuts[ci][0]) - o0).normalized()
+				_spear_throw(multiplayer.get_unique_id(), o0, f0, 1.0))
 		add_child(tm)
 	GameState.net_mode = true
 	add_to_group(&"horde_game")
@@ -4123,21 +4128,67 @@ var _cut_sprites: Array[Sprite3D] = []
 var _cut_tex: Texture2D
 
 
+## Bộ phận trùm: góc so với hướng mặt (0 = trước). Trùm quay 8 hướng nên điểm yếu xoay theo:
+## Đầu ở trước mặt, Tay hai bên, Đuôi sau lưng -> phải vòng ra sau mới ném trúng đuôi.
+const BOSS_PARTS := {"Head": 0.0, "Left Arm": 1.25, "Right Arm": -1.25, "Tail": PI}
+var _boss_face := 0.0
+
+
 func _cut_point(i: int, c: Dictionary) -> Vector2:
 	var r: float = HordeManager.TYPES[horde.kind[i]].radius * horde.big[i] * 0.9
-	return horde.pos[i] + Vector2.from_angle(c.ang) * r
+	var a: float = c.ang + (_boss_face if c.has("part") else 0.0)
+	return horde.pos[i] + Vector2.from_angle(a) * r
+
+
+## Hướng mặt trùm: về phía người chơi gần nhất, chốt theo 8 hướng (45 độ)
+func _update_boss_face() -> void:
+	var b := horde.boss_idx
+	if b < 0 or horde.state[b] != 1:
+		return
+	var bp: Vector2 = horde.pos[b]
+	var best := INF
+	for pl in _players():
+		var pp := Vector2(pl.global_position.x, pl.global_position.z)
+		if pp.distance_squared_to(bp) < best:
+			best = pp.distance_squared_to(bp)
+			_boss_face = snappedf((pp - bp).angle(), PI / 4.0)
+
+
+func _new_cuts(i: int) -> Array:
+	var arr: Array = []
+	if i != horde.boss_idx:
+		arr.append({"ang": randf() * TAU, "hp": CUT_HP})
+		return arr
+	# trùm: 2 bộ phận khác nhau, mỗi cái giữ 1 chiêu -> Break thì trùm mất chiêu đó
+	var parts: Array = BOSS_PARTS.keys()
+	parts.shuffle()
+	var skills: Array = []
+	if floor_run and not floor_run._phases.is_empty():
+		skills = floor_run._phases[floor_run._phase_i].skills.duplicate()
+	if skills.is_empty():
+		skills = ["slam", "fan"]
+	skills.shuffle()
+	for k in 2:
+		arr.append({"part": parts[k], "ang": BOSS_PARTS[parts[k]], "hp": CUT_HP,
+				"skill": skills[k] if k < skills.size() else ""})
+	return arr
 
 
 func _update_cuts() -> void:
 	for i in _cuts.keys():
 		if horde.state[i] != 1:
 			_cuts.erase(i)
+	if "--boss-cut-test" in OS.get_cmdline_user_args() and horde.boss_idx < 0:
+		for i in horde.high:   # thử: quái tinh nhuệ đầu tiên đóng vai trùm
+			if horde.state[i] == 1 and (horde.big[i] > 1.2 or _cuts_all):
+				horde.boss_idx = i
+				horde.hp[i] *= 50.0
+				_cuts.erase(i)
+				break
+	_update_boss_face()
 	for i in horde.high:
 		if horde.state[i] == 1 and not _cuts.has(i) and (i == horde.boss_idx or horde.big[i] > 1.2 or _cuts_all):
-			var arr: Array = []
-			for k in (2 if i == horde.boss_idx else 1):
-				arr.append({"ang": randf() * TAU, "hp": CUT_HP})
-			_cuts[i] = arr
+			_cuts[i] = _new_cuts(i)
 	# icon: chỉ người đang cầm giáo mới thấy
 	var lp := local_player()
 	var show: bool = lp != null and lp.call(&"weapon") == "spear"
@@ -4175,24 +4226,46 @@ func _hit_cuts(o: Vector2, f: Vector2, reach: float, dmg: float) -> void:
 		if horde.state[i] != 1:
 			continue
 		var arr: Array = _cuts[i]
-		for c in arr.duplicate():
+		# thân chắn: giáo chỉ trúng bộ phận nó chạm tới trước (gần người ném nhất)
+		var hit_c = null
+		var best_t := INF
+		for c0 in arr:
+			var p0 := _cut_point(i, c0)
+			var t0 := clampf((p0 - o).dot(f), 0.0, reach)
+			if (o + f * t0).distance_to(p0) <= 0.55 and t0 < best_t:
+				best_t = t0
+				hit_c = c0
+		for c in ([hit_c] if hit_c != null else []):
 			var p := _cut_point(i, c)
-			var t := clampf((p - o).dot(f), 0.0, reach)
-			if (o + f * t).distance_to(p) > 0.55:
-				continue
 			horde.hit_one(i, dmg)
 			_fx.rpc(&"lance", p, Vector2.ZERO)
 			c.hp -= 1
-			_dlog("cut HIT %d hp=%d" % [i, c.hp])
+			_dlog("cut HIT %d %s hp=%d face=%d" % [i, c.get("part", "-"), c.hp, roundi(rad_to_deg(_boss_face))])
 			if c.hp <= 0:
 				arr.erase(c)
 				horde.frozen_t[i] = maxf(horde.frozen_t[i], 1.2)
 				horde.mark_t[i] = maxf(horde.mark_t[i], 5.0)
 				_fx.rpc(&"boom", p, Vector2.ZERO)
-				_say_all.rpc("BREAK!", Color(1.0, 0.82, 0.3))
+				_break_reward(i, c, p)
 				_dlog("cut BREAK %d" % i)
-		if arr.is_empty():
-			_cuts.erase(i)
+		# phá hết thì để mảng rỗng (không mọc lại điểm yếu mới)
+
+
+## Break: rơi 1 nguyên liệu quý (tươi); bộ phận trùm thì khóa luôn chiêu nó giữ
+func _break_reward(i: int, c: Dictionary, p: Vector2) -> void:
+	var z0: int = floor_run.zone if floor_run else -1
+	var reg0 := WorldData.cur() if floor_run else 0
+	var rare := PlateData.drop(z0, horde.kind[i], true) if z0 >= 0 else LarderData.roll(reg0, true)
+	_host_spawn_prime("ing:" + rare + "|fresh", Vector3(p.x, 0, p.y), 0)
+	var sk: String = c.get("skill", "")
+	if sk != "" and floor_run and not floor_run.sealed.has(sk):
+		floor_run.sealed.append(sk)
+		_say_all.rpc("BREAK! %s - %s sealed" % [c.part, sk.capitalize()], Color(1.0, 0.82, 0.3))
+		_dlog("cut SEAL %s sealed=%s" % [sk, str(floor_run.sealed)])
+	elif c.has("part"):
+		_say_all.rpc("BREAK! %s" % c.part, Color(1.0, 0.82, 0.3))
+	else:
+		_say_all.rpc("BREAK!", Color(1.0, 0.82, 0.3))
 
 
 func _spear_throw(peer: int, o: Vector2, f: Vector2, m: float) -> void:

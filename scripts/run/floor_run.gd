@@ -98,6 +98,7 @@ var _elite_bars := {}
 var _elite_sync := 0.0
 var _boss_cd := 2.0
 var _boss_last := ""
+var sealed: Array[String] = []   # chiêu boss bị khóa do Break bộ phận (Prime Cut)
 var _dash_t := -1.0            # đang lao: thời gian còn lại
 var _dash_from := Vector2.ZERO
 var _dash_to := Vector2.ZERO
@@ -884,6 +885,7 @@ func _boss_ai(delta: float) -> void:
 			m.end()
 		_boss = -1
 		_stagger_t = 0.0
+		sealed.clear()
 		horde.boss_idx = -1
 		horde.boss_stagger_mult = 1.0
 		_room_cleared_host(cur)
@@ -1023,6 +1025,9 @@ func _boss_cast() -> void:
 	var target := _boss_target(bp)
 	var ph: BossPhase = _phases[_phase_i]
 	var skills: Array[String] = ph.skills.duplicate()
+	for sk0 in sealed:
+		if skills.size() > 1:
+			skills.erase(sk0)
 	if skills.size() > 1:
 		while skills.has(_boss_last):
 			skills.erase(_boss_last)

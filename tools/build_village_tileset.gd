@@ -1,7 +1,7 @@
 extends SceneTree
 ## Dựng assets/world/tiles/village_tiles.tres từ ảnh tools/build_terrain_tiles.py ghép ra.
 ## Terrain set 0 (Match Corners and Sides): 0 Grass, 1 Cobble, 2 Sand. Nguồn: 0 đất, 1 nước (4 khung), 2 cỏ trơn,
-## 3 cát trơn, 10 cỏ viền, 11 đá cuội viền, 12 cát bờ. Sau đó tô bằng cọ Terrain trong editor.
+## 3 cát trơn, 10 cỏ viền, 11 đá cuội viền, 12 cát bờ, 13 nước có mép (terrain 3, 4 khung). Sau đó tô bằng cọ Terrain trong editor.
 ##   Godot --headless --path . --script res://tools/build_village_tileset.gd
 
 const DIR := "res://assets/world/tiles/"
@@ -18,8 +18,8 @@ func _init() -> void:
 	ts.tile_size = Vector2i(32, 32)
 	ts.add_terrain_set()
 	ts.set_terrain_set_mode(0, TileSet.TERRAIN_MODE_MATCH_CORNERS_AND_SIDES)
-	var names := ["Grass", "Cobble", "Sand"]
-	var cols := [Color(0.39, 0.78, 0.30), Color(0.35, 0.41, 0.53), Color(0.89, 0.65, 0.45)]
+	var names := ["Grass", "Cobble", "Sand", "Water"]
+	var cols := [Color(0.39, 0.78, 0.30), Color(0.35, 0.41, 0.53), Color(0.89, 0.65, 0.45), Color(0.0, 0.6, 0.86)]
 	for i in names.size():
 		ts.add_terrain(0)
 		ts.set_terrain_name(0, i, names[i])
@@ -36,6 +36,7 @@ func _init() -> void:
 	_blob(ts, 10, "grass_blob", 0)
 	_blob(ts, 11, "cobble_blob", 1)
 	_blob(ts, 12, "sand_shore_blob", 2)
+	_blob(ts, 13, "water_blob", 3, 4)
 	var err := ResourceSaver.save(ts, DIR + "village_tiles.tres")
 	print("saved village_tiles.tres ", err)
 	quit()
@@ -50,7 +51,7 @@ func _plain(ts: TileSet, id: int, file: String) -> TileSetAtlasSource:
 	return src
 
 
-func _blob(ts: TileSet, id: int, name: String, terrain: int) -> void:
+func _blob(ts: TileSet, id: int, name: String, terrain: int, frames := 1) -> void:
 	var src := TileSetAtlasSource.new()
 	src.texture = load(DIR + name + ".png")
 	src.texture_region_size = Vector2i(32, 32)
@@ -59,6 +60,11 @@ func _blob(ts: TileSet, id: int, name: String, terrain: int) -> void:
 	for m in meta:
 		var c := Vector2i(int(m.x), int(m.y))
 		src.create_tile(c)
+		if frames > 1:   # khung hoạt hình nằm ngang bên phải ô
+			src.set_tile_animation_columns(c, frames)
+			src.set_tile_animation_frames_count(c, frames)
+			for f in frames:
+				src.set_tile_animation_frame_duration(c, f, 0.35)
 		var td := src.get_tile_data(c, 0)
 		td.terrain_set = 0
 		td.terrain = terrain

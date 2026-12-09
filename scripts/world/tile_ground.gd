@@ -5,7 +5,7 @@ extends Node3D
 ## nền 3D tự cập nhật. TileMap vẽ vào SubViewport rồi trải lên mặt đất, 1 px = texel_m mét (không phóng to).
 ## Trục z kéo giãn 1/sin(góc camera) để ô vuông trên ảnh vẫn vuông trên màn hình (camera nghiêng 52°),
 ## nhờ vậy mỗi pixel nền đúng n x n pixel màn hình, hết rung khi camera trượt.
-## Ô nước (nguồn water_source ở lớp water_layer) được chặn bằng hộp va chạm.
+## Ô ở lớp water_layer (tô bằng terrain Water) được chặn bằng hộp va chạm.
 
 @export var ground_scene: PackedScene:
 	set(v):
@@ -16,8 +16,9 @@ extends Node3D
 @export var texel_m := 0.036
 ## 1 / sin(góc nghiêng camera): 1 / 0.788 cho camera làng
 @export var z_stretch := 1.269
-@export var water_layer := "Base"
-@export var water_source := 1
+@export var water_layer := "Water"
+## -1 = mọi ô của lớp nước
+@export var water_source := -1
 
 var _vp: SubViewport
 var _mesh: MeshInstance3D
@@ -91,7 +92,7 @@ func _water_walls(layer: TileMapLayer, tile: int) -> void:
 	_body = StaticBody3D.new()
 	add_child(_body)
 	var rows := {}
-	for c in layer.get_used_cells_by_id(water_source):
+	for c in (layer.get_used_cells() if water_source < 0 else layer.get_used_cells_by_id(water_source)):
 		if not rows.has(c.y):
 			rows[c.y] = []
 		rows[c.y].append(c.x)

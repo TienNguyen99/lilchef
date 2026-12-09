@@ -775,23 +775,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.16682, 0, 15.791988)
 [node name="Tree97" parent="Trees" instance=ExtResource("18_csdd4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.445267, 0, 17.546255)
 
-[node name="Tree98" parent="Trees" instance=ExtResource("18_csdd4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.304022, 0, 17.546255)
-
 [node name="Tree99" parent="Trees" instance=ExtResource("18_csdd4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.527798, 0, 18.42339)
 
 [node name="Tree100" parent="Trees" instance=ExtResource("18_csdd4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.567038, 0, 19.300522)
 
-[node name="Tree101" parent="Trees" instance=ExtResource("18_csdd4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.242535, 0, 19.300522)
-
 [node name="Tree102" parent="Trees" instance=ExtResource("18_csdd4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.764688, 0, 20.177652)
-
-[node name="Tree103" parent="Trees" instance=ExtResource("18_csdd4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.376389, 0, 20.177652)
 
 [node name="Tree104" parent="Trees" instance=ExtResource("18_csdd4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.999525, 0, 20.2665)

@@ -416,6 +416,8 @@ func _process(delta: float) -> void:
 	_drain_hit_events()
 	if horde and horde.is_host:
 		_chill_tick()
+	if horde:
+		_update_cuts()
 	_tick_whirls(delta)
 	if role != "" and role != "JOINING":
 		_update_build(delta)
@@ -4111,6 +4113,88 @@ func _tick_skewers() -> void:
 ## Ném xiên: đạn bay xa theo đường thẳng tới tường (tối đa 16m), xuyên mọi con trên đường.
 ## Con trâu nhất bị trúng điểm yếu (thêm một đòn = x2). Chạm tường: xiên cắm vào vách, cả xâu
 ## (quái đang xiên + quái sát tường trên đường bay) bị ghim vào tường, đứng im 2 giây.
+## PRIME CUT (Breaker / giáo): quái tinh nhuệ có 1 điểm yếu, trùm có 2, nằm quanh thân (vai, đuôi...).
+## Icon thoi vàng hiện khi người chơi cầm giáo. Giáo ném bay qua điểm yếu (cách đường bay < 0.55 m)
+## = trúng: thêm 1 lần sát thương, trừ 1 nấc; hết 3 nấc = BREAK: quái khựng 1.2 s, nhận +30% sát thương 5 s.
+const CUT_HP := 3
+var _cuts_all := "--cuts-all" in OS.get_cmdline_user_args()   # thử nghiệm: mọi quái có điểm yếu
+var _cuts := {}          # i -> [{ang, hp}]
+var _cut_sprites: Array[Sprite3D] = []
+var _cut_tex: Texture2D
+
+
+func _cut_point(i: int, c: Dictionary) -> Vector2:
+	var r: float = HordeManager.TYPES[horde.kind[i]].radius * horde.big[i] * 0.9
+	return horde.pos[i] + Vector2.from_angle(c.ang) * r
+
+
+func _update_cuts() -> void:
+	for i in _cuts.keys():
+		if horde.state[i] != 1:
+			_cuts.erase(i)
+	for i in horde.high:
+		if horde.state[i] == 1 and not _cuts.has(i) and (i == horde.boss_idx or horde.big[i] > 1.2 or _cuts_all):
+			var arr: Array = []
+			for k in (2 if i == horde.boss_idx else 1):
+				arr.append({"ang": randf() * TAU, "hp": CUT_HP})
+			_cuts[i] = arr
+	# icon: chỉ người đang cầm giáo mới thấy
+	var lp := local_player()
+	var show: bool = lp != null and lp.call(&"weapon") == "spear"
+	if _cut_tex == null:
+		var t: Texture2D = load("res://assets/ui/svg/clock/cut.svg")
+		_cut_tex = ImageTexture.create_from_image(t.get_image())
+	var n := 0
+	if show:
+		for i in _cuts:
+			for c in _cuts[i]:
+				if n >= _cut_sprites.size():
+					var s := Sprite3D.new()
+					s.texture = _cut_tex
+					s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+					s.no_depth_test = true
+					s.render_priority = 10
+					s.pixel_size = 0.016
+					s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+					add_child(s)
+					_cut_sprites.append(s)
+				var s: Sprite3D = _cut_sprites[n]
+				var p := _cut_point(i, c)
+				s.visible = true
+				s.global_position = Vector3(p.x, 0.55 * horde.big[i], p.y)
+				var pulse := 1.0 + 0.15 * sin(Time.get_ticks_msec() * 0.008 + n)
+				s.scale = Vector3.ONE * pulse * (0.7 + 0.1 * c.hp)
+				n += 1
+	for k in range(n, _cut_sprites.size()):
+		_cut_sprites[k].visible = false
+
+
+## Giáo ném: điểm yếu nào nằm sát đường bay thì trúng
+func _hit_cuts(o: Vector2, f: Vector2, reach: float, dmg: float) -> void:
+	for i in _cuts.keys():
+		if horde.state[i] != 1:
+			continue
+		var arr: Array = _cuts[i]
+		for c in arr.duplicate():
+			var p := _cut_point(i, c)
+			var t := clampf((p - o).dot(f), 0.0, reach)
+			if (o + f * t).distance_to(p) > 0.55:
+				continue
+			horde.hit_one(i, dmg)
+			_fx.rpc(&"lance", p, Vector2.ZERO)
+			c.hp -= 1
+			_dlog("cut HIT %d hp=%d" % [i, c.hp])
+			if c.hp <= 0:
+				arr.erase(c)
+				horde.frozen_t[i] = maxf(horde.frozen_t[i], 1.2)
+				horde.mark_t[i] = maxf(horde.mark_t[i], 5.0)
+				_fx.rpc(&"boom", p, Vector2.ZERO)
+				_say_all.rpc("BREAK!", Color(1.0, 0.82, 0.3))
+				_dlog("cut BREAK %d" % i)
+		if arr.is_empty():
+			_cuts.erase(i)
+
+
 func _spear_throw(peer: int, o: Vector2, f: Vector2, m: float) -> void:
 	var mem: Array = _skewers.get(peer, [])
 	var n := mem.size()
@@ -4126,6 +4210,7 @@ func _spear_throw(peer: int, o: Vector2, f: Vector2, m: float) -> void:
 	var dmg := (14.0 + 5.0 * n) * m
 	horde.apply_line(o, f, reach, 0.7, dmg)
 	var line_ids := horde.last_hits.duplicate()
+	_hit_cuts(o, f, reach, dmg)
 	for i in mem:
 		horde.skew_owner[i] = 0
 	_skewers[peer] = []

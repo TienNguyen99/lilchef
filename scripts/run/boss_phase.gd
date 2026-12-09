@@ -23,3 +23,12 @@ extends Resource
 @export var invuln := 1.6
 ## Sân boss đổi màu nổi giận khi vào phase này
 @export var enrage := false
+@export_group("Shield")
+## Khiên bật khi vào phase (tỉ lệ máu tối đa của boss; 0 = không có). Còn khiên thì boss không mất máu.
+@export_range(0.0, 1.0) var shield := 0.0
+## Cách phá khiên: frost = đòn Chill x3, Vỡ Băng x6 · fire = đòn gây cháy x3 · cuts = ném giáo trúng
+## Prime Cut x8 · any = mọi đòn x1. Đòn sai cách chỉ ăn 15%.
+@export_enum("frost", "fire", "cuts", "any") var shield_break := "frost"
+@export var shield_name := "Shield"
+## Màu bong bóng (gợi ý cách phá: cam nóng = cần băng, tím mực = cần lửa, vàng = nhắm điểm yếu)
+@export var shield_color := Color(1.0, 0.55, 0.2)

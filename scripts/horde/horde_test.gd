@@ -4122,6 +4122,7 @@ func _tick_skewers() -> void:
 ## Icon thoi vàng hiện khi người chơi cầm giáo. Giáo ném bay qua điểm yếu (cách đường bay < 0.55 m)
 ## = trúng: thêm 1 lần sát thương, trừ 1 nấc; hết 3 nấc = BREAK: quái khựng 1.2 s, nhận +30% sát thương 5 s.
 const CUT_HP := 3
+var _test_shield: BossShield
 var _cuts_all := "--cuts-all" in OS.get_cmdline_user_args()   # thử nghiệm: mọi quái có điểm yếu
 var _cuts := {}          # i -> [{ang, hp}]
 var _cut_sprites: Array[Sprite3D] = []
@@ -4250,11 +4251,27 @@ func _update_cuts() -> void:
 			if horde.state[i] == 1 and (horde.big[i] > 1.2 or _cuts_all):
 				horde.boss_idx = i
 				horde.hp[i] *= 50.0
+				var lp0 := local_player()
+				if lp0:   # thử: đặt trùm đóng thế ngay trước mặt người chơi cho dễ chụp
+					horde.pos[i] = Vector2(lp0.global_position.x + 3.5, lp0.global_position.z - 0.5)
 				for a in OS.get_cmdline_user_args():
 					if a.begins_with("--boss-kind="):
 						horde.kind[i] = a.trim_prefix("--boss-kind=").to_int()
+					if a.begins_with("--shield-test="):   # thử khiên: --shield-test=frost|fire|cuts|any
+						horde.boss_shield = 300.0
+						horde.boss_shield_key = a.trim_prefix("--shield-test=")
+						_test_shield = load("res://scenes/fx/boss_shield.tscn").instantiate()
+						add_child(_test_shield)
+						_test_shield.setup(horde, i, Color(1, 0.5, 0.18))
 				_cuts.erase(i)
 				break
+	if is_instance_valid(_test_shield):
+		_test_shield.set_frac(horde.boss_shield / 300.0)
+		if horde.boss_shield <= 0.0 and not _test_shield._breaking:
+			_test_shield.shatter()
+			_dlog("shield BROKEN")
+		elif Engine.get_process_frames() % 60 == 0:
+			_dlog("shield %.0f" % horde.boss_shield)
 	_update_boss_face()
 	for i in horde.high:
 		if horde.state[i] == 1 and not _cuts.has(i) and (i == horde.boss_idx or horde.big[i] > 1.2 or _cuts_all):
@@ -4307,6 +4324,8 @@ func _hit_cuts(o: Vector2, f: Vector2, reach: float, dmg: float) -> void:
 		for c in ([hit_c] if hit_c != null else []):
 			var p := _cut_point(i, c)
 			horde.hit_one(i, dmg)
+			if i == horde.boss_idx and horde.boss_shield > 0.0 and horde.boss_shield_key == "cuts":
+				horde.boss_shield = maxf(horde.boss_shield - dmg * 8.0, 0.0)   # khiên ngòi: trúng điểm yếu mới mòn
 			_fx.rpc(&"lance", p, Vector2.ZERO)
 			c.hp -= 1
 			_dlog("cut HIT %d %s hp=%d face=%d" % [i, c.get("part", "-"), c.hp, roundi(rad_to_deg(_boss_face))])

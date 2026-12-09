@@ -850,6 +850,7 @@ func _host_fight(delta: float) -> void:
 			horde.boss_idx = _boss
 			_phases = _arena.phases.duplicate() if _arena and not _arena.phases.is_empty() else [BossPhase.new()]
 			_poise_max = _arena.poise_max if _arena else 100.0
+			_raise_shield()
 			var marks := PackedFloat32Array()
 			for k in range(1, _phases.size()):
 				marks.append(_phases[k].at)
@@ -886,6 +887,10 @@ func _boss_ai(delta: float) -> void:
 		_boss = -1
 		_stagger_t = 0.0
 		sealed.clear()
+		if _shield_max > 0.0:
+			_shield_fx.rpc(false, -1, "", Color.WHITE)
+		_shield_max = 0.0
+		horde.boss_shield = 0.0
 		horde.boss_idx = -1
 		horde.boss_stagger_mult = 1.0
 		_room_cleared_host(cur)
@@ -904,6 +909,7 @@ func _boss_ai(delta: float) -> void:
 		_invuln_t -= delta
 		if _invuln_t <= 0.0:
 			horde.boss_stagger_mult = _arena.stagger_dmg_mult if _stagger_t > 0.0 and _arena else 1.0
+			_raise_shield()
 	elif _phase_i + 1 < _phases.size() and horde.hp[_boss] <= _boss_max * _phases[_phase_i + 1].at:
 		_next_phase()
 		ph = _phases[_phase_i]
@@ -912,6 +918,13 @@ func _boss_ai(delta: float) -> void:
 		_boss_sync = 0.1
 		var st := _stagger_t / (_arena.stagger_time if _arena else 4.0)
 		_boss_ui.rpc(true, horde.hp[_boss] / _boss_max, _poise / _poise_max, st, _invuln_t > 0.0)
+		if _shield_max > 0.0:
+			_shield_ui.rpc(horde.boss_shield / _shield_max)
+	if _shield_max > 0.0 and horde.boss_shield <= 0.0:
+		# KHIÊN VỠ: boss gục ngay (đầy thế), mở cửa dồn sát thương
+		_shield_max = 0.0
+		_poise = _poise_max
+		_shield_fx.rpc(false, _boss, "SHIELD BROKEN!", Color(1.0, 0.95, 0.75))
 	# cơ chế riêng của boss (node con của sân boss)
 	var blocked := _stagger_t > 0.0 or _invuln_t > 0.0
 	for m in _mechanics():
@@ -973,6 +986,47 @@ func _poise_tick(delta: float) -> void:
 		_stagger_fx.rpc(horde.pos[_boss], true)
 		if "--boss-demo" in OS.get_cmdline_user_args():
 			print("BOSS staggered #%d hp=%.0f%%" % [_stagger_n, horde.hp[_boss] / _boss_max * 100.0])
+
+
+## Khiên boss (chủ phòng): bật theo BossPhase.shield khi phase bắt đầu (sau thời gian bất tử).
+var _shield_max := 0.0
+var _shield_node: BossShield
+const BOSS_SHIELD := preload("res://scenes/fx/boss_shield.tscn")
+const SHIELD_HINT := {"frost": "Frost breaks it", "fire": "Fire breaks it", "cuts": "Hit its weak points", "any": ""}
+
+
+func _raise_shield() -> void:
+	var ph: BossPhase = _phases[_phase_i]
+	if ph.shield <= 0.0 or _boss < 0:
+		return
+	_shield_max = ph.shield * _boss_max
+	horde.boss_shield = _shield_max
+	horde.boss_shield_key = ph.shield_break
+	var hint: String = SHIELD_HINT.get(ph.shield_break, "")
+	_shield_fx.rpc(true, _boss, ph.shield_name.to_upper() + (" - " + hint if hint != "" else ""), ph.shield_color)
+
+
+@rpc("authority", "call_local", "reliable")
+func _shield_fx(on: bool, idx: int, text: String, col: Color) -> void:
+	if on:
+		if is_instance_valid(_shield_node):
+			_shield_node.queue_free()
+		_shield_node = BOSS_SHIELD.instantiate()
+		hg.add_child(_shield_node)
+		_shield_node.setup(horde, idx, col)
+	elif is_instance_valid(_shield_node):
+		_shield_node.shatter()
+		if idx >= 0:
+			var p: Vector2 = horde.pos[idx]
+			FX.explosion(hg, Vector3(p.x, 1.6, p.y), 2.2, Color(1.0, 0.97, 0.85), col)
+	if text != "":
+		_show_banner(text, col if on else Color(1.0, 0.95, 0.75))
+
+
+@rpc("authority", "call_local", "unreliable")
+func _shield_ui(frac: float) -> void:
+	if is_instance_valid(_shield_node):
+		_shield_node.set_frac(frac)
 
 
 func _end_stagger() -> void:

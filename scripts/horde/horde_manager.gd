@@ -164,6 +164,8 @@ var hot_hits := PackedInt32Array()
 var fuse_pops: Array = []
 ## Boss: con nào là boss + hệ số sát thương nó nhận (cơ chế boss đổi: có giáp / bị lộ yếu điểm)
 var boss_idx := -1
+var boss_shield := 0.0          # máu khiên boss (0 = không khiên); floor_run bật / đọc
+var boss_shield_key := ""       # cách phá: frost / fire / cuts / any (BossPhase.shield_break)
 ## thử nghiệm (--hp-mult=): nhân máu quái thường
 var test_hp_mult := 1.0
 ## Cân bằng (docs/balance.md): máu mọi quái x2.2 -> quái thường 4-6 nhát, tinh anh ~25-35 nhát với build đầu ván
@@ -872,7 +874,9 @@ func _damage(i: int, damage: float, knock_v: Vector2, burn := 0.0, slow := 0.0) 
 		damage *= 1.3
 	if i == boss_idx:
 		damage *= boss_dmg_mult * boss_stagger_mult
-		boss_poise_in += boss_poise_k * (3.0 + minf(damage, 120.0) * 0.22)
+		if boss_shield <= 0.0:
+			boss_poise_in += boss_poise_k * (3.0 + minf(damage, 120.0) * 0.22)
+	var shat := false
 	if asleep[i] != 0:
 		asleep[i] = 0
 		frozen_t[i] = 0.0
@@ -883,6 +887,7 @@ func _damage(i: int, damage: float, knock_v: Vector2, burn := 0.0, slow := 0.0) 
 		frost_n[i] = 0
 		ice[i] = 0
 		damage *= 1.8
+		shat = true
 		shattered.append([i, damage])
 	elif slow > 0.0:
 		frost_n[i] = mini(frost_n[i] + 1, 4)
@@ -925,8 +930,17 @@ func _damage(i: int, damage: float, knock_v: Vector2, burn := 0.0, slow := 0.0) 
 			big_hit = true
 			prep_events.append([pos[i], weak, 0])
 	fresh[i] = 1 if right else 0
+	if i == boss_idx and boss_shield > 0.0:
+		# khiên: đỡ hết sát thương; đúng cách phá thì khiên mòn nhanh, sai cách chỉ 15%
+		var sk := 0.15
+		match boss_shield_key:
+			"frost": sk = 6.0 if shat else (3.0 if slow > 0.0 else 0.15)
+			"fire": sk = 3.0 if burn > 0.0 else 0.15
+			"any": sk = 1.0
+		boss_shield = maxf(boss_shield - damage * sk, 0.0)
+		damage = 0.0
 	hp[i] -= damage
-	if dmg_events.size() < 300:
+	if dmg_events.size() < 300 and damage > 0.0:
 		dmg_events.append([pos[i], damage, dmg_owner, int(kind[i]), big_hit])
 	flash[i] = 1.0
 	flash_fl[i] = hit_flavor

@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/fx/boss_shield.gd" id="1_bs"]
+[ext_resource type="Shader" path="res://shaders/boss_shield.gdshader" id="2_bs"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_bs"]
+radius = 2.0
+height = 3.6
+radial_segments = 32
+rings = 16
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bs"]
+render_priority = 2
+shader = ExtResource("2_bs")
+shader_parameter/tint = Color(1, 0.55, 0.2, 1)
+shader_parameter/rim = Color(1, 0.96, 0.82, 1)
+shader_parameter/crack = 0.0
+shader_parameter/flash = 0.0
+shader_parameter/fade = 1.0
+shader_parameter/pixels = 48.0
+shader_parameter/spin = 0.05
+
+[node name="BossShield" type="Node3D" node_paths=PackedStringArray("mesh")]
+script = ExtResource("1_bs")
+mesh = NodePath("Bubble")
+
+[node name="Bubble" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_bs")
+surface_material_override/0 = SubResource("ShaderMaterial_bs")

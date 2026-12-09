@@ -67,6 +67,10 @@ minion_every = 8.0
 minion_count = 14
 barrage_extra = 3
 enrage = true
+shield = 0.12
+shield_break = "frost"
+shield_name = "Heat Shell"
+shield_color = Color(1, 0.5, 0.18, 1)
 
 [sub_resource type="Resource" id="Phase_3"]
 script = ExtResource("s_phase")
@@ -81,6 +85,10 @@ minion_count = 16
 barrage_extra = 3
 invuln = 2.0
 enrage = true
+shield = 0.18
+shield_break = "frost"
+shield_name = "Heat Shell"
+shield_color = Color(1, 0.5, 0.18, 1)
 
 [node name="BossArena" type="Node3D" unique_id=1100292707]
 script = ExtResource("1_6nipq")

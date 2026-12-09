@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ccnhbo53q1avx"
-path="res://.godot/imported/hills_front.svg-db0bd48742ca710c7cb9bed23a0f3150.ctex"
+uid="uid://g4xa6mfloh0n"
+path="res://.godot/imported/cutlery_right.svg-6bc0e413df067eb756e1a5c35cde9370.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/title/hills_front.svg"
-dest_files=["res://.godot/imported/hills_front.svg-db0bd48742ca710c7cb9bed23a0f3150.ctex"]
+source_file="res://assets/ui/title/cutlery_right.svg"
+dest_files=["res://.godot/imported/cutlery_right.svg-6bc0e413df067eb756e1a5c35cde9370.ctex"]
 
 [params]
 

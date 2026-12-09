@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cni1wd6xmywqc"
-path="res://.godot/imported/rays.svg-6bdf2f9b7d27b146cab1624b61ae7e96.ctex"
+uid="uid://nj653kh471bv"
+path="res://.godot/imported/steam_wisp_0.svg-34b715c751c28774279bfe209890dcb9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/title/rays.svg"
-dest_files=["res://.godot/imported/rays.svg-6bdf2f9b7d27b146cab1624b61ae7e96.ctex"]
+source_file="res://assets/ui/title/steam_wisp_0.svg"
+dest_files=["res://.godot/imported/steam_wisp_0.svg-34b715c751c28774279bfe209890dcb9.ctex"]
 
 [params]
 

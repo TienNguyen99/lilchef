@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cxu1woy8qgspu"
-path="res://.godot/imported/hills_back.svg-72cf687a9b89139a0e13e20db89f649d.ctex"
+uid="uid://b3mao0jgg8dxe"
+path="res://.godot/imported/divider_saucer.svg-799e81926070e4080cfbe2900d66df14.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/title/hills_back.svg"
-dest_files=["res://.godot/imported/hills_back.svg-72cf687a9b89139a0e13e20db89f649d.ctex"]
+source_file="res://assets/ui/title/divider_saucer.svg"
+dest_files=["res://.godot/imported/divider_saucer.svg-799e81926070e4080cfbe2900d66df14.ctex"]
 
 [params]
 

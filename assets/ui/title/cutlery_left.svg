@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="260" viewBox="0 0 64 260" fill="none">
+<g stroke="#eae4d7" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+  <line x1="21.50" y1="14.50" x2="21.50" y2="79.18"/>
+  <line x1="32.00" y1="14.50" x2="32.00" y2="79.18"/>
+  <line x1="42.50" y1="14.50" x2="42.50" y2="79.18"/>
+  <path d="M21.50 79.18 Q21.50 106.90 32.00 116.14 Q42.50 106.90 42.50 79.18"/>
+  <line x1="32.00" y1="116.14" x2="32.00" y2="245.50"/>
+  <circle cx="32.00" cy="240.88" r="4.5"/>
+</g>
+</svg>

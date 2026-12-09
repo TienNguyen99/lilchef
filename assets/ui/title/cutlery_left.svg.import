@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://kihecfmitwwi"
-path="res://.godot/imported/stars.svg-024c0641dd7e96c00c5af4e880e3b4b0.ctex"
+uid="uid://covqf56ektrb2"
+path="res://.godot/imported/cutlery_left.svg-606a2d13a7e3a2b481ed50d7342c70c3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/title/stars.svg"
-dest_files=["res://.godot/imported/stars.svg-024c0641dd7e96c00c5af4e880e3b4b0.ctex"]
+source_file="res://assets/ui/title/cutlery_left.svg"
+dest_files=["res://.godot/imported/cutlery_left.svg-606a2d13a7e3a2b481ed50d7342c70c3.ctex"]
 
 [params]
 

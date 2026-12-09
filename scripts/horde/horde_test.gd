@@ -4134,11 +4134,50 @@ const BOSS_PARTS := {"Head": 0.0, "Left Arm": 1.25, "Right Arm": -1.25, "Tail": 
 ## Bộ phận nào giữ chiêu nào (khớp nghĩa): đầu = phun / khạc, tay = đập / lao, đuôi = quét vòng / xoáy
 const PART_SKILLS := {"Head": ["fan", "barrage"], "Left Arm": ["slam", "dash"],
 		"Right Arm": ["slam", "dash"], "Tail": ["ring", "spiral"]}
-const BOSS_FRAME_PX := 96.0   # khung sheet boss; điểm yếu đặt theo cỡ hình (to hình thì xa thân hơn)
+const BOSS_FRAME_PX := 96.0
+## Bộ phận theo từng trùm (kind trong HordeManager.TYPES): tọa độ pixel trên khung 96 px (gốc trên-trái,
+## chân ở đáy khung), và chiêu bộ phận đó giữ. Hình trùm luôn nhìn thẳng camera nên điểm yếu bám theo hình.
+const BOSS_ANATOMY := {
+	5: {   # Molten Blast Cherry: ngòi trên đỉnh, lõi nham thạch giữa bụng, chân móng dưới đáy
+		"Fuse": [Vector2(55, 14), ["spiral", "barrage"]],
+		"Molten Core": [Vector2(48, 56), ["ring", "slam"]],
+		"Left Claw": [Vector2(18, 82), ["dash", "fan"]],
+		"Right Claw": [Vector2(72, 82), ["dash", "fan"]]},
+	6: {   # Rocket Gourd: ngòi trên đỉnh, 2 ống pháo hai vai, cành tay hai bên, bụng dưới thắt lưng
+		"Fuse": [Vector2(58, 12), ["spiral"]],
+		"Left Rocket": [Vector2(20, 40), ["barrage", "fan"]],
+		"Right Rocket": [Vector2(72, 38), ["barrage", "fan"]],
+		"Twig Arms": [Vector2(12, 70), ["slam", "dash"]],
+		"Belly": [Vector2(48, 74), ["ring"]]},
+}   # khung sheet boss; điểm yếu đặt theo cỡ hình (to hình thì xa thân hơn)
 var _boss_face := 0.0
 
 
+## Điểm 3D của bộ phận trên hình trùm (billboard đứng tại chân, mặt hướng camera)
+func _cut_point3(i: int, c: Dictionary) -> Vector3:
+	var p: Vector2 = horde.pos[i]
+	var foot := Vector3(p.x, 0.0, p.y)
+	if not c.has("px"):
+		var g := _cut_point(i, c)
+		return Vector3(g.x, (1.2 if c.has("part") else 0.55 * horde.big[i]), g.y)
+	var cam := get_viewport().get_camera_3d()
+	var ps: float = horde.pixel_size
+	var px: Vector2 = c.px
+	var u := (px.x - BOSS_FRAME_PX * 0.5) * ps * (-1.0 if horde.flip[i] == 1 else 1.0)
+	var v := (BOSS_FRAME_PX - px.y) * ps
+	if cam == null:
+		return foot + Vector3(u, v, 0)
+	return foot + cam.global_basis.x * u + cam.global_basis.y * v
+
+
 func _cut_point(i: int, c: Dictionary) -> Vector2:
+	if c.has("px"):
+		# chiếu điểm trên hình xuống mặt đất theo hướng nhìn camera: ném vào chỗ mắt thấy trên màn hình
+		var q := _cut_point3(i, c)
+		var cam := get_viewport().get_camera_3d()
+		var fwd := -cam.global_basis.z if cam else Vector3(0, -1, 0)
+		var g := q - fwd * (q.y / fwd.y)
+		return Vector2(g.x, g.z)
 	var r: float = HordeManager.TYPES[horde.kind[i]].radius * horde.big[i] * 0.9
 	if c.has("part"):
 		r = BOSS_FRAME_PX * horde.pixel_size * 0.33   # 96 px ~ 1.15 m từ tâm
@@ -4171,24 +4210,35 @@ func _new_cuts(i: int) -> Array:
 		skills = floor_run._phases[floor_run._phase_i].skills.duplicate()
 	if skills.is_empty():
 		skills = ["slam", "fan"]
-	var parts: Array = BOSS_PARTS.keys()
+	var anat: Dictionary = BOSS_ANATOMY.get(horde.kind[i], {})
+	var parts: Array = anat.keys() if not anat.is_empty() else BOSS_PARTS.keys()
 	parts.shuffle()
 	var used: Array = []
 	for pt in parts:
 		if arr.size() >= 2:
 			break
-		var opts: Array = PART_SKILLS[pt].filter(func(x): return skills.has(x) and not used.has(x))
+		var held: Array = anat[pt][1] if not anat.is_empty() else PART_SKILLS[pt]
+		var opts: Array = held.filter(func(x): return skills.has(x) and not used.has(x))
 		if opts.is_empty():
 			continue
 		var sk: String = opts.pick_random()
 		used.append(sk)
-		arr.append({"part": pt, "ang": BOSS_PARTS[pt], "hp": CUT_HP, "skill": sk})
+		arr.append(_part_cut(anat, pt, sk))
 	for pt in parts:   # phase ít chiêu: bù bộ phận không giữ chiêu (chỉ rơi đồ)
 		if arr.size() >= 2:
 			break
 		if not arr.any(func(c): return c.part == pt):
-			arr.append({"part": pt, "ang": BOSS_PARTS[pt], "hp": CUT_HP, "skill": ""})
+			arr.append(_part_cut(anat, pt, ""))
 	return arr
+
+
+func _part_cut(anat: Dictionary, pt: String, sk: String) -> Dictionary:
+	var c := {"part": pt, "hp": CUT_HP, "skill": sk}
+	if anat.is_empty():
+		c.ang = BOSS_PARTS[pt]
+	else:
+		c.px = anat[pt][0]
+	return c
 
 
 func _update_cuts() -> void:
@@ -4200,6 +4250,9 @@ func _update_cuts() -> void:
 			if horde.state[i] == 1 and (horde.big[i] > 1.2 or _cuts_all):
 				horde.boss_idx = i
 				horde.hp[i] *= 50.0
+				for a in OS.get_cmdline_user_args():
+					if a.begins_with("--boss-kind="):
+						horde.kind[i] = a.trim_prefix("--boss-kind=").to_int()
 				_cuts.erase(i)
 				break
 	_update_boss_face()
@@ -4227,9 +4280,8 @@ func _update_cuts() -> void:
 					add_child(s)
 					_cut_sprites.append(s)
 				var s: Sprite3D = _cut_sprites[n]
-				var p := _cut_point(i, c)
 				s.visible = true
-				s.global_position = Vector3(p.x, (1.2 if c.has("part") else 0.55 * horde.big[i]), p.y)
+				s.global_position = _cut_point3(i, c)
 				var pulse := 1.0 + 0.15 * sin(Time.get_ticks_msec() * 0.008 + n)
 				s.scale = Vector3.ONE * pulse * (0.7 + 0.1 * c.hp)
 				n += 1

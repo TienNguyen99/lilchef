@@ -10,7 +10,7 @@ per weapon become the 2 T3 branches, gear = T2, gear3 (mastered) = T1.
 | Hearty Stewpot (Tank) | Greatsword | pan | heavy swings, Heat -> Slam, guard + reflect, taunt |
 | Hunter's Grill (new, Breaker) | Spear | spear | reveals Prime Cuts on beasts, break them |
 | Tea House (Support, ranged debuff) | Throwing Knives (phi dao) | pepper_mill | rapid throws, stack debuffs |
-| Sweet Bakery (Healer) | Alchemist flasks | shaker | thrown flasks burst into healing / buff pools |
+| Sweet Bakery (Controller + heal) | Alchemist flasks | shaker | pools + reactions control the field: slow, root, pull, blind; heals as a side effect |
 
 Dropped as weapons: ladle, rolling_pin, whisk, blowtorch, sushi (katana folds into Blade T3).
 Their best moves can return as T3/T2 signature moves inside the 5 trees.
@@ -54,7 +54,7 @@ Example, Blade: T4 Hoanh Dao -> T3 Katana (beat strikes, PERFECT x2.2) or T3 Twi
 
 ## Breaker: Spear "Prime Cuts" (own idea, not a copy)
 
-Role name: Breaker (Blade = Slayer, Greatsword = Guardian, Knives = Hexer, Alchemist = Alchemist).
+Role name: Breaker (Blade = Slayer, Greatsword = Guardian, Knives = Hexer, Alchemist = Controller).
 
 - A beast shows 1-3 glowing Prime Cuts (gold outline at the shoulder, tail, horn...),
   only while you hold the spear or after a thrust tags it.
@@ -68,7 +68,10 @@ Role name: Breaker (Blade = Slayer, Greatsword = Guardian, Knives = Hexer, Alche
 Each hit adds 1 stack of the knife's debuff (by T3 branch): Bleed (dot) or Chill (slow);
 5 stacks = Mark: marked enemy takes +25% from the whole team.
 
-## Healer: Alchemist
+## Controller: Alchemist
+
+Plays like a controller: shapes the fight with zones and reactions (where enemies can stand,
+how fast they move, who they can see); heals and buffs come from the same pools.
 
 Flasks brewed from the run's ingredients (cooking-native): the flask's flavour decides the pool
 (sweet = heal, shock = haste, sour = cleanse). Thrown flasks heal allies they splash and hurt
@@ -88,6 +91,8 @@ into a new effect. Flask flavour = the ingredient the Alchemist is carrying (no 
 | Spicy + Sweet | Caramel | enemies stuck: slowed + burning |
 | Sour + Shock | Acid Arc | lightning arcs between enemies, armor break |
 | Spicy + Sour | Smoke | enemies blinded, allies hidden |
+| Sour + Umami | Tar | enemies rooted 2 s, then slowed |
+| Shock + Umami | Magnet | pulls enemies to the pool centre (set up AoE) |
 
 A reaction pool can take a third flask: the next reaction is x1.5 (chain). Catalyst branch
 (T3 B) makes reactions bigger and lets a single flask react with enemy elements too.

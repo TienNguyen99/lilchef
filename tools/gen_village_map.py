@@ -50,7 +50,9 @@ def seg_d(x, z, a, b):
 
 
 def path(pts, wd, col):
-    fill(lambda x, z: min(seg_d(x, z, pts[k], pts[k + 1]) for k in range(len(pts) - 1)) < wd, col)
+    # mép đường gợn nhẹ (không thẳng tắp như kẻ thước)
+    fill(lambda x, z: min(seg_d(x, z, pts[k], pts[k + 1]) for k in range(len(pts) - 1))
+         < wd + 0.09 * math.sin(x * 2.3 + z * 1.1) + 0.06 * math.sin(z * 3.1 - x * 0.7), col)
 
 
 def blob(a, r=4.6, amp=0.3, seed=1.3):
@@ -105,20 +107,19 @@ else:
     fill(lambda x, z: 4.6 < z < LAKE_Z(x) - 1.0 and abs(x - sx(z)) < 0.3, "deep")
 fill(lambda x, z: not DRAFT and inblob(x, z, *POND, -2.0), "deep")
 # --- sân (node trung tâm): méo, lệch tây bắc ---
-fill(lambda x, z: inblob(x, z, -0.8, -0.6, r=3.4, amp=0.22, seed=4.0), "dirt")   # Style 01: không sân đá, khoảng đất nhỏ quanh giếng
+fill(lambda x, z: inblob(x, z, -0.8, -0.6, r=2.3, amp=0.22, seed=4.0), "dirt")   # Style 01: không sân đá, khoảng đất nhỏ quanh giếng
 # --- đường chính: cổng bắc -> sân -> nam (cong) ---
-path([(0.6, -13), (0.4, -9.5), (-0.4, -6.5), (-0.8, -0.6)], 1.0, "dirt")
-path([(-0.8, -0.6), (-0.4, 4.2), (0.6, 7.0), (0.2, 9.5), (-0.6, 12.6)], 0.85, "dirt")
+path([(0.6, -13), (1.1, -10.6), (0.0, -8.4), (-0.9, -6.0), (-0.3, -3.2), (-0.8, -0.6)], 0.6, "dirt")
+path([(-0.8, -0.6), (-0.2, 2.2), (-0.9, 4.6), (0.6, 7.0), (0.2, 9.5), (-0.6, 12.6)], 0.5, "dirt")
 # --- nhà + sân trước + đường nhánh tới cửa ---
+# trạm ngoài trời (không nhà): khoảng đất nhỏ tròn méo quanh trạm, không nền nhà
 for n, (hx, hz, w, d) in HOUSES.items():
-    fill(lambda x, z, hx=hx, hz=hz, w=w, d=d: abs(x - hx) < w / 2 + 1.0 and hz - d / 2 - 0.5 < z < hz + d / 2 + 1.6, "trail")
-for n, (hx, hz, w, d) in HOUSES.items():
-    fill(lambda x, z, hx=hx, hz=hz, w=w, d=d: abs(x - hx) < w / 2 and abs(z - hz) < d / 2, "house")
+    fill(lambda x, z, hx=hx, hz=hz: inblob(x, z, hx, hz + 0.5, r=2.0, amp=0.3, seed=hx), "dirt")
 DOOR = {n: (hx - w * 0.18, hz + d / 2 + 0.4) for n, (hx, hz, w, d) in HOUSES.items()}
-path([DOOR["Bếp"], (-6.4, -1.6), (-4.4, -1.0), (-0.8, -0.6)], 0.6, "dirt")
-path([DOOR["Lò rèn"], (6.9, -3.6), (3.8, -2.2), (-0.8, -0.6)], 0.6, "dirt")
-path([DOOR["Kho"], (-9.8, 6.0), (-6.0, 5.0), (-3.6, 2.8), (-0.8, -0.6)], 0.6, "dirt")
-path([DOOR["Chợ"], (3.9, 6.6), (1.4, 6.4), (-0.8, -0.6)], 0.6, "dirt")
+path([DOOR["Bếp"], (-6.4, -1.6), (-4.4, -1.0), (-0.8, -0.6)], 0.36, "dirt")
+path([DOOR["Lò rèn"], (6.9, -3.6), (3.8, -2.2), (-0.8, -0.6)], 0.36, "dirt")
+path([DOOR["Kho"], (-9.8, 6.0), (-6.0, 5.0), (-3.6, 2.8), (-0.8, -0.6)], 0.36, "dirt")
+path([DOOR["Chợ"], (3.9, 6.6), (1.4, 6.4), (-0.8, -0.6)], 0.36, "dirt")
 # lối mòn (desire paths): chợ -> cầu câu; lò rèn -> bờ suối (tôi thép); bếp -> vườn thơm; kho -> ruộng
 a = math.atan2(-(POND[1] - 5.6), -(POND[0] - 4.5))
 rs = blob(a)

@@ -8,7 +8,7 @@ per weapon become the 2 T3 branches, gear = T2, gear3 (mastered) = T1.
 |---|---|---|---|
 | Blazing Wok (DPS, melee) | Blade: Hoanh Dao | cleaver (+ katana beat moves from sushi) | fast close cuts, Slice stacks, rhythm |
 | Hearty Stewpot (Tank) | Greatsword | pan | heavy swings, Heat -> Slam, guard + reflect, taunt |
-| Hunter's Grill (new, ranged break) | Spear | spear | reveals Prime Cuts on beasts, break them |
+| Hunter's Grill (new, Breaker) | Spear | spear | reveals Prime Cuts on beasts, break them |
 | Tea House (Support, ranged debuff) | Throwing Knives (phi dao) | pepper_mill | rapid throws, stack debuffs |
 | Sweet Bakery (Healer) | War Fan (iron fan) | ladle | wind sweeps leave healing / haste zones |
 
@@ -52,7 +52,9 @@ T4  base weapon (starter)
 Example, Blade: T4 Hoanh Dao -> T3 Katana (beat strikes, PERFECT x2.2) or T3 Twin Dao
 (dual cuts, bleed) -> T2 Moonlight Katana / Storm Twin Dao -> T1 Masamune / Thousand Cuts.
 
-## Spear "Prime Cuts" (own idea, not a copy)
+## Breaker: Spear "Prime Cuts" (own idea, not a copy)
+
+Role name: Breaker (Blade = Slayer, Greatsword = Guardian, Knives = Hexer, Fan = Mender).
 
 - A beast shows 1-3 glowing Prime Cuts (gold outline at the shoulder, tail, horn...),
   only while you hold the spear or after a thrust tags it.

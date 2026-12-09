@@ -53,7 +53,6 @@
 [ext_resource type="Texture2D" uid="uid://deu0evlrhirud" path="res://assets/world/village/sprites/deco/sack.png" id="deco_sack"]
 [ext_resource type="Texture2D" uid="uid://dfdsytwfp17hq" path="res://assets/world/village/sprites/deco/scarecrow.png" id="deco_scarecrow"]
 [ext_resource type="Texture2D" uid="uid://bicuaevb2tmbr" path="res://assets/world/village/sprites/deco/signpost.png" id="deco_signpost"]
-[ext_resource type="Texture2D" uid="uid://dt77y7yjhc8u" path="res://assets/world/village/sprites/deco/stone_oven.png" id="deco_stone_oven"]
 [ext_resource type="Texture2D" uid="uid://crvbb1ojnnsiu" path="res://assets/world/village/sprites/deco/stump.png" id="deco_stump"]
 [ext_resource type="Texture2D" uid="uid://clr7rakqnaegd" path="res://assets/world/village/sprites/deco/table.png" id="deco_table"]
 [ext_resource type="Texture2D" uid="uid://bhbfimyo18uka" path="res://assets/world/village/sprites/deco/trough.png" id="deco_trough"]
@@ -636,6 +635,7 @@ transform = Transform3D(1.0568316, 0, -0.11748778, 0, 1.0633421, 0, 0.11748778, 
 transform = Transform3D(0.4368203, 0, 1.1348205, 0, 1.2159891, 0, -1.1348205, 0, 0.4368203, -9.788249, 0, -5.9461865)
 
 [node name="Grass" type="MultiMeshInstance3D" parent="." unique_id=1843349440]
+visible = false
 material_override = SubResource("grass_blade_mat")
 multimesh = SubResource("MultiMesh_qxbet")
 script = ExtResource("20_ci1yp")
@@ -768,10 +768,6 @@ script = ExtResource("sprshadow_sc")
 
 [node name="Kitchen" type="Node3D" parent="Decor" unique_id=916711924]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 0)
-
-[node name="stone_oven1" parent="Decor/Kitchen" unique_id=1922184612 instance=ExtResource("deco_prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, -3)
-art = ExtResource("deco_stone_oven")
 
 [node name="firewood1" parent="Decor/Kitchen" unique_id=173744571 instance=ExtResource("deco_prop")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 0, -4.9)

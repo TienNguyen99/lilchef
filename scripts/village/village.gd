@@ -112,6 +112,8 @@ func _story_check() -> void:
 	if id == "" and StoryData.seen("0.1") and not StoryData.seen("0.2") and int(StoryData.s().get("cooks", 0)) > 0:
 		id = "0.2"
 	if id == "":
+		if StoryData.tea_due():
+			_serve_tea()
 		return
 	StoryData.mark(id)
 	var lines: Array = StoryData.lines(id)
@@ -132,6 +134,51 @@ func _story_check() -> void:
 		_refresh_ui()
 		_refresh_prompt()
 		_story_check())
+
+
+## Trà Lửa: Bé Tiêu bưng, Gác Lửa mời. Uống thì nhãn vị chớp xám nửa giây (màn hình mất màu thoáng qua).
+func _serve_tea() -> void:
+	_talking = true
+	var box := DialogueBox.play(self, StoryData.tea_lines(), 0.0, StoryData.TEA_CHOICES)
+	box.chosen.connect(func(idx: int):
+		var reply := StoryData.tea_answer(idx)
+		if idx == 0:
+			_tea_flash()
+			GameState.say("Warm tongue: +%d HP next run" % StoryData.TEA_HP, Color(1.0, 0.75, 0.45))
+		_after_tea.call_deferred(reply))
+
+
+func _after_tea(reply: Array) -> void:
+	if reply.is_empty():
+		_talking = false
+		_refresh_ui()
+		return
+	DialogueBox.play(self, reply).finished.connect(func():
+		_talking = false
+		_refresh_ui())
+
+
+func _tea_flash() -> void:
+	var cl := CanvasLayer.new()
+	cl.layer = 39
+	add_child(cl)
+	var rect := ColorRect.new()
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/tea_grey.gdshader")
+	rect.material = mat
+	cl.add_child(rect)
+	# chén đầu chỉ thoáng nhạt màu; càng uống nhiều càng xám lâu (mầm gieo cho cú phản bội)
+	var n := int(StoryData.s().get("tea_drunk", 1))
+	var peak := minf(0.3 + 0.08 * n, 0.9)
+	var hold := minf(0.2 + 0.05 * n, 0.8)
+	var tw := cl.create_tween()
+	tw.tween_interval(0.35)
+	tw.tween_method(func(v: float): mat.set_shader_parameter(&"amount", v), 0.0, peak, 0.08)
+	tw.tween_interval(hold)
+	tw.tween_method(func(v: float): mat.set_shader_parameter(&"amount", v), peak, 0.0, 0.25)
+	tw.tween_callback(cl.queue_free)
 
 
 func buildings() -> Array[VillageBuilding]:

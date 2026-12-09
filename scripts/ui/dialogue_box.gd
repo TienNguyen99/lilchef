@@ -5,6 +5,8 @@ extends CanvasLayer
 ## Dùng: DialogueBox.play(node, StoryData.lines("0.1")).finished.connect(...)
 
 signal finished
+## Câu cuối có lựa chọn: phát chỉ số lựa chọn (trước finished)
+signal chosen(idx: int)
 
 const W := 980.0
 const H := 132.0
@@ -16,12 +18,16 @@ var _t := 0.0
 var _box: Control
 var _text: Label
 var _auto_t := 0.0
+var _choices: Array = []
+var _pick := 0
+var _choice_rects: Array[Rect2] = []
 
 
 ## auto > 0: tự qua câu sau chừng đó giây (ký ức chớp, không chặn tay khi đang đánh)
-static func play(owner: Node, lines: Array, auto := 0.0) -> DialogueBox:
+static func play(owner: Node, lines: Array, auto := 0.0, choices: Array = []) -> DialogueBox:
 	var d := DialogueBox.new()
 	d._lines = lines
+	d._choices = choices
 	d._auto_t = auto
 	owner.get_tree().current_scene.add_child(d)
 	return d
@@ -43,7 +49,17 @@ func _ready() -> void:
 	_box.draw.connect(_draw_box)
 	_box.gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-			_next())
+			if _choosing():
+				for i in _choice_rects.size():
+					if _choice_rects[i].has_point(e.position):
+						_pick = i
+						_choose()
+				return
+			_next()
+		elif e is InputEventMouseMotion and _choosing():
+			for i in _choice_rects.size():
+				if _choice_rects[i].has_point(e.position):
+					_pick = i)
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -63,8 +79,12 @@ func _ready() -> void:
 		finished.emit.call_deferred()
 		return
 	_show()
-	if "--auto-talk" in OS.get_cmdline_user_args():
+	if "--auto-talk" in OS.get_cmdline_user_args() and _choices.is_empty():
 		_auto_t = 1.6
+	if not _choices.is_empty():
+		var ap := Array(OS.get_cmdline_user_args()).filter(func(a): return String(a).begins_with("--auto-choice="))
+		if not ap.is_empty():
+			_auto_choice(int(String(ap[0]).get_slice("=", 1)))
 	if _auto_t > 0.0:
 		_auto()
 
@@ -92,8 +112,36 @@ func _process(delta: float) -> void:
 	_box.queue_redraw()
 
 
+## Thử: tự qua hết các câu rồi chọn lựa chọn idx
+func _auto_choice(idx: int) -> void:
+	while is_inside_tree() and not _choosing():
+		await get_tree().create_timer(1.4, true).timeout
+		if is_inside_tree() and not _choosing():
+			_next()
+	await get_tree().create_timer(1.2, true).timeout
+	if is_inside_tree():
+		_pick = idx
+		_choose()
+
+
+## Đang ở câu cuối, chữ đã hiện hết, có lựa chọn
+func _choosing() -> bool:
+	return not _choices.is_empty() and _i == _lines.size() - 1 and _text.visible_ratio >= 1.0
+
+
+func _choose() -> void:
+	var idx := _pick
+	_i = _lines.size()
+	chosen.emit(idx)
+	finished.emit()
+	queue_free()
+
+
 ## Bấm lần đầu: hiện hết chữ. Lần sau: câu tiếp theo.
 func _next() -> void:
+	if _choosing():
+		_choose()
+		return
 	if _i >= _lines.size():
 		return   # đã xong, đang chờ xoá: không phát finished lần nữa
 	if _text.visible_ratio < 1.0:
@@ -108,6 +156,12 @@ func _next() -> void:
 
 
 func _input(e: InputEvent) -> void:
+	if _choosing() and (e.is_action_pressed(&"ui_left") or e.is_action_pressed(&"ui_right") \
+			or e.is_action_pressed(&"ui_up") or e.is_action_pressed(&"ui_down")):
+		var dir := -1 if (e.is_action_pressed(&"ui_left") or e.is_action_pressed(&"ui_up")) else 1
+		_pick = posmod(_pick + dir, _choices.size())
+		get_viewport().set_input_as_handled()
+		return
 	if e.is_action_pressed(&"interact") or e.is_action_pressed(&"ui_accept"):
 		_next()
 		get_viewport().set_input_as_handled()
@@ -137,6 +191,22 @@ func _draw_box() -> void:
 	var nr := Rect2(PORT + 40.0, -16.0, nw + 28.0, 30.0)
 	_box.draw_rect(nr, UISkin.INK)
 	_box.draw_string(f, nr.position + Vector2(14, 22), sp.name, HORIZONTAL_ALIGNMENT_LEFT, -1, nsz, UISkin.GOLD)
+	# lựa chọn: chữ mực, cái đang chọn đậm + gạch chân vàng, xếp phải dưới hộp
+	_choice_rects.clear()
+	if _choosing():
+		var csz := UISkin.fs(20)
+		var x := W - 28.0
+		for i in range(_choices.size() - 1, -1, -1):
+			var t := String(_choices[i])
+			var cw := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, csz).x
+			x -= cw
+			var on := i == _pick
+			_box.draw_string(f, Vector2(x, H - 16.0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, csz, Color(UISkin.INK, 1.0 if on else 0.45))
+			if on:
+				_box.draw_rect(Rect2(x, H - 10.0, cw, 2.0), UISkin.GOLD)
+			_choice_rects.push_front(Rect2(x - 8.0, H - 16.0 - csz, cw + 16.0, csz + 14.0))
+			x -= 44.0
+		return
 	# hạt nhấp nháy: bấm để qua
 	if _text.visible_ratio >= 1.0:
 		var a := 0.5 + 0.5 * sin(_t * 6.0)

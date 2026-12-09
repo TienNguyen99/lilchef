@@ -883,7 +883,7 @@ func begin_run() -> void:
 	run_bag = {}
 	pantry_changed.emit()
 	run_coins = 0
-	max_hp = 8 + building_level("kitchen")
+	max_hp = 8 + building_level("kitchen") + StoryData.tea_hp()
 	hp = max_hp
 	buffs.clear()
 
@@ -1214,6 +1214,8 @@ func end_run(rooms_cleared: int) -> int:
 	var gain := int(run_coins * (1.0 + 0.2 * building_level("market")))
 	meta.coins = int(meta.coins) + gain
 	meta.runs = int(meta.runs) + 1
+	if meta.has("story"):
+		meta.story["tea_buff"] = false   # chén trà chỉ ấm một chuyến
 	meta.qstat["runs"] = float(meta.runs)
 	meta.best_rooms = maxi(int(meta.best_rooms), rooms_cleared)
 	# nguyên liệu còn thừa trong túi mang về làng thành nông sản (nấu Hộp Cơm)

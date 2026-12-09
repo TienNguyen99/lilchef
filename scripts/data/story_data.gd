@@ -82,6 +82,20 @@ const SCENES := {
 	"1.4": [["hearth", "South, Madam Brine guards a shard. She pickles the living in jars."],
 		["hearth", "Bring the shard here. The village fire will keep it safe."]],
 }
+## Trà Lửa (story_design mục 3): mỗi lần về làng sau chuyến, Gác Lửa rót một chén. Uống = +TEA_HP máu tối đa
+## chuyến sau. Mỗi chén gắn lưỡi vào nồi Vị Thứ Bảy thêm một sợi (đếm tea_drunk). Từ chối >= TEA_REFUSE_END lần mở Kết 5.
+const TEA_HP := 2
+const TEA_REFUSE_END := 5
+const TEA_CHOICES := ["Drink", "Set it down"]
+const TEA_FIRST := [["pepper", "Tea! I brewed it myself. For you."],
+	["hearth", "Drink up. It warms the tongue."],
+	["hearth", "You have a fine tongue. I can tell."]]
+const TEA_AGAIN := [["hearth", "Back safe. Tea, as always."], ["hearth", "Drink. It warms the tongue."],
+	["hearth", "Your tongue grows sharper. Good."], ["pepper", "I made it hotter this time!"]]
+const TEA_REFUSED := [["hearth", "You turn down my tea? ...Next time, then."]]
+const TEA_REFUSED_AGAIN := [["hearth", "Again? Hm."], ["hearth", "The tea goes cold, child."],
+	["hearth", "...As you like."]]
+
 ## Món mở đầu: Ông Gác Lửa cho chút nguyên liệu để nấu món đầu tiên (Cảnh 0.1)
 const STARTER := {"blast_cherry": 2, "acid_lime": 2}
 ## Suối Chanh = vùng Chua vòng 1 (khu hướng dẫn, Cảnh 0.4)
@@ -205,6 +219,38 @@ static func ticket_line() -> String:
 		have += row[1]
 		need += row[2]
 	return "%s  %d/%d" % [t.title, have, need]
+
+
+## Có chén trà đang chờ: đã nấu món đầu tiên và có chuyến mới chưa uống / từ chối
+static func tea_due() -> bool:
+	return seen("0.2") and int(GameState.meta.get("runs", 0)) > int(s().get("tea_run", 0))
+
+
+static func tea_lines() -> Array:
+	var n := int(s().get("tea_drunk", 0)) + int(s().get("tea_refused", 0))
+	if n == 0:
+		return TEA_FIRST
+	return [TEA_AGAIN[(n - 1) % TEA_AGAIN.size()]] + ([TEA_AGAIN[1]] if n % 2 == 1 else [])
+
+
+## idx 0 uống, 1 đặt xuống. Trả về câu đáp (rỗng khi uống).
+static func tea_answer(idx: int) -> Array:
+	s()["tea_run"] = int(GameState.meta.get("runs", 0))
+	if idx == 0:
+		s()["tea_drunk"] = int(s().get("tea_drunk", 0)) + 1
+		s()["tea_buff"] = true
+		GameState.save_meta()
+		return []
+	var r := int(s().get("tea_refused", 0))
+	s()["tea_refused"] = r + 1
+	s()["tea_buff"] = false
+	GameState.save_meta()
+	return TEA_REFUSED if r == 0 else [TEA_REFUSED_AGAIN[(r - 1) % TEA_REFUSED_AGAIN.size()]]
+
+
+## Máu tối đa thêm cho chuyến này (đã uống trà trước khi đi)
+static func tea_hp() -> int:
+	return TEA_HP if bool(GameState.meta.get("story", {}).get("tea_buff", false)) else 0
 
 
 static func lines(id: String) -> Array:

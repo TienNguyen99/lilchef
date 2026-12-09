@@ -2315,7 +2315,7 @@ func _apply_style(p: Node) -> void:
 
 
 func _on_build_changed() -> void:
-	GameState.max_hp = 8 + GameState.building_level("kitchen") + int(build.stat("max_hp"))
+	GameState.max_hp = 8 + GameState.building_level("kitchen") + int(build.stat("max_hp")) + StoryData.tea_hp()
 	GameState.hp = mini(GameState.hp, GameState.max_hp)
 	GameState.hp_changed.emit(GameState.hp, GameState.max_hp)
 	var lp := local_player()

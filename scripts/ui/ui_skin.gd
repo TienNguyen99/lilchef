@@ -29,40 +29,41 @@ static func frame(name: String, margin := 46, pad := -1) -> StyleBoxTexture:
 
 ## Bảng lớn của HUD (góc dưới phải...)
 static func panel(pad := 14) -> StyleBoxTexture:
-	return frame("hud_panel", 46, maxi(pad, 20))
+	return card(maxi(pad, 20))
+
+
+## Thẻ HUD chung (tooltip, popup, bảng): lòng mực, viền thép, chỉ bạc mờ bên trong, hạt bạc ở góc
+static func card(pad := 14, tint := Color.WHITE) -> StyleBoxTexture:
+	return box("hud_card", 5, tint, pad)
 
 
 ## Bảng lớn có hoa văn: góc bọc vàng + hồng ngọc, viền chấm vàng, nền lưới thoi (cạnh và nền lát lặp)
 static func ornate(pad := 22) -> StyleBoxTexture:
-	var sb := box("panel_ornate", 12, Color.WHITE, pad)
-	sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
-	sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
-	sb.set_content_margin_all(float(12 * PX + 6 if pad < 0 else pad + 18))
-	return sb
+	return card(pad + 12)   # đồng bộ HUD: cùng thẻ thép-bạc
 
 
 ## Tiêu đề trên dải lụa đỏ viền vàng, hai đầu đuôi én
 static func title(text: String, size := 20) -> PanelContainer:
 	var pc := PanelContainer.new()
-	var sb := StyleBoxTexture.new()
-	sb.texture = load(_DIR + "title_plaque.png")
-	sb.texture_margin_left = 10 * PX
-	sb.texture_margin_right = 10 * PX
-	sb.texture_margin_top = 5 * PX
-	sb.texture_margin_bottom = 5 * PX
-	sb.content_margin_left = 12 * PX
-	sb.content_margin_right = 12 * PX
-	sb.content_margin_top = 3 * PX
-	sb.content_margin_bottom = 4 * PX
-	sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+	var sb := StyleBoxEmpty.new()   # tiêu đề: chữ vàng kim + hạt bạc hai bên (đồng bộ HUD)
+	sb.content_margin_left = 22
+	sb.content_margin_right = 22
+	sb.content_margin_top = 2
+	sb.content_margin_bottom = 4
 	pc.add_theme_stylebox_override(&"panel", sb)
+	pc.draw.connect(func():
+		var y := pc.size.y * 0.5
+		pc.draw_circle(Vector2(8, y), 3.5, INK)
+		pc.draw_circle(Vector2(8, y), 2.4, MIST)
+		pc.draw_circle(Vector2(pc.size.x - 8, y), 3.5, INK)
+		pc.draw_circle(Vector2(pc.size.x - 8, y), 2.4, MIST))
 	pc.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override(&"font_size", fs(size))
-	l.add_theme_color_override(&"font_color", Color(1.0, 0.9, 0.6))
-	l.add_theme_color_override(&"font_outline_color", Color(0.18, 0.04, 0.08))
+	l.add_theme_color_override(&"font_color", GOLD)
+	l.add_theme_color_override(&"font_outline_color", INK)
 	l.add_theme_constant_override(&"outline_size", 5)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	pc.add_child(l)
@@ -77,7 +78,7 @@ static func slot(tint := Color(0.75, 0.7, 0.65), pad := 6) -> StyleBoxTexture:
 
 
 static func tip(tint := Color.WHITE) -> StyleBoxTexture:
-	return box("tip", 5, tint, 14)
+	return card(14, tint)
 
 
 static func bar_bg() -> StyleBoxTexture:

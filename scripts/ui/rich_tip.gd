@@ -78,12 +78,12 @@ func _ready() -> void:
 func show_tip(owner: Control, d: Dictionary) -> void:
 	_owner = owner
 	var col := Tips.rarity_color(int(d.get("rarity", 0)))
-	_style.modulate_color = col.lerp(Color.WHITE, 0.15)
-	_title.text = "[color=#%s]%s[/color]" % [col.to_html(false), Icons.swap_emoji(d.get("title", ""), 18)]
+	_style.modulate_color = Color.WHITE   # thẻ HUD chung, không tô màu theo phẩm chất
+	_title.text = "[color=#feae34]%s[/color]" % Icons.swap_emoji(d.get("title", ""), 18)
 	var tex: Texture2D = d.get("icon", null)
 	_icon.texture = tex
 	_icon.visible = tex != null
-	_body.text = Icons.swap_emoji(d.get("body", ""), 16)
+	_body.text = _hud_colors(Icons.swap_emoji(d.get("body", ""), 16))
 	_panel.size = Vector2.ZERO   # co lại theo nội dung mới
 	_panel.visible = true
 	_panel.modulate.a = 0.0
@@ -115,3 +115,24 @@ func _follow() -> void:
 	if p.y + sz.y > vp.y - 8:
 		p.y = m.y - sz.y - 18
 	_panel.position = p.max(Vector2(8, 8))
+
+
+
+static var _col_re: RegEx
+
+
+## Đồng bộ HUD: màu chữ trong tooltip rút về 3 tông - vàng kim (màu rực), trắng (sáng), bạc mờ (xám).
+## Đỏ giữ lại (cảnh báo / sát thương).
+static func _hud_colors(t: String) -> String:
+	if _col_re == null:
+		_col_re = RegEx.create_from_string("[[]color=#?([0-9a-fA-F]{6,8})[]]")
+	var out := t
+	for m in _col_re.search_all(t):
+		var c := Color.html(m.get_string(1))
+		var to := "c0cbdc"
+		if c.s > 0.35 and c.v > 0.45:
+			to = "e43b44" if (c.h < 0.03 or c.h > 0.95) and c.s > 0.6 else "feae34"
+		elif c.v > 0.8:
+			to = "ffffff"
+		out = out.replace(m.get_string(), "[color=#%s]" % to)
+	return out

@@ -93,7 +93,7 @@ func _show(q: Dictionary) -> void:
 
 	# thẻ: khung SVG, tên loại + tên nhiệm vụ + lời kể + phần thưởng
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override(&"panel", UISkin.frame("hud_panel", 46, 30))
+	card.add_theme_stylebox_override(&"panel", UISkin.card(30))
 	card.custom_minimum_size = Vector2(520, 0)
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var v := VBoxContainer.new()
@@ -181,7 +181,7 @@ func _toggle_log() -> void:
 		_log = null
 		return
 	_log = PanelContainer.new()
-	_log.add_theme_stylebox_override(&"panel", UISkin.frame("hud_panel", 46, 34))
+	_log.add_theme_stylebox_override(&"panel", UISkin.card(34))
 	_log.set_anchors_preset(Control.PRESET_CENTER)
 	_log.custom_minimum_size = Vector2(640, 0)
 	add_child(_log)

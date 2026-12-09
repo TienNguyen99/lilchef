@@ -38,13 +38,7 @@ func _ready() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 	_card = PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.06, 0.08, 0.12, 0.97)
-	sb.border_color = col
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(8)
-	sb.set_content_margin_all(28)
-	_card.add_theme_stylebox_override(&"panel", sb)
+	_card.add_theme_stylebox_override(&"panel", UISkin.card(28))   # thẻ HUD chung
 	_card.custom_minimum_size = Vector2(520, 0)
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	center.add_child(_card)

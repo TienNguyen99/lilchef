@@ -112,8 +112,8 @@ func _build() -> void:
 	dm.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	dm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var in_run := GameState.run_active or "--run" in OS.get_cmdline_user_args()
-	dm.add_theme_constant_override(&"margin_top", 66 if in_run else 40)
-	dm.add_theme_constant_override(&"margin_right", 244 if in_run else 0)
+	dm.add_theme_constant_override(&"margin_top", 66 if in_run else 14)
+	dm.add_theme_constant_override(&"margin_right", 244 if in_run else 12)
 	root.add_child(dm)
 	var clock := ClockDial.new(true)   # kéo mặt trời để chỉnh giờ, nút nhỏ = sang mùa kế
 	clock.season_picked.connect(func(se: String):
@@ -182,20 +182,14 @@ func _build() -> void:
 	hb.add_theme_constant_override(&"separation", 18)
 	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bl.add_child(hb)
-	var keys := [["B", "Journal" if run else "Menu"], ["Esc", "Settings"]]
+	var keys := [["B", "book"], ["Esc", "gear"]]   # phím + icon, không chữ
 	if run:
-		keys.push_front(["C", "Cook"])
+		keys.push_front(["C", "pot"])
 	for k in keys:
 		var kh := HBoxContainer.new()
 		kh.add_theme_constant_override(&"separation", 6)
 		kh.add_child(UISkin.keycap(k[0]))
-		var kl := Label.new()
-		kl.text = k[1]
-		kl.add_theme_font_size_override(&"font_size", 20)
-		kl.add_theme_color_override(&"font_color", UISkin.MIST)
-		kl.add_theme_color_override(&"font_outline_color", UISkin.INK)
-		kl.add_theme_constant_override(&"outline_size", 5)
-		kh.add_child(kl)
+		kh.add_child(UISkin.svg_icon(k[1], 22))
 		hb.add_child(kh)
 
 	# thông báo giữa màn hình
@@ -300,7 +294,7 @@ func _refresh_buffs() -> void:
 
 
 func _refresh_menu() -> void:
-	_menu_label.text = "Menu %d / %d" % [MenuBookData.found_count(), MenuBookData.total_recipes()]
+	_menu_label.text = "%d / %d" % [MenuBookData.found_count(), MenuBookData.total_recipes()]
 
 
 func _on_icon_toast(icons: Array, text: String, color: Color) -> void:

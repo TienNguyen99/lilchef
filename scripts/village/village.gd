@@ -278,6 +278,7 @@ func _refresh_ui() -> void:
 	var lo: Array = GameState.meta.loadout
 	# gọn: số chuyến + kỷ lục (dụng cụ hiện trên giá, tim hiện trên HUD)
 	_info.text = "Runs %d  ·  Best %d  ·  Fame %d" % [int(GameState.meta.runs), int(GameState.meta.best_rooms), StoryData.fame()]
+	_info.visible = false   # HUD gọn: số liệu xem ở Bảng Đơn / Nhật Ký
 	if StoryData.ticket_line() != "":
 		_info.text += "
 Order: " + StoryData.ticket_line()

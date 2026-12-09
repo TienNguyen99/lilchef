@@ -172,7 +172,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _update_menu_btn() -> void:
 	var sc := get_tree().current_scene
-	_menu_btn.visible = not is_open() and sc != null and sc.scene_file_path.ends_with("village.tscn")
+	_menu_btn.visible = false   # HUD gọn: đã có gợi ý [Esc] + bánh răng ở góc dưới trái
 
 
 func _small(text: String, size := 14, color := Color(0.85, 0.82, 0.78)) -> Label:

@@ -1945,47 +1945,46 @@ func _build_ticket() -> Control:
 	var sb := StyleBoxEmpty.new()
 	sb.content_margin_left = 17
 	sb.content_margin_right = 17
-	sb.content_margin_top = 14
-	sb.content_margin_bottom = 22
+	sb.content_margin_top = 12
+	sb.content_margin_bottom = 12
 	pc.add_theme_stylebox_override(&"panel", sb)
 	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pc.draw.connect(func():
-		var w := pc.size.x
-		var h := pc.size.y - 10.0
-		pc.draw_rect(Rect2(0, 0, w, h), UISkin.CREAM)
-		var teeth := int(w / 19.0)
-		var tw := w / teeth
-		for k in teeth:
-			pc.draw_colored_polygon(PackedVector2Array([Vector2(k * tw, h), Vector2((k + 1) * tw, h),
-					Vector2((k + 0.5) * tw, h + 10.0)]), UISkin.CREAM)
-		var dy := _ticket_dash_y
-		var x := 17.0
-		while x < w - 17.0:
-			pc.draw_rect(Rect2(x, dy, minf(6.0, w - 17.0 - x), 2), Color(UISkin.INK, 0.35))
-			x += 10.0
-		pc.draw_circle(Vector2(w * 0.5, 0), 9.0, UISkin.INK)
-		pc.draw_circle(Vector2(w * 0.5, 0), 7.0, Color(0.894, 0.231, 0.267)))
+	pc.draw.connect(func():   # thẻ tối viền thép, chỉ bạc trên đầu, hạt bạc hai góc
+		var r := Rect2(Vector2.ZERO, pc.size)
+		pc.draw_rect(r, Color(UISkin.INK, 0.82))
+		pc.draw_rect(r, Color("5a6988"), false, 2.0)
+		pc.draw_rect(Rect2(6, 6, r.size.x - 12, 1), Color("c0cbdc", 0.4))
+		UISkin.draw_bead(pc, Vector2(0, 0))
+		UISkin.draw_bead(pc, Vector2(r.size.x, 0)))
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override(&"separation", 14)
+	v.add_theme_constant_override(&"separation", 8)
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pc.add_child(v)
 	var head := HBoxContainer.new()
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_theme_constant_override(&"separation", 8)
 	v.add_child(head)
-	head.add_child(_ticket_label("ORDER", true))
+	head.add_child(UISkin.svg_icon("book", 20))
 	_ticket_menu = _ticket_label("", false)
 	head.add_child(_ticket_menu)
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override(&"separation", 8)
 	v.add_child(row)
-	_ticket_rooms_t = _ticket_label("Rooms", true)
+	row.add_child(UISkin.svg_icon("compass", 20))
+	_ticket_rooms_t = _ticket_label("", true)
+	_ticket_rooms_t.visible = false
 	row.add_child(_ticket_rooms_t)
 	_ticket_rooms = _ticket_label("", false)
 	row.add_child(_ticket_rooms)
 	# phiếu của dân làng đang nhận (StoryData)
+	var orow := HBoxContainer.new()
+	orow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	orow.add_theme_constant_override(&"separation", 8)
+	v.add_child(orow)
+	orow.add_child(UISkin.svg_icon("scroll", 20))
 	_ticket_order = _ticket_label("", false)
-	_ticket_order.add_theme_font_size_override(&"font_size", UISkin.fs(17))
-	v.add_child(_ticket_order)
+	orow.add_child(_ticket_order)
 	head.resized.connect(func():
 		_ticket_dash_y = 14.0 + head.size.y + 6.0
 		pc.queue_redraw())
@@ -2002,8 +2001,8 @@ func _build_ticket() -> Control:
 func _ticket_label(text: String, grow: bool) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override(&"font_size", UISkin.fs(20))
-	l.add_theme_color_override(&"font_color", UISkin.INK)
+	l.add_theme_font_size_override(&"font_size", UISkin.fs(17))
+	l.add_theme_color_override(&"font_color", Color("e8ecf2"))
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if grow:
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2013,16 +2012,14 @@ func _ticket_label(text: String, grow: bool) -> Label:
 func _update_ticket() -> void:
 	if _ticket_menu == null:
 		return
-	_ticket_menu.text = "Menu %d/%d" % [MenuBookData.found_count(), MenuBookData.total_recipes()]
+	_ticket_menu.text = "%d/%d" % [MenuBookData.found_count(), MenuBookData.total_recipes()]
 	var done := 0
 	for r in rooms:
 		if r.cleared:
 			done += 1
 	_ticket_rooms.text = "%d/%d" % [done, rooms.size()] if zone < 0 else "%d" % PlateData.route.size()
-	if zone >= 0:
-		_ticket_rooms_t.text = "Zones"
 	_ticket_order.text = StoryData.ticket_line()
-	_ticket_order.visible = _ticket_order.text != ""
+	_ticket_order.get_parent().visible = _ticket_order.text != ""
 
 
 func _show_banner(text: String, col: Color) -> void:

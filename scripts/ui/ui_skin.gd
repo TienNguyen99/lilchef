@@ -192,3 +192,21 @@ static func fs(size: int) -> int:
 	if size < 25:
 		return 20
 	return 30
+
+
+static var _svg_cache := {}
+
+
+## Icon svg trắng đặc (assets/ui/svg/clock) thành TextureRect cỡ px, căn giữa dọc trong hàng
+static func svg_icon(name: String, px := 22) -> TextureRect:
+	if not _svg_cache.has(name):
+		var t: Texture2D = load("res://assets/ui/svg/clock/" + name + ".svg")
+		_svg_cache[name] = ImageTexture.create_from_image(t.get_image())
+	var tr := TextureRect.new()
+	tr.texture = _svg_cache[name]
+	tr.custom_minimum_size = Vector2(px, px)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return tr

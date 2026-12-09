@@ -2984,20 +2984,11 @@ func _update_weapon_hud() -> void:
 	var info: Dictionary = lp.WEAPON_INFO
 	var main: String = ws[lp.weapon_idx]
 	_weapon_label.text = "[center]%s" % info[main].name   # phím phụ (Shift) nằm trên nhãn phím dưới thớt
-	var pr := PrepData.of_tool(main)
-	if pr != "":
-		# cách sơ chế của dụng cụ đang cầm + dụng cụ kia (Q đổi)
-		var other := PrepData.of_tool(String(ws[1 - lp.weapon_idx]))
-		_weapon_label.text += " [color=#%s]· %s[/color]" % [PrepData.COLORS[pr].to_html(false), PrepData.SHORT[pr]]
-		if other != "" and other != pr:
-			_weapon_label.text += "
-[font_size=14][color=#9aa3b5]Q: %s[/color][/font_size]" % PrepData.SHORT[other]
+	# HUD gọn: chỉ tên vũ khí + tên lối đánh (vàng kim, nhỏ); sơ chế / vị xem trong tooltip
 	var sty := GameState.active_style(main)
 	if not sty.is_empty():
-		var fc: Color = DishDB.FLAVORS[sty.flavor].color
 		_weapon_label.text += "
-[font_size=15][color=#%s]%s · %s[/color][/font_size]" % [fc.to_html(false), sty.name,
-				DishDB.FLAVORS[sty.flavor].name]
+[font_size=14][color=#feae34]%s[/color][/font_size]" % sty.name
 	if main == "cleaver":
 		_heat_bar.visible = lp.chop_hold > 0.05 or lp.chop_count > 0
 		_heat_bar.value = (lp.anim_speed - 1.0) * 100.0

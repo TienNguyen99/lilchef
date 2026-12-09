@@ -137,3 +137,16 @@ void fragment() {
 	ALBEDO = palette_lock ? snap(c) : c;
 	ROUGHNESS = 1.0;
 }
+
+
+// Bóng nắng sắc theo bậc (như arena_soil ở màn chiến đấu): bóng sprite rõ, mép pixel, giữ màu nắng theo giờ.
+uniform float shadow_dark = 0.4;
+void light() {
+	float ndl = max(dot(NORMAL, LIGHT), 0.0);
+	if (LIGHT_IS_DIRECTIONAL) {
+		float a = step(0.5, ATTENUATION);
+		DIFFUSE_LIGHT += LIGHT_COLOR / PI * ndl * mix(shadow_dark, 1.0, a);
+	} else {
+		DIFFUSE_LIGHT += LIGHT_COLOR / PI * ndl * ATTENUATION;
+	}
+}

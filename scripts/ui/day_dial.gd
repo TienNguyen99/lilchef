@@ -34,7 +34,8 @@ func _cell(c: Vector2i, col: Color) -> void:
 
 
 func _sky(time: float) -> Color:
-	var keys := [[0.0, Color("181425")], [0.2, Color("262b44")], [0.26, Color("f77622")], [0.33, Color("0099db")],
+	var keys := [[0.0, Color("181425")], [0.2, Color("262b44")], [0.235, Color("e43b44")], [0.26, Color("f77622")],
+			[0.3, Color("feae34")], [0.36, Color("0099db")],
 			[0.67, Color("0099db")], [0.74, Color("e43b44")], [0.8, Color("262b44")], [1.0, Color("181425")]]
 	for i in keys.size() - 1:
 		var a: Array = keys[i]

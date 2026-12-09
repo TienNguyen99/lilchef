@@ -227,6 +227,9 @@ func prompt() -> String:
 		return "[E] Plant %s" % _seed_name(k) if k != "" else "No seeds  ·  they drop in runs"
 	if int(p.g) >= GameState.RIPE:
 		return "[E] Harvest"
+	var why := GameState.grow_block(str(p.f))
+	if why != "":
+		return "Paused  ·  %s" % why   # sai mùa / giờ / khí hậu
 	return "Growing  %d/%d runs" % [int(p.g), GameState.RIPE]
 
 

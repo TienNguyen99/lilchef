@@ -46,7 +46,18 @@ var _sky0 := 1.0
 var _sun_grad := Gradient.new()
 
 
+## Chỉnh giờ từ ngoài (Settings > World): mọi DayNight đang chạy nhảy tới giờ t (0..1)
+static func set_time(t: float) -> void:
+	clock = fposmod(t, 1.0)
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree:
+		for n in tree.get_nodes_in_group(&"day_night"):
+			n.time = clock
+			n._apply()
+
+
 func _ready() -> void:
+	add_to_group(&"day_night")
 	_sun = get_node_or_null(sun_path) as DirectionalLight3D
 	var we := get_node_or_null(env_path) as WorldEnvironment
 	if we and we.environment:

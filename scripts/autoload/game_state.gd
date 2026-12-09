@@ -171,9 +171,62 @@ func season() -> String:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--season="):
 			return a.substr(9)
+	if str(meta.get("season", "")) in SEASONS:
+		return str(meta.season)   # chỉnh tay trong Settings (World)
 	if "--test-save" in OS.get_cmdline_user_args():
 		return "summer"   # save thử: mùa hè (rừng xanh); --season=... để xem mùa khác
 	return SEASONS[int(meta.get("runs", 0)) % SEASONS.size()]
+
+
+func set_season(s: String) -> void:
+	meta.season = s
+	save_meta()
+
+
+# ------------------------------------------------------------------ Thời tiết (mùa + giờ)
+## Nhiệt độ theo mùa, ấm nhất 14h, lạnh nhất 4h. Cây và thú cần đúng điều kiện mới lớn / sống khoẻ.
+const SEASON_TEMP := {"spring": 17.0, "summer": 29.0, "autumn": 14.0, "winter": -2.0}
+
+
+func hour() -> float:
+	return (DayNight.clock if DayNight.clock >= 0.0 else 0.38) * 24.0
+
+
+func is_day() -> bool:
+	var t := hour() / 24.0
+	return t > DayNight.SUNRISE and t < DayNight.SUNSET
+
+
+func temperature() -> float:
+	return float(SEASON_TEMP.get(season(), 17.0)) + 6.0 * cos((hour() - 14.0) / 24.0 * TAU)
+
+
+## "cold" < 8°C ≤ "mild" < 26°C ≤ "hot"
+func climate() -> String:
+	var c := temperature()
+	return "cold" if c < 8.0 else ("hot" if c >= 26.0 else "mild")
+
+
+## Điều kiện mọc theo vị hạt: mùa, giờ (day/night), khí hậu. Thiếu khoá = không đòi.
+const GROW := {
+	"boom": {"seasons": ["spring", "summer"]},
+	"spicy": {"climate": ["hot"]},
+	"shock": {"seasons": ["summer"], "time": "day"},
+	"sweet": {"climate": ["mild", "hot"]},
+	"umami": {"time": "night", "climate": ["cold", "mild"]},
+}
+
+
+## "" nếu cây vị f lớn được lúc này, không thì lý do ngắn ("Needs Summer")
+func grow_block(f: String) -> String:
+	var r: Dictionary = GROW.get(f, {})
+	if r.has("seasons") and not season() in r.seasons:
+		return "Needs " + " / ".join((r.seasons as Array).map(func(x): return str(x).capitalize()))
+	if r.has("time") and (r.time == "day") != is_day():
+		return "Needs " + str(r.time).capitalize()
+	if r.has("climate") and not climate() in r.climate:
+		return "Too " + climate().capitalize()
+	return ""
 
 
 func _ready() -> void:
@@ -921,6 +974,8 @@ func grow_garden() -> void:
 		var p: Dictionary = g[i]
 		if p.is_empty() or int(p.g) >= RIPE:
 			continue
+		if grow_block(p.f) != "":
+			continue   # sai mùa / giờ / khí hậu: đứng yên chờ
 		p.g = int(p.g) + 1
 		if int(p.g) >= RIPE and p.h == "":
 			for j in garden_neighbors(i):
@@ -964,10 +1019,10 @@ func harvest(plot: int) -> Dictionary:
 ## Chuồng nuôi (bảng Vườn ở Bếp): mua con vật bằng xu, mỗi chuyến thám hiểm nó cho 2 nông sản
 ## theo vị (15% thêm 1 Sao). Tối đa RANCH_MAX con.
 const ANIMALS := {
-	"ember_hen": {"name": "Ember Hen", "flavor": "boom", "cost": 40, "item": "Ember Eggs"},
+	"ember_hen": {"name": "Ember Hen", "flavor": "boom", "cost": 40, "item": "Ember Eggs", "hates": "cold"},
 	"thunder_pig": {"name": "Thunder Pig", "flavor": "shock", "cost": 60, "item": "Static Bacon"},
-	"fluff_sheep": {"name": "Candy Sheep", "flavor": "sweet", "cost": 60, "item": "Sweet Cream"},
-	"moo_cow": {"name": "Shroom Cow", "flavor": "umami", "cost": 80, "item": "Umami Beef"},
+	"fluff_sheep": {"name": "Candy Sheep", "flavor": "sweet", "cost": 60, "item": "Sweet Cream", "hates": "hot"},
+	"moo_cow": {"name": "Shroom Cow", "flavor": "umami", "cost": 80, "item": "Umami Beef", "hates": "hot"},
 }
 const RANCH_MAX := 4
 
@@ -994,16 +1049,45 @@ func buy_animal(id: String) -> bool:
 
 
 ## Hết chuyến: mỗi con cho nông sản
+## Thú ghét khí hậu ("hates": cold/hot): lúc đó không cho nông sản và yếu đi; yếu 2 chuyến liền thì chết.
+const SICK_MAX := 2
+
+
+func animal_block(id: String) -> String:
+	var h := str(ANIMALS[id].get("hates", ""))
+	return "Too " + h.capitalize() if h != "" and climate() == h else ""
+
+
 func ranch_yield() -> Dictionary:
 	var got := {}
-	for id in ranch():
+	var sick: Dictionary = meta.get("ranch_sick", {})
+	var alive := []
+	var r := ranch()
+	for k in r.size():
+		var id: String = r[k]
+		var key := "%d" % k
+		if animal_block(id) != "":
+			sick[key] = int(sick.get(key, 0)) + 1
+			if int(sick[key]) >= SICK_MAX:
+				got["lost_" + id] = 1   # chết vì sai khí hậu (UI báo)
+				continue
+			alive.append(id)
+			continue
+		sick[key] = 0
+		alive.append(id)
+	meta.ranch = alive
+	meta.ranch_sick = {} if alive.size() != r.size() else sick
+	for id in alive:
+		if animal_block(id) != "":
+			continue
 		var f: String = ANIMALS[id].flavor
 		got[f] = int(got.get(f, 0)) + 2
 		if randf() < 0.15:
 			got["star"] = int(got.get("star", 0)) + 1
 	var pr: Dictionary = meta.get("produce", {})
 	for k in got:
-		pr[k] = int(pr.get(k, 0)) + int(got[k])
+		if not str(k).begins_with("lost_"):
+			pr[k] = int(pr.get(k, 0)) + int(got[k])
 	meta.produce = pr
 	return got
 

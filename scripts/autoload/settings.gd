@@ -17,6 +17,19 @@ var _root: Control
 var _res_opt: OptionButton
 var _fs_check: CheckBox
 var _scale_slider: HSlider
+var _time_slider: HSlider
+var _time_label: Label
+var _season_opt: OptionButton
+var _climate_label: Label
+
+
+func _refresh_world() -> void:
+	if _time_label == null:
+		return
+	var h := GameState.hour()
+	_time_label.text = "%02d:%02d" % [int(h), int(fmod(h, 1.0) * 60.0)]
+	_season_opt.select(GameState.SEASONS.find(GameState.season()))
+	_climate_label.text = "%d°C  ·  %s" % [roundi(GameState.temperature()), GameState.climate().capitalize()]
 var _scale_label: Label
 var _keys_box: GridContainer
 var _menu_btn: Button
@@ -43,6 +56,8 @@ func _ready() -> void:
 	get_tree().scene_changed.connect(_update_menu_btn)
 	_update_menu_btn.call_deferred()
 	if "--open-settings" in OS.get_cmdline_user_args():  # kiểm thử
+		open.call_deferred()
+	if "--settings" in OS.get_cmdline_user_args():   # thử: mở sẵn bảng Settings
 		open.call_deferred()
 
 
@@ -133,6 +148,8 @@ func open() -> void:
 	_scale_slider.set_value_no_signal(ui_scale)
 	_scale_label.text = "%d%%" % roundi(ui_scale * 100.0)
 	_fill_keys()
+	_time_slider.set_value_no_signal(GameState.hour())
+	_refresh_world()
 	_root.visible = true
 	_paused_before = get_tree().paused
 	var mp := multiplayer.multiplayer_peer
@@ -250,6 +267,44 @@ func _build_ui() -> void:
 	srow.add_child(_scale_slider)
 	srow.add_child(_scale_label)
 	grid.add_child(srow)
+
+	# World: chỉnh giờ + mùa (cây cần đúng mùa/giờ/khí hậu mới lớn, thú ghét nóng/lạnh)
+	v.add_child(HSeparator.new())
+	v.add_child(_small("World", 13, Color(1, 0.8, 0.5)))
+	var wg := GridContainer.new()
+	wg.columns = 2
+	wg.add_theme_constant_override(&"h_separation", 16)
+	v.add_child(wg)
+	wg.add_child(_small("Time"))
+	var trow := HBoxContainer.new()
+	_time_slider = HSlider.new()
+	_time_slider.min_value = 0.0
+	_time_slider.max_value = 24.0
+	_time_slider.step = 0.25
+	_time_slider.custom_minimum_size = Vector2(200, 0)
+	_time_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_time_label = _small("09:00")
+	_time_slider.value_changed.connect(func(h: float):
+		DayNight.set_time(h / 24.0)
+		_refresh_world())
+	trow.add_child(_time_slider)
+	trow.add_child(_time_label)
+	wg.add_child(trow)
+	wg.add_child(_small("Season"))
+	_season_opt = OptionButton.new()
+	for se in GameState.SEASONS:
+		_season_opt.add_item(str(se).capitalize())
+	_season_opt.item_selected.connect(func(i: int):
+		GameState.set_season(GameState.SEASONS[i])
+		_refresh_world()
+		# cây / nước / hiệu ứng mùa chọn lúc vào scene: nạp lại làng cho đổi ngay
+		if not GameState.run_active:
+			close()
+			get_tree().reload_current_scene())
+	wg.add_child(_season_opt)
+	wg.add_child(_small("Weather"))
+	_climate_label = _small("")
+	wg.add_child(_climate_label)
 
 	v.add_child(HSeparator.new())
 	v.add_child(_small("Controls (click, then press a key · Esc cancels)", 13, Color(1, 0.8, 0.5)))

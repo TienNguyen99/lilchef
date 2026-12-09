@@ -121,6 +121,9 @@ func _build() -> void:
 		if not GameState.run_active:
 			get_tree().reload_current_scene())
 	dm.add_child(clock)
+	if not in_run:   # trong làng: dời nút Settings cho thẳng tâm đồng hồ bên dưới
+		_clock = clock
+		get_tree().process_frame.connect(_align_settings_btn, CONNECT_ONE_SHOT)
 
 	# trên phải: sổ thực đơn
 	_menu_label = _label("", 20, UISkin.CREAM)
@@ -188,6 +191,18 @@ func _build() -> void:
 	_toast_box.custom_minimum_size = Vector2(0, 260)
 	_toast_box.alignment = BoxContainer.ALIGNMENT_END
 	root.add_child(_toast_box)
+
+
+var _clock: Control
+
+
+func _align_settings_btn() -> void:
+	var mb: Control = Settings.get(&"_menu_btn")
+	if mb == null or _clock == null:
+		return
+	var d := roundf(_clock.get_global_rect().get_center().x - mb.get_global_rect().get_center().x)
+	mb.offset_left += d
+	mb.offset_right += d
 
 
 func _on_hp(hp: int, max_hp: int) -> void:

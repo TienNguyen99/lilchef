@@ -9,6 +9,7 @@ signal season_picked(season: String)
 
 var P := 4
 var R := 24                       # bán kính vòng (ô)
+const SIDE := 8                   # lề hai bên bằng nhau (nhiệt kế trái, nút mùa phải) để đồng hồ nằm giữa
 var compact := false              # HUD: nhỏ, một nút mùa (bấm = mùa kế), nhiệt kế ngắn
 const OUT := Color("181425")
 const RIM := Color("5a6988")
@@ -49,7 +50,7 @@ func _init(small := false) -> void:
 	if compact:
 		P = 3
 		R = 17
-	custom_minimum_size = Vector2((R * 2 + 3) * P + 12 * P, (R * 2 + 3) * P + (4 * P if compact else 14 * P))
+	custom_minimum_size = Vector2((R * 2 + 3 + 2 * SIDE) * P, (R * 2 + 3) * P + (4 * P if compact else 14 * P))
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 
@@ -59,7 +60,12 @@ func _process(d: float) -> void:
 
 
 func _center() -> Vector2:
-	return Vector2((R + 1.5) * P, (R + 1.5) * P)
+	return Vector2((R + 1.5 + SIDE) * P, (R + 1.5) * P)
+
+
+## tâm nhìn thấy của mặt đồng hồ (ô (0,0) trải từ _center() tới _center() + P)
+func _vc() -> Vector2:
+	return _center() + Vector2(P, P) * 0.5
 
 
 func _cell(c: Vector2, col: Color) -> void:
@@ -75,9 +81,9 @@ static func _dir(hour: float) -> Vector2:
 func _season_rect(i: int) -> Rect2:
 	if compact:
 		var bw2 := 11 * P
-		return Rect2(_center() + Vector2((R + 5) * P, -(R - 5) * P) - Vector2(bw2, bw2) * 0.5, Vector2(bw2, bw2)) if i == 0 else Rect2()   # góc trên phải, không đè kim
+		return Rect2((_vc() + Vector2((R + 6) * P, 0) - Vector2(bw2, bw2) * 0.5).round(), Vector2(bw2, bw2)) if i == 0 else Rect2()   # bên phải, ngang tâm
 	var bw := 11 * P
-	var x0 := _center().x - 2 * bw - 1.5 * P
+	var x0 := _vc().x - 2 * bw - 1.5 * P
 	return Rect2(Vector2(x0 + i * (bw + P), (R * 2 + 4) * P), Vector2(bw, bw))
 
 
@@ -92,7 +98,7 @@ func _gui_input(e: InputEvent) -> void:
 					season_picked.emit(se)
 					accept_event()
 					return
-			if (e.position - _center()).length() <= (R + 2) * P:
+			if (e.position - _vc()).length() <= (R + 2) * P:
 				_drag = true
 				_set_from(e.position)
 				accept_event()
@@ -109,7 +115,7 @@ func _gui_input(e: InputEvent) -> void:
 
 
 func _set_from(p: Vector2) -> void:
-	var v := p - _center()
+	var v := p - _vc()
 	var th := atan2(v.x, -v.y)                       # 0 = đỉnh (trưa), chiều kim đồng hồ
 	var h := fposmod(12.0 + th / TAU * 24.0, 24.0)
 	h = roundf(h * 4.0) / 4.0                        # bước 15 phút
@@ -188,7 +194,7 @@ func _draw() -> void:
 	var day := time > DayNight.SUNRISE and time < DayNight.SUNSET
 	var c := dirv * (R - 3.0)
 	# biểu tượng svg trắng bạc (mặt trời quay chậm / trăng), có vòng bạc phía sau
-	var hc := _center() + c * P + Vector2(P, P) * 0.5
+	var hc := (_vc() + c * P).round()
 	var hs := (34.0 if _drag else 30.0) * P / 3.0
 	draw_circle(hc, hs * 0.62, OUT)
 	draw_arc(hc, hs * 0.62, 0, TAU, 24, GOLD, 1.5)
@@ -200,8 +206,9 @@ func _draw() -> void:
 	var temp := GameState.temperature()
 	var clim := GameState.climate()
 	var tcol: Color = {"cold": Color("8b9bb4"), "mild": Color("c0cbdc"), "hot": Color("e8ecf2")}[clim]
-	var tx := R + 5
-	var top := -3 if compact else -14
+	var tx := -(R + 6)   # bên trái, đối xứng với nút mùa
+	var top := -11 if compact else -14
+	var oy := -roundi((top + 16) * 0.5)   # nhiệt kế (ống + bầu) căn giữa theo chiều dọc
 	var lvl := clampi(roundi(remap(temp, -10.0, 40.0, 0.0, 12.0 - top)), 1, 12 - top)
 	for y in range(top, 13):
 		for x in range(-1, 2):
@@ -209,21 +216,21 @@ func _draw() -> void:
 			var col := OUT
 			if inside:
 				col = tcol if (12 - y) <= lvl else Color("262b44")
-			_cell(Vector2(tx + x, y), col)
+			_cell(Vector2(tx + x, y + oy), col)
 	for y in range(11, 17):
 		for x in range(-3, 4):
 			var dd := Vector2(x, y - 13.5).length()
 			if dd <= 3.2:
-				_cell(Vector2(tx + x, y), OUT if dd > 2.2 else tcol)
+				_cell(Vector2(tx + x, y + oy), OUT if dd > 2.2 else tcol)
 	for k in range(top + 2, 12, 4):   # vạch chia nhiệt kế
-		_cell(Vector2(tx + 2, k), RIM_HI)
+		_cell(Vector2(tx + 2, k + oy), RIM_HI)
 	# giờ dưới đồng hồ (một dòng, có viền)
 	var mins := int(hour * 60.0)
 	var txt := "%02d:%02d" % [mins / 60, mins % 60]
 	var f := get_theme_default_font()
 	var fs := 14 if compact else 18
 	var w := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	var pos := _center() + Vector2(-w * 0.5, (R - 8) * P)
+	var pos := (_vc() + Vector2(-w * 0.5, (R - 8) * P)).round()
 	for o in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 2)]:
 		draw_string(f, pos + o, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, OUT)
 	draw_string(f, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, MOON)

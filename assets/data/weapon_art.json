@@ -1,0 +1,1267 @@
+[
+ {
+  "class": "Slayer",
+  "items": [
+   {
+    "name": "Hoanh Dao",
+    "tier": 4,
+    "size": 32,
+    "held_px": 26,
+    "vi": "Đao thẳng một lưỡi, sống dày, mũi vát chéo, chuôi tròn có vòng sắt ở đốc, quấn dây vải xám. Sắt thô, đơn giản, không trang trí.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a straight single-edged dao sabre, thick spine, clipped angled tip, ring pommel, grey cloth-wrapped grip, small disc guard; plain rough iron, simple, no ornament."
+   },
+   {
+    "name": "Katana",
+    "tier": 3,
+    "size": 32,
+    "held_px": 28,
+    "vi": "Kiếm cong nhẹ, lưỡi mảnh có đường vân sóng, tsuba tròn, chuôi quấn dây chéo hình thoi. Thép rèn tốt, đường nét rõ, hoạ tiết ít.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a slim gently curved katana, wavy hamon line along the edge, round tsuba guard, diamond-pattern wrapped grip; well-forged steel, clean shapes, minimal ornament."
+   },
+   {
+    "name": "Frost Katana",
+    "tier": 2,
+    "size": 32,
+    "held_px": 28,
+    "vi": "Kiếm cong nhẹ, lưỡi mảnh có đường vân sóng, tsuba tròn, chuôi quấn dây chéo hình thoi. Lớp băng xanh nhạt bám dọc sống lưỡi, tinh thể băng nhọn mọc ở chắn tay, thép trắng xanh. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a slim gently curved katana, wavy hamon line along the edge, round tsuba guard, diamond-pattern wrapped grip; pale blue ice crust along the spine, sharp ice crystals growing from the guard, blue-white steel; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Glacier Katana",
+    "tier": 1,
+    "size": 32,
+    "held_px": 28,
+    "vi": "Kiếm cong nhẹ, lưỡi mảnh có đường vân sóng, tsuba tròn, chuôi quấn dây chéo hình thoi. Lớp băng xanh nhạt bám dọc sống lưỡi, tinh thể băng nhọn mọc ở chắn tay, thép trắng xanh. Gai băng lớn mọc chĩa ra dọc lưỡi như sông băng. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a slim gently curved katana, wavy hamon line along the edge, round tsuba guard, diamond-pattern wrapped grip; pale blue ice crust along the spine, sharp ice crystals growing from the guard, blue-white steel; large ice spikes jutting out along the blade like a glacier; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Winter Katana",
+    "tier": 1,
+    "size": 32,
+    "held_px": 28,
+    "vi": "Kiếm cong nhẹ, lưỡi mảnh có đường vân sóng, tsuba tròn, chuôi quấn dây chéo hình thoi. Lớp băng xanh nhạt bám dọc sống lưỡi, tinh thể băng nhọn mọc ở chắn tay, thép trắng xanh. Đốc hình bông tuyết, chuôi quấn lông thú trắng. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a slim gently curved katana, wavy hamon line along the edge, round tsuba guard, diamond-pattern wrapped grip; pale blue ice crust along the spine, sharp ice crystals growing from the guard, blue-white steel; snowflake-shaped pommel, white fur wrapped grip; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Storm Katana",
+    "tier": 2,
+    "size": 32,
+    "held_px": 28,
+    "vi": "Kiếm cong nhẹ, lưỡi mảnh có đường vân sóng, tsuba tròn, chuôi quấn dây chéo hình thoi. Rãnh khắc hình tia sét phát sáng xanh trắng, cuộn dây đồng quấn chuôi. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a slim gently curved katana, wavy hamon line along the edge, round tsuba guard, diamond-pattern wrapped grip; lightning-shaped engraved grooves glowing blue-white, copper coil wrapped around the grip; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Thunder Katana",
+    "tier": 1,
+    "size": 32,
+    "held_px": 28,
+    "vi": "Kiếm cong nhẹ, lưỡi mảnh có đường vân sóng, tsuba tròn, chuôi quấn dây chéo hình thoi. Rãnh khắc hình tia sét phát sáng xanh trắng, cuộn dây đồng quấn chuôi. Lưỡi có khấc hình tia sét, đá bão xanh gắn ở đốc toả tia điện. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a slim gently curved katana, wavy hamon line along the edge, round tsuba guard, diamond-pattern wrapped grip; lightning-shaped engraved grooves glowing blue-white, copper coil wrapped around the grip; lightning-bolt notch in the blade, glowing blue storm stone in the pommel crackling; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Tempest Katana",
+    "tier": 1,
+    "size": 32,
+    "held_px": 28,
+    "vi": "Kiếm cong nhẹ, lưỡi mảnh có đường vân sóng, tsuba tròn, chuôi quấn dây chéo hình thoi. Rãnh khắc hình tia sét phát sáng xanh trắng, cuộn dây đồng quấn chuôi. Vòng điện xoáy bao quanh lưỡi, tua rua bay. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a slim gently curved katana, wavy hamon line along the edge, round tsuba guard, diamond-pattern wrapped grip; lightning-shaped engraved grooves glowing blue-white, copper coil wrapped around the grip; swirling static rings around the blade, flying tassels; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Blood Katana",
+    "tier": 2,
+    "size": 32,
+    "held_px": 28,
+    "vi": "Kiếm cong nhẹ, lưỡi mảnh có đường vân sóng, tsuba tròn, chuôi quấn dây chéo hình thoi. Thép đỏ thẫm, rãnh máu sâu, dây quấn đỏ, vệt đỏ dọc mép. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a slim gently curved katana, wavy hamon line along the edge, round tsuba guard, diamond-pattern wrapped grip; deep crimson steel, deep blood groove, red cord wrap, red streak along the edge; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Crimson Katana",
+    "tier": 1,
+    "size": 32,
+    "held_px": 28,
+    "vi": "Kiếm cong nhẹ, lưỡi mảnh có đường vân sóng, tsuba tròn, chuôi quấn dây chéo hình thoi. Thép đỏ thẫm, rãnh máu sâu, dây quấn đỏ, vệt đỏ dọc mép. Mép lưỡi răng cưa đỏ, dải lụa đỏ dài bay ở chuôi. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a slim gently curved katana, wavy hamon line along the edge, round tsuba guard, diamond-pattern wrapped grip; deep crimson steel, deep blood groove, red cord wrap, red streak along the edge; red serrated edge, long red silk ribbon flowing from the grip; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Vampire Katana",
+    "tier": 1,
+    "size": 32,
+    "held_px": 28,
+    "vi": "Kiếm cong nhẹ, lưỡi mảnh có đường vân sóng, tsuba tròn, chuôi quấn dây chéo hình thoi. Thép đỏ thẫm, rãnh máu sâu, dây quấn đỏ, vệt đỏ dọc mép. Chắn tay hình cánh dơi, khấc nanh đôi gần mũi. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a slim gently curved katana, wavy hamon line along the edge, round tsuba guard, diamond-pattern wrapped grip; deep crimson steel, deep blood groove, red cord wrap, red streak along the edge; bat-wing guard, twin fang notches near the tip; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Twin Dao",
+    "tier": 3,
+    "size": 32,
+    "held_px": 17,
+    "vi": "Cặp đao ngắn bản rộng, lưỡi cong ra ở mũi, chắn tay hình chữ S, vẽ chéo nhau hình chữ X. Thép rèn tốt, đường nét rõ, hoạ tiết ít.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a pair of short broad butterfly dao blades crossed in an X, blades widen toward the tip, S-shaped knuckle guards; well-forged steel, clean shapes, minimal ornament."
+   },
+   {
+    "name": "Blood Twin Dao",
+    "tier": 2,
+    "size": 32,
+    "held_px": 17,
+    "vi": "Cặp đao ngắn bản rộng, lưỡi cong ra ở mũi, chắn tay hình chữ S, vẽ chéo nhau hình chữ X. Thép đỏ thẫm, rãnh máu sâu, dây quấn đỏ, vệt đỏ dọc mép. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a pair of short broad butterfly dao blades crossed in an X, blades widen toward the tip, S-shaped knuckle guards; deep crimson steel, deep blood groove, red cord wrap, red streak along the edge; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Crimson Twin Dao",
+    "tier": 1,
+    "size": 32,
+    "held_px": 17,
+    "vi": "Cặp đao ngắn bản rộng, lưỡi cong ra ở mũi, chắn tay hình chữ S, vẽ chéo nhau hình chữ X. Thép đỏ thẫm, rãnh máu sâu, dây quấn đỏ, vệt đỏ dọc mép. Mép lưỡi răng cưa đỏ, dải lụa đỏ dài bay ở chuôi. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a pair of short broad butterfly dao blades crossed in an X, blades widen toward the tip, S-shaped knuckle guards; deep crimson steel, deep blood groove, red cord wrap, red streak along the edge; red serrated edge, long red silk ribbon flowing from the grip; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Vampire Twin Dao",
+    "tier": 1,
+    "size": 32,
+    "held_px": 17,
+    "vi": "Cặp đao ngắn bản rộng, lưỡi cong ra ở mũi, chắn tay hình chữ S, vẽ chéo nhau hình chữ X. Thép đỏ thẫm, rãnh máu sâu, dây quấn đỏ, vệt đỏ dọc mép. Chắn tay hình cánh dơi, khấc nanh đôi gần mũi. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a pair of short broad butterfly dao blades crossed in an X, blades widen toward the tip, S-shaped knuckle guards; deep crimson steel, deep blood groove, red cord wrap, red streak along the edge; bat-wing guard, twin fang notches near the tip; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Venom Twin Dao",
+    "tier": 2,
+    "size": 32,
+    "held_px": 17,
+    "vi": "Cặp đao ngắn bản rộng, lưỡi cong ra ở mũi, chắn tay hình chữ S, vẽ chéo nhau hình chữ X. Thép xanh đen, rãnh chứa độc màu lục chảy giọt ở mũi, chắn tay hình nanh. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a pair of short broad butterfly dao blades crossed in an X, blades widen toward the tip, S-shaped knuckle guards; dark green-black steel, a glowing green toxin groove dripping at the tip, fang-shaped guard; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Plague Twin Dao",
+    "tier": 1,
+    "size": 32,
+    "held_px": 17,
+    "vi": "Cặp đao ngắn bản rộng, lưỡi cong ra ở mũi, chắn tay hình chữ S, vẽ chéo nhau hình chữ X. Thép xanh đen, rãnh chứa độc màu lục chảy giọt ở mũi, chắn tay hình nanh. Lọ độc nhỏ gắn vào sống lưỡi, khói lục bốc nhẹ. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a pair of short broad butterfly dao blades crossed in an X, blades widen toward the tip, S-shaped knuckle guards; dark green-black steel, a glowing green toxin groove dripping at the tip, fang-shaped guard; small poison vials set into the spine, faint green mist rising; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Viper Twin Dao",
+    "tier": 1,
+    "size": 32,
+    "held_px": 17,
+    "vi": "Cặp đao ngắn bản rộng, lưỡi cong ra ở mũi, chắn tay hình chữ S, vẽ chéo nhau hình chữ X. Thép xanh đen, rãnh chứa độc màu lục chảy giọt ở mũi, chắn tay hình nanh. Con rắn kim loại quấn quanh chuôi, đốc là đầu rắn há miệng. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a pair of short broad butterfly dao blades crossed in an X, blades widen toward the tip, S-shaped knuckle guards; dark green-black steel, a glowing green toxin groove dripping at the tip, fang-shaped guard; a metal snake coiled around the grip, open-mouthed snake head pommel; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Ember Twin Dao",
+    "tier": 2,
+    "size": 32,
+    "held_px": 17,
+    "vi": "Cặp đao ngắn bản rộng, lưỡi cong ra ở mũi, chắn tay hình chữ S, vẽ chéo nhau hình chữ X. Lưỡi thép nung đỏ ở mép, vết nứt than hồng chạy dọc, chuôi quấn vải đen. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a pair of short broad butterfly dao blades crossed in an X, blades widen toward the tip, S-shaped knuckle guards; edge glowing red-orange as if fresh from the forge, ember cracks running along the metal, black wrap; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Inferno Twin Dao",
+    "tier": 1,
+    "size": 32,
+    "held_px": 17,
+    "vi": "Cặp đao ngắn bản rộng, lưỡi cong ra ở mũi, chắn tay hình chữ S, vẽ chéo nhau hình chữ X. Lưỡi thép nung đỏ ở mép, vết nứt than hồng chạy dọc, chuôi quấn vải đen. Lửa thật cháy bùng từ mũi, chắn tay hình ngọn lửa. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a pair of short broad butterfly dao blades crossed in an X, blades widen toward the tip, S-shaped knuckle guards; edge glowing red-orange as if fresh from the forge, ember cracks running along the metal, black wrap; real flames flaring from the tip, flame-shaped guard; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Phoenix Twin Dao",
+    "tier": 1,
+    "size": 32,
+    "held_px": 17,
+    "vi": "Cặp đao ngắn bản rộng, lưỡi cong ra ở mũi, chắn tay hình chữ S, vẽ chéo nhau hình chữ X. Lưỡi thép nung đỏ ở mép, vết nứt than hồng chạy dọc, chuôi quấn vải đen. Chắn tay hình đôi cánh chim lửa, lông vũ vàng cam ở đốc. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a pair of short broad butterfly dao blades crossed in an X, blades widen toward the tip, S-shaped knuckle guards; edge glowing red-orange as if fresh from the forge, ember cracks running along the metal, black wrap; guard shaped like fiery bird wings, gold-orange feather at the pommel; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Nodachi",
+    "tier": 3,
+    "size": 32,
+    "held_px": 44,
+    "vi": "Đại kiếm cong rất dài, chuôi dài bằng một phần ba lưỡi, tsuba vuông nhỏ. Thép rèn tốt, đường nét rõ, hoạ tiết ít.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a very long curved nodachi greatsword, grip one third of the blade length, small square tsuba; well-forged steel, clean shapes, minimal ornament."
+   },
+   {
+    "name": "Ember Nodachi",
+    "tier": 2,
+    "size": 32,
+    "held_px": 44,
+    "vi": "Đại kiếm cong rất dài, chuôi dài bằng một phần ba lưỡi, tsuba vuông nhỏ. Lưỡi thép nung đỏ ở mép, vết nứt than hồng chạy dọc, chuôi quấn vải đen. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a very long curved nodachi greatsword, grip one third of the blade length, small square tsuba; edge glowing red-orange as if fresh from the forge, ember cracks running along the metal, black wrap; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Inferno Nodachi",
+    "tier": 1,
+    "size": 32,
+    "held_px": 44,
+    "vi": "Đại kiếm cong rất dài, chuôi dài bằng một phần ba lưỡi, tsuba vuông nhỏ. Lưỡi thép nung đỏ ở mép, vết nứt than hồng chạy dọc, chuôi quấn vải đen. Lửa thật cháy bùng từ mũi, chắn tay hình ngọn lửa. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a very long curved nodachi greatsword, grip one third of the blade length, small square tsuba; edge glowing red-orange as if fresh from the forge, ember cracks running along the metal, black wrap; real flames flaring from the tip, flame-shaped guard; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Phoenix Nodachi",
+    "tier": 1,
+    "size": 32,
+    "held_px": 44,
+    "vi": "Đại kiếm cong rất dài, chuôi dài bằng một phần ba lưỡi, tsuba vuông nhỏ. Lưỡi thép nung đỏ ở mép, vết nứt than hồng chạy dọc, chuôi quấn vải đen. Chắn tay hình đôi cánh chim lửa, lông vũ vàng cam ở đốc. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a very long curved nodachi greatsword, grip one third of the blade length, small square tsuba; edge glowing red-orange as if fresh from the forge, ember cracks running along the metal, black wrap; guard shaped like fiery bird wings, gold-orange feather at the pommel; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Gale Nodachi",
+    "tier": 2,
+    "size": 32,
+    "held_px": 44,
+    "vi": "Đại kiếm cong rất dài, chuôi dài bằng một phần ba lưỡi, tsuba vuông nhỏ. Thép bạc nhẹ, lỗ khoét hình xoáy gió trên lưỡi, dải ruy băng trắng bay ở chuôi. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a very long curved nodachi greatsword, grip one third of the blade length, small square tsuba; light silver steel, swirl-shaped wind holes cut through the blade, white ribbon streamers flowing from the grip; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Cyclone Nodachi",
+    "tier": 1,
+    "size": 32,
+    "held_px": 44,
+    "vi": "Đại kiếm cong rất dài, chuôi dài bằng một phần ba lưỡi, tsuba vuông nhỏ. Thép bạc nhẹ, lỗ khoét hình xoáy gió trên lưỡi, dải ruy băng trắng bay ở chuôi. Lưỡi xoắn ốc như mũi khoan gió, gió xoáy quanh mũi. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a very long curved nodachi greatsword, grip one third of the blade length, small square tsuba; light silver steel, swirl-shaped wind holes cut through the blade, white ribbon streamers flowing from the grip; blade twisted into a spiral like a wind drill, small whirlwind around the tip; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Skyfall Nodachi",
+    "tier": 1,
+    "size": 32,
+    "held_px": 44,
+    "vi": "Đại kiếm cong rất dài, chuôi dài bằng một phần ba lưỡi, tsuba vuông nhỏ. Thép bạc nhẹ, lỗ khoét hình xoáy gió trên lưỡi, dải ruy băng trắng bay ở chuôi. Đá thiên thạch đen gắn ở đốc, vệt sao băng dọc lưỡi. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a very long curved nodachi greatsword, grip one third of the blade length, small square tsuba; light silver steel, swirl-shaped wind holes cut through the blade, white ribbon streamers flowing from the grip; black meteorite stone in the pommel, falling-star streak along the blade; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Frost Nodachi",
+    "tier": 2,
+    "size": 32,
+    "held_px": 44,
+    "vi": "Đại kiếm cong rất dài, chuôi dài bằng một phần ba lưỡi, tsuba vuông nhỏ. Lớp băng xanh nhạt bám dọc sống lưỡi, tinh thể băng nhọn mọc ở chắn tay, thép trắng xanh. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a very long curved nodachi greatsword, grip one third of the blade length, small square tsuba; pale blue ice crust along the spine, sharp ice crystals growing from the guard, blue-white steel; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Glacier Nodachi",
+    "tier": 1,
+    "size": 32,
+    "held_px": 44,
+    "vi": "Đại kiếm cong rất dài, chuôi dài bằng một phần ba lưỡi, tsuba vuông nhỏ. Lớp băng xanh nhạt bám dọc sống lưỡi, tinh thể băng nhọn mọc ở chắn tay, thép trắng xanh. Gai băng lớn mọc chĩa ra dọc lưỡi như sông băng. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a very long curved nodachi greatsword, grip one third of the blade length, small square tsuba; pale blue ice crust along the spine, sharp ice crystals growing from the guard, blue-white steel; large ice spikes jutting out along the blade like a glacier; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Winter Nodachi",
+    "tier": 1,
+    "size": 32,
+    "held_px": 44,
+    "vi": "Đại kiếm cong rất dài, chuôi dài bằng một phần ba lưỡi, tsuba vuông nhỏ. Lớp băng xanh nhạt bám dọc sống lưỡi, tinh thể băng nhọn mọc ở chắn tay, thép trắng xanh. Đốc hình bông tuyết, chuôi quấn lông thú trắng. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a very long curved nodachi greatsword, grip one third of the blade length, small square tsuba; pale blue ice crust along the spine, sharp ice crystals growing from the guard, blue-white steel; snowflake-shaped pommel, white fur wrapped grip; legendary, ornate, small gold trim, clear glow."
+   }
+  ]
+ },
+ {
+  "class": "Guardian",
+  "items": [
+   {
+    "name": "Greatsword",
+    "tier": 4,
+    "size": 32,
+    "held_px": 39,
+    "vi": "Đại kiếm thẳng hai lưỡi bản to, chắn tay ngang dày, rãnh máu giữa lưỡi, đốc nặng. Sắt thô, đơn giản, không trang trí.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a broad straight double-edged greatsword, thick crossguard, central fuller, heavy pommel; plain rough iron, simple, no ornament."
+   },
+   {
+    "name": "Bulwark Blade",
+    "tier": 3,
+    "size": 32,
+    "held_px": 39,
+    "vi": "Đại kiếm lưỡi cực rộng như tấm khiên, mũi bằng, chắn tay bọc kín bàn tay. Thép rèn tốt, đường nét rõ, hoạ tiết ít.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a greatsword with an extremely wide shield-like blade, flat blunt tip, enclosed basket hand guard; well-forged steel, clean shapes, minimal ornament."
+   },
+   {
+    "name": "Frost Bulwark Blade",
+    "tier": 2,
+    "size": 32,
+    "held_px": 39,
+    "vi": "Đại kiếm lưỡi cực rộng như tấm khiên, mũi bằng, chắn tay bọc kín bàn tay. Lớp băng xanh nhạt bám dọc sống lưỡi, tinh thể băng nhọn mọc ở chắn tay, thép trắng xanh. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a greatsword with an extremely wide shield-like blade, flat blunt tip, enclosed basket hand guard; pale blue ice crust along the spine, sharp ice crystals growing from the guard, blue-white steel; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Glacier Bulwark Blade",
+    "tier": 1,
+    "size": 32,
+    "held_px": 39,
+    "vi": "Đại kiếm lưỡi cực rộng như tấm khiên, mũi bằng, chắn tay bọc kín bàn tay. Lớp băng xanh nhạt bám dọc sống lưỡi, tinh thể băng nhọn mọc ở chắn tay, thép trắng xanh. Gai băng lớn mọc chĩa ra dọc lưỡi như sông băng. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a greatsword with an extremely wide shield-like blade, flat blunt tip, enclosed basket hand guard; pale blue ice crust along the spine, sharp ice crystals growing from the guard, blue-white steel; large ice spikes jutting out along the blade like a glacier; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Winter Bulwark Blade",
+    "tier": 1,
+    "size": 32,
+    "held_px": 39,
+    "vi": "Đại kiếm lưỡi cực rộng như tấm khiên, mũi bằng, chắn tay bọc kín bàn tay. Lớp băng xanh nhạt bám dọc sống lưỡi, tinh thể băng nhọn mọc ở chắn tay, thép trắng xanh. Đốc hình bông tuyết, chuôi quấn lông thú trắng. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a greatsword with an extremely wide shield-like blade, flat blunt tip, enclosed basket hand guard; pale blue ice crust along the spine, sharp ice crystals growing from the guard, blue-white steel; snowflake-shaped pommel, white fur wrapped grip; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Storm Bulwark Blade",
+    "tier": 2,
+    "size": 32,
+    "held_px": 39,
+    "vi": "Đại kiếm lưỡi cực rộng như tấm khiên, mũi bằng, chắn tay bọc kín bàn tay. Rãnh khắc hình tia sét phát sáng xanh trắng, cuộn dây đồng quấn chuôi. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a greatsword with an extremely wide shield-like blade, flat blunt tip, enclosed basket hand guard; lightning-shaped engraved grooves glowing blue-white, copper coil wrapped around the grip; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Thunder Bulwark Blade",
+    "tier": 1,
+    "size": 32,
+    "held_px": 39,
+    "vi": "Đại kiếm lưỡi cực rộng như tấm khiên, mũi bằng, chắn tay bọc kín bàn tay. Rãnh khắc hình tia sét phát sáng xanh trắng, cuộn dây đồng quấn chuôi. Lưỡi có khấc hình tia sét, đá bão xanh gắn ở đốc toả tia điện. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a greatsword with an extremely wide shield-like blade, flat blunt tip, enclosed basket hand guard; lightning-shaped engraved grooves glowing blue-white, copper coil wrapped around the grip; lightning-bolt notch in the blade, glowing blue storm stone in the pommel crackling; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Tempest Bulwark Blade",
+    "tier": 1,
+    "size": 32,
+    "held_px": 39,
+    "vi": "Đại kiếm lưỡi cực rộng như tấm khiên, mũi bằng, chắn tay bọc kín bàn tay. Rãnh khắc hình tia sét phát sáng xanh trắng, cuộn dây đồng quấn chuôi. Vòng điện xoáy bao quanh lưỡi, tua rua bay. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a greatsword with an extremely wide shield-like blade, flat blunt tip, enclosed basket hand guard; lightning-shaped engraved grooves glowing blue-white, copper coil wrapped around the grip; swirling static rings around the blade, flying tassels; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Gale Bulwark Blade",
+    "tier": 2,
+    "size": 32,
+    "held_px": 39,
+    "vi": "Đại kiếm lưỡi cực rộng như tấm khiên, mũi bằng, chắn tay bọc kín bàn tay. Thép bạc nhẹ, lỗ khoét hình xoáy gió trên lưỡi, dải ruy băng trắng bay ở chuôi. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a greatsword with an extremely wide shield-like blade, flat blunt tip, enclosed basket hand guard; light silver steel, swirl-shaped wind holes cut through the blade, white ribbon streamers flowing from the grip; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Cyclone Bulwark Blade",
+    "tier": 1,
+    "size": 32,
+    "held_px": 39,
+    "vi": "Đại kiếm lưỡi cực rộng như tấm khiên, mũi bằng, chắn tay bọc kín bàn tay. Thép bạc nhẹ, lỗ khoét hình xoáy gió trên lưỡi, dải ruy băng trắng bay ở chuôi. Lưỡi xoắn ốc như mũi khoan gió, gió xoáy quanh mũi. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a greatsword with an extremely wide shield-like blade, flat blunt tip, enclosed basket hand guard; light silver steel, swirl-shaped wind holes cut through the blade, white ribbon streamers flowing from the grip; blade twisted into a spiral like a wind drill, small whirlwind around the tip; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Skyfall Bulwark Blade",
+    "tier": 1,
+    "size": 32,
+    "held_px": 39,
+    "vi": "Đại kiếm lưỡi cực rộng như tấm khiên, mũi bằng, chắn tay bọc kín bàn tay. Thép bạc nhẹ, lỗ khoét hình xoáy gió trên lưỡi, dải ruy băng trắng bay ở chuôi. Đá thiên thạch đen gắn ở đốc, vệt sao băng dọc lưỡi. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a greatsword with an extremely wide shield-like blade, flat blunt tip, enclosed basket hand guard; light silver steel, swirl-shaped wind holes cut through the blade, white ribbon streamers flowing from the grip; black meteorite stone in the pommel, falling-star streak along the blade; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Berserker Blade",
+    "tier": 3,
+    "size": 32,
+    "held_px": 39,
+    "vi": "Đại kiếm lưỡi răng cưa lởm chởm, mẻ nhiều chỗ, quấn xích quanh chuôi. Thép rèn tốt, đường nét rõ, hoạ tiết ít.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a jagged serrated greatsword with chipped notches along both edges, chain wrapped around the grip; well-forged steel, clean shapes, minimal ornament."
+   },
+   {
+    "name": "Ember Berserker Blade",
+    "tier": 2,
+    "size": 32,
+    "held_px": 39,
+    "vi": "Đại kiếm lưỡi răng cưa lởm chởm, mẻ nhiều chỗ, quấn xích quanh chuôi. Lưỡi thép nung đỏ ở mép, vết nứt than hồng chạy dọc, chuôi quấn vải đen. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a jagged serrated greatsword with chipped notches along both edges, chain wrapped around the grip; edge glowing red-orange as if fresh from the forge, ember cracks running along the metal, black wrap; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Inferno Berserker Blade",
+    "tier": 1,
+    "size": 32,
+    "held_px": 39,
+    "vi": "Đại kiếm lưỡi răng cưa lởm chởm, mẻ nhiều chỗ, quấn xích quanh chuôi. Lưỡi thép nung đỏ ở mép, vết nứt than hồng chạy dọc, chuôi quấn vải đen. Lửa thật cháy bùng từ mũi, chắn tay hình ngọn lửa. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a jagged serrated greatsword with chipped notches along both edges, chain wrapped around the grip; edge glowing red-orange as if fresh from the forge, ember cracks running along the metal, black wrap; real flames flaring from the tip, flame-shaped guard; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Phoenix Berserker Blade",
+    "tier": 1,
+    "size": 32,
+    "held_px": 39,
+    "vi": "Đại kiếm lưỡi răng cưa lởm chởm, mẻ nhiều chỗ, quấn xích quanh chuôi. Lưỡi thép nung đỏ ở mép, vết nứt than hồng chạy dọc, chuôi quấn vải đen. Chắn tay hình đôi cánh chim lửa, lông vũ vàng cam ở đốc. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a jagged serrated greatsword with chipped notches along both edges, chain wrapped around the grip; edge glowing red-orange as if fresh from the forge, ember cracks running along the metal, black wrap; guard shaped like fiery bird wings, gold-orange feather at the pommel; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Blood Berserker Blade",
+    "tier": 2,
+    "size": 32,
+    "held_px": 39,
+    "vi": "Đại kiếm lưỡi răng cưa lởm chởm, mẻ nhiều chỗ, quấn xích quanh chuôi. Thép đỏ thẫm, rãnh máu sâu, dây quấn đỏ, vệt đỏ dọc mép. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a jagged serrated greatsword with chipped notches along both edges, chain wrapped around the grip; deep crimson steel, deep blood groove, red cord wrap, red streak along the edge; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Crimson Berserker Blade",
+    "tier": 1,
+    "size": 32,
+    "held_px": 39,
+    "vi": "Đại kiếm lưỡi răng cưa lởm chởm, mẻ nhiều chỗ, quấn xích quanh chuôi. Thép đỏ thẫm, rãnh máu sâu, dây quấn đỏ, vệt đỏ dọc mép. Mép lưỡi răng cưa đỏ, dải lụa đỏ dài bay ở chuôi. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a jagged serrated greatsword with chipped notches along both edges, chain wrapped around the grip; deep crimson steel, deep blood groove, red cord wrap, red streak along the edge; red serrated edge, long red silk ribbon flowing from the grip; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Vampire Berserker Blade",
+    "tier": 1,
+    "size": 32,
+    "held_px": 39,
+    "vi": "Đại kiếm lưỡi răng cưa lởm chởm, mẻ nhiều chỗ, quấn xích quanh chuôi. Thép đỏ thẫm, rãnh máu sâu, dây quấn đỏ, vệt đỏ dọc mép. Chắn tay hình cánh dơi, khấc nanh đôi gần mũi. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a jagged serrated greatsword with chipped notches along both edges, chain wrapped around the grip; deep crimson steel, deep blood groove, red cord wrap, red streak along the edge; bat-wing guard, twin fang notches near the tip; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Storm Berserker Blade",
+    "tier": 2,
+    "size": 32,
+    "held_px": 39,
+    "vi": "Đại kiếm lưỡi răng cưa lởm chởm, mẻ nhiều chỗ, quấn xích quanh chuôi. Rãnh khắc hình tia sét phát sáng xanh trắng, cuộn dây đồng quấn chuôi. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a jagged serrated greatsword with chipped notches along both edges, chain wrapped around the grip; lightning-shaped engraved grooves glowing blue-white, copper coil wrapped around the grip; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Thunder Berserker Blade",
+    "tier": 1,
+    "size": 32,
+    "held_px": 39,
+    "vi": "Đại kiếm lưỡi răng cưa lởm chởm, mẻ nhiều chỗ, quấn xích quanh chuôi. Rãnh khắc hình tia sét phát sáng xanh trắng, cuộn dây đồng quấn chuôi. Lưỡi có khấc hình tia sét, đá bão xanh gắn ở đốc toả tia điện. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a jagged serrated greatsword with chipped notches along both edges, chain wrapped around the grip; lightning-shaped engraved grooves glowing blue-white, copper coil wrapped around the grip; lightning-bolt notch in the blade, glowing blue storm stone in the pommel crackling; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Tempest Berserker Blade",
+    "tier": 1,
+    "size": 32,
+    "held_px": 39,
+    "vi": "Đại kiếm lưỡi răng cưa lởm chởm, mẻ nhiều chỗ, quấn xích quanh chuôi. Rãnh khắc hình tia sét phát sáng xanh trắng, cuộn dây đồng quấn chuôi. Vòng điện xoáy bao quanh lưỡi, tua rua bay. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a jagged serrated greatsword with chipped notches along both edges, chain wrapped around the grip; lightning-shaped engraved grooves glowing blue-white, copper coil wrapped around the grip; swirling static rings around the blade, flying tassels; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Tower Cleaver",
+    "tier": 3,
+    "size": 32,
+    "held_px": 42,
+    "vi": "Đao chặt khổng lồ hình chữ nhật dài, sống thẳng, chuôi dài hai tay, đinh tán dọc sống. Thép rèn tốt, đường nét rõ, hoạ tiết ít.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a giant long rectangular cleaver blade, straight spine with rivets, long two-handed grip; well-forged steel, clean shapes, minimal ornament."
+   },
+   {
+    "name": "Gale Tower Cleaver",
+    "tier": 2,
+    "size": 32,
+    "held_px": 42,
+    "vi": "Đao chặt khổng lồ hình chữ nhật dài, sống thẳng, chuôi dài hai tay, đinh tán dọc sống. Thép bạc nhẹ, lỗ khoét hình xoáy gió trên lưỡi, dải ruy băng trắng bay ở chuôi. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a giant long rectangular cleaver blade, straight spine with rivets, long two-handed grip; light silver steel, swirl-shaped wind holes cut through the blade, white ribbon streamers flowing from the grip; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Cyclone Tower Cleaver",
+    "tier": 1,
+    "size": 32,
+    "held_px": 42,
+    "vi": "Đao chặt khổng lồ hình chữ nhật dài, sống thẳng, chuôi dài hai tay, đinh tán dọc sống. Thép bạc nhẹ, lỗ khoét hình xoáy gió trên lưỡi, dải ruy băng trắng bay ở chuôi. Lưỡi xoắn ốc như mũi khoan gió, gió xoáy quanh mũi. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a giant long rectangular cleaver blade, straight spine with rivets, long two-handed grip; light silver steel, swirl-shaped wind holes cut through the blade, white ribbon streamers flowing from the grip; blade twisted into a spiral like a wind drill, small whirlwind around the tip; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Skyfall Tower Cleaver",
+    "tier": 1,
+    "size": 32,
+    "held_px": 42,
+    "vi": "Đao chặt khổng lồ hình chữ nhật dài, sống thẳng, chuôi dài hai tay, đinh tán dọc sống. Thép bạc nhẹ, lỗ khoét hình xoáy gió trên lưỡi, dải ruy băng trắng bay ở chuôi. Đá thiên thạch đen gắn ở đốc, vệt sao băng dọc lưỡi. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a giant long rectangular cleaver blade, straight spine with rivets, long two-handed grip; light silver steel, swirl-shaped wind holes cut through the blade, white ribbon streamers flowing from the grip; black meteorite stone in the pommel, falling-star streak along the blade; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Venom Tower Cleaver",
+    "tier": 2,
+    "size": 32,
+    "held_px": 42,
+    "vi": "Đao chặt khổng lồ hình chữ nhật dài, sống thẳng, chuôi dài hai tay, đinh tán dọc sống. Thép xanh đen, rãnh chứa độc màu lục chảy giọt ở mũi, chắn tay hình nanh. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a giant long rectangular cleaver blade, straight spine with rivets, long two-handed grip; dark green-black steel, a glowing green toxin groove dripping at the tip, fang-shaped guard; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Plague Tower Cleaver",
+    "tier": 1,
+    "size": 32,
+    "held_px": 42,
+    "vi": "Đao chặt khổng lồ hình chữ nhật dài, sống thẳng, chuôi dài hai tay, đinh tán dọc sống. Thép xanh đen, rãnh chứa độc màu lục chảy giọt ở mũi, chắn tay hình nanh. Lọ độc nhỏ gắn vào sống lưỡi, khói lục bốc nhẹ. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a giant long rectangular cleaver blade, straight spine with rivets, long two-handed grip; dark green-black steel, a glowing green toxin groove dripping at the tip, fang-shaped guard; small poison vials set into the spine, faint green mist rising; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Viper Tower Cleaver",
+    "tier": 1,
+    "size": 32,
+    "held_px": 42,
+    "vi": "Đao chặt khổng lồ hình chữ nhật dài, sống thẳng, chuôi dài hai tay, đinh tán dọc sống. Thép xanh đen, rãnh chứa độc màu lục chảy giọt ở mũi, chắn tay hình nanh. Con rắn kim loại quấn quanh chuôi, đốc là đầu rắn há miệng. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a giant long rectangular cleaver blade, straight spine with rivets, long two-handed grip; dark green-black steel, a glowing green toxin groove dripping at the tip, fang-shaped guard; a metal snake coiled around the grip, open-mouthed snake head pommel; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Ember Tower Cleaver",
+    "tier": 2,
+    "size": 32,
+    "held_px": 42,
+    "vi": "Đao chặt khổng lồ hình chữ nhật dài, sống thẳng, chuôi dài hai tay, đinh tán dọc sống. Lưỡi thép nung đỏ ở mép, vết nứt than hồng chạy dọc, chuôi quấn vải đen. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a giant long rectangular cleaver blade, straight spine with rivets, long two-handed grip; edge glowing red-orange as if fresh from the forge, ember cracks running along the metal, black wrap; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Inferno Tower Cleaver",
+    "tier": 1,
+    "size": 32,
+    "held_px": 42,
+    "vi": "Đao chặt khổng lồ hình chữ nhật dài, sống thẳng, chuôi dài hai tay, đinh tán dọc sống. Lưỡi thép nung đỏ ở mép, vết nứt than hồng chạy dọc, chuôi quấn vải đen. Lửa thật cháy bùng từ mũi, chắn tay hình ngọn lửa. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a giant long rectangular cleaver blade, straight spine with rivets, long two-handed grip; edge glowing red-orange as if fresh from the forge, ember cracks running along the metal, black wrap; real flames flaring from the tip, flame-shaped guard; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Phoenix Tower Cleaver",
+    "tier": 1,
+    "size": 32,
+    "held_px": 42,
+    "vi": "Đao chặt khổng lồ hình chữ nhật dài, sống thẳng, chuôi dài hai tay, đinh tán dọc sống. Lưỡi thép nung đỏ ở mép, vết nứt than hồng chạy dọc, chuôi quấn vải đen. Chắn tay hình đôi cánh chim lửa, lông vũ vàng cam ở đốc. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a giant long rectangular cleaver blade, straight spine with rivets, long two-handed grip; edge glowing red-orange as if fresh from the forge, ember cracks running along the metal, black wrap; guard shaped like fiery bird wings, gold-orange feather at the pommel; legendary, ornate, small gold trim, clear glow."
+   }
+  ]
+ },
+ {
+  "class": "Breaker",
+  "items": [
+   {
+    "name": "Spear",
+    "tier": 4,
+    "size": 32,
+    "held_px": 56,
+    "vi": "Giáo cán dài thẳng, mũi lá liễu, chụp sắt ở gốc mũi, tua vải ngắn. Sắt thô, đơn giản, không trang trí.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a long straight spear, leaf-shaped spearhead, iron socket collar, short cloth tassel under the head; plain rough iron, simple, no ornament."
+   },
+   {
+    "name": "Harpoon",
+    "tier": 3,
+    "size": 32,
+    "held_px": 53,
+    "vi": "Lao móc: mũi có hai ngạnh ngược, dây thừng cuộn quanh cán và vòng ở đuôi. Thép rèn tốt, đường nét rõ, hoạ tiết ít.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a harpoon with a double reverse-barbed head, rope coiled around the shaft ending in a loop at the butt; well-forged steel, clean shapes, minimal ornament."
+   },
+   {
+    "name": "Storm Harpoon",
+    "tier": 2,
+    "size": 32,
+    "held_px": 53,
+    "vi": "Lao móc: mũi có hai ngạnh ngược, dây thừng cuộn quanh cán và vòng ở đuôi. Rãnh khắc hình tia sét phát sáng xanh trắng, cuộn dây đồng quấn chuôi. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a harpoon with a double reverse-barbed head, rope coiled around the shaft ending in a loop at the butt; lightning-shaped engraved grooves glowing blue-white, copper coil wrapped around the grip; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Thunder Harpoon",
+    "tier": 1,
+    "size": 32,
+    "held_px": 53,
+    "vi": "Lao móc: mũi có hai ngạnh ngược, dây thừng cuộn quanh cán và vòng ở đuôi. Rãnh khắc hình tia sét phát sáng xanh trắng, cuộn dây đồng quấn chuôi. Lưỡi có khấc hình tia sét, đá bão xanh gắn ở đốc toả tia điện. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a harpoon with a double reverse-barbed head, rope coiled around the shaft ending in a loop at the butt; lightning-shaped engraved grooves glowing blue-white, copper coil wrapped around the grip; lightning-bolt notch in the blade, glowing blue storm stone in the pommel crackling; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Tempest Harpoon",
+    "tier": 1,
+    "size": 32,
+    "held_px": 53,
+    "vi": "Lao móc: mũi có hai ngạnh ngược, dây thừng cuộn quanh cán và vòng ở đuôi. Rãnh khắc hình tia sét phát sáng xanh trắng, cuộn dây đồng quấn chuôi. Vòng điện xoáy bao quanh lưỡi, tua rua bay. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a harpoon with a double reverse-barbed head, rope coiled around the shaft ending in a loop at the butt; lightning-shaped engraved grooves glowing blue-white, copper coil wrapped around the grip; swirling static rings around the blade, flying tassels; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Frost Harpoon",
+    "tier": 2,
+    "size": 32,
+    "held_px": 53,
+    "vi": "Lao móc: mũi có hai ngạnh ngược, dây thừng cuộn quanh cán và vòng ở đuôi. Lớp băng xanh nhạt bám dọc sống lưỡi, tinh thể băng nhọn mọc ở chắn tay, thép trắng xanh. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a harpoon with a double reverse-barbed head, rope coiled around the shaft ending in a loop at the butt; pale blue ice crust along the spine, sharp ice crystals growing from the guard, blue-white steel; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Glacier Harpoon",
+    "tier": 1,
+    "size": 32,
+    "held_px": 53,
+    "vi": "Lao móc: mũi có hai ngạnh ngược, dây thừng cuộn quanh cán và vòng ở đuôi. Lớp băng xanh nhạt bám dọc sống lưỡi, tinh thể băng nhọn mọc ở chắn tay, thép trắng xanh. Gai băng lớn mọc chĩa ra dọc lưỡi như sông băng. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a harpoon with a double reverse-barbed head, rope coiled around the shaft ending in a loop at the butt; pale blue ice crust along the spine, sharp ice crystals growing from the guard, blue-white steel; large ice spikes jutting out along the blade like a glacier; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Winter Harpoon",
+    "tier": 1,
+    "size": 32,
+    "held_px": 53,
+    "vi": "Lao móc: mũi có hai ngạnh ngược, dây thừng cuộn quanh cán và vòng ở đuôi. Lớp băng xanh nhạt bám dọc sống lưỡi, tinh thể băng nhọn mọc ở chắn tay, thép trắng xanh. Đốc hình bông tuyết, chuôi quấn lông thú trắng. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a harpoon with a double reverse-barbed head, rope coiled around the shaft ending in a loop at the butt; pale blue ice crust along the spine, sharp ice crystals growing from the guard, blue-white steel; snowflake-shaped pommel, white fur wrapped grip; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Venom Harpoon",
+    "tier": 2,
+    "size": 32,
+    "held_px": 53,
+    "vi": "Lao móc: mũi có hai ngạnh ngược, dây thừng cuộn quanh cán và vòng ở đuôi. Thép xanh đen, rãnh chứa độc màu lục chảy giọt ở mũi, chắn tay hình nanh. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a harpoon with a double reverse-barbed head, rope coiled around the shaft ending in a loop at the butt; dark green-black steel, a glowing green toxin groove dripping at the tip, fang-shaped guard; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Plague Harpoon",
+    "tier": 1,
+    "size": 32,
+    "held_px": 53,
+    "vi": "Lao móc: mũi có hai ngạnh ngược, dây thừng cuộn quanh cán và vòng ở đuôi. Thép xanh đen, rãnh chứa độc màu lục chảy giọt ở mũi, chắn tay hình nanh. Lọ độc nhỏ gắn vào sống lưỡi, khói lục bốc nhẹ. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a harpoon with a double reverse-barbed head, rope coiled around the shaft ending in a loop at the butt; dark green-black steel, a glowing green toxin groove dripping at the tip, fang-shaped guard; small poison vials set into the spine, faint green mist rising; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Viper Harpoon",
+    "tier": 1,
+    "size": 32,
+    "held_px": 53,
+    "vi": "Lao móc: mũi có hai ngạnh ngược, dây thừng cuộn quanh cán và vòng ở đuôi. Thép xanh đen, rãnh chứa độc màu lục chảy giọt ở mũi, chắn tay hình nanh. Con rắn kim loại quấn quanh chuôi, đốc là đầu rắn há miệng. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a harpoon with a double reverse-barbed head, rope coiled around the shaft ending in a loop at the butt; dark green-black steel, a glowing green toxin groove dripping at the tip, fang-shaped guard; a metal snake coiled around the grip, open-mouthed snake head pommel; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Lance",
+    "tier": 3,
+    "size": 32,
+    "held_px": 58,
+    "vi": "Thương kỵ binh: mũi nhọn dài hình nón, chắn tay hình phễu lớn ở cán. Thép rèn tốt, đường nét rõ, hoạ tiết ít.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a cavalry lance, long conical pointed tip, large funnel-shaped vamplate hand guard; well-forged steel, clean shapes, minimal ornament."
+   },
+   {
+    "name": "Ember Lance",
+    "tier": 2,
+    "size": 32,
+    "held_px": 58,
+    "vi": "Thương kỵ binh: mũi nhọn dài hình nón, chắn tay hình phễu lớn ở cán. Lưỡi thép nung đỏ ở mép, vết nứt than hồng chạy dọc, chuôi quấn vải đen. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a cavalry lance, long conical pointed tip, large funnel-shaped vamplate hand guard; edge glowing red-orange as if fresh from the forge, ember cracks running along the metal, black wrap; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Inferno Lance",
+    "tier": 1,
+    "size": 32,
+    "held_px": 58,
+    "vi": "Thương kỵ binh: mũi nhọn dài hình nón, chắn tay hình phễu lớn ở cán. Lưỡi thép nung đỏ ở mép, vết nứt than hồng chạy dọc, chuôi quấn vải đen. Lửa thật cháy bùng từ mũi, chắn tay hình ngọn lửa. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a cavalry lance, long conical pointed tip, large funnel-shaped vamplate hand guard; edge glowing red-orange as if fresh from the forge, ember cracks running along the metal, black wrap; real flames flaring from the tip, flame-shaped guard; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Phoenix Lance",
+    "tier": 1,
+    "size": 32,
+    "held_px": 58,
+    "vi": "Thương kỵ binh: mũi nhọn dài hình nón, chắn tay hình phễu lớn ở cán. Lưỡi thép nung đỏ ở mép, vết nứt than hồng chạy dọc, chuôi quấn vải đen. Chắn tay hình đôi cánh chim lửa, lông vũ vàng cam ở đốc. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a cavalry lance, long conical pointed tip, large funnel-shaped vamplate hand guard; edge glowing red-orange as if fresh from the forge, ember cracks running along the metal, black wrap; guard shaped like fiery bird wings, gold-orange feather at the pommel; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Gale Lance",
+    "tier": 2,
+    "size": 32,
+    "held_px": 58,
+    "vi": "Thương kỵ binh: mũi nhọn dài hình nón, chắn tay hình phễu lớn ở cán. Thép bạc nhẹ, lỗ khoét hình xoáy gió trên lưỡi, dải ruy băng trắng bay ở chuôi. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a cavalry lance, long conical pointed tip, large funnel-shaped vamplate hand guard; light silver steel, swirl-shaped wind holes cut through the blade, white ribbon streamers flowing from the grip; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Cyclone Lance",
+    "tier": 1,
+    "size": 32,
+    "held_px": 58,
+    "vi": "Thương kỵ binh: mũi nhọn dài hình nón, chắn tay hình phễu lớn ở cán. Thép bạc nhẹ, lỗ khoét hình xoáy gió trên lưỡi, dải ruy băng trắng bay ở chuôi. Lưỡi xoắn ốc như mũi khoan gió, gió xoáy quanh mũi. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a cavalry lance, long conical pointed tip, large funnel-shaped vamplate hand guard; light silver steel, swirl-shaped wind holes cut through the blade, white ribbon streamers flowing from the grip; blade twisted into a spiral like a wind drill, small whirlwind around the tip; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Skyfall Lance",
+    "tier": 1,
+    "size": 32,
+    "held_px": 58,
+    "vi": "Thương kỵ binh: mũi nhọn dài hình nón, chắn tay hình phễu lớn ở cán. Thép bạc nhẹ, lỗ khoét hình xoáy gió trên lưỡi, dải ruy băng trắng bay ở chuôi. Đá thiên thạch đen gắn ở đốc, vệt sao băng dọc lưỡi. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a cavalry lance, long conical pointed tip, large funnel-shaped vamplate hand guard; light silver steel, swirl-shaped wind holes cut through the blade, white ribbon streamers flowing from the grip; black meteorite stone in the pommel, falling-star streak along the blade; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Blood Lance",
+    "tier": 2,
+    "size": 32,
+    "held_px": 58,
+    "vi": "Thương kỵ binh: mũi nhọn dài hình nón, chắn tay hình phễu lớn ở cán. Thép đỏ thẫm, rãnh máu sâu, dây quấn đỏ, vệt đỏ dọc mép. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a cavalry lance, long conical pointed tip, large funnel-shaped vamplate hand guard; deep crimson steel, deep blood groove, red cord wrap, red streak along the edge; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Crimson Lance",
+    "tier": 1,
+    "size": 32,
+    "held_px": 58,
+    "vi": "Thương kỵ binh: mũi nhọn dài hình nón, chắn tay hình phễu lớn ở cán. Thép đỏ thẫm, rãnh máu sâu, dây quấn đỏ, vệt đỏ dọc mép. Mép lưỡi răng cưa đỏ, dải lụa đỏ dài bay ở chuôi. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a cavalry lance, long conical pointed tip, large funnel-shaped vamplate hand guard; deep crimson steel, deep blood groove, red cord wrap, red streak along the edge; red serrated edge, long red silk ribbon flowing from the grip; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Vampire Lance",
+    "tier": 1,
+    "size": 32,
+    "held_px": 58,
+    "vi": "Thương kỵ binh: mũi nhọn dài hình nón, chắn tay hình phễu lớn ở cán. Thép đỏ thẫm, rãnh máu sâu, dây quấn đỏ, vệt đỏ dọc mép. Chắn tay hình cánh dơi, khấc nanh đôi gần mũi. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a cavalry lance, long conical pointed tip, large funnel-shaped vamplate hand guard; deep crimson steel, deep blood groove, red cord wrap, red streak along the edge; bat-wing guard, twin fang notches near the tip; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Glaive",
+    "tier": 3,
+    "size": 32,
+    "held_px": 56,
+    "vi": "Quan đao cán dài: lưỡi to cong như trăng lưỡi liềm ở đầu, gai nhỏ ở sống lưỡi. Thép rèn tốt, đường nét rõ, hoạ tiết ít.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a guandao glaive, long pole topped with a big crescent-curved blade, small spike on the blade's back; well-forged steel, clean shapes, minimal ornament."
+   },
+   {
+    "name": "Gale Glaive",
+    "tier": 2,
+    "size": 32,
+    "held_px": 56,
+    "vi": "Quan đao cán dài: lưỡi to cong như trăng lưỡi liềm ở đầu, gai nhỏ ở sống lưỡi. Thép bạc nhẹ, lỗ khoét hình xoáy gió trên lưỡi, dải ruy băng trắng bay ở chuôi. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a guandao glaive, long pole topped with a big crescent-curved blade, small spike on the blade's back; light silver steel, swirl-shaped wind holes cut through the blade, white ribbon streamers flowing from the grip; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Cyclone Glaive",
+    "tier": 1,
+    "size": 32,
+    "held_px": 56,
+    "vi": "Quan đao cán dài: lưỡi to cong như trăng lưỡi liềm ở đầu, gai nhỏ ở sống lưỡi. Thép bạc nhẹ, lỗ khoét hình xoáy gió trên lưỡi, dải ruy băng trắng bay ở chuôi. Lưỡi xoắn ốc như mũi khoan gió, gió xoáy quanh mũi. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a guandao glaive, long pole topped with a big crescent-curved blade, small spike on the blade's back; light silver steel, swirl-shaped wind holes cut through the blade, white ribbon streamers flowing from the grip; blade twisted into a spiral like a wind drill, small whirlwind around the tip; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Skyfall Glaive",
+    "tier": 1,
+    "size": 32,
+    "held_px": 56,
+    "vi": "Quan đao cán dài: lưỡi to cong như trăng lưỡi liềm ở đầu, gai nhỏ ở sống lưỡi. Thép bạc nhẹ, lỗ khoét hình xoáy gió trên lưỡi, dải ruy băng trắng bay ở chuôi. Đá thiên thạch đen gắn ở đốc, vệt sao băng dọc lưỡi. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a guandao glaive, long pole topped with a big crescent-curved blade, small spike on the blade's back; light silver steel, swirl-shaped wind holes cut through the blade, white ribbon streamers flowing from the grip; black meteorite stone in the pommel, falling-star streak along the blade; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Storm Glaive",
+    "tier": 2,
+    "size": 32,
+    "held_px": 56,
+    "vi": "Quan đao cán dài: lưỡi to cong như trăng lưỡi liềm ở đầu, gai nhỏ ở sống lưỡi. Rãnh khắc hình tia sét phát sáng xanh trắng, cuộn dây đồng quấn chuôi. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a guandao glaive, long pole topped with a big crescent-curved blade, small spike on the blade's back; lightning-shaped engraved grooves glowing blue-white, copper coil wrapped around the grip; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Thunder Glaive",
+    "tier": 1,
+    "size": 32,
+    "held_px": 56,
+    "vi": "Quan đao cán dài: lưỡi to cong như trăng lưỡi liềm ở đầu, gai nhỏ ở sống lưỡi. Rãnh khắc hình tia sét phát sáng xanh trắng, cuộn dây đồng quấn chuôi. Lưỡi có khấc hình tia sét, đá bão xanh gắn ở đốc toả tia điện. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a guandao glaive, long pole topped with a big crescent-curved blade, small spike on the blade's back; lightning-shaped engraved grooves glowing blue-white, copper coil wrapped around the grip; lightning-bolt notch in the blade, glowing blue storm stone in the pommel crackling; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Tempest Glaive",
+    "tier": 1,
+    "size": 32,
+    "held_px": 56,
+    "vi": "Quan đao cán dài: lưỡi to cong như trăng lưỡi liềm ở đầu, gai nhỏ ở sống lưỡi. Rãnh khắc hình tia sét phát sáng xanh trắng, cuộn dây đồng quấn chuôi. Vòng điện xoáy bao quanh lưỡi, tua rua bay. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a guandao glaive, long pole topped with a big crescent-curved blade, small spike on the blade's back; lightning-shaped engraved grooves glowing blue-white, copper coil wrapped around the grip; swirling static rings around the blade, flying tassels; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Ember Glaive",
+    "tier": 2,
+    "size": 32,
+    "held_px": 56,
+    "vi": "Quan đao cán dài: lưỡi to cong như trăng lưỡi liềm ở đầu, gai nhỏ ở sống lưỡi. Lưỡi thép nung đỏ ở mép, vết nứt than hồng chạy dọc, chuôi quấn vải đen. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a guandao glaive, long pole topped with a big crescent-curved blade, small spike on the blade's back; edge glowing red-orange as if fresh from the forge, ember cracks running along the metal, black wrap; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Inferno Glaive",
+    "tier": 1,
+    "size": 32,
+    "held_px": 56,
+    "vi": "Quan đao cán dài: lưỡi to cong như trăng lưỡi liềm ở đầu, gai nhỏ ở sống lưỡi. Lưỡi thép nung đỏ ở mép, vết nứt than hồng chạy dọc, chuôi quấn vải đen. Lửa thật cháy bùng từ mũi, chắn tay hình ngọn lửa. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a guandao glaive, long pole topped with a big crescent-curved blade, small spike on the blade's back; edge glowing red-orange as if fresh from the forge, ember cracks running along the metal, black wrap; real flames flaring from the tip, flame-shaped guard; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Phoenix Glaive",
+    "tier": 1,
+    "size": 32,
+    "held_px": 56,
+    "vi": "Quan đao cán dài: lưỡi to cong như trăng lưỡi liềm ở đầu, gai nhỏ ở sống lưỡi. Lưỡi thép nung đỏ ở mép, vết nứt than hồng chạy dọc, chuôi quấn vải đen. Chắn tay hình đôi cánh chim lửa, lông vũ vàng cam ở đốc. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a guandao glaive, long pole topped with a big crescent-curved blade, small spike on the blade's back; edge glowing red-orange as if fresh from the forge, ember cracks running along the metal, black wrap; guard shaped like fiery bird wings, gold-orange feather at the pommel; legendary, ornate, small gold trim, clear glow."
+   }
+  ]
+ },
+ {
+  "class": "Hexer",
+  "items": [
+   {
+    "name": "Throwing Knives",
+    "tier": 4,
+    "size": 32,
+    "held_px": 7,
+    "vi": "Ba phi đao lá liễu không chắn tay, đuôi có vòng, xếp hình quạt. Sắt thô, đơn giản, không trang trí.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: three leaf-shaped throwing knives fanned out, no guards, ring at each pommel; plain rough iron, simple, no ornament."
+   },
+   {
+    "name": "Serpent Knives",
+    "tier": 3,
+    "size": 32,
+    "held_px": 8,
+    "vi": "Ba phi đao lưỡi lượn sóng như rắn (kiểu kris), xếp hình quạt. Thép rèn tốt, đường nét rõ, hoạ tiết ít.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: three wavy serpentine kris-style throwing knives fanned out; well-forged steel, clean shapes, minimal ornament."
+   },
+   {
+    "name": "Venom Serpent Knives",
+    "tier": 2,
+    "size": 32,
+    "held_px": 8,
+    "vi": "Ba phi đao lưỡi lượn sóng như rắn (kiểu kris), xếp hình quạt. Thép xanh đen, rãnh chứa độc màu lục chảy giọt ở mũi, chắn tay hình nanh. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: three wavy serpentine kris-style throwing knives fanned out; dark green-black steel, a glowing green toxin groove dripping at the tip, fang-shaped guard; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Plague Serpent Knives",
+    "tier": 1,
+    "size": 32,
+    "held_px": 8,
+    "vi": "Ba phi đao lưỡi lượn sóng như rắn (kiểu kris), xếp hình quạt. Thép xanh đen, rãnh chứa độc màu lục chảy giọt ở mũi, chắn tay hình nanh. Lọ độc nhỏ gắn vào sống lưỡi, khói lục bốc nhẹ. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: three wavy serpentine kris-style throwing knives fanned out; dark green-black steel, a glowing green toxin groove dripping at the tip, fang-shaped guard; small poison vials set into the spine, faint green mist rising; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Viper Serpent Knives",
+    "tier": 1,
+    "size": 32,
+    "held_px": 8,
+    "vi": "Ba phi đao lưỡi lượn sóng như rắn (kiểu kris), xếp hình quạt. Thép xanh đen, rãnh chứa độc màu lục chảy giọt ở mũi, chắn tay hình nanh. Con rắn kim loại quấn quanh chuôi, đốc là đầu rắn há miệng. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: three wavy serpentine kris-style throwing knives fanned out; dark green-black steel, a glowing green toxin groove dripping at the tip, fang-shaped guard; a metal snake coiled around the grip, open-mouthed snake head pommel; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Blood Serpent Knives",
+    "tier": 2,
+    "size": 32,
+    "held_px": 8,
+    "vi": "Ba phi đao lưỡi lượn sóng như rắn (kiểu kris), xếp hình quạt. Thép đỏ thẫm, rãnh máu sâu, dây quấn đỏ, vệt đỏ dọc mép. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: three wavy serpentine kris-style throwing knives fanned out; deep crimson steel, deep blood groove, red cord wrap, red streak along the edge; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Crimson Serpent Knives",
+    "tier": 1,
+    "size": 32,
+    "held_px": 8,
+    "vi": "Ba phi đao lưỡi lượn sóng như rắn (kiểu kris), xếp hình quạt. Thép đỏ thẫm, rãnh máu sâu, dây quấn đỏ, vệt đỏ dọc mép. Mép lưỡi răng cưa đỏ, dải lụa đỏ dài bay ở chuôi. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: three wavy serpentine kris-style throwing knives fanned out; deep crimson steel, deep blood groove, red cord wrap, red streak along the edge; red serrated edge, long red silk ribbon flowing from the grip; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Vampire Serpent Knives",
+    "tier": 1,
+    "size": 32,
+    "held_px": 8,
+    "vi": "Ba phi đao lưỡi lượn sóng như rắn (kiểu kris), xếp hình quạt. Thép đỏ thẫm, rãnh máu sâu, dây quấn đỏ, vệt đỏ dọc mép. Chắn tay hình cánh dơi, khấc nanh đôi gần mũi. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: three wavy serpentine kris-style throwing knives fanned out; deep crimson steel, deep blood groove, red cord wrap, red streak along the edge; bat-wing guard, twin fang notches near the tip; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Storm Serpent Knives",
+    "tier": 2,
+    "size": 32,
+    "held_px": 8,
+    "vi": "Ba phi đao lưỡi lượn sóng như rắn (kiểu kris), xếp hình quạt. Rãnh khắc hình tia sét phát sáng xanh trắng, cuộn dây đồng quấn chuôi. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: three wavy serpentine kris-style throwing knives fanned out; lightning-shaped engraved grooves glowing blue-white, copper coil wrapped around the grip; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Thunder Serpent Knives",
+    "tier": 1,
+    "size": 32,
+    "held_px": 8,
+    "vi": "Ba phi đao lưỡi lượn sóng như rắn (kiểu kris), xếp hình quạt. Rãnh khắc hình tia sét phát sáng xanh trắng, cuộn dây đồng quấn chuôi. Lưỡi có khấc hình tia sét, đá bão xanh gắn ở đốc toả tia điện. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: three wavy serpentine kris-style throwing knives fanned out; lightning-shaped engraved grooves glowing blue-white, copper coil wrapped around the grip; lightning-bolt notch in the blade, glowing blue storm stone in the pommel crackling; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Tempest Serpent Knives",
+    "tier": 1,
+    "size": 32,
+    "held_px": 8,
+    "vi": "Ba phi đao lưỡi lượn sóng như rắn (kiểu kris), xếp hình quạt. Rãnh khắc hình tia sét phát sáng xanh trắng, cuộn dây đồng quấn chuôi. Vòng điện xoáy bao quanh lưỡi, tua rua bay. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: three wavy serpentine kris-style throwing knives fanned out; lightning-shaped engraved grooves glowing blue-white, copper coil wrapped around the grip; swirling static rings around the blade, flying tassels; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Frost Kunai",
+    "tier": 3,
+    "size": 32,
+    "held_px": 7,
+    "vi": "Ba kunai mũi thoi, cán quấn dây, vòng tròn ở đốc, xếp hình quạt. Thép rèn tốt, đường nét rõ, hoạ tiết ít.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: three kunai with diamond blades, cord-wrapped handles and ring pommels, fanned out; well-forged steel, clean shapes, minimal ornament."
+   },
+   {
+    "name": "Frost Frost Kunai",
+    "tier": 2,
+    "size": 32,
+    "held_px": 7,
+    "vi": "Ba kunai mũi thoi, cán quấn dây, vòng tròn ở đốc, xếp hình quạt. Lớp băng xanh nhạt bám dọc sống lưỡi, tinh thể băng nhọn mọc ở chắn tay, thép trắng xanh. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: three kunai with diamond blades, cord-wrapped handles and ring pommels, fanned out; pale blue ice crust along the spine, sharp ice crystals growing from the guard, blue-white steel; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Glacier Frost Kunai",
+    "tier": 1,
+    "size": 32,
+    "held_px": 7,
+    "vi": "Ba kunai mũi thoi, cán quấn dây, vòng tròn ở đốc, xếp hình quạt. Lớp băng xanh nhạt bám dọc sống lưỡi, tinh thể băng nhọn mọc ở chắn tay, thép trắng xanh. Gai băng lớn mọc chĩa ra dọc lưỡi như sông băng. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: three kunai with diamond blades, cord-wrapped handles and ring pommels, fanned out; pale blue ice crust along the spine, sharp ice crystals growing from the guard, blue-white steel; large ice spikes jutting out along the blade like a glacier; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Winter Frost Kunai",
+    "tier": 1,
+    "size": 32,
+    "held_px": 7,
+    "vi": "Ba kunai mũi thoi, cán quấn dây, vòng tròn ở đốc, xếp hình quạt. Lớp băng xanh nhạt bám dọc sống lưỡi, tinh thể băng nhọn mọc ở chắn tay, thép trắng xanh. Đốc hình bông tuyết, chuôi quấn lông thú trắng. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: three kunai with diamond blades, cord-wrapped handles and ring pommels, fanned out; pale blue ice crust along the spine, sharp ice crystals growing from the guard, blue-white steel; snowflake-shaped pommel, white fur wrapped grip; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Gale Frost Kunai",
+    "tier": 2,
+    "size": 32,
+    "held_px": 7,
+    "vi": "Ba kunai mũi thoi, cán quấn dây, vòng tròn ở đốc, xếp hình quạt. Thép bạc nhẹ, lỗ khoét hình xoáy gió trên lưỡi, dải ruy băng trắng bay ở chuôi. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: three kunai with diamond blades, cord-wrapped handles and ring pommels, fanned out; light silver steel, swirl-shaped wind holes cut through the blade, white ribbon streamers flowing from the grip; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Cyclone Frost Kunai",
+    "tier": 1,
+    "size": 32,
+    "held_px": 7,
+    "vi": "Ba kunai mũi thoi, cán quấn dây, vòng tròn ở đốc, xếp hình quạt. Thép bạc nhẹ, lỗ khoét hình xoáy gió trên lưỡi, dải ruy băng trắng bay ở chuôi. Lưỡi xoắn ốc như mũi khoan gió, gió xoáy quanh mũi. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: three kunai with diamond blades, cord-wrapped handles and ring pommels, fanned out; light silver steel, swirl-shaped wind holes cut through the blade, white ribbon streamers flowing from the grip; blade twisted into a spiral like a wind drill, small whirlwind around the tip; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Skyfall Frost Kunai",
+    "tier": 1,
+    "size": 32,
+    "held_px": 7,
+    "vi": "Ba kunai mũi thoi, cán quấn dây, vòng tròn ở đốc, xếp hình quạt. Thép bạc nhẹ, lỗ khoét hình xoáy gió trên lưỡi, dải ruy băng trắng bay ở chuôi. Đá thiên thạch đen gắn ở đốc, vệt sao băng dọc lưỡi. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: three kunai with diamond blades, cord-wrapped handles and ring pommels, fanned out; light silver steel, swirl-shaped wind holes cut through the blade, white ribbon streamers flowing from the grip; black meteorite stone in the pommel, falling-star streak along the blade; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Venom Frost Kunai",
+    "tier": 2,
+    "size": 32,
+    "held_px": 7,
+    "vi": "Ba kunai mũi thoi, cán quấn dây, vòng tròn ở đốc, xếp hình quạt. Thép xanh đen, rãnh chứa độc màu lục chảy giọt ở mũi, chắn tay hình nanh. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: three kunai with diamond blades, cord-wrapped handles and ring pommels, fanned out; dark green-black steel, a glowing green toxin groove dripping at the tip, fang-shaped guard; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Plague Frost Kunai",
+    "tier": 1,
+    "size": 32,
+    "held_px": 7,
+    "vi": "Ba kunai mũi thoi, cán quấn dây, vòng tròn ở đốc, xếp hình quạt. Thép xanh đen, rãnh chứa độc màu lục chảy giọt ở mũi, chắn tay hình nanh. Lọ độc nhỏ gắn vào sống lưỡi, khói lục bốc nhẹ. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: three kunai with diamond blades, cord-wrapped handles and ring pommels, fanned out; dark green-black steel, a glowing green toxin groove dripping at the tip, fang-shaped guard; small poison vials set into the spine, faint green mist rising; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Viper Frost Kunai",
+    "tier": 1,
+    "size": 32,
+    "held_px": 7,
+    "vi": "Ba kunai mũi thoi, cán quấn dây, vòng tròn ở đốc, xếp hình quạt. Thép xanh đen, rãnh chứa độc màu lục chảy giọt ở mũi, chắn tay hình nanh. Con rắn kim loại quấn quanh chuôi, đốc là đầu rắn há miệng. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: three kunai with diamond blades, cord-wrapped handles and ring pommels, fanned out; dark green-black steel, a glowing green toxin groove dripping at the tip, fang-shaped guard; a metal snake coiled around the grip, open-mouthed snake head pommel; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Chakram",
+    "tier": 3,
+    "size": 32,
+    "held_px": 8,
+    "vi": "Vòng phi tiêu bằng thép, mép ngoài sắc, chỗ cầm bọc vải ở một đoạn trong vòng. Thép rèn tốt, đường nét rõ, hoạ tiết ít.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a steel chakram throwing ring, sharp outer edge, cloth-wrapped grip section on the inner rim; well-forged steel, clean shapes, minimal ornament."
+   },
+   {
+    "name": "Storm Chakram",
+    "tier": 2,
+    "size": 32,
+    "held_px": 8,
+    "vi": "Vòng phi tiêu bằng thép, mép ngoài sắc, chỗ cầm bọc vải ở một đoạn trong vòng. Rãnh khắc hình tia sét phát sáng xanh trắng, cuộn dây đồng quấn chuôi. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a steel chakram throwing ring, sharp outer edge, cloth-wrapped grip section on the inner rim; lightning-shaped engraved grooves glowing blue-white, copper coil wrapped around the grip; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Thunder Chakram",
+    "tier": 1,
+    "size": 32,
+    "held_px": 8,
+    "vi": "Vòng phi tiêu bằng thép, mép ngoài sắc, chỗ cầm bọc vải ở một đoạn trong vòng. Rãnh khắc hình tia sét phát sáng xanh trắng, cuộn dây đồng quấn chuôi. Lưỡi có khấc hình tia sét, đá bão xanh gắn ở đốc toả tia điện. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a steel chakram throwing ring, sharp outer edge, cloth-wrapped grip section on the inner rim; lightning-shaped engraved grooves glowing blue-white, copper coil wrapped around the grip; lightning-bolt notch in the blade, glowing blue storm stone in the pommel crackling; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Tempest Chakram",
+    "tier": 1,
+    "size": 32,
+    "held_px": 8,
+    "vi": "Vòng phi tiêu bằng thép, mép ngoài sắc, chỗ cầm bọc vải ở một đoạn trong vòng. Rãnh khắc hình tia sét phát sáng xanh trắng, cuộn dây đồng quấn chuôi. Vòng điện xoáy bao quanh lưỡi, tua rua bay. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a steel chakram throwing ring, sharp outer edge, cloth-wrapped grip section on the inner rim; lightning-shaped engraved grooves glowing blue-white, copper coil wrapped around the grip; swirling static rings around the blade, flying tassels; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Ember Chakram",
+    "tier": 2,
+    "size": 32,
+    "held_px": 8,
+    "vi": "Vòng phi tiêu bằng thép, mép ngoài sắc, chỗ cầm bọc vải ở một đoạn trong vòng. Lưỡi thép nung đỏ ở mép, vết nứt than hồng chạy dọc, chuôi quấn vải đen. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a steel chakram throwing ring, sharp outer edge, cloth-wrapped grip section on the inner rim; edge glowing red-orange as if fresh from the forge, ember cracks running along the metal, black wrap; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Inferno Chakram",
+    "tier": 1,
+    "size": 32,
+    "held_px": 8,
+    "vi": "Vòng phi tiêu bằng thép, mép ngoài sắc, chỗ cầm bọc vải ở một đoạn trong vòng. Lưỡi thép nung đỏ ở mép, vết nứt than hồng chạy dọc, chuôi quấn vải đen. Lửa thật cháy bùng từ mũi, chắn tay hình ngọn lửa. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a steel chakram throwing ring, sharp outer edge, cloth-wrapped grip section on the inner rim; edge glowing red-orange as if fresh from the forge, ember cracks running along the metal, black wrap; real flames flaring from the tip, flame-shaped guard; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Phoenix Chakram",
+    "tier": 1,
+    "size": 32,
+    "held_px": 8,
+    "vi": "Vòng phi tiêu bằng thép, mép ngoài sắc, chỗ cầm bọc vải ở một đoạn trong vòng. Lưỡi thép nung đỏ ở mép, vết nứt than hồng chạy dọc, chuôi quấn vải đen. Chắn tay hình đôi cánh chim lửa, lông vũ vàng cam ở đốc. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a steel chakram throwing ring, sharp outer edge, cloth-wrapped grip section on the inner rim; edge glowing red-orange as if fresh from the forge, ember cracks running along the metal, black wrap; guard shaped like fiery bird wings, gold-orange feather at the pommel; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Blood Chakram",
+    "tier": 2,
+    "size": 32,
+    "held_px": 8,
+    "vi": "Vòng phi tiêu bằng thép, mép ngoài sắc, chỗ cầm bọc vải ở một đoạn trong vòng. Thép đỏ thẫm, rãnh máu sâu, dây quấn đỏ, vệt đỏ dọc mép. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a steel chakram throwing ring, sharp outer edge, cloth-wrapped grip section on the inner rim; deep crimson steel, deep blood groove, red cord wrap, red streak along the edge; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Crimson Chakram",
+    "tier": 1,
+    "size": 32,
+    "held_px": 8,
+    "vi": "Vòng phi tiêu bằng thép, mép ngoài sắc, chỗ cầm bọc vải ở một đoạn trong vòng. Thép đỏ thẫm, rãnh máu sâu, dây quấn đỏ, vệt đỏ dọc mép. Mép lưỡi răng cưa đỏ, dải lụa đỏ dài bay ở chuôi. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a steel chakram throwing ring, sharp outer edge, cloth-wrapped grip section on the inner rim; deep crimson steel, deep blood groove, red cord wrap, red streak along the edge; red serrated edge, long red silk ribbon flowing from the grip; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Vampire Chakram",
+    "tier": 1,
+    "size": 32,
+    "held_px": 8,
+    "vi": "Vòng phi tiêu bằng thép, mép ngoài sắc, chỗ cầm bọc vải ở một đoạn trong vòng. Thép đỏ thẫm, rãnh máu sâu, dây quấn đỏ, vệt đỏ dọc mép. Chắn tay hình cánh dơi, khấc nanh đôi gần mũi. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, laid diagonally with the handle at bottom-left and the tip at top-right, side view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a steel chakram throwing ring, sharp outer edge, cloth-wrapped grip section on the inner rim; deep crimson steel, deep blood groove, red cord wrap, red streak along the edge; bat-wing guard, twin fang notches near the tip; legendary, ornate, small gold trim, clear glow."
+   }
+  ]
+ },
+ {
+  "class": "Controller",
+  "items": [
+   {
+    "name": "Alchemist Flasks",
+    "tier": 4,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Bình thuỷ tinh bầu tròn cổ dài, nút bần, dây buộc cổ, chất lỏng bên trong. Sắt thô, đơn giản, không trang trí.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a round-bellied glass alchemy flask with a long neck, cork stopper, cord tied at the neck, liquid inside; plain rough iron, simple, no ornament."
+   },
+   {
+    "name": "Apothecary",
+    "tier": 3,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Bình thuốc dẹt hình giọt nước, nắp kim loại có vòng treo, nhãn vải. Thép rèn tốt, đường nét rõ, hoạ tiết ít.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a flat teardrop potion bottle, metal cap with a hanging ring, cloth label band; well-forged steel, clean shapes, minimal ornament."
+   },
+   {
+    "name": "Frost Apothecary",
+    "tier": 2,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Bình thuốc dẹt hình giọt nước, nắp kim loại có vòng treo, nhãn vải. Chất lỏng xanh băng, thành bình đóng sương giá. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a flat teardrop potion bottle, metal cap with a hanging ring, cloth label band; icy blue liquid, frost forming on the glass; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Glacier Apothecary",
+    "tier": 1,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Bình thuốc dẹt hình giọt nước, nắp kim loại có vòng treo, nhãn vải. Chất lỏng xanh băng, thành bình đóng sương giá. Băng nhọn mọc phủ quanh thân bình. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a flat teardrop potion bottle, metal cap with a hanging ring, cloth label band; icy blue liquid, frost forming on the glass; sharp ice spikes growing around the flask; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Winter Apothecary",
+    "tier": 1,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Bình thuốc dẹt hình giọt nước, nắp kim loại có vòng treo, nhãn vải. Chất lỏng xanh băng, thành bình đóng sương giá. Nút hình bông tuyết, quấn lông thú trắng. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a flat teardrop potion bottle, metal cap with a hanging ring, cloth label band; icy blue liquid, frost forming on the glass; snowflake-shaped stopper, white fur wrap; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Venom Apothecary",
+    "tier": 2,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Bình thuốc dẹt hình giọt nước, nắp kim loại có vòng treo, nhãn vải. Chất lỏng lục sệt, bọt khí, nhãn đầu lâu. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a flat teardrop potion bottle, metal cap with a hanging ring, cloth label band; thick green liquid with bubbles, skull label; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Plague Apothecary",
+    "tier": 1,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Bình thuốc dẹt hình giọt nước, nắp kim loại có vòng treo, nhãn vải. Chất lỏng lục sệt, bọt khí, nhãn đầu lâu. Đầu lâu lớn trên thân, khói lục tràn ra. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a flat teardrop potion bottle, metal cap with a hanging ring, cloth label band; thick green liquid with bubbles, skull label; large skull on the body, green mist spilling out; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Viper Apothecary",
+    "tier": 1,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Bình thuốc dẹt hình giọt nước, nắp kim loại có vòng treo, nhãn vải. Chất lỏng lục sệt, bọt khí, nhãn đầu lâu. Rắn kim loại quấn quanh bình, đầu rắn là nút. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a flat teardrop potion bottle, metal cap with a hanging ring, cloth label band; thick green liquid with bubbles, skull label; a metal snake coiled around it, snake head as the stopper; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Gale Apothecary",
+    "tier": 2,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Bình thuốc dẹt hình giọt nước, nắp kim loại có vòng treo, nhãn vải. Chất lỏng trắng xoáy như mây, lông vũ buộc cổ bình. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a flat teardrop potion bottle, metal cap with a hanging ring, cloth label band; swirling white cloudy liquid, a feather tied at the neck; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Cyclone Apothecary",
+    "tier": 1,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Bình thuốc dẹt hình giọt nước, nắp kim loại có vòng treo, nhãn vải. Chất lỏng trắng xoáy như mây, lông vũ buộc cổ bình. Thân bình xoắn ốc, gió xoáy bên trong. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a flat teardrop potion bottle, metal cap with a hanging ring, cloth label band; swirling white cloudy liquid, a feather tied at the neck; spiral-twisted glass with a tiny whirlwind inside; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Skyfall Apothecary",
+    "tier": 1,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Bình thuốc dẹt hình giọt nước, nắp kim loại có vòng treo, nhãn vải. Chất lỏng trắng xoáy như mây, lông vũ buộc cổ bình. Đá thiên thạch đen làm nút, vệt sao băng trên thân. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a flat teardrop potion bottle, metal cap with a hanging ring, cloth label band; swirling white cloudy liquid, a feather tied at the neck; black meteorite stopper, falling-star streak on the glass; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Catalyst",
+    "tier": 3,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Ống nghiệm đôi nối nhau bằng vòng đồng, hai chất lỏng khác màu. Thép rèn tốt, đường nét rõ, hoạ tiết ít.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: two linked glass vials joined by brass rings, two different coloured liquids; well-forged steel, clean shapes, minimal ornament."
+   },
+   {
+    "name": "Ember Catalyst",
+    "tier": 2,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Ống nghiệm đôi nối nhau bằng vòng đồng, hai chất lỏng khác màu. Chất lỏng cam đỏ sôi sục, khói lửa bốc ở miệng. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: two linked glass vials joined by brass rings, two different coloured liquids; bubbling red-orange liquid, small flames at the mouth; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Inferno Catalyst",
+    "tier": 1,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Ống nghiệm đôi nối nhau bằng vòng đồng, hai chất lỏng khác màu. Chất lỏng cam đỏ sôi sục, khói lửa bốc ở miệng. Lửa bùng cao khỏi miệng bình. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: two linked glass vials joined by brass rings, two different coloured liquids; bubbling red-orange liquid, small flames at the mouth; a tall flame bursting from the mouth; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Phoenix Catalyst",
+    "tier": 1,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Ống nghiệm đôi nối nhau bằng vòng đồng, hai chất lỏng khác màu. Chất lỏng cam đỏ sôi sục, khói lửa bốc ở miệng. Lông vũ lửa cắm ở nút, hình chim phượng trên thân. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: two linked glass vials joined by brass rings, two different coloured liquids; bubbling red-orange liquid, small flames at the mouth; a fiery feather in the stopper, phoenix emblem on the body; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Storm Catalyst",
+    "tier": 2,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Ống nghiệm đôi nối nhau bằng vòng đồng, hai chất lỏng khác màu. Chất lỏng tím xanh có tia điện bên trong, dây đồng quấn. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: two linked glass vials joined by brass rings, two different coloured liquids; violet-blue liquid with tiny sparks inside, copper wire wrap; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Thunder Catalyst",
+    "tier": 1,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Ống nghiệm đôi nối nhau bằng vòng đồng, hai chất lỏng khác màu. Chất lỏng tím xanh có tia điện bên trong, dây đồng quấn. Tia sét nhỏ phóng ra từ miệng bình. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: two linked glass vials joined by brass rings, two different coloured liquids; violet-blue liquid with tiny sparks inside, copper wire wrap; small lightning bolts arcing out of the mouth; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Tempest Catalyst",
+    "tier": 1,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Ống nghiệm đôi nối nhau bằng vòng đồng, hai chất lỏng khác màu. Chất lỏng tím xanh có tia điện bên trong, dây đồng quấn. Vòng điện xoáy bao quanh bình. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: two linked glass vials joined by brass rings, two different coloured liquids; violet-blue liquid with tiny sparks inside, copper wire wrap; swirling static rings around the flask; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Venom Catalyst",
+    "tier": 2,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Ống nghiệm đôi nối nhau bằng vòng đồng, hai chất lỏng khác màu. Chất lỏng lục sệt, bọt khí, nhãn đầu lâu. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: two linked glass vials joined by brass rings, two different coloured liquids; thick green liquid with bubbles, skull label; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Plague Catalyst",
+    "tier": 1,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Ống nghiệm đôi nối nhau bằng vòng đồng, hai chất lỏng khác màu. Chất lỏng lục sệt, bọt khí, nhãn đầu lâu. Đầu lâu lớn trên thân, khói lục tràn ra. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: two linked glass vials joined by brass rings, two different coloured liquids; thick green liquid with bubbles, skull label; large skull on the body, green mist spilling out; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Viper Catalyst",
+    "tier": 1,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Ống nghiệm đôi nối nhau bằng vòng đồng, hai chất lỏng khác màu. Chất lỏng lục sệt, bọt khí, nhãn đầu lâu. Rắn kim loại quấn quanh bình, đầu rắn là nút. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: two linked glass vials joined by brass rings, two different coloured liquids; thick green liquid with bubbles, skull label; a metal snake coiled around it, snake head as the stopper; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Bombardier",
+    "tier": 3,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Bình gốm tròn như quả bom, ngòi vải ở miệng, đai sắt quấn quanh. Thép rèn tốt, đường nét rõ, hoạ tiết ít.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a round ceramic flask bomb with a cloth fuse in the neck, iron bands around it; well-forged steel, clean shapes, minimal ornament."
+   },
+   {
+    "name": "Ember Bombardier",
+    "tier": 2,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Bình gốm tròn như quả bom, ngòi vải ở miệng, đai sắt quấn quanh. Chất lỏng cam đỏ sôi sục, khói lửa bốc ở miệng. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a round ceramic flask bomb with a cloth fuse in the neck, iron bands around it; bubbling red-orange liquid, small flames at the mouth; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Inferno Bombardier",
+    "tier": 1,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Bình gốm tròn như quả bom, ngòi vải ở miệng, đai sắt quấn quanh. Chất lỏng cam đỏ sôi sục, khói lửa bốc ở miệng. Lửa bùng cao khỏi miệng bình. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a round ceramic flask bomb with a cloth fuse in the neck, iron bands around it; bubbling red-orange liquid, small flames at the mouth; a tall flame bursting from the mouth; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Phoenix Bombardier",
+    "tier": 1,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Bình gốm tròn như quả bom, ngòi vải ở miệng, đai sắt quấn quanh. Chất lỏng cam đỏ sôi sục, khói lửa bốc ở miệng. Lông vũ lửa cắm ở nút, hình chim phượng trên thân. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a round ceramic flask bomb with a cloth fuse in the neck, iron bands around it; bubbling red-orange liquid, small flames at the mouth; a fiery feather in the stopper, phoenix emblem on the body; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Gale Bombardier",
+    "tier": 2,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Bình gốm tròn như quả bom, ngòi vải ở miệng, đai sắt quấn quanh. Chất lỏng trắng xoáy như mây, lông vũ buộc cổ bình. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a round ceramic flask bomb with a cloth fuse in the neck, iron bands around it; swirling white cloudy liquid, a feather tied at the neck; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Cyclone Bombardier",
+    "tier": 1,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Bình gốm tròn như quả bom, ngòi vải ở miệng, đai sắt quấn quanh. Chất lỏng trắng xoáy như mây, lông vũ buộc cổ bình. Thân bình xoắn ốc, gió xoáy bên trong. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a round ceramic flask bomb with a cloth fuse in the neck, iron bands around it; swirling white cloudy liquid, a feather tied at the neck; spiral-twisted glass with a tiny whirlwind inside; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Skyfall Bombardier",
+    "tier": 1,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Bình gốm tròn như quả bom, ngòi vải ở miệng, đai sắt quấn quanh. Chất lỏng trắng xoáy như mây, lông vũ buộc cổ bình. Đá thiên thạch đen làm nút, vệt sao băng trên thân. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a round ceramic flask bomb with a cloth fuse in the neck, iron bands around it; swirling white cloudy liquid, a feather tied at the neck; black meteorite stopper, falling-star streak on the glass; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Blood Bombardier",
+    "tier": 2,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Bình gốm tròn như quả bom, ngòi vải ở miệng, đai sắt quấn quanh. Chất lỏng đỏ thẫm, nút sáp đỏ nhỏ giọt. Nhuốm nguyên tố, phát sáng nhẹ ở chi tiết.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a round ceramic flask bomb with a cloth fuse in the neck, iron bands around it; dark crimson liquid, red wax seal dripping; infused with its element, subtle glow on details."
+   },
+   {
+    "name": "Crimson Bombardier",
+    "tier": 1,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Bình gốm tròn như quả bom, ngòi vải ở miệng, đai sắt quấn quanh. Chất lỏng đỏ thẫm, nút sáp đỏ nhỏ giọt. Dải lụa đỏ dài buộc cổ bình. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a round ceramic flask bomb with a cloth fuse in the neck, iron bands around it; dark crimson liquid, red wax seal dripping; a long red silk ribbon tied at the neck; legendary, ornate, small gold trim, clear glow."
+   },
+   {
+    "name": "Vampire Bombardier",
+    "tier": 1,
+    "size": 32,
+    "held_px": 6,
+    "vi": "Bình gốm tròn như quả bom, ngòi vải ở miệng, đai sắt quấn quanh. Chất lỏng đỏ thẫm, nút sáp đỏ nhỏ giọt. Nắp hình cánh dơi, hai nanh nhỏ. Huyền thoại: tinh xảo, viền vàng nhỏ, phát sáng rõ.",
+    "prompt": "Pixel art game weapon icon, a single item, standing upright, front view, on a plain flat magenta #FF00FF background, crisp 1px dark outline, flat shading with at most 3 tones per colour, limited palette of about 16 colours, no anti-aliasing, no gradients, no text, no hands, centered with 2px margin. Canvas 32x32 pixels. The weapon: a round ceramic flask bomb with a cloth fuse in the neck, iron bands around it; dark crimson liquid, red wax seal dripping; bat-wing cap with two small fangs; legendary, ornate, small gold trim, clear glow."
+   }
+  ]
+ }
+]

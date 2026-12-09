@@ -17,18 +17,26 @@ def specks(im, c, n, seed, size=1):
             px[(x + dx) % N, y] = H(c)
 
 def grass():
-    im = blank("3e8948"); px = im.load(); r = random.Random(1)
-    for _ in range(26):                      # ngọn cỏ: vệt dọc 2 px tối, đỉnh sáng
+    # Style 01: cỏ tươi, cụm tròn 2-3 tone (bóng dưới, sáng trên), không vụn
+    im = blank("63c74d"); px = im.load(); r = random.Random(1)
+    for _ in range(7):
+        cx, cy, rad = r.randrange(N), r.randrange(N), r.choice((2, 3, 3))
+        for dy in range(-rad - 1, rad + 2):
+            for dx in range(-rad, rad + 1):
+                d = dx * dx + dy * dy
+                x, y = (cx + dx) % N, (cy + dy) % N
+                if d <= rad * rad and dy >= rad - 1: px[x, y] = H("3e8948")
+                elif d <= rad * rad and dy <= -rad + 1: px[x, y] = H("99e550") if False else px[x, y]
+    for _ in range(10):
         x, y = r.randrange(N), r.randrange(N)
-        px[x, y] = H("265c42"); px[x, (y + 1) % N] = H("265c42")
-        if r.random() < 0.35: px[x, (y - 1) % N] = H("63c74d")
+        px[x, y] = H("3e8948"); px[(x + 1) % N, (y - 1) % N] = H("3e8948")
     return im
 
 def dirt():
-    im = blank("b86f50"); specks(im, "733e39", 22, 2); specks(im, "733e39", 6, 3, 2); return im
+    im = blank("e4a672"); specks(im, "b86f50", 14, 2); specks(im, "ead4aa", 8, 3, 2); return im
 
 def sand():
-    im = blank("e4a672"); specks(im, "b86f50", 14, 4); return im
+    im = blank("ead4aa"); specks(im, "e4a672", 14, 4); return im
 
 def stones(base, crack, hi, seed, cells=7):
     r = random.Random(seed)

@@ -4,10 +4,10 @@
 [ext_resource type="Texture2D" path="res://assets/world/maps/village_map.png" id="map"]
 [ext_resource type="Texture2D" path="res://assets/world/textures/mono/grass.png" id="grass"]
 [ext_resource type="Texture2D" path="res://assets/world/textures/mono/dirt.png" id="dirt"]
-[ext_resource type="Texture2D" path="res://assets/world/textures/mono/flagstone.png" id="stone"]
+[ext_resource type="Texture2D" path="res://assets/world/textures/mono/dirt.png" id="stone"]
 [ext_resource type="Texture2D" path="res://assets/world/textures/mono/sand.png" id="sand"]
-[ext_resource type="Texture2D" path="res://assets/world/textures/mono/pebbles.png" id="pebble"]
-[ext_resource type="Texture2D" path="res://assets/world/textures/mono/floor.png" id="floor"]
+[ext_resource type="Texture2D" path="res://assets/world/textures/mono/dirt.png" id="pebble"]
+[ext_resource type="Texture2D" path="res://assets/world/textures/mono/dirt.png" id="floor"]
 
 [resource]
 shader = ExtResource("sh")

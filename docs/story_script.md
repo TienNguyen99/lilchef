@@ -1,5 +1,9 @@
 # Kịch bản chi tiết: Đĩa Thế Giới
 
+> **Chưa đồng bộ (2026-12-09):** kịch bản này theo bản cốt truyện 04/12 (gom 6 mảnh, ném mảnh vào nồi, 2 kết).
+> `docs/story_design.md` đã viết lại: bỏ gom mảnh, cú phản bội là **chén Canh Đoàn Viên** cướp vị giác, Trà Lửa,
+> 7 cú lật bàn, 5 kết. Sẽ viết lại các cảnh 2.2–2.4, Hồi 3, trận cuối, phần kết, phiếu và lửa trại sau khi bản mới được duyệt.
+
 **Đã duyệt 2026-12-04.** Đi kèm `docs/story_design.md`. Lời thoại tiếng Việt để duyệt; trong game dùng bảng tên tiếng Anh như hiện tại. Mỗi khung thoại tối đa 2 câu.
 
 **Ký hiệu**

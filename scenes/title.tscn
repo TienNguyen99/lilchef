@@ -95,7 +95,7 @@ tracks/5/keys = {
 "times": PackedFloat32Array(0, 0.65, 1.35),
 "transitions": PackedFloat32Array(1, 0.35, 1),
 "update": 0,
-"values": [54.0, 54.0, 42.0]
+"values": [172.0, 172.0, 160.0]
 }
 tracks/6/type = "value"
 tracks/6/imported = false
@@ -470,9 +470,9 @@ stretch_mode = 5
 
 [node name="MenuList" type="VBoxContainer" parent="Center"]
 offset_left = -180.0
-offset_top = 42.0
+offset_top = 160.0
 offset_right = 180.0
-offset_bottom = 302.0
+offset_bottom = 420.0
 theme_override_constants/separation = 26
 
 [node name="Play" type="Button" parent="Center/MenuList"]

@@ -41,6 +41,8 @@ func _ready() -> void:
 		b.mouse_entered.connect(_select.bind(b, true))
 		b.focus_entered.connect(_select.bind(b, false))
 	_active = %Play
+	get_viewport().size_changed.connect(_fit)
+	_fit()
 	_snap_cursors.call_deferred()
 	_intro.play(&"intro")
 	_intro.animation_finished.connect(func(_n):
@@ -85,7 +87,15 @@ func _select(b: Button, from_mouse: bool) -> void:
 
 
 func _target_y(b: Button) -> float:
-	return b.global_position.y + b.size.y * 0.5 - _center.global_position.y
+	return (b.global_position.y + b.size.y * 0.5 * _center.scale.y - _center.global_position.y) / _center.scale.y
+
+
+## Cả cụm (đĩa cao 436 px trên tâm, menu xuống tới ~362 px dưới tâm) luôn lọt màn hình,
+## kể cả khi tăng UI scale hoặc màn thấp: thu cả cụm lại, không bao giờ phóng to.
+func _fit() -> void:
+	var h := get_viewport_rect().size.y
+	var k := minf(1.0, (h * 0.5 - 16.0) / 436.0)
+	_center.scale = Vector2(k, k)
 
 
 func _snap_cursors() -> void:

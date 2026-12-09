@@ -194,226 +194,6 @@ window.ART_REVIEW = {
 "prompt": "Pixel art game sprite, top-down 3/4 RPG view: young leafy crop, knee high, no fruit yet, static plant, no face. Final size 16x16 px; draw it on a 128x128 canvas where every game pixel is a crisp 8x8 block. Hard 1-pixel dark outline (#181425), flat shading, at most 2 tones per material, no anti-aliasing, no gradients, no glow blur, transparent background, subject bottom-centred. Use ONLY this palette: #181425, #262b44, #3a4466, #5a6988, #ffffff, #193c3e, #265c42, #3e8948, #63c74d, #fee761, #feae34, #f77622, #e43b44, #a22633, #ead4aa, #e4a672, #68386c, #b55088, #733e39, #3e2731. Mood: dark, gritty, fierce, not cute; no faces on plants or objects. Match the style of the attached reference sprites (fire wolf, ancient oak, thunder corn)."
 },
 {
-"path": "assets/world/village/sprites/forge.png",
-"img": "../../assets/world/village/sprites/forge.png",
-"w": 84,
-"h": 84,
-"group": "village",
-"verdict": "redraw",
-"prio": 1,
-"why": "Nhà gạch cam, chi tiết lốm đốm, lệch tông.",
-"prompt": "Pixel art game sprite, top-down 3/4 RPG view: blacksmith forge house: heavy dark stone, open furnace glowing orange inside, anvil by the door, iron tools on the wall, chimney. Final size 84x84 px; draw it on a 672x672 canvas where every game pixel is a crisp 8x8 block. Hard 1-pixel dark outline (#181425), flat shading, at most 2 tones per material, no anti-aliasing, no gradients, no glow blur, transparent background, subject bottom-centred. Use ONLY this palette: #181425, #262b44, #3a4466, #5a6988, #ffffff, #193c3e, #265c42, #3e8948, #63c74d, #fee761, #feae34, #f77622, #e43b44, #a22633, #ead4aa, #e4a672, #68386c, #b55088, #733e39, #3e2731. Mood: dark, gritty, fierce, not cute; no faces on plants or objects. Match the style of the attached reference sprites (fire wolf, ancient oak, thunder corn)."
-},
-{
-"path": "assets/world/village/sprites/forge_autumn.png",
-"img": "../../assets/world/village/sprites/forge_autumn.png",
-"w": 84,
-"h": 84,
-"group": "village",
-"verdict": "redraw",
-"prio": 1,
-"why": "Nhà gạch cam, chi tiết lốm đốm, lệch tông.",
-"prompt": "Pixel art game sprite, top-down 3/4 RPG view: blacksmith forge house: heavy dark stone, open furnace glowing orange inside, anvil by the door, iron tools on the wall, chimney, autumn season variant (same building). Final size 84x84 px; draw it on a 672x672 canvas where every game pixel is a crisp 8x8 block. Hard 1-pixel dark outline (#181425), flat shading, at most 2 tones per material, no anti-aliasing, no gradients, no glow blur, transparent background, subject bottom-centred. Use ONLY this palette: #181425, #262b44, #3a4466, #5a6988, #ffffff, #193c3e, #265c42, #3e8948, #63c74d, #fee761, #feae34, #f77622, #e43b44, #a22633, #ead4aa, #e4a672, #68386c, #b55088, #733e39, #3e2731. Mood: dark, gritty, fierce, not cute; no faces on plants or objects. Match the style of the attached reference sprites (fire wolf, ancient oak, thunder corn)."
-},
-{
-"path": "assets/world/village/sprites/forge_spring.png",
-"img": "../../assets/world/village/sprites/forge_spring.png",
-"w": 84,
-"h": 84,
-"group": "village",
-"verdict": "redraw",
-"prio": 1,
-"why": "Nhà gạch cam, chi tiết lốm đốm, lệch tông.",
-"prompt": "Pixel art game sprite, top-down 3/4 RPG view: blacksmith forge house: heavy dark stone, open furnace glowing orange inside, anvil by the door, iron tools on the wall, chimney, spring season variant (same building). Final size 84x84 px; draw it on a 672x672 canvas where every game pixel is a crisp 8x8 block. Hard 1-pixel dark outline (#181425), flat shading, at most 2 tones per material, no anti-aliasing, no gradients, no glow blur, transparent background, subject bottom-centred. Use ONLY this palette: #181425, #262b44, #3a4466, #5a6988, #ffffff, #193c3e, #265c42, #3e8948, #63c74d, #fee761, #feae34, #f77622, #e43b44, #a22633, #ead4aa, #e4a672, #68386c, #b55088, #733e39, #3e2731. Mood: dark, gritty, fierce, not cute; no faces on plants or objects. Match the style of the attached reference sprites (fire wolf, ancient oak, thunder corn)."
-},
-{
-"path": "assets/world/village/sprites/forge_summer.png",
-"img": "../../assets/world/village/sprites/forge_summer.png",
-"w": 84,
-"h": 84,
-"group": "village",
-"verdict": "redraw",
-"prio": 1,
-"why": "Nhà gạch cam, chi tiết lốm đốm, lệch tông.",
-"prompt": "Pixel art game sprite, top-down 3/4 RPG view: blacksmith forge house: heavy dark stone, open furnace glowing orange inside, anvil by the door, iron tools on the wall, chimney, summer season variant (same building). Final size 84x84 px; draw it on a 672x672 canvas where every game pixel is a crisp 8x8 block. Hard 1-pixel dark outline (#181425), flat shading, at most 2 tones per material, no anti-aliasing, no gradients, no glow blur, transparent background, subject bottom-centred. Use ONLY this palette: #181425, #262b44, #3a4466, #5a6988, #ffffff, #193c3e, #265c42, #3e8948, #63c74d, #fee761, #feae34, #f77622, #e43b44, #a22633, #ead4aa, #e4a672, #68386c, #b55088, #733e39, #3e2731. Mood: dark, gritty, fierce, not cute; no faces on plants or objects. Match the style of the attached reference sprites (fire wolf, ancient oak, thunder corn)."
-},
-{
-"path": "assets/world/village/sprites/forge_winter.png",
-"img": "../../assets/world/village/sprites/forge_winter.png",
-"w": 84,
-"h": 84,
-"group": "village",
-"verdict": "redraw",
-"prio": 1,
-"why": "Nhà gạch cam, chi tiết lốm đốm, lệch tông.",
-"prompt": "Pixel art game sprite, top-down 3/4 RPG view: blacksmith forge house: heavy dark stone, open furnace glowing orange inside, anvil by the door, iron tools on the wall, chimney, winter season variant (same building). Final size 84x84 px; draw it on a 672x672 canvas where every game pixel is a crisp 8x8 block. Hard 1-pixel dark outline (#181425), flat shading, at most 2 tones per material, no anti-aliasing, no gradients, no glow blur, transparent background, subject bottom-centred. Use ONLY this palette: #181425, #262b44, #3a4466, #5a6988, #ffffff, #193c3e, #265c42, #3e8948, #63c74d, #fee761, #feae34, #f77622, #e43b44, #a22633, #ead4aa, #e4a672, #68386c, #b55088, #733e39, #3e2731. Mood: dark, gritty, fierce, not cute; no faces on plants or objects. Match the style of the attached reference sprites (fire wolf, ancient oak, thunder corn)."
-},
-{
-"path": "assets/world/village/sprites/kitchen.png",
-"img": "../../assets/world/village/sprites/kitchen.png",
-"w": 84,
-"h": 84,
-"group": "village",
-"verdict": "redraw",
-"prio": 1,
-"why": "Nhà kiểu cottage dễ thương, mái đỏ + gạch cam sáng: lệch tông tối, nhiều màu.",
-"prompt": "Pixel art game sprite, top-down 3/4 RPG view: village kitchen house: dark slate roof, soot-stained stone walls, iron chimney with thin smoke, warm lit doorway, hanging pots, worn and gritty. Final size 84x84 px; draw it on a 672x672 canvas where every game pixel is a crisp 8x8 block. Hard 1-pixel dark outline (#181425), flat shading, at most 2 tones per material, no anti-aliasing, no gradients, no glow blur, transparent background, subject bottom-centred. Use ONLY this palette: #181425, #262b44, #3a4466, #5a6988, #ffffff, #193c3e, #265c42, #3e8948, #63c74d, #fee761, #feae34, #f77622, #e43b44, #a22633, #ead4aa, #e4a672, #68386c, #b55088, #733e39, #3e2731. Mood: dark, gritty, fierce, not cute; no faces on plants or objects. Match the style of the attached reference sprites (fire wolf, ancient oak, thunder corn)."
-},
-{
-"path": "assets/world/village/sprites/kitchen_autumn.png",
-"img": "../../assets/world/village/sprites/kitchen_autumn.png",
-"w": 84,
-"h": 84,
-"group": "village",
-"verdict": "redraw",
-"prio": 1,
-"why": "Nhà kiểu cottage dễ thương, mái đỏ + gạch cam sáng: lệch tông tối, nhiều màu.",
-"prompt": "Pixel art game sprite, top-down 3/4 RPG view: village kitchen house: dark slate roof, soot-stained stone walls, iron chimney with thin smoke, warm lit doorway, hanging pots, worn and gritty, autumn season variant (same building). Final size 84x84 px; draw it on a 672x672 canvas where every game pixel is a crisp 8x8 block. Hard 1-pixel dark outline (#181425), flat shading, at most 2 tones per material, no anti-aliasing, no gradients, no glow blur, transparent background, subject bottom-centred. Use ONLY this palette: #181425, #262b44, #3a4466, #5a6988, #ffffff, #193c3e, #265c42, #3e8948, #63c74d, #fee761, #feae34, #f77622, #e43b44, #a22633, #ead4aa, #e4a672, #68386c, #b55088, #733e39, #3e2731. Mood: dark, gritty, fierce, not cute; no faces on plants or objects. Match the style of the attached reference sprites (fire wolf, ancient oak, thunder corn)."
-},
-{
-"path": "assets/world/village/sprites/kitchen_spring.png",
-"img": "../../assets/world/village/sprites/kitchen_spring.png",
-"w": 84,
-"h": 84,
-"group": "village",
-"verdict": "redraw",
-"prio": 1,
-"why": "Nhà kiểu cottage dễ thương, mái đỏ + gạch cam sáng: lệch tông tối, nhiều màu.",
-"prompt": "Pixel art game sprite, top-down 3/4 RPG view: village kitchen house: dark slate roof, soot-stained stone walls, iron chimney with thin smoke, warm lit doorway, hanging pots, worn and gritty, spring season variant (same building). Final size 84x84 px; draw it on a 672x672 canvas where every game pixel is a crisp 8x8 block. Hard 1-pixel dark outline (#181425), flat shading, at most 2 tones per material, no anti-aliasing, no gradients, no glow blur, transparent background, subject bottom-centred. Use ONLY this palette: #181425, #262b44, #3a4466, #5a6988, #ffffff, #193c3e, #265c42, #3e8948, #63c74d, #fee761, #feae34, #f77622, #e43b44, #a22633, #ead4aa, #e4a672, #68386c, #b55088, #733e39, #3e2731. Mood: dark, gritty, fierce, not cute; no faces on plants or objects. Match the style of the attached reference sprites (fire wolf, ancient oak, thunder corn)."
-},
-{
-"path": "assets/world/village/sprites/kitchen_summer.png",
-"img": "../../assets/world/village/sprites/kitchen_summer.png",
-"w": 84,
-"h": 84,
-"group": "village",
-"verdict": "redraw",
-"prio": 1,
-"why": "Nhà kiểu cottage dễ thương, mái đỏ + gạch cam sáng: lệch tông tối, nhiều màu.",
-"prompt": "Pixel art game sprite, top-down 3/4 RPG view: village kitchen house: dark slate roof, soot-stained stone walls, iron chimney with thin smoke, warm lit doorway, hanging pots, worn and gritty, summer season variant (same building). Final size 84x84 px; draw it on a 672x672 canvas where every game pixel is a crisp 8x8 block. Hard 1-pixel dark outline (#181425), flat shading, at most 2 tones per material, no anti-aliasing, no gradients, no glow blur, transparent background, subject bottom-centred. Use ONLY this palette: #181425, #262b44, #3a4466, #5a6988, #ffffff, #193c3e, #265c42, #3e8948, #63c74d, #fee761, #feae34, #f77622, #e43b44, #a22633, #ead4aa, #e4a672, #68386c, #b55088, #733e39, #3e2731. Mood: dark, gritty, fierce, not cute; no faces on plants or objects. Match the style of the attached reference sprites (fire wolf, ancient oak, thunder corn)."
-},
-{
-"path": "assets/world/village/sprites/kitchen_winter.png",
-"img": "../../assets/world/village/sprites/kitchen_winter.png",
-"w": 84,
-"h": 84,
-"group": "village",
-"verdict": "redraw",
-"prio": 1,
-"why": "Nhà kiểu cottage dễ thương, mái đỏ + gạch cam sáng: lệch tông tối, nhiều màu.",
-"prompt": "Pixel art game sprite, top-down 3/4 RPG view: village kitchen house: dark slate roof, soot-stained stone walls, iron chimney with thin smoke, warm lit doorway, hanging pots, worn and gritty, winter season variant (same building). Final size 84x84 px; draw it on a 672x672 canvas where every game pixel is a crisp 8x8 block. Hard 1-pixel dark outline (#181425), flat shading, at most 2 tones per material, no anti-aliasing, no gradients, no glow blur, transparent background, subject bottom-centred. Use ONLY this palette: #181425, #262b44, #3a4466, #5a6988, #ffffff, #193c3e, #265c42, #3e8948, #63c74d, #fee761, #feae34, #f77622, #e43b44, #a22633, #ead4aa, #e4a672, #68386c, #b55088, #733e39, #3e2731. Mood: dark, gritty, fierce, not cute; no faces on plants or objects. Match the style of the attached reference sprites (fire wolf, ancient oak, thunder corn)."
-},
-{
-"path": "assets/world/village/sprites/market.png",
-"img": "../../assets/world/village/sprites/market.png",
-"w": 84,
-"h": 84,
-"group": "village",
-"verdict": "redraw",
-"prio": 1,
-"why": "Mái sọc đỏ trắng quá vui tươi.",
-"prompt": "Pixel art game sprite, top-down 3/4 RPG view: market stall: weathered dark canvas awning, wooden counter with crates of strange ingredients, hanging lantern. Final size 84x84 px; draw it on a 672x672 canvas where every game pixel is a crisp 8x8 block. Hard 1-pixel dark outline (#181425), flat shading, at most 2 tones per material, no anti-aliasing, no gradients, no glow blur, transparent background, subject bottom-centred. Use ONLY this palette: #181425, #262b44, #3a4466, #5a6988, #ffffff, #193c3e, #265c42, #3e8948, #63c74d, #fee761, #feae34, #f77622, #e43b44, #a22633, #ead4aa, #e4a672, #68386c, #b55088, #733e39, #3e2731. Mood: dark, gritty, fierce, not cute; no faces on plants or objects. Match the style of the attached reference sprites (fire wolf, ancient oak, thunder corn)."
-},
-{
-"path": "assets/world/village/sprites/market_autumn.png",
-"img": "../../assets/world/village/sprites/market_autumn.png",
-"w": 84,
-"h": 84,
-"group": "village",
-"verdict": "redraw",
-"prio": 1,
-"why": "Mái sọc đỏ trắng quá vui tươi.",
-"prompt": "Pixel art game sprite, top-down 3/4 RPG view: market stall: weathered dark canvas awning, wooden counter with crates of strange ingredients, hanging lantern, autumn season variant (same building). Final size 84x84 px; draw it on a 672x672 canvas where every game pixel is a crisp 8x8 block. Hard 1-pixel dark outline (#181425), flat shading, at most 2 tones per material, no anti-aliasing, no gradients, no glow blur, transparent background, subject bottom-centred. Use ONLY this palette: #181425, #262b44, #3a4466, #5a6988, #ffffff, #193c3e, #265c42, #3e8948, #63c74d, #fee761, #feae34, #f77622, #e43b44, #a22633, #ead4aa, #e4a672, #68386c, #b55088, #733e39, #3e2731. Mood: dark, gritty, fierce, not cute; no faces on plants or objects. Match the style of the attached reference sprites (fire wolf, ancient oak, thunder corn)."
-},
-{
-"path": "assets/world/village/sprites/market_spring.png",
-"img": "../../assets/world/village/sprites/market_spring.png",
-"w": 84,
-"h": 84,
-"group": "village",
-"verdict": "redraw",
-"prio": 1,
-"why": "Mái sọc đỏ trắng quá vui tươi.",
-"prompt": "Pixel art game sprite, top-down 3/4 RPG view: market stall: weathered dark canvas awning, wooden counter with crates of strange ingredients, hanging lantern, spring season variant (same building). Final size 84x84 px; draw it on a 672x672 canvas where every game pixel is a crisp 8x8 block. Hard 1-pixel dark outline (#181425), flat shading, at most 2 tones per material, no anti-aliasing, no gradients, no glow blur, transparent background, subject bottom-centred. Use ONLY this palette: #181425, #262b44, #3a4466, #5a6988, #ffffff, #193c3e, #265c42, #3e8948, #63c74d, #fee761, #feae34, #f77622, #e43b44, #a22633, #ead4aa, #e4a672, #68386c, #b55088, #733e39, #3e2731. Mood: dark, gritty, fierce, not cute; no faces on plants or objects. Match the style of the attached reference sprites (fire wolf, ancient oak, thunder corn)."
-},
-{
-"path": "assets/world/village/sprites/market_summer.png",
-"img": "../../assets/world/village/sprites/market_summer.png",
-"w": 84,
-"h": 84,
-"group": "village",
-"verdict": "redraw",
-"prio": 1,
-"why": "Mái sọc đỏ trắng quá vui tươi.",
-"prompt": "Pixel art game sprite, top-down 3/4 RPG view: market stall: weathered dark canvas awning, wooden counter with crates of strange ingredients, hanging lantern, summer season variant (same building). Final size 84x84 px; draw it on a 672x672 canvas where every game pixel is a crisp 8x8 block. Hard 1-pixel dark outline (#181425), flat shading, at most 2 tones per material, no anti-aliasing, no gradients, no glow blur, transparent background, subject bottom-centred. Use ONLY this palette: #181425, #262b44, #3a4466, #5a6988, #ffffff, #193c3e, #265c42, #3e8948, #63c74d, #fee761, #feae34, #f77622, #e43b44, #a22633, #ead4aa, #e4a672, #68386c, #b55088, #733e39, #3e2731. Mood: dark, gritty, fierce, not cute; no faces on plants or objects. Match the style of the attached reference sprites (fire wolf, ancient oak, thunder corn)."
-},
-{
-"path": "assets/world/village/sprites/market_winter.png",
-"img": "../../assets/world/village/sprites/market_winter.png",
-"w": 84,
-"h": 84,
-"group": "village",
-"verdict": "redraw",
-"prio": 1,
-"why": "Mái sọc đỏ trắng quá vui tươi.",
-"prompt": "Pixel art game sprite, top-down 3/4 RPG view: market stall: weathered dark canvas awning, wooden counter with crates of strange ingredients, hanging lantern, winter season variant (same building). Final size 84x84 px; draw it on a 672x672 canvas where every game pixel is a crisp 8x8 block. Hard 1-pixel dark outline (#181425), flat shading, at most 2 tones per material, no anti-aliasing, no gradients, no glow blur, transparent background, subject bottom-centred. Use ONLY this palette: #181425, #262b44, #3a4466, #5a6988, #ffffff, #193c3e, #265c42, #3e8948, #63c74d, #fee761, #feae34, #f77622, #e43b44, #a22633, #ead4aa, #e4a672, #68386c, #b55088, #733e39, #3e2731. Mood: dark, gritty, fierce, not cute; no faces on plants or objects. Match the style of the attached reference sprites (fire wolf, ancient oak, thunder corn)."
-},
-{
-"path": "assets/world/village/sprites/pantry.png",
-"img": "../../assets/world/village/sprites/pantry.png",
-"w": 84,
-"h": 84,
-"group": "village",
-"verdict": "redraw",
-"prio": 1,
-"why": "Mái xanh dương rực, kiểu đồ chơi.",
-"prompt": "Pixel art game sprite, top-down 3/4 RPG view: pantry storehouse: dark timber frame on stone base, slate roof, sacks and barrels by the door, rope and hooks. Final size 84x84 px; draw it on a 672x672 canvas where every game pixel is a crisp 8x8 block. Hard 1-pixel dark outline (#181425), flat shading, at most 2 tones per material, no anti-aliasing, no gradients, no glow blur, transparent background, subject bottom-centred. Use ONLY this palette: #181425, #262b44, #3a4466, #5a6988, #ffffff, #193c3e, #265c42, #3e8948, #63c74d, #fee761, #feae34, #f77622, #e43b44, #a22633, #ead4aa, #e4a672, #68386c, #b55088, #733e39, #3e2731. Mood: dark, gritty, fierce, not cute; no faces on plants or objects. Match the style of the attached reference sprites (fire wolf, ancient oak, thunder corn)."
-},
-{
-"path": "assets/world/village/sprites/pantry_autumn.png",
-"img": "../../assets/world/village/sprites/pantry_autumn.png",
-"w": 84,
-"h": 84,
-"group": "village",
-"verdict": "redraw",
-"prio": 1,
-"why": "Mái xanh dương rực, kiểu đồ chơi.",
-"prompt": "Pixel art game sprite, top-down 3/4 RPG view: pantry storehouse: dark timber frame on stone base, slate roof, sacks and barrels by the door, rope and hooks, autumn season variant (same building). Final size 84x84 px; draw it on a 672x672 canvas where every game pixel is a crisp 8x8 block. Hard 1-pixel dark outline (#181425), flat shading, at most 2 tones per material, no anti-aliasing, no gradients, no glow blur, transparent background, subject bottom-centred. Use ONLY this palette: #181425, #262b44, #3a4466, #5a6988, #ffffff, #193c3e, #265c42, #3e8948, #63c74d, #fee761, #feae34, #f77622, #e43b44, #a22633, #ead4aa, #e4a672, #68386c, #b55088, #733e39, #3e2731. Mood: dark, gritty, fierce, not cute; no faces on plants or objects. Match the style of the attached reference sprites (fire wolf, ancient oak, thunder corn)."
-},
-{
-"path": "assets/world/village/sprites/pantry_spring.png",
-"img": "../../assets/world/village/sprites/pantry_spring.png",
-"w": 84,
-"h": 84,
-"group": "village",
-"verdict": "redraw",
-"prio": 1,
-"why": "Mái xanh dương rực, kiểu đồ chơi.",
-"prompt": "Pixel art game sprite, top-down 3/4 RPG view: pantry storehouse: dark timber frame on stone base, slate roof, sacks and barrels by the door, rope and hooks, spring season variant (same building). Final size 84x84 px; draw it on a 672x672 canvas where every game pixel is a crisp 8x8 block. Hard 1-pixel dark outline (#181425), flat shading, at most 2 tones per material, no anti-aliasing, no gradients, no glow blur, transparent background, subject bottom-centred. Use ONLY this palette: #181425, #262b44, #3a4466, #5a6988, #ffffff, #193c3e, #265c42, #3e8948, #63c74d, #fee761, #feae34, #f77622, #e43b44, #a22633, #ead4aa, #e4a672, #68386c, #b55088, #733e39, #3e2731. Mood: dark, gritty, fierce, not cute; no faces on plants or objects. Match the style of the attached reference sprites (fire wolf, ancient oak, thunder corn)."
-},
-{
-"path": "assets/world/village/sprites/pantry_summer.png",
-"img": "../../assets/world/village/sprites/pantry_summer.png",
-"w": 84,
-"h": 84,
-"group": "village",
-"verdict": "redraw",
-"prio": 1,
-"why": "Mái xanh dương rực, kiểu đồ chơi.",
-"prompt": "Pixel art game sprite, top-down 3/4 RPG view: pantry storehouse: dark timber frame on stone base, slate roof, sacks and barrels by the door, rope and hooks, summer season variant (same building). Final size 84x84 px; draw it on a 672x672 canvas where every game pixel is a crisp 8x8 block. Hard 1-pixel dark outline (#181425), flat shading, at most 2 tones per material, no anti-aliasing, no gradients, no glow blur, transparent background, subject bottom-centred. Use ONLY this palette: #181425, #262b44, #3a4466, #5a6988, #ffffff, #193c3e, #265c42, #3e8948, #63c74d, #fee761, #feae34, #f77622, #e43b44, #a22633, #ead4aa, #e4a672, #68386c, #b55088, #733e39, #3e2731. Mood: dark, gritty, fierce, not cute; no faces on plants or objects. Match the style of the attached reference sprites (fire wolf, ancient oak, thunder corn)."
-},
-{
-"path": "assets/world/village/sprites/pantry_winter.png",
-"img": "../../assets/world/village/sprites/pantry_winter.png",
-"w": 84,
-"h": 84,
-"group": "village",
-"verdict": "redraw",
-"prio": 1,
-"why": "Mái xanh dương rực, kiểu đồ chơi.",
-"prompt": "Pixel art game sprite, top-down 3/4 RPG view: pantry storehouse: dark timber frame on stone base, slate roof, sacks and barrels by the door, rope and hooks, winter season variant (same building). Final size 84x84 px; draw it on a 672x672 canvas where every game pixel is a crisp 8x8 block. Hard 1-pixel dark outline (#181425), flat shading, at most 2 tones per material, no anti-aliasing, no gradients, no glow blur, transparent background, subject bottom-centred. Use ONLY this palette: #181425, #262b44, #3a4466, #5a6988, #ffffff, #193c3e, #265c42, #3e8948, #63c74d, #fee761, #feae34, #f77622, #e43b44, #a22633, #ead4aa, #e4a672, #68386c, #b55088, #733e39, #3e2731. Mood: dark, gritty, fierce, not cute; no faces on plants or objects. Match the style of the attached reference sprites (fire wolf, ancient oak, thunder corn)."
-},
-{
 "path": "assets/characters/animals/ember_hen.png",
 "img": "../../assets/characters/animals/ember_hen.png",
 "w": 32,
@@ -2618,6 +2398,26 @@ window.ART_REVIEW = {
 "why": "Ổn; sẽ khoá bảng màu chung."
 },
 {
+"path": "assets/world/village/sprites/forge.png",
+"img": "../../assets/world/village/sprites/forge.png",
+"w": 84,
+"h": 84,
+"group": "village",
+"verdict": "keep",
+"prio": 3,
+"why": "Đã làm lại 2D (2026-12-09): mái đá phiến, tông tối."
+},
+{
+"path": "assets/world/village/sprites/kitchen.png",
+"img": "../../assets/world/village/sprites/kitchen.png",
+"w": 84,
+"h": 84,
+"group": "village",
+"verdict": "keep",
+"prio": 3,
+"why": "Đã làm lại 2D (2026-12-09): mái đá phiến, tông tối."
+},
+{
 "path": "assets/world/village/sprites/lamp.png",
 "img": "../../assets/world/village/sprites/lamp.png",
 "w": 48,
@@ -2626,6 +2426,26 @@ window.ART_REVIEW = {
 "verdict": "keep",
 "prio": 3,
 "why": "Ổn; sẽ khoá bảng màu chung."
+},
+{
+"path": "assets/world/village/sprites/market.png",
+"img": "../../assets/world/village/sprites/market.png",
+"w": 84,
+"h": 84,
+"group": "village",
+"verdict": "keep",
+"prio": 3,
+"why": "Đã làm lại 2D (2026-12-09): mái đá phiến, tông tối."
+},
+{
+"path": "assets/world/village/sprites/pantry.png",
+"img": "../../assets/world/village/sprites/pantry.png",
+"w": 84,
+"h": 84,
+"group": "village",
+"verdict": "keep",
+"prio": 3,
+"why": "Đã làm lại 2D (2026-12-09): mái đá phiến, tông tối."
 },
 {
 "path": "assets/world/village/sprites/pine_a.png",

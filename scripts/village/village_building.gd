@@ -41,6 +41,8 @@ func _ready() -> void:
 
 
 func level() -> int:
+	if "--built" in OS.get_cmdline_user_args():   # thử: xem mọi nhà đã xây
+		return maxi(1, GameState.building_level(id))
 	return GameState.building_level(id)
 
 
@@ -176,8 +178,12 @@ func _snow_roof(inst: Node3D) -> void:
 			mi.material_override = m
 
 
+## Làng 2D (2026-12-09): nhà là sprite (assets/world/village/sprites/<id>.png); bật để dùng lại mô hình 3D cũ.
+@export var use_model := false
+
+
 func _apply_art() -> void:
-	if _apply_model():
+	if use_model and _apply_model():
 		return
 	var tex := art
 	if tex == null:

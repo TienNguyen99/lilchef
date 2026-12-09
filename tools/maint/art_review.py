@@ -17,15 +17,11 @@ REFS = ['assets/characters/beasts/fire_wolf.png', 'assets/world/village/sprites/
 
 # (tiền tố đường dẫn, verdict, ưu tiên 1-3, lý do VN, chủ thể EN cho prompt). Khớp tiền tố dài nhất.
 RULES = [
-    ('assets/world/village/sprites/kitchen', 'redraw', 1, 'Nhà kiểu cottage dễ thương, mái đỏ + gạch cam sáng: lệch tông tối, nhiều màu.',
-     'village kitchen house: dark slate roof, soot-stained stone walls, iron chimney with thin smoke, warm lit doorway, hanging pots, worn and gritty'),
-    ('assets/world/village/sprites/forge', 'redraw', 1, 'Nhà gạch cam, chi tiết lốm đốm, lệch tông.',
-     'blacksmith forge house: heavy dark stone, open furnace glowing orange inside, anvil by the door, iron tools on the wall, chimney'),
-    ('assets/world/village/sprites/pantry', 'redraw', 1, 'Mái xanh dương rực, kiểu đồ chơi.',
-     'pantry storehouse: dark timber frame on stone base, slate roof, sacks and barrels by the door, rope and hooks'),
-    ('assets/world/village/sprites/market', 'redraw', 1, 'Mái sọc đỏ trắng quá vui tươi.',
-     'market stall: weathered dark canvas awning, wooden counter with crates of strange ingredients, hanging lantern'),
-    ('assets/world/village/sprites/gate', 'redraw', 2, 'Cổng đỏ sáng kiểu đền, lệch tông.',
+    ('assets/world/village/sprites/kitchen', 'keep', 3, 'Đã làm lại 2D (2026-12-09): mái đá phiến, tông tối.', ''),
+        ('assets/world/village/sprites/forge', 'keep', 3, 'Đã làm lại 2D (2026-12-09): mái đá phiến, tông tối.', ''),
+        ('assets/world/village/sprites/pantry', 'keep', 3, 'Đã làm lại 2D (2026-12-09): mái đá phiến, tông tối.', ''),
+        ('assets/world/village/sprites/market', 'keep', 3, 'Đã làm lại 2D (2026-12-09): mái đá phiến, tông tối.', ''),
+        ('assets/world/village/sprites/gate', 'redraw', 2, 'Cổng đỏ sáng kiểu đền, lệch tông.',
      'village gate: two dark stone pillars with a heavy timber lintel, hanging iron lanterns, rope charms'),
     ('assets/world/village/sprites/autumn', 'tune', 3, 'Cam quá rực: khoá bảng màu.', 'autumn tree'),
     ('assets/world/village/sprites/blossom', 'tune', 3, 'Hồng quá ngọt: khoá bảng màu, sẫm hơn.', 'blossom tree'),

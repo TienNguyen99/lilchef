@@ -37,7 +37,7 @@ func _init() -> void:
 
 	var root := Node2D.new(); root.name = "IsoWaterMap"; root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var bg := CanvasLayer.new(); bg.layer = -10; bg.name = "Sky"; root.add_child(bg)
-	var sky := ColorRect.new(); sky.color = Color(0.06, 0.12, 0.22); sky.set_anchors_preset(Control.PRESET_FULL_RECT); bg.add_child(sky)
+	var sky := ColorRect.new(); sky.color = Color(0.102, 0.110, 0.173); sky.set_anchors_preset(Control.PRESET_FULL_RECT); bg.add_child(sky)
 	var water := TileMapLayer.new(); water.name = "Water"; water.tile_set = ts
 	var wm := ShaderMaterial.new(); wm.shader = load("res://shaders/demo/iso_water.gdshader"); water.material = wm
 	water.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
@@ -117,7 +117,7 @@ func _init() -> void:
 	var glow_tex := PlaceholderTexture2D.new(); glow_tex.size = Vector2(12, 56)
 	var gm := ShaderMaterial.new(); gm.shader = load("res://shaders/demo/lamp_glow.gdshader")
 	for t in torches:
-		var l := PointLight2D.new(); l.name = "Light"; l.position = Vector2(0, -30); l.color = Color(1, 0.72, 0.4); l.energy = 1.3; l.texture = lt; t.add_child(l)
+		var l := PointLight2D.new(); l.name = "Light"; l.position = Vector2(0, -30); l.color = Color(1, 0.8, 0.55); l.energy = 0.55; l.texture_scale = 0.8; l.texture = lt; t.add_child(l)
 		var gl := Sprite2D.new(); gl.name = "Glow" + t.name; gl.texture = glow_tex; gl.material = gm; gl.centered = false
 		gl.position = t.position + Vector2(-6, 10); water.add_child(gl)
 	var pl := CharacterBody2D.new(); pl.name = "Player"; pl.set_script(load("res://scripts/demo/iso_player.gd"))
@@ -127,7 +127,10 @@ func _init() -> void:
 	var r2 := Node2D.new(); r2.name = "Reflect"; r2.set_script(refl); sp.add_child(r2)
 	var cs := CollisionShape2D.new(); cs.name = "Feet"; var circ := CircleShape2D.new(); circ.radius = 4.0; cs.shape = circ; pl.add_child(cs)
 	var cam := Camera2D.new(); cam.name = "Camera"; cam.zoom = Vector2(3, 3); cam.position_smoothing_enabled = true; pl.add_child(cam)
-	var dusk := CanvasModulate.new(); dusk.name = "Dusk"; dusk.color = Color(0.78, 0.8, 0.95); root.add_child(dusk)
+	var dusk := CanvasModulate.new(); dusk.name = "Dusk"; dusk.color = Color(0.9, 0.9, 0.96); root.add_child(dusk)
+	var pl_layer := CanvasLayer.new(); pl_layer.name = "PaletteLock"; pl_layer.layer = 100; root.add_child(pl_layer)
+	var pr := ColorRect.new(); pr.name = "Lock"; pr.set_anchors_preset(Control.PRESET_FULL_RECT); pr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pm := ShaderMaterial.new(); pm.shader = load("res://shaders/demo/palette_lock.gdshader"); pr.material = pm; pl_layer.add_child(pr)
 	own(root, root)
 	var ps := PackedScene.new(); ps.pack(root)
 	print(ResourceSaver.save(ps, "res://scenes/demo/iso_water_map.tscn"))

@@ -2,8 +2,8 @@ shader_type canvas_item;
 // Mặt nước isometric: vằn sáng caustics + lấp lánh theo toạ độ thế giới, nhảy 8 khung/giây, không nhoè pixel.
 uniform float anim_fps = 8.0;
 uniform vec4 glint : source_color = vec4(0.85, 0.97, 1.0, 1.0);
-uniform vec4 flat_col : source_color = vec4(0.13, 0.42, 0.66, 1.0);
-uniform float calm = 0.7;
+uniform vec4 flat_col : source_color = vec4(0.16, 0.45, 0.62, 1.0);
+uniform float calm = 0.93;
 varying vec2 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy; }
 float h21(vec2 q) { return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }

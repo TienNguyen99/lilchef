@@ -83,8 +83,9 @@ func show_tip(owner: Control, d: Dictionary) -> void:
 	var tex: Texture2D = d.get("icon", null)
 	_icon.texture = tex
 	_icon.visible = tex != null
-	_body.text = _hud_colors(Icons.swap_emoji(d.get("body", ""), 16))
-	_panel.size = Vector2.ZERO   # co lại theo nội dung mới
+	_data = d
+	_alt = Input.is_key_pressed(KEY_ALT)
+	_render()
 	_panel.visible = true
 	_panel.modulate.a = 0.0
 	create_tween().tween_property(_panel, "modulate:a", 1.0, 0.08)
@@ -102,6 +103,10 @@ func _process(_d: float) -> void:
 		if _owner == null or not is_instance_valid(_owner) or not _owner.is_visible_in_tree():
 			_panel.visible = false
 			return
+		var alt := Input.is_key_pressed(KEY_ALT)
+		if alt != _alt:   # giữ / thả Alt: mở / gập phần chi tiết
+			_alt = alt
+			_render()
 		_follow()
 
 
@@ -119,28 +124,52 @@ func _follow() -> void:
 
 
 static var _col_re: RegEx
-static var _par_re: RegEx
+static var _bold_re: RegEx
 
 
-## Tooltip gọn: 2 tông chữ (bạc cho chữ thường, trắng cho chữ nhấn; tiêu đề vàng kim riêng),
-## bỏ phần trong ngoặc, bỏ dòng phụ (mốc rèn, ghi chú nguồn vị), tối đa 6 dòng.
-const _SKIP := ["Master", "Counts as", "native", "Forge:"]
+## Tooltip 2 tầng: phần trên dòng "---" luôn hiện, phần dưới chỉ hiện khi giữ Alt (có gợi ý [Alt] details).
+## Không có "---" mà dài hơn 6 dòng thì 6 dòng đầu là phần trên.
+## Màu: chữ thường bạc, chữ đã đánh dấu trắng giữ nguyên, số liệu ([b]) vàng kim đậm; đỏ giữ cho nguy hiểm.
+static func _split(body: String) -> Array:
+	var lines := body.split(char(10))
+	var cut := lines.find("---")
+	if cut < 0:
+		cut = mini(lines.size(), 6)
+	var top := lines.slice(0, cut)
+	var rest := lines.slice(cut + 1 if cut < lines.size() and lines[cut] == "---" else cut)
+	return [char(10).join(top), char(10).join(rest).strip_edges()]
+
+
 static func _hud_colors(t: String) -> String:
 	if _col_re == null:
 		_col_re = RegEx.create_from_string("[[]color=#?([0-9a-fA-F]{6,8})[]]")
-		_par_re = RegEx.create_from_string(" *[(][^)]*[)]")
-	var out := _col_re.sub(t, "[color=#ffffff]", true)
-	out = _par_re.sub(out, "", true)
-	var keep: Array[String] = []
-	for ln in out.split(char(10)):
-		var skip := ln.strip_edges() == "" and (keep.is_empty() or keep[-1] == "")
-		for k in _SKIP:
-			if k in ln:
-				skip = true
-		if not skip:
-			keep.append(ln)
-		if keep.size() >= 6:
-			break
-	while not keep.is_empty() and keep[-1].strip_edges() == "":
-		keep.pop_back()
-	return "[color=#c0cbdc]" + char(10).join(keep) + "[/color]"
+		_bold_re = RegEx.create_from_string("[[]b[]](.*?)[[]/b[]]")
+	var out := t
+	for m in _col_re.search_all(t):
+		var c := Color.html(m.get_string(1))
+		var to := "c0cbdc"
+		if c.s > 0.6 and (c.h < 0.03 or c.h > 0.95):
+			to = "e43b44"
+		elif c.v > 0.95 and c.s < 0.1:
+			to = "ffffff"
+		out = out.replace(m.get_string(), "[color=#%s]" % to)
+	out = _bold_re.sub(out, "[b][color=#feae34]$1[/color][/b]", true)
+	return "[color=#c0cbdc]" + out + "[/color]"
+
+
+var _data: Dictionary = {}
+var _alt := false
+
+
+func _render() -> void:
+	var parts := _split(String(_data.get("body", "")))
+	var txt: String = parts[0]
+	if parts[1] != "":
+		if _alt or "--tip-alt" in OS.get_cmdline_user_args():
+			txt += char(10) + "[color=#5a6988]────────────[/color]" + char(10) + parts[1]
+		else:
+			txt += char(10) + "[font_size=11][color=#5a6988][Alt] details[/color][/font_size]"
+	_body.text = _hud_colors(Icons.swap_emoji(txt, 16))
+	_panel.size = Vector2.ZERO
+
+

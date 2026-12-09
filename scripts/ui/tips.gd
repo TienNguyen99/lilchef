@@ -89,39 +89,45 @@ static func weapon_tip(w: String, held: bool, build: RunBuild) -> Dictionary:
 	if si >= 0:
 		st = GameState.STYLES[w][si]
 		title = st.gear3 if GameState.is_mastered(w, si) else st.gear
+	# Trên: điều người chơi cần ngay (sát thương, chí mạng, lối đánh). Sau "---": chi tiết, giữ Alt mới hiện.
 	var lines: Array[String] = []
-	var sub: String = "%s · %s" % [info.name, RARITY[r].name] if title != info.name else RARITY[r].name
-	lines.append("[color=#%s]%s[/color]%s" % [hex(rarity_color(r)), sub,
-			"   [color=#ffffff][HELD][/color]" if held else ""])
-	lines.append("[color=#c8bfb0][i]%s[/i][/color]" % WEAPON_DESC.get(w, ""))
-	# sát thương mỗi bước nấu theo kỹ thuật sở trường (đã cộng % sức mạnh của build)
 	var pw := build.stat("power") if build else 0.0
 	var mult := 1.0 + pw / 100.0
 	var natives: Array = []
 	var hg := (Engine.get_main_loop() as SceneTree).get_first_node_in_group(&"horde_game")
 	if hg and "NATIVES" in hg:
 		natives = hg.NATIVES.get(w, [])
-	lines.append("")
 	for t in natives:
 		var tech: Dictionary = ChainCook.TECH[t]
 		var dmg: float = BASE_HIT * tech.dmg * mult * 1.25
-		lines.append("%s %s  [b][color=#ffffff]%d[/color][/b] dmg  [color=#9a9080](native ★ +25%%)[/color]" % [
-				tech.icon, tech.name, roundi(dmg)])
-	var crit := 5.0 + (build.stat("crit") if build else 0.0)
-	lines.append(colorize("Crit chance %d%%, crits deal x2 damage" % roundi(crit)))
+		lines.append("%s %s  [b]%d[/b] dmg" % [tech.icon, tech.name, roundi(dmg)])
+	var crit_b := build.stat("crit") if build else 0.0
+	lines.append("Crit [b]%d%%[/b]  ·  crit hits [b]x2[/b]" % roundi(5.0 + crit_b))
 	if not st.is_empty():
 		var f: Dictionary = DishDB.FLAVORS[st.flavor]
-		lines.append("")
-		lines.append("[b][color=#%s]%s style[/color][/b]  %s %s" % [hex(f.color), st.name, f.icon, f.name])
-		lines.append(colorize(st.desc))
-		lines.append("[color=#ffd27a]★ %s[/color]" % st.sig_desc)
-		if GameState.is_mastered(w, si):
-			lines.append("[color=#ffd27a]★★ %s[/color]" % GameState.SIG3_DESC[st.sig])
-		else:
-			lines.append("[color=#8a8070]★★ Master at the Forge: %s[/color]" % GameState.SIG3_DESC[st.sig])
-		lines.append("[color=#bbaa88]Counts as 1 %s flavor source while held[/color]" % f.name)
+		lines.append("[color=#ffffff]%s[/color]  %s" % [st.name, f.icon])
+		lines.append("★ " + st.sig_desc)
 	else:
-		lines.append("[color=#8a8070]No style yet: pick one in the Forge Tool Tree[/color]")
+		lines.append("No style yet: Forge Tool Tree")
+	lines.append("---")
+	var sub: String = "%s · %s" % [info.name, RARITY[r].name] if title != info.name else RARITY[r].name
+	lines.append(sub + ("  ·  held" if held else ""))
+	lines.append("[i]%s[/i]" % WEAPON_DESC.get(w, ""))
+	lines.append("Damage = base x [b]%d%%[/b] power, native move [b]+25%%[/b]" % roundi(100.0 + pw))
+	if build:
+		for s in build.stat_sources("power"):
+			lines.append("   %s  [b]%+d%%[/b] power" % [s[0], roundi(float(s[1]))])
+	lines.append("Crit: [b]5%%[/b] base" + ("" if crit_b == 0.0 else ""))
+	if build:
+		for s in build.stat_sources("crit"):
+			lines.append("   %s  [b]%+d%%[/b] crit" % [s[0], roundi(float(s[1]))])
+	if not st.is_empty():
+		lines.append(colorize(st.desc))
+		if GameState.is_mastered(w, si):
+			lines.append("★★ " + GameState.SIG3_DESC[st.sig])
+		else:
+			lines.append("★★ (Forge mastery) " + GameState.SIG3_DESC[st.sig])
+		lines.append("Counts as 1 %s flavor while held" % DishDB.FLAVORS[st.flavor].name)
 	return {"title": title, "icon": Icons.weapon(w), "rarity": r, "body": "\n".join(lines)}
 
 
@@ -134,19 +140,19 @@ static func dish_tip(build: RunBuild, id: String) -> Dictionary:
 		if e.mult >= DishDB.PLATES[i].mult:
 			r = i
 	var lines: Array[String] = []
-	lines.append("[color=#%s]%s · %s · %s[/color]" % [hex(rarity_color(r)), RARITY[r].name,
-			DishDB.PLATES[r].name, DishDB.LEVEL_NAMES[e.level]])
-	var head: String = d.course.capitalize()
-	if d.get("flavor", "") != "":
-		var f: Dictionary = DishDB.FLAVORS[d.flavor]
-		head += "  [color=#%s]%s %s[/color]" % [hex(f.color), f.icon, f.name]
-	lines.append(head)
 	var v := build.value(d)
 	lines.append(colorize(DishDB.text(d, e.level, v)))
 	if e.level < 2:
 		var nv := RunBuild.scaled(d, float(d.lv[e.level + 1]), e.mult)
-		lines.append("[color=#8a8070]Next (%s): %s[/color]" % [DishDB.LEVEL_NAMES[e.level + 1],
-				colorize(DishDB.text(d, e.level + 1, nv))])
+		lines.append("Next ★: " + colorize(DishDB.text(d, e.level + 1, nv)))
+	lines.append("---")
+	var head: String = d.course.capitalize()
+	if d.get("flavor", "") != "":
+		var f: Dictionary = DishDB.FLAVORS[d.flavor]
+		head += "  ·  %s %s" % [f.icon, f.name]
+	lines.append(head)
+	lines.append("%s · %s · %s" % [RARITY[r].name, DishDB.PLATES[r].name, DishDB.LEVEL_NAMES[e.level]])
+	lines.append("Level up: [b]70%[/b] a tray dish gains ★, else a new dish")
 	return {"title": d.name, "icon": Icons.dish(id), "rarity": r, "body": "\n".join(lines)}
 
 

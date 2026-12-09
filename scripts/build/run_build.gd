@@ -344,6 +344,42 @@ func stat(key: String, default := 0.0) -> float:
 	return v
 
 
+## Chỉ số đến từ đâu: [[tên nguồn, giá trị], ...] (tooltip giữ Alt). Cùng thứ tự cộng với recompute + stat.
+func stat_sources(key: String) -> Array:
+	var out: Array = []
+	for id in tray:
+		var d := DishDB.get_dish(id)
+		if d.stat == key:
+			out.append([d.name, value(d)])
+		if key == "power" and d.stat == "radius":
+			out.append([d.name, -15.0])
+		elif key == "power" and d.id == "magma_pie":
+			out.append([d.name, -5.0 * value(d)])
+		elif key == "speed" and d.id == "flan":
+			out.append([d.name, -4.0 * value(d)])
+	if menu and menu.stats().has(key):
+		out.append(["Menu bar", float(menu.stats()[key])])
+	if Player.ELEMENTS.has(element) and Player.ELEMENTS[element].stats.has(key):
+		out.append([Player.ELEMENTS[element].name + " element", float(Player.ELEMENTS[element].stats[key])])
+	if style.get("stats", {}).has(key):
+		out.append([String(style.get("name", "Style")) + " style", float(style.stats[key])])
+	if key == "power" and GameState.tasted_bonus() != 0.0:
+		out.append(["Dishes tasted", GameState.tasted_bonus()])
+	var role := GameState.menu_role()
+	var lv := MenuBookData.menu_level(role)
+	if key == "power" and role == "dps":
+		out.append(["Menu branch", 15.0 + 5.0 * lv])
+	elif key == "armor" and role == "tank":
+		out.append(["Menu branch", 1.0 + floorf(lv / 2.0)])
+	elif key == "speed" and role == "support":
+		out.append(["Menu branch", 10.0 + 2.0 * lv])
+	for r in MenuBookData.risky_active():
+		var rs: Dictionary = MenuBookData.RISKY[r].stats
+		if rs.has(key):
+			out.append([MenuBookData.RISKY[r].name, float(rs[key])])
+	return out
+
+
 ## Mô tả món ở cấp sắp tới (dùng cho đĩa đang dọn)
 static func preview_text(dish: Dictionary, next_level: int, plate: int) -> String:
 	return DishDB.text(dish, next_level, scaled(dish, float(dish.lv[next_level]), DishDB.PLATES[plate].mult))

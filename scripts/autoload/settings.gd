@@ -14,10 +14,9 @@ var ui_scale := 1.0
 var _cfg := ConfigFile.new()
 var _defaults: Dictionary = {}  # action -> Array[int] mã phím vật lý mặc định
 var _root: Control
-var _res_opt: OptionButton
-var _fs_check: CheckBox
-var _scale_slider: HSlider
-var _scale_label: Label
+var _res_step: PxUI.Stepper
+var _fs_toggle: PxUI.Toggle
+var _scale_beads: PxUI.Beads
 var _keys_box: GridContainer
 var _menu_btn: Button
 var _waiting: StringName = &""
@@ -130,10 +129,9 @@ func toggle() -> void:
 
 
 func open() -> void:
-	_res_opt.select(maxi(RESOLUTIONS.find(resolution), 0))
-	_fs_check.set_pressed_no_signal(fullscreen)
-	_scale_slider.set_value_no_signal(ui_scale)
-	_scale_label.text = "%d%%" % roundi(ui_scale * 100.0)
+	_res_step.idx = maxi(RESOLUTIONS.find(resolution), 0)
+	_fs_toggle.set_on(fullscreen)
+	_scale_beads.value = roundi((ui_scale - 0.6) / 0.1)
 	_fill_keys()
 	_root.visible = true
 	_paused_before = get_tree().paused
@@ -212,85 +210,60 @@ func _build_ui() -> void:
 	v.custom_minimum_size = Vector2(460, 0)
 	v.add_theme_constant_override(&"separation", 8)
 	panel.add_child(v)
-	v.add_child(_small("SETTINGS", 20, Color(1, 0.85, 0.5)))
+	v.add_child(UISkin.title("SETTINGS"))
 
+	# màn hình: ◀ độ phân giải ▶ · công tắc toàn màn hình · dãy hạt cỡ giao diện
+	v.add_child(PxUI.Rule.new("Display"))
 	var grid := GridContainer.new()
 	grid.columns = 2
-	grid.add_theme_constant_override(&"h_separation", 16)
+	grid.add_theme_constant_override(&"h_separation", 18)
+	grid.add_theme_constant_override(&"v_separation", 10)
 	v.add_child(grid)
-	grid.add_child(_small("Resolution"))
-	_res_opt = OptionButton.new()
+	var res_names: Array = []
 	for r in RESOLUTIONS:
-		_res_opt.add_item("%d x %d" % [r.x, r.y])
-	_res_opt.item_selected.connect(func(i: int):
+		res_names.append("%d x %d" % [r.x, r.y])
+	grid.add_child(_small("Resolution", 16, UISkin.CREAM))
+	_res_step = PxUI.Stepper.new(res_names, maxi(RESOLUTIONS.find(resolution), 0))
+	_res_step.changed.connect(func(i: int):
 		resolution = RESOLUTIONS[i]
 		apply_display()
 		save())
-	grid.add_child(_res_opt)
-	grid.add_child(_small("Fullscreen"))
-	_fs_check = CheckBox.new()
-	_fs_check.toggled.connect(func(on: bool):
+	grid.add_child(_res_step)
+	grid.add_child(_small("Fullscreen", 16, UISkin.CREAM))
+	_fs_toggle = PxUI.Toggle.new(fullscreen)
+	_fs_toggle.toggled.connect(func(on: bool):
 		fullscreen = on
 		apply_display()
 		save())
-	grid.add_child(_fs_check)
-	grid.add_child(_small("UI scale"))
-	var srow := HBoxContainer.new()
-	_scale_slider = HSlider.new()
-	_scale_slider.min_value = 0.6
-	_scale_slider.max_value = 1.6
-	_scale_slider.step = 0.05
-	_scale_slider.custom_minimum_size = Vector2(200, 0)
-	_scale_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_scale_label = _small("100%")
-	_scale_slider.value_changed.connect(func(x: float):
-		_scale_label.text = "%d%%" % roundi(x * 100.0))
-	_scale_slider.drag_ended.connect(func(_changed: bool):
-		ui_scale = _scale_slider.value
+	grid.add_child(_fs_toggle)
+	grid.add_child(_small("UI scale", 16, UISkin.CREAM))
+	_scale_beads = PxUI.Beads.new(11, roundi((ui_scale - 0.6) / 0.1))
+	_scale_beads.picked.connect(func(i: int):
+		ui_scale = 0.6 + i * 0.1
 		get_window().content_scale_factor = ui_scale
 		save())
-	srow.add_child(_scale_slider)
-	srow.add_child(_scale_label)
-	grid.add_child(srow)
+	grid.add_child(_scale_beads)
 
-	# World: chỉnh giờ + mùa (cây cần đúng mùa/giờ/khí hậu mới lớn, thú ghét nóng/lạnh)
-	v.add_child(HSeparator.new())
-
-	# mặt đồng hồ tròn: kéo mặt trời / trăng để chỉnh giờ, nút mùa bên dưới, nhiệt kế bên phải
-	var wc := CenterContainer.new()
-	v.add_child(wc)
-	var dial := ClockDial.new()
-	dial.season_picked.connect(func(se: String):
-		if se == GameState.season():
-			return
-		GameState.set_season(se)
-		# cây / nước / hiệu ứng mùa chọn lúc vào scene: nạp lại làng cho đổi ngay
-		if not GameState.run_active:
-			close()
-			get_tree().reload_current_scene())
-	wc.add_child(dial)
-
-	v.add_child(HSeparator.new())
-	v.add_child(_small("Controls (click, then press a key · Esc cancels)", 13, Color(1, 0.8, 0.5)))
+	# phím: tên hành động + phím nổi, bấm phím nổi rồi nhấn phím mới (Esc huỷ)
+	v.add_child(PxUI.Rule.new("Controls"))
 	_keys_box = GridContainer.new()
 	_keys_box.columns = 2
-	_keys_box.add_theme_constant_override(&"h_separation", 16)
+	_keys_box.add_theme_constant_override(&"h_separation", 18)
+	_keys_box.add_theme_constant_override(&"v_separation", 6)
 	v.add_child(_keys_box)
 
 	var brow := HBoxContainer.new()
 	brow.alignment = BoxContainer.ALIGNMENT_CENTER
-	brow.add_theme_constant_override(&"separation", 12)
+	brow.add_theme_constant_override(&"separation", 28)
 	v.add_child(brow)
-	var reset := Button.new()
-	reset.text = "Reset keys"
+	var reset := PxUI.Button2.new("Reset keys")
 	reset.pressed.connect(func():
 		for a in ACTIONS:
 			_set_key_codes(a, _defaults[a])
 		save()
 		_fill_keys())
 	brow.add_child(reset)
-	var done := Button.new()
-	done.text = "Close [Esc]"
+	var done := PxUI.Button2.new("Close")
 	done.pressed.connect(close)
 	brow.add_child(done)
 
@@ -301,16 +274,18 @@ func _fill_keys() -> void:
 	for a in ACTIONS:
 		if not InputMap.has_action(a):
 			continue
-		_keys_box.add_child(_small(String(a).capitalize()))
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(180, 0)
-		b.focus_mode = Control.FOCUS_NONE
-		var names: Array[String] = []
-		for c in _key_codes(a):
-			names.append(key_name(int(c)))
-		b.text = "..." if _waiting == a else " / ".join(names)
+		_keys_box.add_child(_small(String(a).capitalize(), 16, UISkin.CREAM))
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override(&"separation", 6)
 		var act := a
-		b.pressed.connect(func():
-			_waiting = act
-			b.text = "press a key...")
-		_keys_box.add_child(b)
+		var codes := _key_codes(a)
+		if codes.is_empty():
+			codes = [0]
+		for c in codes:
+			var cap := PxUI.KeyCap.new(key_name(int(c)) if int(c) != 0 else "-")
+			cap.waiting = _waiting == a
+			cap.pressed.connect(func():
+				_waiting = act
+				_fill_keys())
+			row.add_child(cap)
+		_keys_box.add_child(row)

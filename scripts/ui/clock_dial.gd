@@ -13,11 +13,13 @@ var compact := false              # HUD: nhỏ, một nút mùa (bấm = mùa k�
 const OUT := Color("181425")
 const RIM := Color("5a6988")
 const RIM_HI := Color("8b9bb4")
-const GOLD := Color("feae34")
-const SUN := Color("fee761")
-const MOON := Color("ead4aa")
-const TICK := Color("ead4aa")
-const SEASON_COL := {"spring": Color("b55088"), "summer": Color("feae34"), "autumn": Color("f77622"), "winter": Color("8b9bb4")}
+const STEEL_DARK := Color("3a4466")
+const GOLD := Color("c0cbdc")   # bạc (HUD không màu mè)
+const SUN := Color("e8ecf2")
+const MOON := Color("e8ecf2")
+const TICK := Color("e8ecf2")
+const SEASON_COL := {"spring": Color("c0cbdc"), "summer": Color("c0cbdc"), "autumn": Color("c0cbdc"), "winter": Color("c0cbdc")}
+const ICON_DIR := "res://assets/ui/svg/clock/"
 # hình mùa 7x7: 1 = màu mùa, 2 = trắng/nhấn, 3 = vàng tâm
 const GLYPH := {
 	"spring": ["..1.1..", ".11211.", "1123211", ".12321.", "1123211", ".11211.", "..1.1.."],
@@ -29,6 +31,17 @@ const GLYPH := {
 var _t := 0.0
 var _drag := false
 var _hover_season := -1
+
+
+static var _icons := {}
+
+
+## icon svg -> ImageTexture (đọc ảnh đã import, nét pixel)
+static func _icon(n: String) -> Texture2D:
+	if not _icons.has(n):
+		var t: Texture2D = load(ICON_DIR + n + ".svg")
+		_icons[n] = ImageTexture.create_from_image(t.get_image())
+	return _icons[n]
 
 
 func _init(small := false) -> void:
@@ -107,6 +120,7 @@ func _draw() -> void:
 	var time := DayNight.clock if DayNight.clock >= 0.0 else 0.38
 	var hour := time * 24.0
 	var sky := DayDial.sky_color(time)
+	sky = Color("262b44").lerp(Color(sky.v, sky.v, sky.v * 1.08), 0.35)   # trời xám bạc, chỉ sáng/tối theo giờ
 	var night := DayNight.current_night
 	# lòng đồng hồ: bầu trời trên đường chân trời, đất tối dưới; viền vàng kim + vành xám xanh
 	for y in range(-R - 1, R + 2):
@@ -118,7 +132,7 @@ func _draw() -> void:
 			if dd > R + 0.5:
 				col = OUT
 			elif dd > R - 0.5:
-				col = GOLD if (x + y) % 3 else GOLD.darkened(0.35)
+				col = GOLD if (x + y) % 4 else STEEL_DARK
 			elif dd > R - 1.5:
 				col = OUT
 			elif dd > R - 4.5:
@@ -126,9 +140,9 @@ func _draw() -> void:
 			elif dd > R - 5.5:
 				col = OUT
 			elif y > 2:
-				col = Color("193c3e").lerp(Color("181425"), clampf(float(y) / R, 0.0, 1.0))
+				col = Color("1d1a2e")
 			elif y > 0:
-				col = Color("265c42")
+				col = RIM
 			else:
 				col = sky if y < -R * 0.45 else sky.lightened(0.08)
 			_cell(Vector2(x, y), col)
@@ -173,25 +187,19 @@ func _draw() -> void:
 	# tay nắm trên vành: mặt trời (ngày) / trăng (đêm), to hơn khi đang kéo
 	var day := time > DayNight.SUNRISE and time < DayNight.SUNSET
 	var c := dirv * (R - 3.0)
-	var rr := 4.4 if _drag else 3.6
-	for y in range(-5, 6):
-		for x in range(-5, 6):
-			var dd := Vector2(x, y).length()
-			if dd <= rr:
-				var col := OUT if dd > rr - 1.0 else (SUN if day else MOON)
-				if day and dd > rr - 2.0 and dd <= rr - 1.0:
-					col = GOLD
-				if not day and dd <= rr - 1.0 and Vector2(x - 1.4, y + 1.0).length() < 2.3:
-					col = RIM.darkened(0.3)
-				_cell(c + Vector2(x, y), col)
-	if day:
-		for i in 6:
-			var a := _t * 1.4 + i * TAU / 6.0
-			_cell(c + Vector2(cos(a), sin(a)) * (rr + 1.6), SUN)
+	# biểu tượng svg trắng bạc (mặt trời quay chậm / trăng), có vòng bạc phía sau
+	var hc := _center() + c * P + Vector2(P, P) * 0.5
+	var hs := (34.0 if _drag else 30.0) * P / 3.0
+	draw_circle(hc, hs * 0.62, OUT)
+	draw_arc(hc, hs * 0.62, 0, TAU, 24, GOLD, 1.5)
+	var ic: Texture2D = _icon("sun" if day else "moon")
+	draw_set_transform(hc, _t * 0.4 if day else 0.0, Vector2.ONE)
+	draw_texture_rect(ic, Rect2(-Vector2(hs, hs) * 0.5, Vector2(hs, hs)), false)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# nhiệt kế bên phải: bầu + ống, mức theo nhiệt độ, màu theo khí hậu
 	var temp := GameState.temperature()
 	var clim := GameState.climate()
-	var tcol: Color = {"cold": Color("2ce8f5"), "mild": Color("63c74d"), "hot": Color("e43b44")}[clim]
+	var tcol: Color = {"cold": Color("8b9bb4"), "mild": Color("c0cbdc"), "hot": Color("e8ecf2")}[clim]
 	var tx := R + 5
 	var top := -3 if compact else -14
 	var lvl := clampi(roundi(remap(temp, -10.0, 40.0, 0.0, 12.0 - top)), 1, 12 - top)
@@ -232,21 +240,12 @@ func _draw() -> void:
 			for x in range(-cells, cells + 1):
 				var dd := Vector2(x, y).length()
 				if dd <= cells + 0.3:
-					var col := Color("262b44") if dd <= cells - 1.0 else OUT
+					var col := Color("262b44") if dd <= cells - 1.0 else (GOLD if dd <= cells - 0.3 else OUT)
 					if dd > cells - 1.0 and sel:
 						col = GOLD.lerp(SUN, 0.5 + 0.5 * sin(_t * 4.0))
 					elif dd > cells - 1.0 and i == _hover_season:
 						col = RIM_HI
 					draw_rect(Rect2(cc + Vector2(x - 0.5, y - 0.5) * P, Vector2(P, P)), col)
-		var g: Array = GLYPH[se]
-		var sc: Color = SEASON_COL[se]
-		for gy in 7:
-			var row: String = g[gy]
-			for gx in 7:
-				var ch := row[gx]
-				if ch == ".":
-					continue
-				var col := sc if ch == "1" else (Color.WHITE if ch == "2" else SUN)
-				if not sel and not compact:
-					col = col.darkened(0.35)
-				draw_rect(Rect2(cc + Vector2(gx - 3.5, gy - 3.5) * P, Vector2(P, P)), col)
+		var sic: Texture2D = _icon(se)
+		var isz := r.size.x * 0.7
+		draw_texture_rect(sic, Rect2(cc - Vector2(isz, isz) * 0.5, Vector2(isz, isz)), false, Color.WHITE if sel or compact else Color(0.6, 0.6, 0.65))

@@ -18,8 +18,11 @@ const BLK_GAP := 4.0
 const SLANT := 3.5
 const NUM_PAD := 18.0
 
-const DASH_COL := Color(0.173, 0.91, 0.961)   # #2ce8f5
-const OFF_COL := Color(0.365, 0.4, 0.502)     # #5d6680
+const DASH_COL := Color("c0cbdc")   # bạc (HUD không màu mè)
+const SILVER := Color("c0cbdc")
+const STEEL := Color("5a6988")
+const ARMOR_COL := Color("8b9bb4")
+const OFF_COL := Color("3a4466")
 const DARK := Color(0.149, 0.169, 0.267)      # #262b44 lòng đĩa
 const WHITE_BLK := Color(0.96, 0.96, 0.96)
 
@@ -84,7 +87,7 @@ func _draw() -> void:
 		else:
 			cols.append(OFF_COL)
 	for i in _armor_max:
-		cols.append(UISkin.GOLD if i < _armor else OFF_COL)
+		cols.append(ARMOR_COL if i < _armor else OFF_COL)
 	_blocks(hp_r, cols, [])
 	_num(font, hp_r, "%d/%d" % [_hp, _hp_max])
 	# dash: ô đang hồi đầy dần
@@ -97,13 +100,16 @@ func _draw() -> void:
 	_num(font, ds_r, "%d/%d" % [floori(_dash), _dash_max])
 	# đĩa sứ (vẽ sau để che đầu vành)
 	draw_circle(c, 57.0, UISkin.INK)
-	draw_circle(c, 53.0, UISkin.CREAM)
-	draw_arc(c, 47.0, 0.0, TAU, 64, UISkin.MIST, 5.0, true)
+	draw_circle(c, 53.0, STEEL)
+	draw_arc(c, 53.0, 0.0, TAU, 64, SILVER, 2.0, true)
+	for k in 8:   # hoa văn: 8 hạt bạc quanh vành đĩa
+		draw_circle(c + Vector2.from_angle(k * TAU / 8.0 + PI / 8.0) * 50.0, 1.6, SILVER)
+	draw_arc(c, 45.0, 0.0, TAU, 64, OFF_COL, 5.0, true)
 	var xp := clampf(_insp / _insp_need, 0.0, 1.0)
 	if xp > 0.0:
-		draw_arc(c, 47.0, -PI * 0.5, -PI * 0.5 + TAU * xp, 64, UISkin.GOLD, 5.0, true)
-	draw_circle(c, 41.0, UISkin.MIST)
-	draw_circle(c, 37.0, DARK)
+		draw_arc(c, 45.0, -PI * 0.5, -PI * 0.5 + TAU * xp, 64, Color.WHITE, 5.0, true)
+	draw_circle(c, 40.0, SILVER)
+	draw_circle(c, 38.0, DARK)
 	# số level đúng tâm (căn theo hộp chữ thật: ascent - descent)
 	var big := UISkin.fs(30)
 	var ls := str(_level)
@@ -117,8 +123,8 @@ func _draw() -> void:
 	# nhãn LV vàng gắn mép dưới đĩa
 	var tag := Rect2(roundf(c.x - 22.0), ORG.y + D - 18.0, 44.0, 24.0)
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = UISkin.GOLD
-	sb.border_color = UISkin.INK
+	sb.bg_color = STEEL
+	sb.border_color = SILVER
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(5)
 	sb.draw(get_canvas_item(), tag)
@@ -126,25 +132,29 @@ func _draw() -> void:
 	var tw := font.get_string_size("LV", HORIZONTAL_ALIGNMENT_LEFT, -1, small).x
 	var tb := tag.get_center().y + (font.get_ascent(small) - font.get_descent(small)) * 0.5
 	draw_string(font, Vector2(roundf(tag.get_center().x - tw * 0.5), roundf(tb)), "LV",
-			HORIZONTAL_ALIGNMENT_LEFT, -1, small, UISkin.INK)
+			HORIZONTAL_ALIGNMENT_LEFT, -1, small, Color.WHITE)
 
 
 ## Vành kem: viền mực 2px, chỉ xám xanh bên trong, bo tròn đầu phải
 func _rim(r: Rect2) -> void:
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = UISkin.CREAM
-	sb.border_color = UISkin.INK
+	sb.bg_color = Color(UISkin.INK, 0.85)
+	sb.border_color = STEEL
 	sb.set_border_width_all(2)
 	sb.corner_radius_top_right = int(r.size.y * 0.5)
 	sb.corner_radius_bottom_right = int(r.size.y * 0.5)
 	sb.draw(get_canvas_item(), r)
 	var ln := StyleBoxFlat.new()
 	ln.draw_center = false
-	ln.border_color = UISkin.MIST
-	ln.set_border_width_all(2)
-	ln.corner_radius_top_right = int(r.size.y * 0.5) - 5
-	ln.corner_radius_bottom_right = int(r.size.y * 0.5) - 5
-	ln.draw(get_canvas_item(), r.grow(-5.0))
+	ln.border_color = Color(SILVER, 0.35)
+	ln.set_border_width_all(1)
+	ln.corner_radius_top_right = int(r.size.y * 0.5) - 4
+	ln.corner_radius_bottom_right = int(r.size.y * 0.5) - 4
+	ln.draw(get_canvas_item(), r.grow(-4.0))
+	# hoa văn: thoi bạc nhỏ ở đầu phải vành
+	var e := Vector2(r.end.x, r.get_center().y)
+	draw_colored_polygon(PackedVector2Array([e + Vector2(-6, 0), e + Vector2(0, -6), e + Vector2(6, 0), e + Vector2(0, 6)]), UISkin.INK)
+	draw_colored_polygon(PackedVector2Array([e + Vector2(-4, 0), e + Vector2(0, -4), e + Vector2(4, 0), e + Vector2(0, 4)]), SILVER)
 
 
 ## Hàng ô nghiêng viền mực, tổng dài BAR_W cố định; fills (dash) = phần đã hồi của từng ô
@@ -175,4 +185,4 @@ func _num(font: Font, r: Rect2, text: String) -> void:
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x
 	var base := r.get_center().y + (font.get_ascent(fsz) - font.get_descent(fsz)) * 0.5
 	draw_string(font, Vector2(roundf(r.end.x - NUM_PAD - w), roundf(base)), text,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, UISkin.INK)
+			HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, SILVER)

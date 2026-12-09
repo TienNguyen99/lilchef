@@ -1,0 +1,30 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/demo_iso/grass.png" id="1_yn4kq"]
+[ext_resource type="Texture2D" path="res://assets/demo_iso/sand.png" id="2_vkr78"]
+[ext_resource type="Texture2D" path="res://assets/demo_iso/water.png" id="3_728bx"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_g7dpm"]
+texture = ExtResource("1_yn4kq")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_sljor"]
+texture = ExtResource("2_vkr78")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_p8vm0"]
+texture = ExtResource("3_728bx")
+texture_region_size = Vector2i(32, 32)
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(0, -8, 16, 0, 0, 8, -16, 0)
+
+[resource]
+tile_shape = 1
+tile_layout = 5
+tile_size = Vector2i(32, 16)
+physics_layer_0/collision_layer = 1
+sources/0 = SubResource("TileSetAtlasSource_g7dpm")
+sources/1 = SubResource("TileSetAtlasSource_sljor")
+sources/2 = SubResource("TileSetAtlasSource_p8vm0")

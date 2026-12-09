@@ -3,7 +3,7 @@ extends Node2D
 ## đồng bộ ảnh / khung / lật mỗi khung hình. Ngoài hồ thì bị cắt, nên gắn cho mọi thứ gần bờ.
 
 const MAT := preload("res://shaders/demo/water_reflection.gdshader")
-@export var alpha := 0.5
+@export var alpha := 0.65
 var _src: Sprite2D
 var _mirror: Sprite2D
 var _clip: Node2D

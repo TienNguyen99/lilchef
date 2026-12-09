@@ -11,8 +11,8 @@ const RIM_X := 96.0               # vành bắt đầu (nằm dưới đĩa)
 const RIM_W := 432.0
 const RIM_H := 32.0
 const RIM_GAP := 4.0              # khe giữa hai vành, chia đều quanh tâm đĩa
-const BAR_X := 30.0               # ô bắt đầu trong vành (tính từ RIM_X + bán kính đĩa phần che)
-const BAR_W := 288.0
+const BAR_X := 58.0               # ô bắt đầu trong vành (tính từ RIM_X + bán kính đĩa phần che)
+const BAR_W := 262.0
 const BLK_H := 14.0
 const BLK_GAP := 4.0
 const SLANT := 3.5
@@ -89,6 +89,7 @@ func _draw() -> void:
 	for i in _armor_max:
 		cols.append(ARMOR_COL if i < _armor else OFF_COL)
 	_blocks(hp_r, cols, [])
+	_icon(hp_r, "heart")
 	_num(font, hp_r, "%d/%d" % [_hp, _hp_max])
 	# dash: ô đang hồi đầy dần
 	var dc: Array[Color] = []
@@ -97,6 +98,7 @@ func _draw() -> void:
 		dc.append(OFF_COL)
 		fills.append(clampf(_dash - i, 0.0, 1.0))
 	_blocks(ds_r, dc, fills)
+	_icon(ds_r, "dash")
 	_num(font, ds_r, "%d/%d" % [floori(_dash), _dash_max])
 	# đĩa sứ (vẽ sau để che đầu vành)
 	draw_circle(c, 57.0, UISkin.INK)
@@ -186,3 +188,16 @@ func _num(font: Font, r: Rect2, text: String) -> void:
 	var base := r.get_center().y + (font.get_ascent(fsz) - font.get_descent(fsz)) * 0.5
 	draw_string(font, Vector2(roundf(r.end.x - NUM_PAD - w), roundf(base)), text,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, SILVER)
+
+
+static var _icons := {}
+
+
+## Icon svg trắng đặc trước hàng ô, căn giữa dọc theo vành
+func _icon(r: Rect2, n: String) -> void:
+	if not _icons.has(n):
+		var t: Texture2D = load("res://assets/ui/svg/clock/" + n + ".svg")
+		_icons[n] = ImageTexture.create_from_image(t.get_image())
+	var sz := 20.0
+	var cx := r.position.x + BAR_X - 16.0
+	draw_texture_rect(_icons[n], Rect2(Vector2(roundf(cx - sz * 0.5), roundf(r.get_center().y - sz * 0.5)), Vector2(sz, sz)), false)

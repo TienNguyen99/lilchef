@@ -210,18 +210,20 @@ func _draw() -> void:
 	var top := -11 if compact else -14
 	var oy := -roundi((top + 16) * 0.5)   # nhiệt kế (ống + bầu) căn giữa theo chiều dọc
 	var lvl := clampi(roundi(remap(temp, -10.0, 40.0, 0.0, 12.0 - top)), 1, 12 - top)
+	# viền trước (ống + bầu), lòng sau: ống và bầu liền một khối, không có nét viền cắt ngang chỗ nối
 	for y in range(top, 13):
 		for x in range(-1, 2):
-			var inside := x == 0 and y > top and y < 12
-			var col := OUT
-			if inside:
-				col = tcol if (12 - y) <= lvl else Color("262b44")
-			_cell(Vector2(tx + x, y + oy), col)
+			_cell(Vector2(tx + x, y + oy), OUT)
 	for y in range(11, 17):
 		for x in range(-3, 4):
-			var dd := Vector2(x, y - 13.5).length()
-			if dd <= 3.2:
-				_cell(Vector2(tx + x, y + oy), OUT if dd > 2.2 else tcol)
+			if Vector2(x, y - 13.5).length() <= 3.2:
+				_cell(Vector2(tx + x, y + oy), OUT)
+	for y in range(top + 1, 14):
+		_cell(Vector2(tx, y + oy), tcol if (12 - y) <= lvl or y >= 12 else Color("262b44"))
+	for y in range(11, 17):
+		for x in range(-3, 4):
+			if Vector2(x, y - 13.5).length() <= 2.2:
+				_cell(Vector2(tx + x, y + oy), tcol)
 	for k in range(top + 2, 12, 4):   # vạch chia nhiệt kế
 		_cell(Vector2(tx + 2, k + oy), RIM_HI)
 	# giờ dưới đồng hồ (một dòng, có viền)

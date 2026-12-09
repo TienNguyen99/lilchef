@@ -12,6 +12,7 @@ uniform float glow = 1.3;                 // >1: sáng hơn, dính bloom
 uniform float billboard = 1.0;
 uniform float rot = 0.0;                  // xoay trên màn hình (billboard)
 uniform float flip_v = 0.0;
+uniform float flip_h = 0.0;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
@@ -26,6 +27,7 @@ void vertex() {
 void fragment() {
 	vec2 uv = UV;
 	if (flip_v > 0.5) uv.y = 1.0 - uv.y;
+	if (flip_h > 0.5) uv.x = 1.0 - uv.x;
 	float f = min(floor(t * frames), frames - 1.0);
 	vec4 c = texture(sheet, vec2((uv.x + f) / frames, uv.y));
 	float lum = dot(c.rgb, vec3(0.3, 0.55, 0.15));

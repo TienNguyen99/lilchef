@@ -1519,8 +1519,9 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 			FX.play(self, "ice_shatter", pb)
 		&"freeze":
 			FX.play(self, "ice_freeze", pa)
-		&"freeze_pop":   # vỡ băng: nổ mảnh băng + tiếng "pop"
+		&"freeze_pop":   # vỡ băng: nổ mảnh băng + gai băng mọc lên + tiếng "pop"
 			FX.play(self, "ice_shatter", pa)
+			FX.px(self, "frost_spikes", pa, false, 1.2, 1.0)
 			FX.explosion(self, pa, 1.1, Color(0.85, 0.97, 1.0), Color(0.17, 0.91, 0.96))
 			Sfx.play(&"chain_done", -6.0, randf_range(1.5, 1.9), 0.0, 1.0)
 		&"ring":
@@ -3880,6 +3881,9 @@ func _death_fx(p: Vector2, kind: int, big: float, fresh := false) -> void:
 	FX.play(self, "death_" + HordeManager.death_family(kind), Vector3(p.x, 0.0, p.y), Vector3.ZERO)
 	if big > 1.2:
 		FX.debris(self, p3, 6, 2.0, col.darkened(0.3))
+		FX.px(self, "chunk_shatter", Vector3(p.x, 0.0, p.y), randf() < 0.5, 1.1, 1.4)
+	elif _orb_n <= 4:   # hơi nồi bung, tối đa 4 con/frame khi cả bầy chết cùng lúc
+		FX.px(self, "steam_poof", Vector3(p.x, 0.0, p.y), randf() < 0.5, 1.0, 1.6)
 
 
 ## Đập Thớ: Chảo Gang đập vào chỗ Đánh Dấu Thớ -> chí mạng x3 cả vùng.

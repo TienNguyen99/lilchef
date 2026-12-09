@@ -16,6 +16,12 @@ const VFX := {
 	"crit": [66, 69, 7, 16, Vector2(0.53, 0.435)],
 	"slam": [63, 94, 14, 16, Vector2(0.127, 0.84)],
 	"flambe": [80, 78, 11, 14, Vector2(0.487, 0.5)],
+	# tự vẽ bằng code: tools/gen_vfx.py -> assets/fx/gen (chạy lại script để đổi hình, dán lại các dòng này)
+	"knife_spark": [64, 48, 8, 20, Vector2(0.344, 0.583)],
+	"crit_star": [72, 64, 12, 20, Vector2(0.500, 0.531)],
+	"steam_poof": [56, 56, 14, 20, Vector2(0.500, 0.821)],
+	"chunk_shatter": [80, 56, 16, 20, Vector2(0.500, 0.857)],
+	"frost_spikes": [112, 64, 18, 20, Vector2(0.500, 0.875)],
 }
 const VFX_TEX := {
 	"boom": preload("res://assets/fx/sprites/boom.png"),
@@ -23,7 +29,23 @@ const VFX_TEX := {
 	"crit": preload("res://assets/fx/sprites/crit.png"),
 	"slam": preload("res://assets/fx/sprites/slam.png"),
 	"flambe": preload("res://assets/fx/sprites/flambe.png"),
+	"knife_spark": preload("res://assets/fx/gen/knife_spark.png"),
+	"crit_star": preload("res://assets/fx/gen/crit_star.png"),
+	"steam_poof": preload("res://assets/fx/gen/steam_poof.png"),
+	"chunk_shatter": preload("res://assets/fx/gen/chunk_shatter.png"),
+	"frost_spikes": preload("res://assets/fx/gen/frost_spikes.png"),
 }
+const PX_M := 0.036   # 1 px hiệu ứng = 1 px sprite
+
+
+## Hiệu ứng tự vẽ (tools/gen_vfx.py) đúng cỡ pixel gốc; mirror = lật ngang (đánh từ phải sang).
+static func px(parent: Node, name: String, pos: Vector3, mirror := false, glow := 1.2, speed := 1.0) -> MeshInstance3D:
+	var mi := flip(parent, name, pos, float(VFX[name][0]) * PX_M, Color.WHITE, 0.0, Vector3.ZERO, speed, false, glow)
+	if mirror:
+		(mi.material_override as ShaderMaterial).set_shader_parameter(&"flip_h", 1.0)
+		var qm := mi.mesh as QuadMesh
+		qm.center_offset.x = -qm.center_offset.x
+	return mi
 const SHOCK_SHADER := preload("res://shaders/shockwave.gdshader")
 const BOLT_SHADER := preload("res://shaders/lightning.gdshader")
 
@@ -453,11 +475,12 @@ static func material_hit(parent: Node, pos: Vector3, mat: String, heavy := false
 	play(parent, "hit_chips_" + (mat if mat in ["fruit", "veg", "beast"] else "veg"), pos)
 	if heavy:
 		play(parent, "hit_streaks", pos)
+		px(parent, "crit_star", pos, randf() < 0.5, 1.3)
 
 
 static func hit_burst(parent: Node, pos: Vector3, fire := 0.4, light := false) -> void:
 	impact_star(parent, pos, Color(1, 0.85, 0.55) if fire > 0.05 else Color(1, 0.95, 0.8), 1.2)
-	flip(parent, "hit", pos + Vector3.UP * 0.3, 1.3, Color.WHITE, 0.0, Vector3.ZERO, 1.4)
+	px(parent, "knife_spark", pos, randf() < 0.5, 1.3, 1.3)
 	sparks(parent, pos, Color(1.0, 0.95, 0.75), 10, 7.0, 0.22)
 	if fire > 0.05:
 		sparks(parent, pos, Color(1.0, 0.5, 0.12), int(6.0 + 16.0 * fire), 4.0, 0.6)

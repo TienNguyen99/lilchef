@@ -86,6 +86,9 @@ func _ready() -> void:
 		var tr := _icon_rect(Vector2(32, 32))
 		_bar.add_child(tr)
 		_icons.append(tr)
+		var mm := ShaderMaterial.new()   # icon món đơn sắc đen-trắng / đen-vàng kim
+		mm.shader = preload("res://shaders/mono_ramp.gdshader")
+		_icons[-1].material = mm
 
 
 ## Vùng lửa shader AURA x AURA, tâm đặt trùng tâm đĩa 72px (lệch -18)
@@ -222,17 +225,17 @@ func _draw_bar() -> void:
 		_auras[i].visible = pw > 0.01
 		_auras[i].position = r.position - Vector2.ONE * (AURA - SLOT) * 0.5
 		_auras[i].material.set_shader_parameter("power", pw)
-		aura_colors(_auras[i], fc if f != "" else UISkin.GOLD, f)
+		aura_colors(_auras[i], UISkin.GOLD, "sweet")   # lửa vàng kim (HUD đen-vàng, không màu vị)
 		_bands[i].material.set_shader_parameter("strength", 1.6 if i == nxt else 0.7)
 		_bands[i].position = r.position
-		_bands[i].modulate = (UISkin.GOLD if on else fc).lerp(Color.WHITE, fl)
+		_bands[i].modulate = (UISkin.GOLD if on or i == nxt else Color(0.62, 0.62, 0.66)).lerp(Color.WHITE, fl)
 		if on:
 			_steam.position = Vector2(r.position.x + round((SLOT - _steam.size.x) * 0.5), r.position.y - _steam.size.y + 2)
 		_icons[i].visible = f != ""
 		if f != "":
 			_icons[i].texture = icon_of(menu.dishes[i])
 			_icons[i].position = r.position + Vector2(20, 20)
-			_icons[i].modulate = Color.WHITE if on else Color(0.8, 0.8, 0.85)
+			_icons[i].material.set_shader_parameter("light", Color("fee761") if on or i == nxt else Color(0.92, 0.92, 0.95))
 		var g := _glyphs[i]
 		g.position = Vector2(r.position.x + round((SLOT - g.size.x) * 0.5), r.end.y + 6)
 		g.modulate = UISkin.GOLD if on else Color(1, 1, 1, 0.75)

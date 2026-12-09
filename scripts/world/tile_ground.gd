@@ -83,6 +83,9 @@ func _rebuild() -> void:
 	add_child(_mesh)
 	if not Engine.is_editor_hint():
 		_water_walls(g.get_node_or_null(water_layer) as TileMapLayer, tile)
+		for n in g.find_children("*", "", true, false):
+			if n.has_method(&"water_outline"):
+				_outline_walls(n.call(&"water_outline"))
 
 
 ## Hộp va chạm cho nước: gộp các ô nước liền nhau trên một hàng thành một hộp
@@ -117,3 +120,25 @@ func _water_walls(layer: TileMapLayer, tile: int) -> void:
 			if i < xs.size():
 				s = xs[i]
 				p = s
+
+
+## Tường mỏng dọc mép hồ vẽ theo pixel (LakeShape): mỗi đoạn mép là một hộp
+func _outline_walls(px: PackedVector2Array) -> void:
+	if px.size() < 3:
+		return
+	if not is_instance_valid(_body):
+		_body = StaticBody3D.new()
+		add_child(_body)
+	var w := PackedVector3Array()
+	for p in px:
+		w.append(Vector3(origin.x + p.x * texel_m, 0.0, origin.y + p.y * z_m()))
+	for i in w.size():
+		var a := w[i]
+		var b := w[(i + 1) % w.size()]
+		var cs := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(a.distance_to(b) + 0.1, 2.0, 0.3)
+		cs.shape = box
+		cs.position = (a + b) * 0.5 + Vector3(0, 1.0, 0)
+		cs.rotation.y = -atan2(b.z - a.z, b.x - a.x)
+		_body.add_child(cs)

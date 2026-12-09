@@ -365,7 +365,7 @@ script = ExtResource("ranch_pen_sc")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.792, 0, 22.662863)
 
 [node name="StoneFrog1" type="Node3D" parent="Life" unique_id=457679051]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.57600015, 0, 18.277199)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.074, 0, 19.008)
 script = ExtResource("critter_sc")
 art = ExtResource("life_stone_frog")
 art_alt = ExtResource("life_stone_frog_leap")
@@ -373,7 +373,7 @@ wander = 0.8
 respawn_time = 60.0
 
 [node name="StoneFrog2" type="Node3D" parent="Life" unique_id=1242994244]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.704, 0, 15.353423)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.608, 0, 12.283)
 script = ExtResource("critter_sc")
 art = ExtResource("life_stone_frog")
 art_alt = ExtResource("life_stone_frog_leap")
@@ -919,7 +919,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0688, 0, 18.423388)
 art = ExtResource("deco_wheelbarrow")
 
 [node name="Trough22" parent="Decor" instance=ExtResource("deco_prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6128001, 0, 15.207234)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.378, 0, 14.038)
 art = ExtResource("deco_trough")
 
 [node name="Log23" parent="Decor" instance=ExtResource("deco_prop")]
@@ -963,7 +963,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9904003, 0, 0.88073236)
 art = ExtResource("deco_table")
 
 [node name="MilkCan33" parent="Decor" instance=ExtResource("deco_prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5258789e-07, 0, 16.084368)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.299, 0, 15.500)
 art = ExtResource("deco_milk_can")
 
 [node name="GrassTuft34" parent="Decor" instance=ExtResource("deco_prop")]

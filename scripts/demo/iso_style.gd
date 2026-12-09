@@ -1,7 +1,7 @@
 @tool
 extends Node
 ## Style mẫu của map iso: đổi bảng màu asset (assets/demo_iso/styles/<id>, tạo bằng tools/style_demo_iso.py)
-## + ánh sáng (trời, ánh môi trường, đuốc, mặt nước, glow). Trong game: phím 1-4. Thử: -- --look=N
+## + ánh sáng (trời, ánh môi trường, đuốc, mặt nước, glow). Trong game: phím 1-5. Thử: -- --look=N
 
 const STYLES := [
 	{"id": "moon", "name": "Đêm trăng", "sky": Color("#070b14"), "ambient": Color(0.55, 0.62, 0.85),
@@ -16,9 +16,13 @@ const STYLES := [
 	{"id": "dawn", "name": "Nắng sớm", "sky": Color("#2a6a86"), "ambient": Color(1.0, 0.97, 0.9),
 		"torch": Color(1.0, 0.75, 0.45), "energy": 0.35, "water": Color("#3e9ab0"), "glint": Color("#fff6e4"), "glow": 0.3,
 		"key": Color(1.0, 0.9, 0.6), "key_e": 0.45, "key_off": Vector2(-200, -220)},
+	{"id": "grim", "name": "Grim", "sky": Color("#0c0e0f"), "ambient": Color(1.0, 0.9, 0.8),
+		"torch": Color(0.55, 0.95, 0.92), "energy": 0.85, "water": Color("#1c262b"), "glint": Color("#8dcac7"), "glow": 0.8,
+		"key": Color(1.0, 0.85, 0.6), "key_e": 0.25, "key_off": Vector2(-120, -140), "ground": true, "vignette": 0.6},
 ]
+const GROUND_SHADER := preload("res://shaders/demo/iso_ground.gdshader")
 
-@export_range(0, 3) var style := 0:
+@export_range(0, 4) var style := 4:
 	set(v):
 		style = v
 		if is_inside_tree(): apply.call_deferred()
@@ -32,7 +36,7 @@ func _ready() -> void:
 
 func _unhandled_key_input(e: InputEvent) -> void:
 	var k := e as InputEventKey
-	if k and k.pressed and not k.echo and k.keycode >= KEY_1 and k.keycode <= KEY_4:
+	if k and k.pressed and not k.echo and k.keycode >= KEY_1 and k.keycode <= KEY_5:
 		style = k.keycode - KEY_1
 
 
@@ -46,6 +50,10 @@ func apply() -> void:
 	var s: Dictionary = STYLES[style]
 	var ground := root.get_node_or_null(^"Ground") as TileMapLayer
 	if ground:
+		if s.get("ground", false):
+			var gm := ShaderMaterial.new(); gm.shader = GROUND_SHADER; ground.material = gm
+		else:
+			ground.material = null
 		var ts := ground.tile_set
 		for i in ts.get_source_count():
 			var src := ts.get_source(ts.get_source_id(i)) as TileSetAtlasSource
@@ -77,6 +85,8 @@ func apply() -> void:
 		key.position = key.get_meta(&"home") + s.key_off
 		key.color = s.key
 		key.energy = s.key_e
+	var vg := root.get_node_or_null(^"Vignette/Shade") as ColorRect
+	if vg and vg.material: vg.material.set_shader_parameter(&"strength", s.get("vignette", 0.3))
 	var env := root.get_node_or_null(^"Env") as WorldEnvironment
 	if env: env.environment.glow_intensity = s.glow
 	if not Engine.is_editor_hint():

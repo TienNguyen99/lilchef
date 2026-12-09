@@ -112,6 +112,20 @@ func _init() -> void:
 		var a := rng.randf() * TAU
 		var rr := rng.randf_range(8.5, 11.5)
 		place.call(["oak", "pine", "pine", "rock"][i % 4], c + Vector2(cos(a), sin(a)) * rr, "Tree%d" % i)
+	# lớp rác nền: bụi, sỏi, hoa dại, khúc gỗ rải dày trên đất liền (không đè lên nước)
+	var crng := RandomNumberGenerator.new(); crng.seed = 21
+	var clutter := ["bush", "bush", "bush_berry", "pebble", "flowers", "flowers", "log"]
+	var placed := 0
+	for i in 600:
+		if placed >= 90: break
+		var cc := Vector2i(crng.randi_range(0, N - 1), crng.randi_range(0, N - 1))
+		var gid := ground.get_cell_source_id(cc)
+		if gid == -1 or gid == ids["sand_low"]: continue
+		var nm: String = clutter[crng.randi() % clutter.size()]
+		var cs2: Sprite2D = place.call(nm, Vector2(cc) + Vector2(crng.randf(), crng.randf()), "Clutter%d" % placed)
+		cs2.flip_h = crng.randf() < 0.5
+		if Vector2(cc).distance_to(c) > lake_r(0.0) + 3.5: cs2.get_node("Reflect").free()
+		placed += 1
 	var lt := GradientTexture2D.new(); var g := Gradient.new()
 	g.offsets = PackedFloat32Array([0.0, 0.3, 0.55, 0.8]); g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.62), Color(1, 1, 1, 0.3), Color(1, 1, 1, 0)])
 	g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT   # quầng sáng thành 3 vành rõ, hợp pixel
@@ -137,6 +151,9 @@ func _init() -> void:
 	env.environment = e; root.add_child(env)
 	var key := PointLight2D.new(); key.name = "Key"; key.texture = lt; key.texture_scale = 9.0; key.energy = 0.0
 	key.position = ground.map_to_local(Vector2i(c)); root.add_child(key)
+	var vg_layer := CanvasLayer.new(); vg_layer.name = "Vignette"; vg_layer.layer = 50; root.add_child(vg_layer)
+	var vg := ColorRect.new(); vg.name = "Shade"; vg.set_anchors_preset(Control.PRESET_FULL_RECT); vg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vm := ShaderMaterial.new(); vm.shader = load("res://shaders/demo/vignette.gdshader"); vg.material = vm; vg_layer.add_child(vg)
 	var stl := Node.new(); stl.name = "Style"; stl.set_script(load("res://scripts/demo/iso_style.gd")); root.add_child(stl)
 	own(root, root)
 	var ps := PackedScene.new(); ps.pack(root)

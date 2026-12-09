@@ -25,6 +25,10 @@ STYLES = {
     'dawn': dict(grass=H('#3e5a3a', '#5e8a48', '#8ab45a', '#c8dc84'), water=H('#2a6a86', '#3e9ab0', '#8ad4d8'),
                  earth=H('#5a3a2e', '#94603e', '#d4a070'), stone=H('#3a3438', '#7a7070', '#bcb2a6', '#fff6e4'),
                  flame=H('#e0602a', '#ffb040', '#fff8d8'), bloom=H('#d06a8a', '#ffb4c4'), sand=H('#b07a54', '#cc9a6a', '#e4bc8a')),
+    # 4 Grim: đất bùn xám nâu, rêu ô liu tối, nước đục, đèn xanh ngọc + lửa cam (ARPG tông tối)
+    'grim': dict(grass=H('#24271d', '#3a3e2c', '#55563c', '#77714e'), water=H('#101416', '#1c262b', '#2c383c'),
+                 earth=H('#1d1c15', '#3b302a', '#594a3c', '#786351'), stone=H('#16161a', '#3a3a34', '#706c60', '#b8b2a0'),
+                 flame=H('#c2542a', '#f0a040', '#fff0c0'), bloom=H('#3b302a', '#786351'), sand=H('#2e2c27', '#3b3834', '#49473d')),
 }
 
 def cls(h, s, v):
@@ -50,6 +54,7 @@ for sid, st in STYLES.items():
                 h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
                 c = cls(h, s, v)
                 if f == 'sand.png' and c != 'flame': c = 'sand'
+                if f in ('pebble.png', 'rock.png') and c in ('water', 'bloom'): c = 'stone'
                 px[x, y] = pick(st[c], v) + (a,)
         im.save('assets/demo_iso/styles/%s/%s' % (sid, f))
     n = len({c for r in st.values() for c in r})

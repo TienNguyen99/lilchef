@@ -16,12 +16,12 @@ const VFX := {
 	"crit": [66, 69, 7, 16, Vector2(0.53, 0.435)],
 	"slam": [63, 94, 14, 16, Vector2(0.127, 0.84)],
 	"flambe": [80, 78, 11, 14, Vector2(0.487, 0.5)],
-	# tự vẽ bằng code: tools/gen_vfx.py -> assets/fx/gen (chạy lại script để đổi hình, dán lại các dòng này)
-	"knife_spark": [64, 48, 8, 20, Vector2(0.344, 0.583)],
-	"crit_star": [72, 64, 12, 20, Vector2(0.500, 0.531)],
-	"steam_poof": [56, 56, 14, 20, Vector2(0.500, 0.821)],
-	"chunk_shatter": [80, 56, 16, 20, Vector2(0.500, 0.857)],
-	"frost_spikes": [112, 64, 18, 20, Vector2(0.500, 0.875)],
+	# tự viết bằng engine PXFX (tools/vfx: fx/lc-*.js -> node tools/vfx/export.mjs -> assets/fx/gen), dán lại các dòng nó in ra
+	"chunk_shatter": [112, 74, 23, 20, Vector2(0.429, 0.583)],
+	"crit_star": [136, 104, 17, 20, Vector2(0.500, 0.674)],
+	"frost_spikes": [102, 91, 27, 20, Vector2(0.559, 0.672)],
+	"knife_spark": [45, 49, 11, 20, Vector2(0.422, 0.839)],
+	"steam_poof": [70, 79, 17, 20, Vector2(0.629, 0.812)],
 }
 const VFX_TEX := {
 	"boom": preload("res://assets/fx/sprites/boom.png"),
@@ -35,10 +35,12 @@ const VFX_TEX := {
 	"chunk_shatter": preload("res://assets/fx/gen/chunk_shatter.png"),
 	"frost_spikes": preload("res://assets/fx/gen/frost_spikes.png"),
 }
+static var _crit_frame := -1
+static var _crit_n := 0
 const PX_M := 0.036   # 1 px hiệu ứng = 1 px sprite
 
 
-## Hiệu ứng tự vẽ (tools/gen_vfx.py) đúng cỡ pixel gốc; mirror = lật ngang (đánh từ phải sang).
+## Hiệu ứng tự viết (tools/vfx) đúng cỡ pixel gốc; mirror = lật ngang (đánh từ phải sang).
 static func px(parent: Node, name: String, pos: Vector3, mirror := false, glow := 1.2, speed := 1.0) -> MeshInstance3D:
 	var mi := flip(parent, name, pos, float(VFX[name][0]) * PX_M, Color.WHITE, 0.0, Vector3.ZERO, speed, false, glow)
 	if mirror:
@@ -475,7 +477,13 @@ static func material_hit(parent: Node, pos: Vector3, mat: String, heavy := false
 	play(parent, "hit_chips_" + (mat if mat in ["fruit", "veg", "beast"] else "veg"), pos)
 	if heavy:
 		play(parent, "hit_streaks", pos)
-		px(parent, "crit_star", pos, randf() < 0.5, 1.3)
+		var fr := Engine.get_process_frames()
+		if fr != _crit_frame:
+			_crit_frame = fr
+			_crit_n = 0
+		_crit_n += 1
+		if _crit_n <= 2:   # tối đa 2 sao chí mạng mỗi khung hình, cả bầy trúng cùng lúc không thành rừng vòng
+			px(parent, "crit_star", pos, randf() < 0.5, 1.3)
 
 
 static func hit_burst(parent: Node, pos: Vector3, fire := 0.4, light := false) -> void:

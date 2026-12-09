@@ -74,9 +74,28 @@ Flasks brewed from the run's ingredients (cooking-native): the flask's flavour d
 (sweet = heal, shock = haste, sour = cleanse). Thrown flasks heal allies they splash and hurt
 enemies a little; held brew makes one big pool. Reuses the shaker throw + puddle mechanics.
 
+### Reactions: mix flasks
+
+Throw a flask into a pool of another flavour (yours or a teammate's) and the two react
+into a new effect. Flask flavour = the ingredient the Alchemist is carrying (no extra keys).
+
+| Mix | Reaction | Effect |
+|---|---|---|
+| Sweet + Shock | Sugar Rush | allies inside: heal over time + haste |
+| Sweet + Sour | Purify | cleanse debuffs + 1 armor shield for allies |
+| Sweet + Umami | Feast | +1 temporary heart for allies inside |
+| Spicy + Shock | Flashfire | explosion, burns enemies |
+| Spicy + Sweet | Caramel | enemies stuck: slowed + burning |
+| Sour + Shock | Acid Arc | lightning arcs between enemies, armor break |
+| Spicy + Sour | Smoke | enemies blinded, allies hidden |
+
+A reaction pool can take a third flask: the next reaction is x1.5 (chain). Catalyst branch
+(T3 B) makes reactions bigger and lets a single flask react with enemy elements too.
+A mix pool costs both flasks, so the Alchemist plans which ingredient to throw next.
+
 ## Work order
 
 1. Data: 5 weapons, CHAR_WEAPONS per menu, add Hunter's Grill menu, remap STYLES to T3/T2/T1.
 2. Forge tree UI shows T4 -> T1 per weapon.
 3. Held sprites: 5 weapons x 4 tiers looks = up to 20 gens; start with 5 base (T4) = 5 gens.
-4. Spear Prime Cuts + knife debuff stacks + fan heals (new mechanics).
+4. Spear Prime Cuts + knife debuff stacks + Alchemist flask pools + reactions (new mechanics).

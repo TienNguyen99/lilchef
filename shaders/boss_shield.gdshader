@@ -13,7 +13,7 @@ uniform float crack : hint_range(0.0, 1.0) = 0.0;
 uniform float shatter : hint_range(0.0, 1.0) = 0.0;
 uniform float flash : hint_range(0.0, 1.0) = 0.0;
 uniform float fade : hint_range(0.0, 1.0) = 1.0;
-uniform float pixels = 48.0;   // số "pixel" quanh vòng tròn: khớp mật độ pixel art
+uniform float pixels = 183.0;  // số pixel theo chiều dọc: khớp 0.036 m/px của game (không phóng to pixel)
 uniform float spin = 0.05;
 uniform float burst = 0.9;     // mảnh vỡ bay xa bao nhiêu mét
 uniform float strain : hint_range(0.0, 1.0) = 0.0;   // sắp vỡ: phập phồng + chập chờn (báo trước cho người chơi)
@@ -47,7 +47,7 @@ void fragment() {
 	float spec = FRONT_FACING ? step(0.988, dot(n, normalize(light_dir))) : 0.0;
 	float spec2 = FRONT_FACING ? step(0.996, dot(n, normalize(light_dir * vec3(-1.0, -1.0, 1.0) + vec3(0.0, 0.0, 0.6)))) : 0.0;
 	// lưới lục giác
-	vec2 g = uvs * vec2(28.0, 14.0);
+	vec2 g = uvs * vec2(56.0, 28.0);
 	vec2 r = vec2(1.0, 1.732);
 	vec2 h = r * 0.5;
 	vec2 a = mod(g, r) - h;

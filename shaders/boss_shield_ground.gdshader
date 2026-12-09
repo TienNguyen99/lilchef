@@ -6,7 +6,7 @@ render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabl
 uniform vec4 tint : source_color = vec4(1.0, 0.55, 0.2, 1.0);
 uniform float fade : hint_range(0.0, 1.0) = 1.0;
 uniform float flash : hint_range(0.0, 1.0) = 0.0;
-uniform float pixels = 40.0;
+uniform float pixels = 89.0;   // 3.2 m / 0.036 m/px
 
 void fragment() {
 	vec2 uv = floor(UV * pixels) / pixels;

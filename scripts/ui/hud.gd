@@ -106,6 +106,17 @@ func _build() -> void:
 	_left_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tc.add_child(_left_label)
 
+	# trên phải: đồng hồ ngày đêm (dưới nút Settings; trong ván nằm bên trái bản đồ tròn)
+	var dm := MarginContainer.new()
+	dm.size_flags_horizontal = Control.SIZE_SHRINK_END
+	dm.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	dm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var in_run := GameState.run_active or "--run" in OS.get_cmdline_user_args()
+	dm.add_theme_constant_override(&"margin_top", 6 if in_run else 44)
+	dm.add_theme_constant_override(&"margin_right", 215 if in_run else 0)
+	root.add_child(dm)
+	dm.add_child(DayDial.new())
+
 	# trên phải: sổ thực đơn
 	_menu_label = _label("", 20, UISkin.CREAM)
 	_menu_label.size_flags_horizontal = Control.SIZE_SHRINK_END

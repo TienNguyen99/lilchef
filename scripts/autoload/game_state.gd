@@ -171,6 +171,8 @@ func season() -> String:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--season="):
 			return a.substr(9)
+	if "--test-save" in OS.get_cmdline_user_args():
+		return "summer"   # save thử: mùa hè (rừng xanh); --season=... để xem mùa khác
 	return SEASONS[int(meta.get("runs", 0)) % SEASONS.size()]
 
 

@@ -78,7 +78,6 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not frozen:
 		time = fposmod(time + delta * speed / day_length, 1.0)
-	clock = time
 	_apply()
 
 
@@ -90,6 +89,7 @@ func night_amount() -> float:
 
 
 func _apply() -> void:
+	clock = time   # HUD (DayDial) + scene sau đọc giờ này
 	if _sun == null:
 		return
 	var day := time > SUNRISE and time < SUNSET

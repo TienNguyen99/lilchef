@@ -71,6 +71,10 @@ func _ready() -> void:
 	_meter.size = Vector2(_bar.size.x - 24, 8)
 	_meter.position = Vector2(12, _bar.size.y - 12)
 	_meter.material.set_shader_parameter("cells", _meter.size / 2.0)
+	# vàng kim (HUD đen-vàng): vệt chảy vàng đậm / vàng sáng, đầu thanh gần trắng
+	_meter.material.set_shader_parameter("c_a", Color("fee761"))
+	_meter.material.set_shader_parameter("c_b", Color("feae34"))
+	_meter.material.set_shader_parameter("c_hot", Color("fff6d0"))
 	_bar.add_child(_meter)
 	# đĩa thoi + icon món (trắng viền đen) + nối lốc: node TextureRect (giữ trong suốt của SVG)
 	_ends = [_tex_node(glyph("fork"), false), _tex_node(glyph("spoon"), false)]

@@ -17,6 +17,9 @@ var _flash := 0.0
 var _fade := 0.0
 var _breaking := false
 var _shat := 0.0
+var _hold := 0.0
+## Khung chớp lúc vỡ: khiên trắng xoá, co lại một chút trước khi bung (giây)
+@export var impact_hold := 0.09
 ## Vỡ hết bao nhiêu giây
 @export var shatter_time := 0.7
 
@@ -50,8 +53,18 @@ func shatter() -> void:
 	_breaking = true
 	_flash = 1.0
 	_shat = 0.0
+	_hold = impact_hold
+
+
+## Sau khung chớp: bung mảnh + rung màn.
+func _burst() -> void:
+	scale = Vector3.ONE
 	if shards:
 		shards.restart()
+	if sparks:
+		sparks.amount_ratio = 1.0
+		sparks.restart()
+	GameState.shake(0.55)
 
 
 func _process(delta: float) -> void:
@@ -59,7 +72,14 @@ func _process(delta: float) -> void:
 		var p: Vector2 = horde.pos[idx]
 		global_position = Vector3(p.x, 0.0, p.y)
 	_flash = maxf(_flash - delta * 6.0, 0.0)
-	if _breaking:
+	if _breaking and _hold > 0.0:
+		# khung chớp: trắng xoá, co lại (lấy đà) rồi mới bung
+		_hold -= delta
+		_flash = 1.0
+		scale = Vector3.ONE * 0.92
+		if _hold <= 0.0:
+			_burst()
+	elif _breaking:
 		_shat += delta / shatter_time
 		_mat().set_shader_parameter(&"shatter", clampf(_shat, 0.0, 1.0))
 		if _shat >= 1.0:
@@ -74,5 +94,6 @@ func _process(delta: float) -> void:
 		embers.amount_ratio = clampf((1.0 - frac) * 1.3, 0.15, 1.0)
 	var m := _mat()
 	m.set_shader_parameter(&"crack", clampf(1.0 - frac, 0.0, 1.0))
+	m.set_shader_parameter(&"strain", 0.0 if _breaking else clampf((0.3 - frac) / 0.3, 0.0, 1.0))
 	m.set_shader_parameter(&"flash", _flash)
 	m.set_shader_parameter(&"fade", clampf(_fade, 0.0, 1.0))

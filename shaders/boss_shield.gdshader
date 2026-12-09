@@ -15,7 +15,8 @@ uniform float flash : hint_range(0.0, 1.0) = 0.0;
 uniform float fade : hint_range(0.0, 1.0) = 1.0;
 uniform float pixels = 48.0;   // số "pixel" quanh vòng tròn: khớp mật độ pixel art
 uniform float spin = 0.05;
-uniform float burst = 0.9;     // mảnh vỡ bay xa bao nhiêu mét
+uniform float burst = 0.9;
+uniform float strain : hint_range(0.0, 1.0) = 0.0;   // sắp vỡ: phập phồng + chập chờn (báo trước cho người chơi)     // mảnh vỡ bay xa bao nhiêu mét
 uniform sampler2D crack_tex : filter_nearest, repeat_enable;  // Voronoi: khoảng cách tới biên ô
 uniform sampler2D cell_tex : filter_nearest, repeat_enable;   // Voronoi: giá trị ngẫu nhiên mỗi ô (cùng seed)
 uniform sampler2D flow_tex : filter_nearest, repeat_enable;   // nhiễu mịn: dòng năng lượng + đường lan vết nứt
@@ -27,6 +28,8 @@ void vertex() {
 	// vỡ: mỗi mảnh bung ra theo pháp tuyến, mảnh "sớm" bay xa hơn, hơi rơi xuống
 	float s = shatter * (0.4 + v_cell);
 	VERTEX += NORMAL * s * burst - vec3(0.0, s * s * 1.2, 0.0);
+	// sắp vỡ: bề mặt phập phồng thành sóng (nhịp thở gấp)
+	VERTEX += NORMAL * sin(TIME * 14.0 + VERTEX.y * 5.0 + v_cell * 6.0) * 0.05 * strain;
 }
 
 void fragment() {
@@ -66,6 +69,12 @@ void fragment() {
 	col = mix(col, mix(tint.rgb, rim.rgb, 0.5), glow * 0.6);
 	al = max(al, max(line, hot));
 	al += glow * 0.18;
+	// dải sáng quét từ dưới lên (chia nấc pixel)
+	float band = step(0.94, fract(uv.y * 1.0 + TIME * 0.35)) * (0.25 + fres * 0.5);
+	col = mix(col, rim.rgb, band * 0.6);
+	al += band * 0.2;
+	// sắp vỡ: chập chờn theo nhịp nhanh
+	al *= 1.0 - strain * 0.4 * step(0.5, fract(TIME * 9.0 + v_cell));
 	col = mix(col, vec3(1.0), flash);
 	ALBEDO = col;
 	ALPHA = clamp(al + flash * 0.3, 0.0, 1.0) * fade;

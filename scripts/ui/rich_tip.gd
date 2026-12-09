@@ -119,20 +119,28 @@ func _follow() -> void:
 
 
 static var _col_re: RegEx
+static var _par_re: RegEx
 
 
-## Đồng bộ HUD: màu chữ trong tooltip rút về 3 tông - vàng kim (màu rực), trắng (sáng), bạc mờ (xám).
-## Đỏ giữ lại (cảnh báo / sát thương).
+## Tooltip gọn: 2 tông chữ (bạc cho chữ thường, trắng cho chữ nhấn; tiêu đề vàng kim riêng),
+## bỏ phần trong ngoặc, bỏ dòng phụ (mốc rèn, ghi chú nguồn vị), tối đa 6 dòng.
+const _SKIP := ["Master", "Counts as", "native", "Forge:"]
 static func _hud_colors(t: String) -> String:
 	if _col_re == null:
 		_col_re = RegEx.create_from_string("[[]color=#?([0-9a-fA-F]{6,8})[]]")
-	var out := t
-	for m in _col_re.search_all(t):
-		var c := Color.html(m.get_string(1))
-		var to := "c0cbdc"
-		if c.s > 0.35 and c.v > 0.45:
-			to = "e43b44" if (c.h < 0.03 or c.h > 0.95) and c.s > 0.6 else "feae34"
-		elif c.v > 0.8:
-			to = "ffffff"
-		out = out.replace(m.get_string(), "[color=#%s]" % to)
-	return out
+		_par_re = RegEx.create_from_string(" *[(][^)]*[)]")
+	var out := _col_re.sub(t, "[color=#ffffff]", true)
+	out = _par_re.sub(out, "", true)
+	var keep: Array[String] = []
+	for ln in out.split(char(10)):
+		var skip := ln.strip_edges() == "" and (keep.is_empty() or keep[-1] == "")
+		for k in _SKIP:
+			if k in ln:
+				skip = true
+		if not skip:
+			keep.append(ln)
+		if keep.size() >= 6:
+			break
+	while not keep.is_empty() and keep[-1].strip_edges() == "":
+		keep.pop_back()
+	return "[color=#c0cbdc]" + char(10).join(keep) + "[/color]"

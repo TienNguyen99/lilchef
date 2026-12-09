@@ -372,6 +372,24 @@ func _players() -> Array[Node]:
 	return out
 
 
+## F: nhấc / ném bom (floor_run.lift_press trên chủ phòng).
+func _lift_input() -> void:
+	if floor_run == null or not Input.is_action_just_pressed(&"lift"):
+		return
+	var lp := local_player() as Node3D
+	if lp == null or lp.get(&"dead"):
+		return
+	var tgt: Vector3 = lp.global_position + lp.call(&"aim_dir", Vector3.ZERO) * 5.0
+	if Time.get_ticks_msec() * 0.001 - float(lp.get(&"_mouse_used_t")) < 4.0:
+		tgt = lp.call(&"mouse_ground")
+	var at := Vector2(lp.global_position.x, lp.global_position.z)
+	var to := Vector2(tgt.x, tgt.z)
+	if multiplayer.is_server():
+		floor_run.lift_press(1, at, to)
+	else:
+		floor_run._req_lift.rpc_id(1, at, to)
+
+
 func local_player() -> Node:
 	return players_root.get_node_or_null(str(multiplayer.get_unique_id()))
 
@@ -425,6 +443,7 @@ func _process(delta: float) -> void:
 		_update_cuts()
 	_tick_whirls(delta)
 	if role != "" and role != "JOINING":
+		_lift_input()
 		_update_build(delta)
 		_update_weapon_hud()
 		_local_broth(delta)

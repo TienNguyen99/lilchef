@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/fx/boss_shield.gd" id="1_bs"]
 [ext_resource type="Shader" path="res://shaders/boss_shield.gdshader" id="2_bs"]
@@ -6,8 +6,47 @@
 [sub_resource type="SphereMesh" id="SphereMesh_bs"]
 radius = 2.0
 height = 3.6
-radial_segments = 32
-rings = 16
+radial_segments = 48
+rings = 24
+
+[sub_resource type="FastNoiseLite" id="Noise_crack"]
+noise_type = 2
+seed = 7
+frequency = 0.035
+cellular_distance_function = 1
+cellular_jitter = 0.9
+cellular_return_type = 5
+
+[sub_resource type="NoiseTexture2D" id="Tex_crack"]
+width = 256
+height = 128
+seamless = true
+noise = SubResource("Noise_crack")
+
+[sub_resource type="FastNoiseLite" id="Noise_cell"]
+noise_type = 2
+seed = 7
+frequency = 0.035
+cellular_distance_function = 1
+cellular_jitter = 0.9
+cellular_return_type = 0
+
+[sub_resource type="NoiseTexture2D" id="Tex_cell"]
+width = 256
+height = 128
+seamless = true
+noise = SubResource("Noise_cell")
+
+[sub_resource type="FastNoiseLite" id="Noise_flow"]
+seed = 3
+frequency = 0.02
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="Tex_flow"]
+width = 256
+height = 128
+seamless = true
+noise = SubResource("Noise_flow")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bs"]
 render_priority = 2
@@ -15,17 +54,62 @@ shader = ExtResource("2_bs")
 shader_parameter/tint = Color(1, 0.55, 0.2, 1)
 shader_parameter/rim = Color(1, 0.96, 0.82, 1)
 shader_parameter/crack = 0.0
+shader_parameter/shatter = 0.0
 shader_parameter/flash = 0.0
 shader_parameter/fade = 1.0
 shader_parameter/pixels = 48.0
 shader_parameter/spin = 0.05
+shader_parameter/burst = 0.9
+shader_parameter/crack_tex = SubResource("Tex_crack")
+shader_parameter/cell_tex = SubResource("Tex_cell")
+shader_parameter/flow_tex = SubResource("Tex_flow")
 
-[node name="BossShield" type="Node3D" node_paths=PackedStringArray("mesh")]
+[sub_resource type="ParticleProcessMaterial" id="Shards_mat"]
+emission_shape = 2
+emission_sphere_radius = 1.9
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 3.0
+initial_velocity_max = 6.5
+gravity = Vector3(0, -12, 0)
+damping_min = 1.0
+damping_max = 2.0
+angle_min = -180.0
+angle_max = 180.0
+scale_min = 0.6
+scale_max = 1.4
+
+[sub_resource type="StandardMaterial3D" id="Shard_draw"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+blend_mode = 1
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+texture_filter = 0
+
+[sub_resource type="QuadMesh" id="Shard_mesh"]
+material = SubResource("Shard_draw")
+size = Vector2(0.14, 0.09)
+
+[node name="BossShield" type="Node3D" node_paths=PackedStringArray("mesh", "shards")]
 script = ExtResource("1_bs")
 mesh = NodePath("Bubble")
+shards = NodePath("Shards")
 
 [node name="Bubble" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 cast_shadow = 0
 mesh = SubResource("SphereMesh_bs")
 surface_material_override/0 = SubResource("ShaderMaterial_bs")
+
+[node name="Shards" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+cast_shadow = 0
+emitting = false
+amount = 48
+lifetime = 0.9
+one_shot = true
+explosiveness = 1.0
+process_material = SubResource("Shards_mat")
+draw_pass_1 = SubResource("Shard_mesh")

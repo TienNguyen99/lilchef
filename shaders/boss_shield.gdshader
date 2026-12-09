@@ -1,45 +1,71 @@
-// Khiên boss: bong bóng lục giác pixel quanh boss. Viền sáng theo góc nhìn (fresnel, chia nấc),
-// vết nứt lan ra khi khiên yếu (crack 0..1), chớp trắng khi trúng đòn (flash), mờ dần khi bật / vỡ (fade).
-// Màu theo cách phá (tint): người chơi nhìn màu đoán được cần dùng gì.
+// Khiên boss: bong bóng lục giác pixel quanh boss.
+// - Viền sáng theo góc nhìn (fresnel, chia nấc), lưới lục giác, dòng năng lượng cuộn bên trong (flow_tex).
+// - crack 0..1: vết nứt theo đường biên ô Voronoi (crack_tex), lan dần theo nhiễu (flow_tex) khi khiên yếu, cạnh nứt sáng rực.
+// - shatter 0..1: vỡ: từng mảnh (cell_tex = giá trị ô Voronoi, cùng seed) bung ra ngoài, viền nóng rồi tan.
+// - flash: chớp khi trúng đòn; fade: mờ dần khi bật.
+// Màu theo cách phá (tint). Ba noise texture chỉnh trong scenes/fx/boss_shield.tscn.
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_back, shadows_disabled;
 
 uniform vec4 tint : source_color = vec4(1.0, 0.55, 0.2, 1.0);
 uniform vec4 rim : source_color = vec4(1.0, 0.96, 0.82, 1.0);
 uniform float crack : hint_range(0.0, 1.0) = 0.0;
+uniform float shatter : hint_range(0.0, 1.0) = 0.0;
 uniform float flash : hint_range(0.0, 1.0) = 0.0;
 uniform float fade : hint_range(0.0, 1.0) = 1.0;
 uniform float pixels = 48.0;   // số "pixel" quanh vòng tròn: khớp mật độ pixel art
 uniform float spin = 0.05;
+uniform float burst = 0.9;     // mảnh vỡ bay xa bao nhiêu mét
+uniform sampler2D crack_tex : filter_nearest, repeat_enable;  // Voronoi: khoảng cách tới biên ô
+uniform sampler2D cell_tex : filter_nearest, repeat_enable;   // Voronoi: giá trị ngẫu nhiên mỗi ô (cùng seed)
+uniform sampler2D flow_tex : filter_nearest, repeat_enable;   // nhiễu mịn: dòng năng lượng + đường lan vết nứt
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float vnoise(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+varying float v_cell;
+
+void vertex() {
+	v_cell = texture(cell_tex, UV).r;
+	// vỡ: mỗi mảnh bung ra theo pháp tuyến, mảnh "sớm" bay xa hơn, hơi rơi xuống
+	float s = shatter * (0.4 + v_cell);
+	VERTEX += NORMAL * s * burst - vec3(0.0, s * s * 1.2, 0.0);
 }
 
 void fragment() {
 	vec2 res = vec2(pixels * 2.0, pixels);
-	vec2 uv = floor((UV + vec2(TIME * spin, 0.0)) * res) / res;
+	vec2 uv = floor(UV * res) / res;
+	vec2 uvs = uv + vec2(TIME * spin, 0.0);
 	float fres = 1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
 	fres = floor(fres * 4.0) / 4.0;                       // 4 nấc, không chuyển mượt
 	// lưới lục giác
-	vec2 g = uv * vec2(28.0, 14.0);
+	vec2 g = uvs * vec2(28.0, 14.0);
 	vec2 r = vec2(1.0, 1.732);
 	vec2 h = r * 0.5;
 	vec2 a = mod(g, r) - h;
 	vec2 b = mod(g - h, r) - h;
 	vec2 gv = dot(a, a) < dot(b, b) ? a : b;
 	float edge = step(0.4, length(gv));
-	// vết nứt: đường đồng mức của nhiễu, chỉ hiện ở ô đã "vỡ" (tỉ lệ = crack)
-	float n = vnoise(uv * vec2(14.0, 7.0));
-	float line = step(abs(n - 0.5), 0.03 + 0.03 * crack) * step(hash(floor(uv * vec2(10.0, 5.0))), crack);
+	// dòng năng lượng cuộn: hai lớp nhiễu trôi ngược chiều, chia 3 nấc
+	float f1 = texture(flow_tex, uvs + vec2(0.0, TIME * 0.04)).r;
+	float f2 = texture(flow_tex, uv * 2.0 - vec2(TIME * 0.03, 0.0)).r;
+	float flow = floor(clamp(f1 * f2 * 2.2, 0.0, 1.0) * 3.0) / 3.0;
+	// vết nứt: biên ô Voronoi, chỉ nơi đường lan (nhiễu tĩnh) đã chạm tới
+	float d = texture(crack_tex, uv).r;
+	float reach = texture(flow_tex, uv + vec2(0.37, 0.21)).r;
+	float spread = step(reach, crack * 1.15 - 0.05);
+	float line = step(d, 0.024 + crack * 0.014) * spread;
+	float glow = step(d, 0.045 + crack * 0.02) * spread * (1.0 - line);   // quầng quanh vết nứt
+	// vỡ: mảnh nào có giá trị ô < ngưỡng thì tan; sát ngưỡng thì cháy viền
+	float cell = texture(cell_tex, UV).r;
+	float cut = shatter * 1.25 - 0.1;
+	if (cell < cut) {
+		discard;
+	}
+	float hot = step(cell, cut + 0.12) * step(0.001, shatter);
 	vec3 col = mix(tint.rgb, rim.rgb, fres);
-	float al = 0.02 + fres * 0.7 + edge * fres * 0.5 * (1.0 - crack * 0.5);
-	col = mix(col, rim.rgb, line);
-	al = max(al, line);
+	float al = 0.02 + fres * 0.65 + edge * fres * 0.45 * (1.0 - crack * 0.5) + flow * 0.12 * (1.0 - fres);
+	col = mix(col, rim.rgb, max(line, hot));
+	col = mix(col, mix(tint.rgb, rim.rgb, 0.5), glow * 0.6);
+	al = max(al, max(line, hot));
+	al += glow * 0.18;
 	col = mix(col, vec3(1.0), flash);
 	ALBEDO = col;
 	ALPHA = clamp(al + flash * 0.3, 0.0, 1.0) * fade;

@@ -57,6 +57,17 @@ func on_player_hit(_origin: Vector2, _radius: float) -> void:
 	pass
 
 
+## Người chơi `peer` bấm F (tay không) đứng ở `at`: trả true nếu cơ chế đưa cho họ một quả bom để cầm.
+func lift(_peer: int, _at: Vector2) -> bool:
+	return false
+
+
+## Người chơi `peer` bấm F để ném thứ đang cầm của cơ chế này (vd. ngòi Chuyền Ngòi) tới `to`.
+## Trả true nếu cơ chế tự xử lý cú ném.
+func throw_held(_peer: int, _from: Vector2, _to: Vector2) -> bool:
+	return false
+
+
 ## Boss gục hoặc rời sân.
 func end() -> void:
 	pass

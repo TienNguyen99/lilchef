@@ -5,7 +5,7 @@ extends CanvasLayer
 const PATH := "user://settings.cfg"
 const RESOLUTIONS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 const ACTIONS: Array[StringName] = [&"move_up", &"move_down", &"move_left", &"move_right", &"attack", &"dodge",
-		&"guard", &"interact", &"recipe_book", &"prep_strike"]
+		&"guard", &"interact", &"recipe_book", &"prep_strike", &"lift"]
 
 var resolution := Vector2i(1600, 900)
 var fullscreen := false

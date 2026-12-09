@@ -137,6 +137,26 @@ func on_player_hit(origin: Vector2, radius: float) -> void:
 		p.alive = false
 		run.horde.apply_hit(p.pos, Vector2.ZERO, 2.6, pop_damage, 5.0)
 		_pit_snuff.rpc(k)
+	_check_all()
+
+
+## F: nhấc hạt lên đầu = rút ngòi khỏi dây (không nổ tại chỗ), thành bom ném được.
+func lift(_peer: int, at: Vector2) -> bool:
+	if state != "fuses":
+		return false
+	for k in _pits.size():
+		var p: Dictionary = _pits[k]
+		if p.alive and p.pos.distance_to(at) <= 1.3:
+			p.alive = false
+			_pit_lift.rpc(k)
+			_check_all()
+			return true
+	return false
+
+
+func _check_all() -> void:
+	if state != "fuses":
+		return
 	for p in _pits:
 		if p.alive:
 			return
@@ -218,6 +238,12 @@ func _spawn(idx: int, from: Vector2, pts: PackedVector2Array, ft: float) -> void
 func _pit_hit(k: int) -> void:
 	if k < _nodes.size() and is_instance_valid(_nodes[k]):
 		_nodes[k].hit()
+
+
+@rpc("authority", "call_local", "reliable")
+func _pit_lift(k: int) -> void:
+	if k < _nodes.size() and is_instance_valid(_nodes[k]):
+		_nodes[k].queue_free()
 
 
 @rpc("authority", "call_local", "reliable")

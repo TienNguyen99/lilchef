@@ -166,6 +166,7 @@ var fuse_pops: Array = []
 var boss_idx := -1
 var boss_shield := 0.0          # máu khiên boss (0 = không khiên); floor_run bật / đọc
 var boss_shield_key := ""       # cách phá: frost / fire / cuts / any (BossPhase.shield_break)
+var shield_blast := false       # đang tính vụ nổ bom ném (F): mòn mọi loại khiên mạnh
 ## thử nghiệm (--hp-mult=): nhân máu quái thường
 var test_hp_mult := 1.0
 ## Cân bằng (docs/balance.md): máu mọi quái x2.2 -> quái thường 4-6 nhát, tinh anh ~25-35 nhát với build đầu ván
@@ -937,6 +938,8 @@ func _damage(i: int, damage: float, knock_v: Vector2, burn := 0.0, slow := 0.0) 
 			"frost": sk = 6.0 if shat else (3.0 if slow > 0.0 else 0.15)
 			"fire": sk = 3.0 if burn > 0.0 else 0.15
 			"any": sk = 1.0
+		if shield_blast:
+			sk = maxf(sk, 6.0 if boss_shield_key == "fire" else 4.0)
 		boss_shield = maxf(boss_shield - damage * sk, 0.0)
 		damage = 0.0
 	hp[i] -= damage

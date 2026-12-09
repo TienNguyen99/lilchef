@@ -802,6 +802,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if multiplayer.is_server() and state == "fighting":
 		_host_fight(delta)
+	if multiplayer.is_server():
+		_carry_tick(delta)
 	_update_drops(delta)
 	_anomaly_tick()
 	if multiplayer.is_server() and "--chop-test" in OS.get_cmdline_user_args():
@@ -1021,6 +1023,210 @@ func _shield_fx(on: bool, idx: int, text: String, col: Color) -> void:
 			FX.explosion(hg, Vector3(p.x, 1.6, p.y), 2.2, Color(1.0, 0.97, 0.85), col)
 	if text != "":
 		_show_banner(text, col if on else Color(1.0, 0.95, 0.75))
+
+
+# ================================================================== NHẤC BOM (F)
+## F tay không: nhấc bom gần chân (hạt pháo ngòi của boss, bom rơi) lên đầu.
+## F lần nữa: ném vòng cung tới chỗ trỏ (tự bám quái gần đó), nổ AOE + cháy, mòn mọi loại khiên mạnh.
+## Cầm quá CARRY_TIME giây: bom nổ trong tay (trúng cả đồng đội đứng gần).
+const CARRY_TIME := 4.0
+const THROW_RANGE := 7.5
+const THROW_TIME := 0.6
+const BOMB_RADIUS := 2.6
+const BOMB_DMG := 45.0
+const LOBBED := preload("res://scenes/fx/lobbed_bomb.tscn")
+const SEED_TEX := preload("res://assets/characters/boss/firework_seed.png")
+var _carry := {}                      # máy chủ: peer -> giây còn lại
+var loose_bombs: Array[Vector2] = []  # máy chủ: bom nằm đất nhặt được
+var _carry_vis := {}                  # mọi máy: peer -> [Sprite3D, giây còn lại]
+var _loose_vis: Array[Sprite3D] = []
+var _bomb_test_t := 2.0
+
+
+## Máy khách gửi F lên chủ phòng.
+@rpc("any_peer", "call_remote", "reliable")
+func _req_lift(at: Vector2, to: Vector2) -> void:
+	if multiplayer.is_server():
+		lift_press(multiplayer.get_remote_sender_id(), at, to)
+
+
+## Máy chủ: người chơi `peer` đứng ở `at` bấm F, trỏ tới `to`.
+func lift_press(peer: int, at: Vector2, to: Vector2) -> void:
+	to = _throw_target(at, to)
+	for m in _mechanics():
+		if m.throw_held(peer, at, to):
+			return
+	if _carry.has(peer):
+		_carry.erase(peer)
+		_carry_fx.rpc(peer, 0.0)
+		throw_arc(peer, at, to, bomb_blast.bind(to, peer))
+		return
+	for m in _mechanics():
+		if m.lift(peer, at):
+			_give_bomb(peer)
+			return
+	for k in loose_bombs.size():
+		if loose_bombs[k].distance_to(at) <= 1.3:
+			loose_bombs.remove_at(k)
+			_loose_fx.rpc(PackedVector2Array(loose_bombs))
+			_give_bomb(peer)
+			return
+
+
+## Chỗ rơi: tối đa THROW_RANGE, trong sân; bám vào boss / quái gần điểm trỏ.
+func _throw_target(at: Vector2, to: Vector2) -> Vector2:
+	var v := to - at
+	if v.length() > THROW_RANGE:
+		to = at + v.normalized() * THROW_RANGE
+	to = to.clamp(-horde.arena_half, horde.arena_half)
+	if _boss >= 0 and horde.state[_boss] == 1 and horde.pos[_boss].distance_to(to) <= 2.5:
+		return horde.pos[_boss]
+	var near := horde.nearest_alive(to, 1, 1.5, PackedInt32Array())
+	return horde.pos[near[0]] if near.size() > 0 else to
+
+
+func _give_bomb(peer: int) -> void:
+	_carry[peer] = CARRY_TIME
+	_carry_fx.rpc(peer, CARRY_TIME)
+
+
+## Máy chủ: bom bay vòng cung (mọi máy thấy), tới nơi gọi `done`.
+func throw_arc(peer: int, from: Vector2, to: Vector2, done: Callable) -> void:
+	_throw_fx.rpc(from, to)
+	get_tree().create_timer(THROW_TIME).timeout.connect(done)
+	if "--mech-log" in OS.get_cmdline_user_args():
+		print("BOMB throw peer=", peer, " to=", to)
+
+
+## Máy chủ: vụ nổ bom ném: AOE + cháy, chỉ trúng quái; khiên boss mòn x4 (khiên lửa x6).
+func bomb_blast(at: Vector2, peer := 1) -> void:
+	horde.dmg_owner = peer
+	horde.shield_blast = true
+	horde.apply_hit(at, Vector2.ZERO, BOMB_RADIUS, BOMB_DMG, 8.0, 4.0)
+	horde.shield_blast = false
+	hit_trees(at, BOMB_RADIUS)
+	_bomb_fx.rpc(at)
+
+
+## Máy chủ: đếm giờ bom đang cầm.
+func _carry_tick(delta: float) -> void:
+	if "--bomb-test" in OS.get_cmdline_user_args():
+		_bomb_test_tick(delta)
+	if _carry.is_empty():
+		return
+	for peer in _carry.keys():
+		_carry[peer] -= delta
+		var pl := _peer_player(peer)
+		if pl == null or pl.get(&"dead"):
+			_carry.erase(peer)
+			_carry_fx.rpc(peer, 0.0)
+		elif _carry[peer] <= 0.0:
+			# cầm quá lâu: nổ trong tay
+			_carry.erase(peer)
+			_carry_fx.rpc(peer, 0.0)
+			var at := Vector2(pl.global_position.x, pl.global_position.z)
+			_boss_hurt_if(func(pp: Vector2) -> bool: return pp.distance_to(at) <= 1.8)
+			bomb_blast(at, peer)
+
+
+func _peer_player(peer: int) -> Node3D:
+	for pl in hg.call(&"_players"):
+		if int(pl.get(&"peer_id")) == peer:
+			return pl
+	return null
+
+
+## Thử nghiệm --bomb-test: thả bom dưới chân, nhấc lên, ném vào boss (hoặc quái gần nhất).
+func _bomb_test_tick(delta: float) -> void:
+	_bomb_test_t -= delta
+	if _bomb_test_t > 0.0:
+		return
+	_bomb_test_t = 1.2
+	var pl := _peer_player(1)
+	if pl == null:
+		return
+	var at := Vector2(pl.global_position.x, pl.global_position.z)
+	if not _carry.has(1):
+		loose_bombs.append(at)
+		_loose_fx.rpc(PackedVector2Array(loose_bombs))
+		lift_press(1, at, at)
+		return
+	var tgt := at + Vector2(5, 0)
+	if horde.boss_idx >= 0:
+		tgt = horde.pos[horde.boss_idx]
+	lift_press(1, at, tgt)
+
+
+@rpc("authority", "call_local", "reliable")
+func _carry_fx(peer: int, left: float) -> void:
+	var old: Array = _carry_vis.get(peer, [])
+	if left <= 0.0:
+		if not old.is_empty() and is_instance_valid(old[0]):
+			old[0].queue_free()
+		_carry_vis.erase(peer)
+		return
+	var sp: Sprite3D = old[0] if not old.is_empty() and is_instance_valid(old[0]) else _bomb_sprite()
+	_carry_vis[peer] = [sp, left]
+	Sfx.play(&"tech_sizzle", -10.0, 1.4, 0.05, 0.3)
+
+
+func _bomb_sprite() -> Sprite3D:
+	var s := Sprite3D.new()
+	s.texture = SEED_TEX
+	s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	s.pixel_size = 0.036
+	s.shaded = false
+	s.no_depth_test = true
+	s.render_priority = 3
+	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	hg.add_child(s)
+	return s
+
+
+@rpc("authority", "call_local", "reliable")
+func _loose_fx(pts: PackedVector2Array) -> void:
+	for s in _loose_vis:
+		if is_instance_valid(s):
+			s.queue_free()
+	_loose_vis.clear()
+	for p in pts:
+		var s := _bomb_sprite()
+		s.no_depth_test = false
+		s.global_position = Vector3(p.x, 0.3, p.y)
+		_loose_vis.append(s)
+
+
+@rpc("authority", "call_local", "reliable")
+func _throw_fx(from: Vector2, to: Vector2) -> void:
+	var b: LobbedBomb = LOBBED.instantiate()
+	hg.add_child(b)
+	b.launch(Vector3(from.x, 0, from.y), Vector3(to.x, 0, to.y), THROW_TIME)
+	Sfx.play(&"tech_sizzle", -8.0, 1.8, 0.05, 0.25)
+
+
+@rpc("authority", "call_local", "unreliable")
+func _bomb_fx(at: Vector2) -> void:
+	FX.bomb(hg, Vector3(at.x, 0, at.y), BOMB_RADIUS * 0.7)
+	GameState.shake(0.35)
+
+
+## Mọi máy: bom trên đầu người cầm, càng gần nổ càng rung + nháy đỏ.
+func _carry_visuals(delta: float) -> void:
+	for peer in _carry_vis.keys():
+		var e: Array = _carry_vis[peer]
+		var sp: Sprite3D = e[0]
+		var pl := _peer_player(peer)
+		if pl == null or not is_instance_valid(sp):
+			continue
+		e[1] -= delta
+		var urg := clampf(1.0 - e[1] / 2.0, 0.0, 1.0)
+		var jit := Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * 0.04 * urg
+		sp.global_position = pl.global_position + Vector3.UP * 1.75 + jit
+		var blink := 0.5 + 0.5 * sin(Time.get_ticks_msec() * (0.01 + urg * 0.04))
+		sp.modulate = Color.WHITE.lerp(Color(2.0, 0.5, 0.3), blink * urg)
+		if randf() < 0.4:
+			FX.sparks(hg, sp.global_position + Vector3.UP * 0.35, Color(1.0, 0.7, 0.25), 1, 1.2, 0.2)
 
 
 @rpc("authority", "call_local", "unreliable")
@@ -1802,6 +2008,8 @@ func _elite_ui(ids: PackedInt32Array, fracs: PackedFloat32Array) -> void:
 
 
 func _process(_delta: float) -> void:
+	if not _carry_vis.is_empty():
+		_carry_visuals(_delta)
 	if zone >= 0 and _minimap and Engine.get_process_frames() % 6 == 0:
 		_minimap.queue_redraw()
 	if _elite_bars.is_empty():

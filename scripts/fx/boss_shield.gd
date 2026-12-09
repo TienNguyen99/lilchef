@@ -4,18 +4,28 @@ extends Node3D
 ## Hình + vật liệu nằm trong scenes/fx/boss_shield.tscn (chỉnh cỡ / màu trong Inspector).
 
 @export var mesh: MeshInstance3D
+## Mảnh vỡ bắn ra khi khiên vỡ (GPUParticles3D trong scene)
+@export var shards: GPUParticles3D
 var horde: HordeManager
 var idx := -1
 var frac := 1.0
 var _flash := 0.0
 var _fade := 0.0
 var _breaking := false
+var _shat := 0.0
+## Vỡ hết bao nhiêu giây
+@export var shatter_time := 0.7
 
 
 func setup(h: HordeManager, i: int, col: Color) -> void:
 	horde = h
 	idx = i
 	_mat().set_shader_parameter(&"tint", col)
+	if shards:
+		var pm := shards.process_material as ParticleProcessMaterial
+		pm = pm.duplicate()
+		pm.color = col.lerp(Color.WHITE, 0.35)
+		shards.process_material = pm
 
 
 func _mat() -> ShaderMaterial:
@@ -29,8 +39,13 @@ func set_frac(f: float) -> void:
 
 
 func shatter() -> void:
+	if _breaking:
+		return
 	_breaking = true
 	_flash = 1.0
+	_shat = 0.0
+	if shards:
+		shards.restart()
 
 
 func _process(delta: float) -> void:
@@ -39,9 +54,12 @@ func _process(delta: float) -> void:
 		global_position = Vector3(p.x, 0.0, p.y)
 	_flash = maxf(_flash - delta * 6.0, 0.0)
 	if _breaking:
-		_fade -= delta * 3.0
-		scale = Vector3.ONE * (1.0 + (1.0 - maxf(_fade, 0.0)) * 0.25)
-		if _fade <= 0.0:
+		_shat += delta / shatter_time
+		_mat().set_shader_parameter(&"shatter", clampf(_shat, 0.0, 1.0))
+		if _shat >= 1.0:
+			mesh.visible = false
+		var tail := shards.lifetime / shatter_time if shards else 0.0
+		if _shat >= 1.0 + tail:
 			queue_free()
 	else:
 		_fade = minf(_fade + delta * 2.5, 1.0)

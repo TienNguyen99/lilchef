@@ -124,6 +124,23 @@ func _set_holder(peer: int, left: float) -> void:
 	_sync.rpc(peer, left)
 
 
+## F: ném ngòi vòng cung. Rơi trúng quả bầu (đã cháy đủ Arm Time) = trả ngòi từ xa;
+## rơi chỗ khác = nổ ở đó, chỉ trúng quái.
+func throw_held(peer: int, from: Vector2, to: Vector2) -> bool:
+	if peer != _holder:
+		return false
+	var solo: bool = int(run.hg.call(&"party_size")) < 2
+	var ok := _armed >= arm_time and (solo or _passes >= need_passes)
+	_set_holder(-1, 0.0)
+	_t = fuse_every
+	run.throw_arc(peer, from, to, func():
+		if boss >= 0 and ok and to.distance_to(run.horde.pos[boss]) <= return_radius + 1.2:
+			_return_to_boss()
+		else:
+			run.bomb_blast(to, peer))
+	return true
+
+
 func _return_to_boss() -> void:
 	_set_holder(-1, 0.0)
 	_t = fuse_every

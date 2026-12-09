@@ -1357,6 +1357,7 @@ func _setup_input() -> void:
 	_bind(&"attack", [KEY_J], [MOUSE_BUTTON_LEFT], [JOY_BUTTON_X])
 	_bind(&"dodge", [KEY_SPACE, KEY_K], [MOUSE_BUTTON_RIGHT], [JOY_BUTTON_A])
 	_bind(&"interact", [KEY_E], [], [JOY_BUTTON_Y])
+	_bind(&"lift", [KEY_F], [], [JOY_BUTTON_B])
 	_bind(&"recipe_book", [KEY_TAB], [], [JOY_BUTTON_BACK])
 	_bind(&"stats", [KEY_I], [], [])
 	_bind(&"swap_weapon", [KEY_Q], [], [JOY_BUTTON_RIGHT_SHOULDER])

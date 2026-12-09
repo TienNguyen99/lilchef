@@ -1,0 +1,411 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/demo/water_lake.gd" id="e1"]
+[ext_resource type="Script" path="res://scripts/world/lake_shape.gd" id="e2"]
+[ext_resource type="Texture2D" path="res://assets/world/village/sprites/oak_a.png" id="e3"]
+[ext_resource type="Script" path="res://scripts/demo/reflect.gd" id="e4"]
+[ext_resource type="Texture2D" path="res://assets/world/village/sprites/pine_a.png" id="e5"]
+[ext_resource type="Texture2D" path="res://assets/world/village/sprites/blossom.png" id="e6"]
+[ext_resource type="Texture2D" path="res://assets/world/village/sprites/pine_b.png" id="e7"]
+[ext_resource type="Texture2D" path="res://assets/world/village/sprites/autumn.png" id="e8"]
+[ext_resource type="Texture2D" path="res://assets/world/village/sprites/torch.png" id="e9"]
+[ext_resource type="Texture2D" path="res://assets/world/village/sprites/rock.png" id="e10"]
+[ext_resource type="Texture2D" path="res://assets/world/village/sprites/bush.png" id="e11"]
+[ext_resource type="Texture2D" path="res://assets/world/village/sprites/bush_berry.png" id="e12"]
+[ext_resource type="Texture2D" path="res://assets/world/village/sprites/flowers.png" id="e13"]
+[ext_resource type="Texture2D" path="res://assets/world/village/sprites/oak_b.png" id="e14"]
+[ext_resource type="Texture2D" path="res://assets/world/village/sprites/bench.png" id="e15"]
+[ext_resource type="Texture2D" path="res://assets/world/village/sprites/well.png" id="e16"]
+[ext_resource type="Texture2D" path="res://assets/world/village/sprites/barrel.png" id="e17"]
+[ext_resource type="Texture2D" path="res://assets/world/village/sprites/crates.png" id="e18"]
+[ext_resource type="Script" path="res://scripts/demo/top_player.gd" id="e19"]
+[ext_resource type="Texture2D" path="res://assets/characters/chef/chef_south.png" id="e20"]
+[ext_resource type="Shader" path="res://shaders/lake_shape.gdshader" id="e21"]
+[ext_resource type="Shader" path="res://shaders/demo/water_glint.gdshader" id="e22"]
+[ext_resource type="Texture2D" path="res://assets/world/tiles/water_anim.png" id="e23"]
+[ext_resource type="Texture2D" path="res://assets/world/tiles/sand.png" id="e24"]
+[ext_resource type="Texture2D" path="res://assets/world/tiles/grass_blob.png" id="e25"]
+
+[sub_resource type="AtlasTexture" id="grass_atlas"]
+atlas = ExtResource("e25")
+region = Rect2(192, 160, 32, 32)
+
+[sub_resource type="ShaderMaterial" id="bed_mat"]
+shader = ExtResource("e21")
+shader_parameter/water_tex = ExtResource("e23")
+shader_parameter/sand_tex = ExtResource("e24")
+shader_parameter/grass_tex = ExtResource("e25")
+
+[sub_resource type="ShaderMaterial" id="glint_mat"]
+shader = ExtResource("e22")
+
+[sub_resource type="Gradient" id="light_grad"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="light_tex"]
+gradient = SubResource("light_grad")
+width = 160
+height = 160
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="CircleShape2D" id="feet"]
+radius = 5.0
+
+[node name="WaterMap" type="Node2D"]
+texture_filter = 1
+
+[node name="Grass" type="TextureRect" parent="."]
+offset_right = 1280.0
+offset_bottom = 800.0
+texture = SubResource("grass_atlas")
+stretch_mode = 1
+texture_repeat = 2
+
+[node name="Lake" type="Node2D" parent="."]
+script = ExtResource("e1")
+lamps = Array[NodePath]([NodePath("../World/Torch1"), NodePath("../World/Torch2"), NodePath("../World/Torch3")])
+
+[node name="Bed" type="ColorRect" parent="Lake"]
+material = SubResource("bed_mat")
+offset_left = 343.0
+offset_top = 267.0
+offset_right = 937.0
+offset_bottom = 593.0
+mouse_filter = 2
+script = ExtResource("e2")
+radius = Vector2(230, 110)
+wobble = 0.12
+seed = 2.2
+sand_px = 18.0
+
+[node name="ReflectionClip" type="Polygon2D" parent="Lake"]
+clip_children = 1
+
+[node name="Glint" type="ColorRect" parent="Lake"]
+material = SubResource("glint_mat")
+mouse_filter = 2
+
+[node name="World" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="OakA1" type="Sprite2D" parent="World"]
+position = Vector2(515, 316)
+texture = ExtResource("e3")
+offset = Vector2(0, -42)
+
+[node name="Reflect" type="Node2D" parent="World/OakA1"]
+script = ExtResource("e4")
+
+[node name="PineA1" type="Sprite2D" parent="World"]
+position = Vector2(598, 304)
+texture = ExtResource("e5")
+offset = Vector2(0, -42)
+
+[node name="Reflect" type="Node2D" parent="World/PineA1"]
+script = ExtResource("e4")
+
+[node name="Blossom1" type="Sprite2D" parent="World"]
+position = Vector2(688, 306)
+texture = ExtResource("e6")
+offset = Vector2(0, -42)
+
+[node name="Reflect" type="Node2D" parent="World/Blossom1"]
+script = ExtResource("e4")
+
+[node name="PineB1" type="Sprite2D" parent="World"]
+position = Vector2(842, 332)
+texture = ExtResource("e7")
+offset = Vector2(0, -42)
+
+[node name="Reflect" type="Node2D" parent="World/PineB1"]
+script = ExtResource("e4")
+
+[node name="Autumn1" type="Sprite2D" parent="World"]
+position = Vector2(448, 340)
+texture = ExtResource("e8")
+offset = Vector2(0, -42)
+
+[node name="Reflect" type="Node2D" parent="World/Autumn1"]
+script = ExtResource("e4")
+
+[node name="Torch1" type="Sprite2D" parent="World"]
+position = Vector2(760, 318)
+texture = ExtResource("e9")
+offset = Vector2(0, -24)
+
+[node name="Reflect" type="Node2D" parent="World/Torch1"]
+script = ExtResource("e4")
+
+[node name="Light" type="PointLight2D" parent="World/Torch1"]
+position = Vector2(0, -30)
+color = Color(1, 0.72, 0.4, 1)
+energy = 1.3
+texture = SubResource("light_tex")
+texture_scale = 1.0
+
+[node name="Torch2" type="Sprite2D" parent="World"]
+position = Vector2(405, 420)
+texture = ExtResource("e9")
+offset = Vector2(0, -24)
+
+[node name="Reflect" type="Node2D" parent="World/Torch2"]
+script = ExtResource("e4")
+
+[node name="Light" type="PointLight2D" parent="World/Torch2"]
+position = Vector2(0, -30)
+color = Color(1, 0.72, 0.4, 1)
+energy = 1.3
+texture = SubResource("light_tex")
+texture_scale = 1.0
+
+[node name="Torch3" type="Sprite2D" parent="World"]
+position = Vector2(880, 440)
+texture = ExtResource("e9")
+offset = Vector2(0, -24)
+
+[node name="Reflect" type="Node2D" parent="World/Torch3"]
+script = ExtResource("e4")
+
+[node name="Light" type="PointLight2D" parent="World/Torch3"]
+position = Vector2(0, -30)
+color = Color(1, 0.72, 0.4, 1)
+energy = 1.3
+texture = SubResource("light_tex")
+texture_scale = 1.0
+
+[node name="Rock1" type="Sprite2D" parent="World"]
+position = Vector2(560, 318)
+texture = ExtResource("e10")
+offset = Vector2(0, -16)
+
+[node name="Reflect" type="Node2D" parent="World/Rock1"]
+script = ExtResource("e4")
+
+[node name="Bush1" type="Sprite2D" parent="World"]
+position = Vector2(640, 310)
+texture = ExtResource("e11")
+offset = Vector2(0, -16)
+
+[node name="Reflect" type="Node2D" parent="World/Bush1"]
+script = ExtResource("e4")
+
+[node name="BushBerry1" type="Sprite2D" parent="World"]
+position = Vector2(725, 312)
+texture = ExtResource("e12")
+offset = Vector2(0, -16)
+
+[node name="Reflect" type="Node2D" parent="World/BushBerry1"]
+script = ExtResource("e4")
+
+[node name="Flowers1" type="Sprite2D" parent="World"]
+position = Vector2(800, 322)
+texture = ExtResource("e13")
+offset = Vector2(0, -16)
+
+[node name="Reflect" type="Node2D" parent="World/Flowers1"]
+script = ExtResource("e4")
+
+[node name="Rock2" type="Sprite2D" parent="World"]
+position = Vector2(870, 370)
+texture = ExtResource("e10")
+offset = Vector2(0, -16)
+
+[node name="Reflect" type="Node2D" parent="World/Rock2"]
+script = ExtResource("e4")
+
+[node name="OakB1" type="Sprite2D" parent="World"]
+position = Vector2(250, 220)
+texture = ExtResource("e14")
+offset = Vector2(0, -42)
+
+[node name="Reflect" type="Node2D" parent="World/OakB1"]
+script = ExtResource("e4")
+
+[node name="PineA2" type="Sprite2D" parent="World"]
+position = Vector2(160, 380)
+texture = ExtResource("e5")
+offset = Vector2(0, -42)
+
+[node name="Reflect" type="Node2D" parent="World/PineA2"]
+script = ExtResource("e4")
+
+[node name="PineB2" type="Sprite2D" parent="World"]
+position = Vector2(1100, 250)
+texture = ExtResource("e7")
+offset = Vector2(0, -42)
+
+[node name="Reflect" type="Node2D" parent="World/PineB2"]
+script = ExtResource("e4")
+
+[node name="Autumn2" type="Sprite2D" parent="World"]
+position = Vector2(1150, 520)
+texture = ExtResource("e8")
+offset = Vector2(0, -42)
+
+[node name="Reflect" type="Node2D" parent="World/Autumn2"]
+script = ExtResource("e4")
+
+[node name="OakA2" type="Sprite2D" parent="World"]
+position = Vector2(300, 640)
+texture = ExtResource("e3")
+offset = Vector2(0, -42)
+
+[node name="Reflect" type="Node2D" parent="World/OakA2"]
+script = ExtResource("e4")
+
+[node name="Blossom2" type="Sprite2D" parent="World"]
+position = Vector2(1000, 690)
+texture = ExtResource("e6")
+offset = Vector2(0, -42)
+
+[node name="Reflect" type="Node2D" parent="World/Blossom2"]
+script = ExtResource("e4")
+
+[node name="PineB3" type="Sprite2D" parent="World"]
+position = Vector2(120, 640)
+texture = ExtResource("e7")
+offset = Vector2(0, -42)
+
+[node name="Reflect" type="Node2D" parent="World/PineB3"]
+script = ExtResource("e4")
+
+[node name="OakB2" type="Sprite2D" parent="World"]
+position = Vector2(1050, 120)
+texture = ExtResource("e14")
+offset = Vector2(0, -42)
+
+[node name="Reflect" type="Node2D" parent="World/OakB2"]
+script = ExtResource("e4")
+
+[node name="PineA3" type="Sprite2D" parent="World"]
+position = Vector2(700, 120)
+texture = ExtResource("e5")
+offset = Vector2(0, -42)
+
+[node name="Reflect" type="Node2D" parent="World/PineA3"]
+script = ExtResource("e4")
+
+[node name="OakA3" type="Sprite2D" parent="World"]
+position = Vector2(420, 110)
+texture = ExtResource("e3")
+offset = Vector2(0, -42)
+
+[node name="Reflect" type="Node2D" parent="World/OakA3"]
+script = ExtResource("e4")
+
+[node name="Bench1" type="Sprite2D" parent="World"]
+position = Vector2(560, 640)
+texture = ExtResource("e15")
+offset = Vector2(0, -24)
+
+[node name="Reflect" type="Node2D" parent="World/Bench1"]
+script = ExtResource("e4")
+
+[node name="Well1" type="Sprite2D" parent="World"]
+position = Vector2(760, 650)
+texture = ExtResource("e16")
+offset = Vector2(0, -24)
+
+[node name="Reflect" type="Node2D" parent="World/Well1"]
+script = ExtResource("e4")
+
+[node name="Barrel1" type="Sprite2D" parent="World"]
+position = Vector2(820, 640)
+texture = ExtResource("e17")
+offset = Vector2(0, -16)
+
+[node name="Reflect" type="Node2D" parent="World/Barrel1"]
+script = ExtResource("e4")
+
+[node name="Crates1" type="Sprite2D" parent="World"]
+position = Vector2(845, 655)
+texture = ExtResource("e18")
+offset = Vector2(0, -16)
+
+[node name="Reflect" type="Node2D" parent="World/Crates1"]
+script = ExtResource("e4")
+
+[node name="Bush2" type="Sprite2D" parent="World"]
+position = Vector2(200, 520)
+texture = ExtResource("e11")
+offset = Vector2(0, -16)
+
+[node name="Reflect" type="Node2D" parent="World/Bush2"]
+script = ExtResource("e4")
+
+[node name="Bush3" type="Sprite2D" parent="World"]
+position = Vector2(980, 410)
+texture = ExtResource("e11")
+offset = Vector2(0, -16)
+
+[node name="Reflect" type="Node2D" parent="World/Bush3"]
+script = ExtResource("e4")
+
+[node name="Flowers2" type="Sprite2D" parent="World"]
+position = Vector2(350, 520)
+texture = ExtResource("e13")
+offset = Vector2(0, -16)
+
+[node name="Reflect" type="Node2D" parent="World/Flowers2"]
+script = ExtResource("e4")
+
+[node name="Flowers3" type="Sprite2D" parent="World"]
+position = Vector2(930, 560)
+texture = ExtResource("e13")
+offset = Vector2(0, -16)
+
+[node name="Reflect" type="Node2D" parent="World/Flowers3"]
+script = ExtResource("e4")
+
+[node name="BushBerry2" type="Sprite2D" parent="World"]
+position = Vector2(600, 700)
+texture = ExtResource("e12")
+offset = Vector2(0, -16)
+
+[node name="Reflect" type="Node2D" parent="World/BushBerry2"]
+script = ExtResource("e4")
+
+[node name="Rock3" type="Sprite2D" parent="World"]
+position = Vector2(1180, 700)
+texture = ExtResource("e10")
+offset = Vector2(0, -16)
+
+[node name="Reflect" type="Node2D" parent="World/Rock3"]
+script = ExtResource("e4")
+
+[node name="Rock4" type="Sprite2D" parent="World"]
+position = Vector2(90, 150)
+texture = ExtResource("e10")
+offset = Vector2(0, -16)
+
+[node name="Reflect" type="Node2D" parent="World/Rock4"]
+script = ExtResource("e4")
+
+[node name="Player" type="CharacterBody2D" parent="World"]
+position = Vector2(640, 250)
+script = ExtResource("e19")
+
+[node name="Sprite" type="Sprite2D" parent="World/Player"]
+texture = ExtResource("e20")
+hframes = 8
+vframes = 7
+offset = Vector2(0, -20)
+
+[node name="Reflect" type="Node2D" parent="World/Player/Sprite"]
+script = ExtResource("e4")
+
+[node name="Feet" type="CollisionShape2D" parent="World/Player"]
+shape = SubResource("feet")
+
+[node name="Camera" type="Camera2D" parent="World/Player"]
+zoom = Vector2(3, 3)
+limit_left = 0
+limit_top = 0
+limit_right = 1280
+limit_bottom = 800
+position_smoothing_enabled = true
+
+[node name="Dusk" type="CanvasModulate" parent="."]
+color = Color(0.8, 0.82, 0.95, 1)

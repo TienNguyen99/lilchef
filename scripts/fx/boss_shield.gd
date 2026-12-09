@@ -4,6 +4,8 @@ extends Node3D
 ## Hình + vật liệu nằm trong scenes/fx/boss_shield.tscn (chỉnh cỡ / màu trong Inspector).
 
 @export var mesh: MeshInstance3D
+## Vòng chạm đất (neo bong bóng vào nền)
+@export var ground: MeshInstance3D
 ## Mảnh vỡ bắn ra khi khiên vỡ (GPUParticles3D trong scene)
 @export var shards: GPUParticles3D
 ## Tia lửa toé ra mỗi lần khiên trúng đòn
@@ -28,6 +30,8 @@ func setup(h: HordeManager, i: int, col: Color) -> void:
 	horde = h
 	idx = i
 	_mat().set_shader_parameter(&"tint", col)
+	if ground:
+		_gmat().set_shader_parameter(&"tint", col)
 	for ps: GPUParticles3D in [shards, sparks, embers]:
 		if ps:
 			var pm := (ps.process_material as ParticleProcessMaterial).duplicate() as ParticleProcessMaterial
@@ -37,6 +41,10 @@ func setup(h: HordeManager, i: int, col: Color) -> void:
 
 func _mat() -> ShaderMaterial:
 	return mesh.get_surface_override_material(0) as ShaderMaterial
+
+
+func _gmat() -> ShaderMaterial:
+	return ground.get_surface_override_material(0) as ShaderMaterial
 
 
 func set_frac(f: float) -> void:
@@ -97,3 +105,7 @@ func _process(delta: float) -> void:
 	m.set_shader_parameter(&"strain", 0.0 if _breaking else clampf((0.3 - frac) / 0.3, 0.0, 1.0))
 	m.set_shader_parameter(&"flash", _flash)
 	m.set_shader_parameter(&"fade", clampf(_fade, 0.0, 1.0))
+	if ground:
+		var gm := _gmat()
+		gm.set_shader_parameter(&"flash", _flash)
+		gm.set_shader_parameter(&"fade", clampf(_fade, 0.0, 1.0) * (1.0 - clampf(_shat * 2.0, 0.0, 1.0)))

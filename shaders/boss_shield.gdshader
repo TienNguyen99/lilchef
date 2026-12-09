@@ -5,7 +5,7 @@
 // - flash: chớp khi trúng đòn; fade: mờ dần khi bật.
 // Màu theo cách phá (tint). Ba noise texture chỉnh trong scenes/fx/boss_shield.tscn.
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_back, shadows_disabled;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
 
 uniform vec4 tint : source_color = vec4(1.0, 0.55, 0.2, 1.0);
 uniform vec4 rim : source_color = vec4(1.0, 0.96, 0.82, 1.0);
@@ -15,8 +15,10 @@ uniform float flash : hint_range(0.0, 1.0) = 0.0;
 uniform float fade : hint_range(0.0, 1.0) = 1.0;
 uniform float pixels = 48.0;   // số "pixel" quanh vòng tròn: khớp mật độ pixel art
 uniform float spin = 0.05;
-uniform float burst = 0.9;
-uniform float strain : hint_range(0.0, 1.0) = 0.0;   // sắp vỡ: phập phồng + chập chờn (báo trước cho người chơi)     // mảnh vỡ bay xa bao nhiêu mét
+uniform float burst = 0.9;     // mảnh vỡ bay xa bao nhiêu mét
+uniform float strain : hint_range(0.0, 1.0) = 0.0;   // sắp vỡ: phập phồng + chập chờn (báo trước cho người chơi)
+uniform float back_alpha = 0.35;   // mặt sau bong bóng (sau lưng boss) mờ bao nhiêu: tạo cảm giác khối
+uniform vec3 light_dir = vec3(-0.45, 0.6, 0.65);   // hướng đốm sáng bóng (theo góc nhìn)
 uniform sampler2D crack_tex : filter_nearest, repeat_enable;  // Voronoi: khoảng cách tới biên ô
 uniform sampler2D cell_tex : filter_nearest, repeat_enable;   // Voronoi: giá trị ngẫu nhiên mỗi ô (cùng seed)
 uniform sampler2D flow_tex : filter_nearest, repeat_enable;   // nhiễu mịn: dòng năng lượng + đường lan vết nứt
@@ -36,8 +38,14 @@ void fragment() {
 	vec2 res = vec2(pixels * 2.0, pixels);
 	vec2 uv = floor(UV * res) / res;
 	vec2 uvs = uv + vec2(TIME * spin, 0.0);
-	float fres = 1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
+	vec3 n = normalize(FRONT_FACING ? NORMAL : -NORMAL);
+	float fres = 1.0 - clamp(dot(n, normalize(VIEW)), 0.0, 1.0);
 	fres = floor(fres * 4.0) / 4.0;                       // 4 nấc, không chuyển mượt
+	// sáng trên tối dưới (theo góc nhìn), 3 nấc
+	float top = floor(clamp(n.y * 0.5 + 0.5, 0.0, 1.0) * 3.0) / 3.0;
+	// đốm sáng bóng: 1 đốm to + 1 đốm nhỏ, chỉ mặt trước
+	float spec = FRONT_FACING ? step(0.988, dot(n, normalize(light_dir))) : 0.0;
+	float spec2 = FRONT_FACING ? step(0.996, dot(n, normalize(light_dir * vec3(-1.0, -1.0, 1.0) + vec3(0.0, 0.0, 0.6)))) : 0.0;
 	// lưới lục giác
 	vec2 g = uvs * vec2(28.0, 14.0);
 	vec2 r = vec2(1.0, 1.732);
@@ -67,6 +75,7 @@ void fragment() {
 	float outer = step(0.74, fres);
 	vec3 col = mix(tint.rgb, rim.rgb, outer * 0.45);
 	float al = fres * fres * 0.75 + edge * step(0.49, fres) * 0.18 + flow * 0.025;
+	al *= 0.65 + top * 0.5;
 	// vết nứt: màu khiên pha trắng, quầng mờ
 	vec3 crack_col = mix(tint.rgb, vec3(1.0), 0.6);
 	col = mix(col, crack_col, line);
@@ -76,6 +85,12 @@ void fragment() {
 	// dải sáng quét từ dưới lên, chỉ hiện ở vùng viền
 	float band = step(0.94, fract(uv.y * 1.0 + TIME * 0.35)) * fres;
 	al += band * 0.15;
+	// mặt sau mờ hơn (thấy qua lòng khiên, sau lưng boss)
+	if (!FRONT_FACING) {
+		al *= back_alpha;
+	}
+	col = mix(col, vec3(1.0), max(spec, spec2 * 0.7));
+	al = max(al, max(spec * 0.75, spec2 * 0.4));
 	// sắp vỡ: chập chờn theo nhịp nhanh
 	al *= 1.0 - strain * 0.4 * step(0.5, fract(TIME * 9.0 + v_cell));
 	col = mix(col, vec3(1.0), flash);

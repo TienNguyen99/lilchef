@@ -1,11 +1,12 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scripts/fx/boss_shield.gd" id="1_bs"]
 [ext_resource type="Shader" path="res://shaders/boss_shield.gdshader" id="2_bs"]
+[ext_resource type="Shader" path="res://shaders/boss_shield_ground.gdshader" id="3_bs"]
 
 [sub_resource type="SphereMesh" id="SphereMesh_bs"]
-radius = 2.0
-height = 3.6
+radius = 2.1
+height = 4.0
 radial_segments = 48
 rings = 24
 
@@ -148,21 +149,33 @@ size = Vector2(0.09, 0.09)
 material = SubResource("Spark_draw")
 size = Vector2(0.11, 0.11)
 
-[node name="BossShield" type="Node3D" node_paths=PackedStringArray("mesh", "shards", "sparks", "embers")]
+[sub_resource type="PlaneMesh" id="Ground_mesh"]
+size = Vector2(3.2, 3.2)
+
+[sub_resource type="ShaderMaterial" id="Ground_mat"]
+render_priority = 1
+shader = ExtResource("3_bs")
+shader_parameter/tint = Color(1, 0.55, 0.2, 1)
+shader_parameter/fade = 1.0
+shader_parameter/flash = 0.0
+shader_parameter/pixels = 40.0
+
+[node name="BossShield" type="Node3D" node_paths=PackedStringArray("mesh", "ground", "shards", "sparks", "embers")]
 script = ExtResource("1_bs")
 mesh = NodePath("Bubble")
+ground = NodePath("GroundRing")
 shards = NodePath("Shards")
 sparks = NodePath("Sparks")
 embers = NodePath("Embers")
 
 [node name="Bubble" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
 cast_shadow = 0
 mesh = SubResource("SphereMesh_bs")
 surface_material_override/0 = SubResource("ShaderMaterial_bs")
 
 [node name="Shards" type="GPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
 cast_shadow = 0
 emitting = false
 amount = 48
@@ -173,7 +186,7 @@ process_material = SubResource("Shards_mat")
 draw_pass_1 = SubResource("Shard_mesh")
 
 [node name="Sparks" type="GPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
 cast_shadow = 0
 emitting = false
 amount = 28
@@ -184,10 +197,16 @@ process_material = SubResource("Sparks_mat")
 draw_pass_1 = SubResource("Spark_mesh")
 
 [node name="Embers" type="GPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
 cast_shadow = 0
 emitting = false
 amount = 60
 lifetime = 1.3
 process_material = SubResource("Embers_mat")
 draw_pass_1 = SubResource("Ember_mesh")
+
+[node name="GroundRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("Ground_mesh")
+surface_material_override/0 = SubResource("Ground_mat")

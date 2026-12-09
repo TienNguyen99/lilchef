@@ -39,6 +39,13 @@ float shape_r(vec2 d) {
 }
 
 float h21(vec2 q) { return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 q) {
+	vec2 i = floor(q), f = fract(q);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y);
+}
+uniform float caustic_width = 0.035;          // bề dày vằn sáng (nhỏ = mảnh)
+uniform float refract_px = 2.0;               // đáy cát lệch tối đa bao nhiêu px (méo theo nhiễu)
 
 // nước trong: nông thấy cát đáy, sâu dần (dither Bayer 2x2 ở ranh dải), vệt sóng trôi, lấp lánh, sóng vỗ bờ
 vec4 water(vec2 p, ivec2 ip, float dist, float ang) {
@@ -46,14 +53,23 @@ vec4 water(vec2 p, ivec2 ip, float dist, float ang) {
 	float depth = clamp(-dist / depth_px, 0.0, 1.0);
 	float bayer = (mod(p.x, 2.0) < 1.0 ? (mod(p.y, 2.0) < 1.0 ? 0.0 : 0.5) : (mod(p.y, 2.0) < 1.0 ? 0.75 : 0.25)) - 0.375;
 	float band = floor(depth * 3.0 + bayer * 0.9);
+	// hai lớp nhiễu trôi ngược chiều: méo đáy (lệch nguyên px) + vằn caustics (chỗ hai lớp gần bằng nhau)
+	vec2 q = p * 0.035;
+	float n1 = vnoise(q + vec2(t * 0.30, t * 0.12));
+	float n2 = vnoise(q * 1.35 - vec2(t * 0.22, t * 0.17) + 7.3);
+	bool caustic = abs(n1 - n2) < caustic_width;
 	vec4 c;
 	if (band < 1.0) {
-		vec3 bed = texelFetch(sand_tex, ivec2(ip.x % 32, ip.y % 32), 0).rgb;
+		ivec2 rp = ip + ivec2(floor((vec2(n1, n2) - 0.5) * 2.0 * refract_px + 0.5));
+		vec3 bed = texelFetch(sand_tex, ivec2(int(mod(float(rp.x), 32.0)), int(mod(float(rp.y), 32.0))), 0).rgb;
 		c = vec4(bed * SHALLOW_TINT, 1.0);
+		if (caustic) {
+			c = vec4(min(bed * SHALLOW_TINT * 1.35, vec3(1.0)), 1.0);
+		}
 	} else if (band < 2.0) {
-		c = MID;
+		c = caustic ? vec4(0.173, 0.71, 0.9, 1.0) : MID;
 	} else {
-		c = DEEP;
+		c = caustic && h21(floor(p * 0.5)) > 0.5 ? MID : DEEP;
 	}
 	// vệt sóng: đoạn ngang 3-7 px trên các hàng uốn lượn, trôi chậm sang phải
 	float row = p.y + 3.0 * sin(p.x * 0.045 + t * 0.9);

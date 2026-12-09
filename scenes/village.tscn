@@ -763,6 +763,7 @@ night_only = Array[NodePath]([NodePath("../Fireflies")])
 
 [node name="SpriteShadows" type="Node" parent="." unique_id=1204927857]
 script = ExtResource("sprshadow_sc")
+flat = true
 
 [node name="Decor" type="Node3D" parent="." unique_id=1324535623]
 

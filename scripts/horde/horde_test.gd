@@ -4131,11 +4131,17 @@ var _cut_tex: Texture2D
 ## Bộ phận trùm: góc so với hướng mặt (0 = trước). Trùm quay 8 hướng nên điểm yếu xoay theo:
 ## Đầu ở trước mặt, Tay hai bên, Đuôi sau lưng -> phải vòng ra sau mới ném trúng đuôi.
 const BOSS_PARTS := {"Head": 0.0, "Left Arm": 1.25, "Right Arm": -1.25, "Tail": PI}
+## Bộ phận nào giữ chiêu nào (khớp nghĩa): đầu = phun / khạc, tay = đập / lao, đuôi = quét vòng / xoáy
+const PART_SKILLS := {"Head": ["fan", "barrage"], "Left Arm": ["slam", "dash"],
+		"Right Arm": ["slam", "dash"], "Tail": ["ring", "spiral"]}
+const BOSS_FRAME_PX := 96.0   # khung sheet boss; điểm yếu đặt theo cỡ hình (to hình thì xa thân hơn)
 var _boss_face := 0.0
 
 
 func _cut_point(i: int, c: Dictionary) -> Vector2:
 	var r: float = HordeManager.TYPES[horde.kind[i]].radius * horde.big[i] * 0.9
+	if c.has("part"):
+		r = BOSS_FRAME_PX * horde.pixel_size * 0.33   # 96 px ~ 1.15 m từ tâm
 	var a: float = c.ang + (_boss_face if c.has("part") else 0.0)
 	return horde.pos[i] + Vector2.from_angle(a) * r
 
@@ -4159,18 +4165,29 @@ func _new_cuts(i: int) -> Array:
 	if i != horde.boss_idx:
 		arr.append({"ang": randf() * TAU, "hp": CUT_HP})
 		return arr
-	# trùm: 2 bộ phận khác nhau, mỗi cái giữ 1 chiêu -> Break thì trùm mất chiêu đó
-	var parts: Array = BOSS_PARTS.keys()
-	parts.shuffle()
+	# trùm: 2 bộ phận khác nhau, mỗi cái giữ 1 chiêu khớp nghĩa mà phase này có
 	var skills: Array = []
 	if floor_run and not floor_run._phases.is_empty():
 		skills = floor_run._phases[floor_run._phase_i].skills.duplicate()
 	if skills.is_empty():
 		skills = ["slam", "fan"]
-	skills.shuffle()
-	for k in 2:
-		arr.append({"part": parts[k], "ang": BOSS_PARTS[parts[k]], "hp": CUT_HP,
-				"skill": skills[k] if k < skills.size() else ""})
+	var parts: Array = BOSS_PARTS.keys()
+	parts.shuffle()
+	var used: Array = []
+	for pt in parts:
+		if arr.size() >= 2:
+			break
+		var opts: Array = PART_SKILLS[pt].filter(func(x): return skills.has(x) and not used.has(x))
+		if opts.is_empty():
+			continue
+		var sk: String = opts.pick_random()
+		used.append(sk)
+		arr.append({"part": pt, "ang": BOSS_PARTS[pt], "hp": CUT_HP, "skill": sk})
+	for pt in parts:   # phase ít chiêu: bù bộ phận không giữ chiêu (chỉ rơi đồ)
+		if arr.size() >= 2:
+			break
+		if not arr.any(func(c): return c.part == pt):
+			arr.append({"part": pt, "ang": BOSS_PARTS[pt], "hp": CUT_HP, "skill": ""})
 	return arr
 
 
@@ -4212,7 +4229,7 @@ func _update_cuts() -> void:
 				var s: Sprite3D = _cut_sprites[n]
 				var p := _cut_point(i, c)
 				s.visible = true
-				s.global_position = Vector3(p.x, 0.55 * horde.big[i], p.y)
+				s.global_position = Vector3(p.x, (1.2 if c.has("part") else 0.55 * horde.big[i]), p.y)
 				var pulse := 1.0 + 0.15 * sin(Time.get_ticks_msec() * 0.008 + n)
 				s.scale = Vector3.ONE * pulse * (0.7 + 0.1 * c.hp)
 				n += 1

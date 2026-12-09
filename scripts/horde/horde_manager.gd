@@ -146,7 +146,9 @@ var sneeze_t := PackedFloat32Array()  # đang hắt xì: khựng lại
 # ---- trạng thái của món ăn (DishDB)
 var fire_n := PackedByteArray()       # Dragon Chili: số tầng lửa
 var slow_age := PackedFloat32Array()  # Weeping Onion: bị chậm liên tục bao lâu
-var frost_n := PackedByteArray()      # Frost Cream: số đòn tới khi đóng băng
+var frost_n := PackedByteArray()      # lớp băng (Chill): đủ 4 = đóng băng
+var froze: Array[int] = []            # vừa đóng băng (host phát hiệu ứng)
+var shattered: Array = []             # [i, sát thương] vừa vỡ băng (host bắn mảnh băng)
 var frozen_t := PackedFloat32Array()  # đóng băng / ngủ: đứng im, không cắn
 var asleep := PackedByteArray()       # Lullaby Tea: đang ngủ (đòn đầu x1.5 rồi tỉnh)
 var touched := PackedByteArray()      # Lullaby Shroom: đã từng bị đánh chưa
@@ -872,6 +874,18 @@ func _damage(i: int, damage: float, knock_v: Vector2, burn := 0.0, slow := 0.0) 
 		asleep[i] = 0
 		frozen_t[i] = 0.0
 		damage *= 1.5
+	elif frozen_t[i] > 0.0 and i != boss_idx:
+		# VỠ BĂNG: đánh con đang đóng băng = +80% sát thương, host bắn mảnh băng sang con gần
+		frozen_t[i] = 0.0
+		frost_n[i] = 0
+		damage *= 1.8
+		shattered.append([i, damage])
+	elif slow > 0.0:
+		frost_n[i] = mini(frost_n[i] + 1, 4)
+		if frost_n[i] >= 4:
+			frost_n[i] = 0
+			frozen_t[i] = 1.5 if i != boss_idx else 0.4
+			froze.append(i)
 	if touched[i] == 0:
 		touched[i] = 1
 		fresh_hits.append(i)

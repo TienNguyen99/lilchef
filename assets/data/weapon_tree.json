@@ -1,0 +1,972 @@
+[
+ {
+  "class": "Slayer",
+  "menu": "Blazing Wok",
+  "id": "cleaver",
+  "t4": {
+   "name": "Hoanh Dao",
+   "tier": 4
+  },
+  "t3": [
+   {
+    "name": "Katana",
+    "tier": 3,
+    "moves": "beat strikes: LMB on the 0.5s beat = PERFECT x2.2; Shift = iaido draw slash",
+    "t2": [
+     {
+      "name": "Frost Katana",
+      "tier": 2,
+      "element": "Frost",
+      "status": "Chill stacks; 4 = Freeze; hit a frozen enemy = Shatter, shards chain",
+      "t1": [
+       {
+        "name": "Glacier Katana",
+        "tier": 1,
+        "signature": "shatters freeze everything around them"
+       },
+       {
+        "name": "Winter Katana",
+        "tier": 1,
+        "signature": "frozen enemies take x2 from your next move"
+       }
+      ]
+     },
+     {
+      "name": "Storm Katana",
+      "tier": 2,
+      "element": "Storm",
+      "status": "Shock jumps to 2 nearby enemies; wet enemies x2",
+      "t1": [
+       {
+        "name": "Thunder Katana",
+        "tier": 1,
+        "signature": "every 3rd move calls a lightning strike"
+       },
+       {
+        "name": "Tempest Katana",
+        "tier": 1,
+        "signature": "dashing leaves a trail of static that zaps"
+       }
+      ]
+     },
+     {
+      "name": "Blood Katana",
+      "tier": 2,
+      "element": "Blood",
+      "status": "Bleed stacks; moving enemies bleed faster; you heal 1% of bleed",
+      "t1": [
+       {
+        "name": "Crimson Katana",
+        "tier": 1,
+        "signature": "bleed kills grant a brief frenzy (+30% speed)"
+       },
+       {
+        "name": "Vampire Katana",
+        "tier": 1,
+        "signature": "crits on bleeding enemies heal you"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Twin Dao",
+    "tier": 3,
+    "moves": "5-hit dual combo, every hit applies status; Shift = spinning cuts",
+    "t2": [
+     {
+      "name": "Blood Twin Dao",
+      "tier": 2,
+      "element": "Blood",
+      "status": "Bleed stacks; moving enemies bleed faster; you heal 1% of bleed",
+      "t1": [
+       {
+        "name": "Crimson Twin Dao",
+        "tier": 1,
+        "signature": "bleed kills grant a brief frenzy (+30% speed)"
+       },
+       {
+        "name": "Vampire Twin Dao",
+        "tier": 1,
+        "signature": "crits on bleeding enemies heal you"
+       }
+      ]
+     },
+     {
+      "name": "Venom Twin Dao",
+      "tier": 2,
+      "element": "Venom",
+      "status": "Poison stacks forever; dying enemies burst into a poison cloud",
+      "t1": [
+       {
+        "name": "Plague Twin Dao",
+        "tier": 1,
+        "signature": "poison clouds chain-burst on kill"
+       },
+       {
+        "name": "Viper Twin Dao",
+        "tier": 1,
+        "signature": "hits on poisoned enemies are guaranteed crits"
+       }
+      ]
+     },
+     {
+      "name": "Ember Twin Dao",
+      "tier": 2,
+      "element": "Fire",
+      "status": "Burn stacks; 5 = Ignite: explodes, spreads Burn",
+      "t1": [
+       {
+        "name": "Inferno Twin Dao",
+        "tier": 1,
+        "signature": "every 4th hit erupts a fire pillar"
+       },
+       {
+        "name": "Phoenix Twin Dao",
+        "tier": 1,
+        "signature": "kills leave a flame that revives you once per run"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Nodachi",
+    "tier": 3,
+    "moves": "long reach, slower: hold = charged arc that hits twice; Shift = sweeping step",
+    "t2": [
+     {
+      "name": "Ember Nodachi",
+      "tier": 2,
+      "element": "Fire",
+      "status": "Burn stacks; 5 = Ignite: explodes, spreads Burn",
+      "t1": [
+       {
+        "name": "Inferno Nodachi",
+        "tier": 1,
+        "signature": "every 4th hit erupts a fire pillar"
+       },
+       {
+        "name": "Phoenix Nodachi",
+        "tier": 1,
+        "signature": "kills leave a flame that revives you once per run"
+       }
+      ]
+     },
+     {
+      "name": "Gale Nodachi",
+      "tier": 2,
+      "element": "Gale",
+      "status": "Knockback + pull; enemies slammed into walls are stunned",
+      "t1": [
+       {
+        "name": "Cyclone Nodachi",
+        "tier": 1,
+        "signature": "moves leave a whirlwind that drags enemies"
+       },
+       {
+        "name": "Skyfall Nodachi",
+        "tier": 1,
+        "signature": "launched enemies crash down for AoE damage"
+       }
+      ]
+     },
+     {
+      "name": "Frost Nodachi",
+      "tier": 2,
+      "element": "Frost",
+      "status": "Chill stacks; 4 = Freeze; hit a frozen enemy = Shatter, shards chain",
+      "t1": [
+       {
+        "name": "Glacier Nodachi",
+        "tier": 1,
+        "signature": "shatters freeze everything around them"
+       },
+       {
+        "name": "Winter Nodachi",
+        "tier": 1,
+        "signature": "frozen enemies take x2 from your next move"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "class": "Guardian",
+  "menu": "Hearty Stewpot",
+  "id": "pan",
+  "t4": {
+   "name": "Greatsword",
+   "tier": 4
+  },
+  "t3": [
+   {
+    "name": "Bulwark Blade",
+    "tier": 3,
+    "moves": "free guard, perfect guard stuns + taunts; Slam pulls enemies",
+    "t2": [
+     {
+      "name": "Frost Bulwark Blade",
+      "tier": 2,
+      "element": "Frost",
+      "status": "Chill stacks; 4 = Freeze; hit a frozen enemy = Shatter, shards chain",
+      "t1": [
+       {
+        "name": "Glacier Bulwark Blade",
+        "tier": 1,
+        "signature": "shatters freeze everything around them"
+       },
+       {
+        "name": "Winter Bulwark Blade",
+        "tier": 1,
+        "signature": "frozen enemies take x2 from your next move"
+       }
+      ]
+     },
+     {
+      "name": "Storm Bulwark Blade",
+      "tier": 2,
+      "element": "Storm",
+      "status": "Shock jumps to 2 nearby enemies; wet enemies x2",
+      "t1": [
+       {
+        "name": "Thunder Bulwark Blade",
+        "tier": 1,
+        "signature": "every 3rd move calls a lightning strike"
+       },
+       {
+        "name": "Tempest Bulwark Blade",
+        "tier": 1,
+        "signature": "dashing leaves a trail of static that zaps"
+       }
+      ]
+     },
+     {
+      "name": "Gale Bulwark Blade",
+      "tier": 2,
+      "element": "Gale",
+      "status": "Knockback + pull; enemies slammed into walls are stunned",
+      "t1": [
+       {
+        "name": "Cyclone Bulwark Blade",
+        "tier": 1,
+        "signature": "moves leave a whirlwind that drags enemies"
+       },
+       {
+        "name": "Skyfall Bulwark Blade",
+        "tier": 1,
+        "signature": "launched enemies crash down for AoE damage"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Berserker Blade",
+    "tier": 3,
+    "moves": "no guard; Shift = wild spin; hits below half HP deal +40%",
+    "t2": [
+     {
+      "name": "Ember Berserker Blade",
+      "tier": 2,
+      "element": "Fire",
+      "status": "Burn stacks; 5 = Ignite: explodes, spreads Burn",
+      "t1": [
+       {
+        "name": "Inferno Berserker Blade",
+        "tier": 1,
+        "signature": "every 4th hit erupts a fire pillar"
+       },
+       {
+        "name": "Phoenix Berserker Blade",
+        "tier": 1,
+        "signature": "kills leave a flame that revives you once per run"
+       }
+      ]
+     },
+     {
+      "name": "Blood Berserker Blade",
+      "tier": 2,
+      "element": "Blood",
+      "status": "Bleed stacks; moving enemies bleed faster; you heal 1% of bleed",
+      "t1": [
+       {
+        "name": "Crimson Berserker Blade",
+        "tier": 1,
+        "signature": "bleed kills grant a brief frenzy (+30% speed)"
+       },
+       {
+        "name": "Vampire Berserker Blade",
+        "tier": 1,
+        "signature": "crits on bleeding enemies heal you"
+       }
+      ]
+     },
+     {
+      "name": "Storm Berserker Blade",
+      "tier": 2,
+      "element": "Storm",
+      "status": "Shock jumps to 2 nearby enemies; wet enemies x2",
+      "t1": [
+       {
+        "name": "Thunder Berserker Blade",
+        "tier": 1,
+        "signature": "every 3rd move calls a lightning strike"
+       },
+       {
+        "name": "Tempest Berserker Blade",
+        "tier": 1,
+        "signature": "dashing leaves a trail of static that zaps"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Tower Cleaver",
+    "tier": 3,
+    "moves": "huge slow swings, every swing knocks back; Slam leaves a shockwave wall",
+    "t2": [
+     {
+      "name": "Gale Tower Cleaver",
+      "tier": 2,
+      "element": "Gale",
+      "status": "Knockback + pull; enemies slammed into walls are stunned",
+      "t1": [
+       {
+        "name": "Cyclone Tower Cleaver",
+        "tier": 1,
+        "signature": "moves leave a whirlwind that drags enemies"
+       },
+       {
+        "name": "Skyfall Tower Cleaver",
+        "tier": 1,
+        "signature": "launched enemies crash down for AoE damage"
+       }
+      ]
+     },
+     {
+      "name": "Venom Tower Cleaver",
+      "tier": 2,
+      "element": "Venom",
+      "status": "Poison stacks forever; dying enemies burst into a poison cloud",
+      "t1": [
+       {
+        "name": "Plague Tower Cleaver",
+        "tier": 1,
+        "signature": "poison clouds chain-burst on kill"
+       },
+       {
+        "name": "Viper Tower Cleaver",
+        "tier": 1,
+        "signature": "hits on poisoned enemies are guaranteed crits"
+       }
+      ]
+     },
+     {
+      "name": "Ember Tower Cleaver",
+      "tier": 2,
+      "element": "Fire",
+      "status": "Burn stacks; 5 = Ignite: explodes, spreads Burn",
+      "t1": [
+       {
+        "name": "Inferno Tower Cleaver",
+        "tier": 1,
+        "signature": "every 4th hit erupts a fire pillar"
+       },
+       {
+        "name": "Phoenix Tower Cleaver",
+        "tier": 1,
+        "signature": "kills leave a flame that revives you once per run"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "class": "Breaker",
+  "menu": "Hunter's Grill",
+  "id": "spear",
+  "t4": {
+   "name": "Spear",
+   "tier": 4
+  },
+  "t3": [
+   {
+    "name": "Harpoon",
+    "tier": 3,
+    "moves": "throw pulls the beast / Prime Cut toward you; returns on its own",
+    "t2": [
+     {
+      "name": "Storm Harpoon",
+      "tier": 2,
+      "element": "Storm",
+      "status": "Shock jumps to 2 nearby enemies; wet enemies x2",
+      "t1": [
+       {
+        "name": "Thunder Harpoon",
+        "tier": 1,
+        "signature": "every 3rd move calls a lightning strike"
+       },
+       {
+        "name": "Tempest Harpoon",
+        "tier": 1,
+        "signature": "dashing leaves a trail of static that zaps"
+       }
+      ]
+     },
+     {
+      "name": "Frost Harpoon",
+      "tier": 2,
+      "element": "Frost",
+      "status": "Chill stacks; 4 = Freeze; hit a frozen enemy = Shatter, shards chain",
+      "t1": [
+       {
+        "name": "Glacier Harpoon",
+        "tier": 1,
+        "signature": "shatters freeze everything around them"
+       },
+       {
+        "name": "Winter Harpoon",
+        "tier": 1,
+        "signature": "frozen enemies take x2 from your next move"
+       }
+      ]
+     },
+     {
+      "name": "Venom Harpoon",
+      "tier": 2,
+      "element": "Venom",
+      "status": "Poison stacks forever; dying enemies burst into a poison cloud",
+      "t1": [
+       {
+        "name": "Plague Harpoon",
+        "tier": 1,
+        "signature": "poison clouds chain-burst on kill"
+       },
+       {
+        "name": "Viper Harpoon",
+        "tier": 1,
+        "signature": "hits on poisoned enemies are guaranteed crits"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Lance",
+    "tier": 3,
+    "moves": "thrust charges into a dash-pierce; breaks cuts faster up close",
+    "t2": [
+     {
+      "name": "Ember Lance",
+      "tier": 2,
+      "element": "Fire",
+      "status": "Burn stacks; 5 = Ignite: explodes, spreads Burn",
+      "t1": [
+       {
+        "name": "Inferno Lance",
+        "tier": 1,
+        "signature": "every 4th hit erupts a fire pillar"
+       },
+       {
+        "name": "Phoenix Lance",
+        "tier": 1,
+        "signature": "kills leave a flame that revives you once per run"
+       }
+      ]
+     },
+     {
+      "name": "Gale Lance",
+      "tier": 2,
+      "element": "Gale",
+      "status": "Knockback + pull; enemies slammed into walls are stunned",
+      "t1": [
+       {
+        "name": "Cyclone Lance",
+        "tier": 1,
+        "signature": "moves leave a whirlwind that drags enemies"
+       },
+       {
+        "name": "Skyfall Lance",
+        "tier": 1,
+        "signature": "launched enemies crash down for AoE damage"
+       }
+      ]
+     },
+     {
+      "name": "Blood Lance",
+      "tier": 2,
+      "element": "Blood",
+      "status": "Bleed stacks; moving enemies bleed faster; you heal 1% of bleed",
+      "t1": [
+       {
+        "name": "Crimson Lance",
+        "tier": 1,
+        "signature": "bleed kills grant a brief frenzy (+30% speed)"
+       },
+       {
+        "name": "Vampire Lance",
+        "tier": 1,
+        "signature": "crits on bleeding enemies heal you"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Glaive",
+    "tier": 3,
+    "moves": "wide sweeping thrusts, hits all cuts in an arc; Shift = vault slam",
+    "t2": [
+     {
+      "name": "Gale Glaive",
+      "tier": 2,
+      "element": "Gale",
+      "status": "Knockback + pull; enemies slammed into walls are stunned",
+      "t1": [
+       {
+        "name": "Cyclone Glaive",
+        "tier": 1,
+        "signature": "moves leave a whirlwind that drags enemies"
+       },
+       {
+        "name": "Skyfall Glaive",
+        "tier": 1,
+        "signature": "launched enemies crash down for AoE damage"
+       }
+      ]
+     },
+     {
+      "name": "Storm Glaive",
+      "tier": 2,
+      "element": "Storm",
+      "status": "Shock jumps to 2 nearby enemies; wet enemies x2",
+      "t1": [
+       {
+        "name": "Thunder Glaive",
+        "tier": 1,
+        "signature": "every 3rd move calls a lightning strike"
+       },
+       {
+        "name": "Tempest Glaive",
+        "tier": 1,
+        "signature": "dashing leaves a trail of static that zaps"
+       }
+      ]
+     },
+     {
+      "name": "Ember Glaive",
+      "tier": 2,
+      "element": "Fire",
+      "status": "Burn stacks; 5 = Ignite: explodes, spreads Burn",
+      "t1": [
+       {
+        "name": "Inferno Glaive",
+        "tier": 1,
+        "signature": "every 4th hit erupts a fire pillar"
+       },
+       {
+        "name": "Phoenix Glaive",
+        "tier": 1,
+        "signature": "kills leave a flame that revives you once per run"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "class": "Hexer",
+  "menu": "Tea House",
+  "id": "pepper_mill",
+  "t4": {
+   "name": "Throwing Knives",
+   "tier": 4
+  },
+  "t3": [
+   {
+    "name": "Serpent Knives",
+    "tier": 3,
+    "moves": "knives curve to the nearest target; 5 stacks = Mark (+25% team damage)",
+    "t2": [
+     {
+      "name": "Venom Serpent Knives",
+      "tier": 2,
+      "element": "Venom",
+      "status": "Poison stacks forever; dying enemies burst into a poison cloud",
+      "t1": [
+       {
+        "name": "Plague Serpent Knives",
+        "tier": 1,
+        "signature": "poison clouds chain-burst on kill"
+       },
+       {
+        "name": "Viper Serpent Knives",
+        "tier": 1,
+        "signature": "hits on poisoned enemies are guaranteed crits"
+       }
+      ]
+     },
+     {
+      "name": "Blood Serpent Knives",
+      "tier": 2,
+      "element": "Blood",
+      "status": "Bleed stacks; moving enemies bleed faster; you heal 1% of bleed",
+      "t1": [
+       {
+        "name": "Crimson Serpent Knives",
+        "tier": 1,
+        "signature": "bleed kills grant a brief frenzy (+30% speed)"
+       },
+       {
+        "name": "Vampire Serpent Knives",
+        "tier": 1,
+        "signature": "crits on bleeding enemies heal you"
+       }
+      ]
+     },
+     {
+      "name": "Storm Serpent Knives",
+      "tier": 2,
+      "element": "Storm",
+      "status": "Shock jumps to 2 nearby enemies; wet enemies x2",
+      "t1": [
+       {
+        "name": "Thunder Serpent Knives",
+        "tier": 1,
+        "signature": "every 3rd move calls a lightning strike"
+       },
+       {
+        "name": "Tempest Serpent Knives",
+        "tier": 1,
+        "signature": "dashing leaves a trail of static that zaps"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Frost Kunai",
+    "tier": 3,
+    "moves": "knives stick and stack Chill; recall them for a second hit",
+    "t2": [
+     {
+      "name": "Frost Frost Kunai",
+      "tier": 2,
+      "element": "Frost",
+      "status": "Chill stacks; 4 = Freeze; hit a frozen enemy = Shatter, shards chain",
+      "t1": [
+       {
+        "name": "Glacier Frost Kunai",
+        "tier": 1,
+        "signature": "shatters freeze everything around them"
+       },
+       {
+        "name": "Winter Frost Kunai",
+        "tier": 1,
+        "signature": "frozen enemies take x2 from your next move"
+       }
+      ]
+     },
+     {
+      "name": "Gale Frost Kunai",
+      "tier": 2,
+      "element": "Gale",
+      "status": "Knockback + pull; enemies slammed into walls are stunned",
+      "t1": [
+       {
+        "name": "Cyclone Frost Kunai",
+        "tier": 1,
+        "signature": "moves leave a whirlwind that drags enemies"
+       },
+       {
+        "name": "Skyfall Frost Kunai",
+        "tier": 1,
+        "signature": "launched enemies crash down for AoE damage"
+       }
+      ]
+     },
+     {
+      "name": "Venom Frost Kunai",
+      "tier": 2,
+      "element": "Venom",
+      "status": "Poison stacks forever; dying enemies burst into a poison cloud",
+      "t1": [
+       {
+        "name": "Plague Frost Kunai",
+        "tier": 1,
+        "signature": "poison clouds chain-burst on kill"
+       },
+       {
+        "name": "Viper Frost Kunai",
+        "tier": 1,
+        "signature": "hits on poisoned enemies are guaranteed crits"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Chakram",
+    "tier": 3,
+    "moves": "one ring bounces between 4 enemies; hold = it orbits you",
+    "t2": [
+     {
+      "name": "Storm Chakram",
+      "tier": 2,
+      "element": "Storm",
+      "status": "Shock jumps to 2 nearby enemies; wet enemies x2",
+      "t1": [
+       {
+        "name": "Thunder Chakram",
+        "tier": 1,
+        "signature": "every 3rd move calls a lightning strike"
+       },
+       {
+        "name": "Tempest Chakram",
+        "tier": 1,
+        "signature": "dashing leaves a trail of static that zaps"
+       }
+      ]
+     },
+     {
+      "name": "Ember Chakram",
+      "tier": 2,
+      "element": "Fire",
+      "status": "Burn stacks; 5 = Ignite: explodes, spreads Burn",
+      "t1": [
+       {
+        "name": "Inferno Chakram",
+        "tier": 1,
+        "signature": "every 4th hit erupts a fire pillar"
+       },
+       {
+        "name": "Phoenix Chakram",
+        "tier": 1,
+        "signature": "kills leave a flame that revives you once per run"
+       }
+      ]
+     },
+     {
+      "name": "Blood Chakram",
+      "tier": 2,
+      "element": "Blood",
+      "status": "Bleed stacks; moving enemies bleed faster; you heal 1% of bleed",
+      "t1": [
+       {
+        "name": "Crimson Chakram",
+        "tier": 1,
+        "signature": "bleed kills grant a brief frenzy (+30% speed)"
+       },
+       {
+        "name": "Vampire Chakram",
+        "tier": 1,
+        "signature": "crits on bleeding enemies heal you"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "class": "Controller",
+  "menu": "Sweet Bakery",
+  "id": "shaker",
+  "t4": {
+   "name": "Alchemist Flasks",
+   "tier": 4
+  },
+  "t3": [
+   {
+    "name": "Apothecary",
+    "tier": 3,
+    "moves": "bigger heal pools; a pool revives a downed ally",
+    "t2": [
+     {
+      "name": "Frost Apothecary",
+      "tier": 2,
+      "element": "Frost",
+      "status": "Chill stacks; 4 = Freeze; hit a frozen enemy = Shatter, shards chain",
+      "t1": [
+       {
+        "name": "Glacier Apothecary",
+        "tier": 1,
+        "signature": "shatters freeze everything around them"
+       },
+       {
+        "name": "Winter Apothecary",
+        "tier": 1,
+        "signature": "frozen enemies take x2 from your next move"
+       }
+      ]
+     },
+     {
+      "name": "Venom Apothecary",
+      "tier": 2,
+      "element": "Venom",
+      "status": "Poison stacks forever; dying enemies burst into a poison cloud",
+      "t1": [
+       {
+        "name": "Plague Apothecary",
+        "tier": 1,
+        "signature": "poison clouds chain-burst on kill"
+       },
+       {
+        "name": "Viper Apothecary",
+        "tier": 1,
+        "signature": "hits on poisoned enemies are guaranteed crits"
+       }
+      ]
+     },
+     {
+      "name": "Gale Apothecary",
+      "tier": 2,
+      "element": "Gale",
+      "status": "Knockback + pull; enemies slammed into walls are stunned",
+      "t1": [
+       {
+        "name": "Cyclone Apothecary",
+        "tier": 1,
+        "signature": "moves leave a whirlwind that drags enemies"
+       },
+       {
+        "name": "Skyfall Apothecary",
+        "tier": 1,
+        "signature": "launched enemies crash down for AoE damage"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Catalyst",
+    "tier": 3,
+    "moves": "reactions x1.5; single flasks react with enemy statuses",
+    "t2": [
+     {
+      "name": "Ember Catalyst",
+      "tier": 2,
+      "element": "Fire",
+      "status": "Burn stacks; 5 = Ignite: explodes, spreads Burn",
+      "t1": [
+       {
+        "name": "Inferno Catalyst",
+        "tier": 1,
+        "signature": "every 4th hit erupts a fire pillar"
+       },
+       {
+        "name": "Phoenix Catalyst",
+        "tier": 1,
+        "signature": "kills leave a flame that revives you once per run"
+       }
+      ]
+     },
+     {
+      "name": "Storm Catalyst",
+      "tier": 2,
+      "element": "Storm",
+      "status": "Shock jumps to 2 nearby enemies; wet enemies x2",
+      "t1": [
+       {
+        "name": "Thunder Catalyst",
+        "tier": 1,
+        "signature": "every 3rd move calls a lightning strike"
+       },
+       {
+        "name": "Tempest Catalyst",
+        "tier": 1,
+        "signature": "dashing leaves a trail of static that zaps"
+       }
+      ]
+     },
+     {
+      "name": "Venom Catalyst",
+      "tier": 2,
+      "element": "Venom",
+      "status": "Poison stacks forever; dying enemies burst into a poison cloud",
+      "t1": [
+       {
+        "name": "Plague Catalyst",
+        "tier": 1,
+        "signature": "poison clouds chain-burst on kill"
+       },
+       {
+        "name": "Viper Catalyst",
+        "tier": 1,
+        "signature": "hits on poisoned enemies are guaranteed crits"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "Bombardier",
+    "tier": 3,
+    "moves": "flasks become bombs: arc farther, stun on impact, pools are smaller",
+    "t2": [
+     {
+      "name": "Ember Bombardier",
+      "tier": 2,
+      "element": "Fire",
+      "status": "Burn stacks; 5 = Ignite: explodes, spreads Burn",
+      "t1": [
+       {
+        "name": "Inferno Bombardier",
+        "tier": 1,
+        "signature": "every 4th hit erupts a fire pillar"
+       },
+       {
+        "name": "Phoenix Bombardier",
+        "tier": 1,
+        "signature": "kills leave a flame that revives you once per run"
+       }
+      ]
+     },
+     {
+      "name": "Gale Bombardier",
+      "tier": 2,
+      "element": "Gale",
+      "status": "Knockback + pull; enemies slammed into walls are stunned",
+      "t1": [
+       {
+        "name": "Cyclone Bombardier",
+        "tier": 1,
+        "signature": "moves leave a whirlwind that drags enemies"
+       },
+       {
+        "name": "Skyfall Bombardier",
+        "tier": 1,
+        "signature": "launched enemies crash down for AoE damage"
+       }
+      ]
+     },
+     {
+      "name": "Blood Bombardier",
+      "tier": 2,
+      "element": "Blood",
+      "status": "Bleed stacks; moving enemies bleed faster; you heal 1% of bleed",
+      "t1": [
+       {
+        "name": "Crimson Bombardier",
+        "tier": 1,
+        "signature": "bleed kills grant a brief frenzy (+30% speed)"
+       },
+       {
+        "name": "Vampire Bombardier",
+        "tier": 1,
+        "signature": "crits on bleeding enemies heal you"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+]

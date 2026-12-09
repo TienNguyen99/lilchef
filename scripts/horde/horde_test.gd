@@ -414,6 +414,8 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_drain_hit_events()
+	if horde and horde.is_host:
+		_chill_tick()
 	_tick_whirls(delta)
 	if role != "" and role != "JOINING":
 		_update_build(delta)
@@ -1173,6 +1175,27 @@ func _bonus(i: int, d: float, kills: PackedVector2Array) -> void:
 
 
 ## Chủ phòng: cơ chế của từng món (DishDB) sau một bước nấu. mods.dm: stat -> [giá trị, cấp].
+## Lõi Băng (host): horde._damage tích lớp băng / đóng băng / ghi con vừa vỡ băng; ở đây nổ mảnh băng.
+## Mỗi con vỡ bắn 3 mảnh sang con gần (sát thương + Chill); mảnh trúng con đang đóng băng thì con đó vỡ
+## ở khung sau -> nổ lốp bốp dây chuyền.
+func _chill_tick() -> void:
+	for i in horde.froze:
+		_fx.rpc(&"freeze", horde.pos[i], Vector2.ZERO)
+	horde.froze.clear()
+	var list := horde.shattered.duplicate()
+	horde.shattered.clear()
+	for e in list:
+		var i: int = e[0]
+		var d: float = e[1]
+		var ip: Vector2 = horde.pos[i]
+		_fx.rpc(&"freeze_pop", ip, Vector2.ZERO)
+		for j in horde.nearest_alive(ip, 3, 3.5, PackedInt32Array([i])):
+			_fx.rpc(&"ice_shard", ip, horde.pos[j])
+			horde.apply_hit(horde.pos[j], Vector2.ZERO, 0.4, d * 0.35, 1.5, 0.0, 0.4)
+	if not list.is_empty():
+		_dlog("chill SHATTER x%d" % list.size())
+
+
 func _dish_fx(peer: int, mods: Dictionary, origin: Vector2, facing: Vector2, dmg: float,
 		hit_ids: PackedInt32Array, kills: PackedVector2Array) -> PackedVector2Array:
 	var dm: Dictionary = mods.get("dm", {})
@@ -1470,6 +1493,10 @@ func _fx(kind: StringName, a: Vector2, b: Vector2) -> void:
 			FX.play(self, "ice_shatter", pb)
 		&"freeze":
 			FX.play(self, "ice_freeze", pa)
+		&"freeze_pop":   # vỡ băng: nổ mảnh băng + tiếng "pop"
+			FX.play(self, "ice_shatter", pa)
+			FX.explosion(self, pa, 1.1, Color(0.85, 0.97, 1.0), Color(0.17, 0.91, 0.96))
+			Sfx.play(&"chain_done", -6.0, randf_range(1.5, 1.9), 0.0, 1.0)
 		&"ring":
 			FX.play(self, "fire_ring", pa)
 			_scar(pa, b.x * 0.8, Color(1.0, 0.45, 0.12), 10, 0.3)

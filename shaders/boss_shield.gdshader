@@ -51,8 +51,8 @@ void fragment() {
 	float d = texture(crack_tex, uv).r;
 	float reach = texture(flow_tex, uv + vec2(0.37, 0.21)).r;
 	float spread = step(reach, crack * 1.15 - 0.05);
-	float line = step(d, 0.024 + crack * 0.014) * spread;
-	float glow = step(d, 0.045 + crack * 0.02) * spread * (1.0 - line);   // quầng quanh vết nứt
+	float line = step(d, 0.03 + crack * 0.018) * spread;
+	float glow = step(d, 0.06 + crack * 0.03) * spread * (1.0 - line);   // quầng quanh vết nứt
 	// vỡ: mảnh nào có giá trị ô < ngưỡng thì tan; sát ngưỡng thì cháy viền
 	float cell = texture(cell_tex, UV).r;
 	float cut = shatter * 1.25 - 0.1;

@@ -6,6 +6,10 @@ extends Node3D
 @export var mesh: MeshInstance3D
 ## Mảnh vỡ bắn ra khi khiên vỡ (GPUParticles3D trong scene)
 @export var shards: GPUParticles3D
+## Tia lửa toé ra mỗi lần khiên trúng đòn
+@export var sparks: GPUParticles3D
+## Tàn lửa bốc lên từ vết nứt, càng nứt càng nhiều
+@export var embers: GPUParticles3D
 var horde: HordeManager
 var idx := -1
 var frac := 1.0
@@ -21,11 +25,11 @@ func setup(h: HordeManager, i: int, col: Color) -> void:
 	horde = h
 	idx = i
 	_mat().set_shader_parameter(&"tint", col)
-	if shards:
-		var pm := shards.process_material as ParticleProcessMaterial
-		pm = pm.duplicate()
-		pm.color = col.lerp(Color.WHITE, 0.35)
-		shards.process_material = pm
+	for ps: GPUParticles3D in [shards, sparks, embers]:
+		if ps:
+			var pm := (ps.process_material as ParticleProcessMaterial).duplicate() as ParticleProcessMaterial
+			pm.color = col.lerp(Color.WHITE, 0.35)
+			ps.process_material = pm
 
 
 func _mat() -> ShaderMaterial:
@@ -35,6 +39,8 @@ func _mat() -> ShaderMaterial:
 func set_frac(f: float) -> void:
 	if f < frac - 0.001:
 		_flash = 1.0
+		if sparks and not _breaking:
+			sparks.restart()
 	frac = f
 
 
@@ -63,6 +69,9 @@ func _process(delta: float) -> void:
 			queue_free()
 	else:
 		_fade = minf(_fade + delta * 2.5, 1.0)
+	if embers:
+		embers.emitting = frac < 0.9 and not _breaking
+		embers.amount_ratio = clampf((1.0 - frac) * 1.3, 0.15, 1.0)
 	var m := _mat()
 	m.set_shader_parameter(&"crack", clampf(1.0 - frac, 0.0, 1.0))
 	m.set_shader_parameter(&"flash", _flash)

@@ -16,7 +16,7 @@ uniform float crack_cell = 70.0;   // cỡ mạng nứt (texel)
 uniform float crack_keep = 0.38;   // tỉ lệ đoạn nứt được giữ
 uniform float flower_rate = 0.08;
 uniform float pebble_rate = 0.03;
-uniform float shadow_dark = 0.55;   // độ sáng trong bóng (1 = không bóng)
+uniform float shadow_dark = 0.4;   // độ sáng trong bóng (1 = không bóng)
 
 varying vec3 wpos;
 
@@ -76,7 +76,7 @@ void fragment() {
 
 void light() {
 	if (LIGHT_IS_DIRECTIONAL) {
-		float a = floor(clamp(ATTENUATION, 0.0, 1.0) * 4.0 + 0.5) / 4.0;
+		float a = step(0.5, ATTENUATION);   // một bậc sắc, như terrain_map (làng)
 		DIFFUSE_LIGHT += vec3(mix(shadow_dark, 1.0, a));
 	}
 }

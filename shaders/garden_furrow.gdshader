@@ -7,7 +7,7 @@ uniform vec3 ridge : source_color = vec3(0.451, 0.243, 0.224);  // 733e39
 uniform vec3 furrow : source_color = vec3(0.094, 0.078, 0.145); // 181425
 uniform float texel = 0.036;
 uniform float row_m = 0.55;      // mỗi luống (m)
-uniform float shadow_dark = 0.55;
+uniform float shadow_dark = 0.4;
 
 varying vec3 wpos;
 
@@ -32,7 +32,7 @@ void fragment() {
 
 void light() {
 	if (LIGHT_IS_DIRECTIONAL) {
-		float a = floor(clamp(ATTENUATION, 0.0, 1.0) * 4.0 + 0.5) / 4.0;
+		float a = step(0.5, ATTENUATION);   // một bậc sắc, như terrain_map (làng)
 		DIFFUSE_LIGHT += vec3(mix(shadow_dark, 1.0, a));
 	}
 }

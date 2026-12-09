@@ -345,6 +345,16 @@ func _set_ravine(on: bool) -> void:
 
 ## Style 2D pixel: sàn đất phẳng + bỏ ánh sáng thật / hậu kỳ / cỏ 3D. Gọi sau mọi chỗ dựng môi trường.
 func _flat_2d() -> void:
+	# bóng đồng bộ với làng: bóng sprite thật, mép sắc (không PCSS / nhoè), phủ kín khung camera vuông góc
+	var sun := hg.get_node_or_null("MoonLight") as DirectionalLight3D
+	if sun:
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+		sun.directional_shadow_max_distance = 48.0
+		sun.light_angular_distance = 0.0
+		sun.shadow_opacity = 1.0
+		sun.shadow_blur = 0.0
+		sun.shadow_bias = 0.04
+		sun.shadow_normal_bias = 1.2
 	var fl := hg.get_node_or_null("Floor") as MeshInstance3D
 	if fl:
 		if _soil == null:

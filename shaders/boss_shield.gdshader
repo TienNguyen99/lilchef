@@ -63,16 +63,19 @@ void fragment() {
 		discard;
 	}
 	float hot = step(cell, cut + 0.12) * step(0.001, shatter);
-	vec3 col = mix(tint.rgb, rim.rgb, fres);
-	float al = 0.02 + fres * 0.65 + edge * fres * 0.45 * (1.0 - crack * 0.5) + flow * 0.12 * (1.0 - fres);
-	col = mix(col, rim.rgb, max(line, hot));
-	col = mix(col, mix(tint.rgb, rim.rgb, 0.5), glow * 0.6);
-	al = max(al, max(line, hot));
-	al += glow * 0.18;
-	// dải sáng quét từ dưới lên (chia nấc pixel)
-	float band = step(0.94, fract(uv.y * 1.0 + TIME * 0.35)) * (0.25 + fres * 0.5);
-	col = mix(col, rim.rgb, band * 0.6);
-	al += band * 0.2;
+	// lòng khiên gần như trong suốt (nhìn rõ boss); màu chỉ đậm ở viền, sáng nhất ở nấc ngoài cùng
+	float outer = step(0.74, fres);
+	vec3 col = mix(tint.rgb, rim.rgb, outer * 0.45);
+	float al = fres * fres * 0.75 + edge * step(0.49, fres) * 0.18 + flow * 0.025;
+	// vết nứt: màu khiên pha trắng, quầng mờ
+	vec3 crack_col = mix(tint.rgb, vec3(1.0), 0.6);
+	col = mix(col, crack_col, line);
+	col = mix(col, rim.rgb, hot);
+	al = max(al, max(line * 0.85, hot));
+	al += glow * 0.1;
+	// dải sáng quét từ dưới lên, chỉ hiện ở vùng viền
+	float band = step(0.94, fract(uv.y * 1.0 + TIME * 0.35)) * fres;
+	al += band * 0.15;
 	// sắp vỡ: chập chờn theo nhịp nhanh
 	al *= 1.0 - strain * 0.4 * step(0.5, fract(TIME * 9.0 + v_cell));
 	col = mix(col, vec3(1.0), flash);

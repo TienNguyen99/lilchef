@@ -4281,7 +4281,7 @@ func _update_cuts() -> void:
 						horde.boss_shield_key = a.trim_prefix("--shield-test=")
 						_test_shield = load("res://scenes/fx/boss_shield.tscn").instantiate()
 						add_child(_test_shield)
-						_test_shield.setup(horde, i, Color(1, 0.5, 0.18))
+						_test_shield.setup(horde, i, {"cuts": Color(1, 0.86, 0.35), "fire": Color(0.55, 0.35, 0.85)}.get(horde.boss_shield_key, Color(1, 0.5, 0.18)))
 				_cuts.erase(i)
 				break
 	if is_instance_valid(_test_shield):

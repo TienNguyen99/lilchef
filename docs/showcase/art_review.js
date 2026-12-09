@@ -2405,7 +2405,7 @@ window.ART_REVIEW = {
 "group": "village",
 "verdict": "keep",
 "prio": 3,
-"why": "Đã làm lại 2D (2026-12-09): mái đá phiến, tông tối."
+"why": "Trạm bộ lạc (không có nhà): ghép từ prop, tools/gen_stations.py."
 },
 {
 "path": "assets/world/village/sprites/kitchen.png",
@@ -2415,7 +2415,7 @@ window.ART_REVIEW = {
 "group": "village",
 "verdict": "keep",
 "prio": 3,
-"why": "Đã làm lại 2D (2026-12-09): mái đá phiến, tông tối."
+"why": "Trạm bộ lạc (không có nhà): ghép từ prop, tools/gen_stations.py."
 },
 {
 "path": "assets/world/village/sprites/lamp.png",
@@ -2435,7 +2435,7 @@ window.ART_REVIEW = {
 "group": "village",
 "verdict": "keep",
 "prio": 3,
-"why": "Đã làm lại 2D (2026-12-09): mái đá phiến, tông tối."
+"why": "Trạm bộ lạc (không có nhà): ghép từ prop, tools/gen_stations.py."
 },
 {
 "path": "assets/world/village/sprites/pantry.png",
@@ -2445,7 +2445,7 @@ window.ART_REVIEW = {
 "group": "village",
 "verdict": "keep",
 "prio": 3,
-"why": "Đã làm lại 2D (2026-12-09): mái đá phiến, tông tối."
+"why": "Trạm bộ lạc (không có nhà): ghép từ prop, tools/gen_stations.py."
 },
 {
 "path": "assets/world/village/sprites/pine_a.png",

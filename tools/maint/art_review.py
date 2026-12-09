@@ -17,10 +17,10 @@ REFS = ['assets/characters/beasts/fire_wolf.png', 'assets/world/village/sprites/
 
 # (tiền tố đường dẫn, verdict, ưu tiên 1-3, lý do VN, chủ thể EN cho prompt). Khớp tiền tố dài nhất.
 RULES = [
-    ('assets/world/village/sprites/kitchen', 'keep', 3, 'Đã làm lại 2D (2026-12-09): mái đá phiến, tông tối.', ''),
-        ('assets/world/village/sprites/forge', 'keep', 3, 'Đã làm lại 2D (2026-12-09): mái đá phiến, tông tối.', ''),
-        ('assets/world/village/sprites/pantry', 'keep', 3, 'Đã làm lại 2D (2026-12-09): mái đá phiến, tông tối.', ''),
-        ('assets/world/village/sprites/market', 'keep', 3, 'Đã làm lại 2D (2026-12-09): mái đá phiến, tông tối.', ''),
+    ('assets/world/village/sprites/kitchen', 'keep', 3, 'Trạm bộ lạc (không có nhà): ghép từ prop, tools/gen_stations.py.', ''),
+        ('assets/world/village/sprites/forge', 'keep', 3, 'Trạm bộ lạc (không có nhà): ghép từ prop, tools/gen_stations.py.', ''),
+        ('assets/world/village/sprites/pantry', 'keep', 3, 'Trạm bộ lạc (không có nhà): ghép từ prop, tools/gen_stations.py.', ''),
+        ('assets/world/village/sprites/market', 'keep', 3, 'Trạm bộ lạc (không có nhà): ghép từ prop, tools/gen_stations.py.', ''),
         ('assets/world/village/sprites/gate', 'redraw', 2, 'Cổng đỏ sáng kiểu đền, lệch tông.',
      'village gate: two dark stone pillars with a heavy timber lintel, hanging iron lanterns, rope charms'),
     ('assets/world/village/sprites/autumn', 'tune', 3, 'Cam quá rực: khoá bảng màu.', 'autumn tree'),

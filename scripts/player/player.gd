@@ -404,13 +404,26 @@ func _update_dir_sprite() -> void:
 		(mat.next_pass as ShaderMaterial).set_shader_parameter("sprite_texture", tex)
 
 
-## Phòng iso: đầu bếp isometric 8 hướng (assets/demo_iso/chef_iso.png, 9 cột x 8 hàng ô 68 px:
-## cột 0 đứng, 1-8 đi; hàng Đ, ĐN, N, TN, T, TB, B, ĐB theo hướng MÀN HÌNH). Hướng nhìn tính sau khi
-## bỏ góc xoay camera iso, nên đi chéo màn hình là đúng hình chéo. Chưa có hình đánh / lướt / trúng
-## đòn: dùng hình đi / đứng. Sheet này có mặt vẽ sẵn nên tắt mắt vẽ bằng code và áo choàng code.
+## Phòng iso: đầu bếp isometric 8 hướng (assets/demo_iso/chef_iso.png, tools/build_chef_iso.py: 33 cột x 8 hàng
+## ô 68 px: cột 0 đứng, 1-8 đi, 9-16 vung cận chiến, 17-24 ném, 25-32 lướt; hàng Đ, ĐN, N, TN, T, TB, B, ĐB theo
+## hướng MÀN HÌNH). Động tác dùng chung cho mọi vũ khí: cận chiến = vung, đánh xa = ném. Trúng đòn: nháy trắng.
+## Hướng nhìn tính sau khi bỏ góc xoay camera iso. Sheet có mặt vẽ sẵn nên tắt mắt và áo choàng vẽ bằng code.
 const CHEF_ISO := "res://assets/demo_iso/chef_iso.png"
 var _iso_on := false
 var _iso_t := 0.0
+## động tác đang chiếu: 0 không, 1 vung, 2 ném, 3 lướt; thời gian đã chiếu / tổng
+var _iso_act := 0
+var _iso_act_t := 0.0
+var _iso_act_len := 0.4
+var _iso_state: StringName = &""
+const ISO_RANGED := ["pepper_mill", "shaker"]
+
+
+## Đánh xa (ném chai, phi đao, phóng giáo): chiếu động tác ném thay cho vung.
+func iso_throw() -> void:
+	_iso_act = 2
+	_iso_act_t = 0.0
+	_iso_act_len = 0.4
 
 
 func _iso_sprite() -> void:
@@ -418,7 +431,7 @@ func _iso_sprite() -> void:
 		_iso_on = true
 		var tex: Texture2D = load(CHEF_ISO)
 		sprite.texture = tex
-		sprite.hframes = 9
+		sprite.hframes = 33
 		sprite.vframes = 8
 		sprite.offset = Vector2(0, 34 - 12)   # chân hình (đáy hình ~ y 55 trong ô 68) chạm đất
 		mat.set_shader_parameter("sprite_texture", tex)
@@ -432,9 +445,28 @@ func _iso_sprite() -> void:
 	sprite.flip_h = false
 	var f := facing.rotated(Vector3.UP, -IsoRoom.YAW)   # hướng trên màn hình
 	var row := posmod(roundi(atan2(f.z, f.x) / (PI / 4.0)), 8)
-	_iso_t += get_physics_process_delta_time()
+	var dt := get_physics_process_delta_time()
+	_iso_t += dt
+	var st: StringName = playback.get_current_node() if playback else &""
+	if st != _iso_state:
+		_iso_state = st
+		if String(st).begins_with("attack") and not (_iso_act == 2 and _iso_act_t < 0.1):
+			_iso_act = 2 if weapon() in ISO_RANGED else 1
+			_iso_act_t = 0.0
+			_iso_act_len = 0.42 / maxf(anim_speed, 0.3)
+		elif st == &"roll":
+			_iso_act = 3
+			_iso_act_t = 0.0
+			_iso_act_len = 0.36
+	if _iso_act > 0:
+		_iso_act_t += dt
+		if _iso_act_t >= _iso_act_len:
+			_iso_act = 0
 	var moving := is_moving if is_local() else net_anim == &"run"
-	sprite.frame = row * 9 + (1 + int(_iso_t * 10.0) % 8 if moving else 0)
+	var col := 1 + int(_iso_t * 10.0) % 8 if moving else 0
+	if _iso_act > 0:
+		col = 1 + _iso_act * 8 + mini(int(_iso_act_t / _iso_act_len * 8.0), 7)
+	sprite.frame = row * 33 + col
 
 
 ## Biểu cảm mắt (scripts/fx/chef_eyes.gd): sleepy / happy / round / dot / closed, giữ trong `hold` giây.
@@ -544,6 +576,7 @@ func _alt_action(w: String, dir: Vector3) -> void:
 			FX.damage_number(_fx_root(), global_position, "KEBAB LANCE!", Color(1, 0.7, 0.35), true)
 			GameState.shake(0.3)
 			if hg:
+				iso_throw()
 				hg.weapon_action(&"spear_throw", global_position, facing, 0)
 		"ladle":
 			_alt_cd = 1.5
@@ -664,6 +697,7 @@ func _throw_bottle(level: int) -> void:
 	var dist: float = [3.5, 5.0, 6.5][level - 1]
 	var from := global_position + Vector3(facing.x * 0.3, 1.0, facing.z * 0.3)
 	var to := _throw_target(dist)
+	iso_throw()
 	playback.travel(&"attack_3")
 	_last_hit_time = Time.get_ticks_msec() / 1000.0
 	var b := Bottle.throw(_fx_root(), from, to, level)
@@ -1459,6 +1493,7 @@ func play_weapon_swing(performer: String, step: int, slam: bool, native: bool) -
 func quick_throw(level: int, on_land: Callable) -> void:
 	var dist: float = [3.5, 4.5, 5.5][clampi(level, 1, 3) - 1]
 	facing = aim_dir(Vector3.ZERO)
+	iso_throw()
 	var from := global_position + Vector3(facing.x * 0.3, 1.0, facing.z * 0.3)
 	var to := _throw_target(dist)
 	var b := Bottle.throw(_fx_root(), from, to, level)

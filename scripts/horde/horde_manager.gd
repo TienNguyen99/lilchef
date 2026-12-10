@@ -36,6 +36,18 @@ const TYPES := [
 	{"tex": "res://assets/characters/beasts/fire_wolf.png", "hp": 48.0, "speed": 3.0, "radius": 0.4, "cell": 56,
 		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "beast", "death": "ember", "wind": [8, 9, 10, 11]},
 ]
+## Bộ hình thử cho phòng iso (--iso): quái vẽ lại theo không khí tối, cùng khung 56 px như sói lửa.
+const ISO_SKINS := {0: {"tex": "res://assets/characters/beasts/blast_boar.png", "cell": 56}}
+
+
+## Thông số loài ti, kèm bộ hình thử khi chạy --iso.
+static func skin(ti: int) -> Dictionary:
+	var t: Dictionary = TYPES[ti]
+	if ISO_SKINS.has(ti) and "--iso" in OS.get_cmdline_user_args():
+		return t.merged(ISO_SKINS[ti], true)
+	return t
+
+
 ## Hiệu ứng chết theo nhóm chất liệu ("death" trong TYPES, mặc định theo "mat"): loài mới chỉ cần khai báo
 ## nhóm. Mỗi nhóm: cảnh scenes/fx/death_<nhóm>.tscn + màu viền tan biến / mảnh vụn.
 ## juice: trái mọng nước, kernel: hạt / ngũ cốc, ember: cay / lửa, spore: nấm, leaf: rau lá, fur: thú
@@ -249,7 +261,8 @@ func _ready() -> void:
 		arr.resize(MAX)
 	roll_t.resize(MAX)
 	skew_owner.resize(MAX)
-	for t in TYPES:
+	for ti in TYPES.size():
+		var t: Dictionary = skin(ti)
 		var tex: Texture2D = load(t.tex)
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -262,7 +275,7 @@ func _ready() -> void:
 		var mat := ShaderMaterial.new()
 		mat.shader = SHADER
 		mat.set_shader_parameter("sprite_texture", tex)
-		mat.set_shader_parameter("dissolve_edge", death_color(TYPES.find(t)))
+		mat.set_shader_parameter("dissolve_edge", death_color(ti))
 		mat.set_shader_parameter("lit_amount", 0.0)   # 2D pixel: màu phẳng, không nhận ánh đèn
 		q.material = mat
 		mm.mesh = q

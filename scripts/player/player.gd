@@ -293,7 +293,7 @@ func _physics_process(delta: float) -> void:
 	var input := Vector2.ZERO
 	if not input_locked and not dead:
 		input = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
-	var dir := Vector3(input.x, 0.0, input.y)
+	var dir := IsoRoom.input_to_world(Vector3(input.x, 0.0, input.y))
 
 	_roll_cd -= delta
 	_invuln -= delta

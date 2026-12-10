@@ -169,6 +169,8 @@ func _ready() -> void:
 	multiplayer.connection_failed.connect(func(): _overlay.text = "Connection failed")
 	multiplayer.server_disconnected.connect(func(): _overlay.text = "Host left the game")
 	_build_ui()
+	if "--iso" in OS.get_cmdline_user_args():
+		IsoRoom.apply(self)
 	_orbs = OrbField.new()
 	add_child(_orbs)
 	_splats = SplatField.new()

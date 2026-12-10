@@ -54,6 +54,10 @@ static func apply(root: Node3D) -> void:
 		m.set_shader_parameter(&"zones", true)
 		m.set_shader_parameter(&"room_half", HALF)
 		m.set_shader_parameter(&"plaza_r", 4.5)
+		for ga in OS.get_cmdline_user_args():
+			if ga == "--glade=bia_rung":   # chỉ có lối nam - bắc; sân giữa vừa lọt giữa các khúc gỗ
+				m.set_shader_parameter(&"cross_ew", false)
+				m.set_shader_parameter(&"plaza_r", 2.6)
 		floor_mi.material_override = m
 		var pm := PlaneMesh.new()
 		pm.size = HALF * 2.0 + Vector2(16, 16)

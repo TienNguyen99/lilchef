@@ -118,13 +118,13 @@ window.LILCHEF = (() => {
     tags: ["cây", "hiếm"], stats: { "Tỉ lệ": "20% số cây", "Gặp từ": "khu độ sâu 4" }, links: ["firework_tree", "thunder_corn"] });
 
   // ── Quái ─────────────────────────────────────────────────────
-  add({ id: "enemy_blast_cherry", cat: "enemy", name: "Blast Cherry", vi: "Anh Đào Bùng Nổ", icon: "🍒", img: S + "icon_blast_cherry.png", status: "ingame",
+  add({ id: "enemy_blast_cherry", cat: "enemy", name: "Blast Boar", vi: "Lợn Nổ", icon: "🐗", img: "../../assets/characters/beasts/blast_boar.png", status: "ingame",
     desc: "Lính chạy nhanh, đi thành bầy hàng trăm con. Chui từ đất lên. 1/3 số anh đào là loại tự nổ: áp sát, phình to 1 giây (vòng đỏ trên đất) rồi nổ, mất 1 tim nếu đứng trong vòng, quái đứng cạnh cũng ăn 30 sát thương. Giết nó lúc đang phình là huỷ nổ.", tags: ["quái", "bầy", "aoe"], stats: { "Máu": 30, "Tốc độ": 2.5, "Tự nổ": "r 1.9, gồng 1s" }, links: ["blast_cherry"] });
-  add({ id: "enemy_lightning_corn", cat: "enemy", name: "Lightning Corn", vi: "Bắp Sấm Sét", icon: "🌽", img: S + "icon_lightning_corn.png", status: "ingame",
+  add({ id: "enemy_lightning_corn", cat: "enemy", name: "Volt Antelope", vi: "Linh Dương Sét", icon: "⚡", img: "../../assets/characters/beasts/volt_antelope.png", status: "ingame",
     desc: "Lính bắn xa: giữ khoảng cách 4.5–6.5 m, lùi khi bị áp sát, đi vòng quanh người chơi. Cứ 3.5–5.5 giây gồng 0.9 giây (vạch đỏ dài 8 m) rồi phóng sét thẳng. Đứng ra khỏi vạch là né được.", tags: ["quái", "bầy", "đánh xa"], stats: { "Máu": 40, "Tốc độ": 1.8, "Sét": "8 m, gồng 0.9s" }, links: ["lightning_corn"] });
-  add({ id: "enemy_fire_chili", cat: "enemy", name: "Fire Chili", vi: "Ớt Phun Lửa", icon: "🌶️", status: "ingame",
+  add({ id: "enemy_fire_chili", cat: "enemy", name: "Ember Salamander", vi: "Kỳ Nhông Lửa", icon: "🔥", img: "../../assets/characters/beasts/ember_salamander.png", status: "ingame",
     desc: "Lính áp sát nhanh. Khi cách 3 m thì phồng má 0.75 giây (hình nón đỏ dưới đất) rồi phun lửa hình nón dài 3.3 m trước mặt. Tinh anh: vòng lửa hình khuyên bán kính 1.3–3.6 m, ôm sát nó hoặc chạy xa là an toàn.", tags: ["quái", "bầy", "aoe"], stats: { "Máu": 36, "Tốc độ": 2.2, "Tỉ lệ": "14%" }, links: ["elite"] });
-  add({ id: "enemy_spore_shroom", cat: "enemy", name: "Spore Shroom", vi: "Nấm Bào Tử", icon: "🍄", status: "ingame",
+  add({ id: "enemy_spore_shroom", cat: "enemy", name: "Spore Bear", vi: "Gấu Nấm", icon: "🍄", img: "../../assets/characters/beasts/spore_bear.png", status: "ingame",
     desc: "Chậm, trâu, đứng xa 5.5–7.5 m. Nén mũ 1.2 giây rồi ném đám bào tử vào đúng chỗ người chơi (vòng đỏ báo trước). Bào tử đọng thành vũng độc xanh 3.2 giây, đứng trong đó cứ 0.9 giây mất 1 tim. Tinh anh ném 3 vũng thành hàng ngang.", tags: ["quái", "bầy", "đánh xa", "vùng độc"], stats: { "Máu": 55, "Tốc độ": 1.3, "Tỉ lệ": "11%" }, links: ["elite"] });
   add({ id: "elite", cat: "enemy", name: "Elite", vi: "Quái Tinh Anh", icon: "💀", status: "ingame",
     desc: "Quái to x1.7, viền vàng, máu trâu. Xuất hiện ở Tổ Tinh Anh. Có kỹ năng AoE riêng: Bắp tinh anh bắn quạt 3 tia sét, Anh Đào tinh anh dậm đất vòng tròn bán kính 3 m (gồng 1.1 giây), Ớt tinh anh phun vòng lửa, Nấm tinh anh ném 3 vũng độc. Tối đa 5 quái gồng cùng lúc, cách nhau ≥0.22 giây để cảnh báo không đè kín màn hình.", tags: ["quái", "tinh anh"], stats: { "Kích thước": "x1.7" }, links: ["elite_nest"] });

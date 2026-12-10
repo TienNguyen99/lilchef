@@ -3437,10 +3437,10 @@ func _hit_sounds(ev: Array) -> void:
 			# mỗi con trúng đòn (tối đa 6 con/frame): tia lửa + nước/mảnh theo chất liệu
 			var kk: int = int(e[3]) if e.size() > 3 else 0
 			var pm: Vector2 = e[0]
-			FX.material_hit(self, Vector3(pm.x, 0.7, pm.y), HordeManager.TYPES[kk % HordeManager.TYPES.size()].get("mat", "fruit"), float(e[1]) >= 40.0)
+			FX.material_hit(self, Vector3(pm.x, 0.7, pm.y), HordeManager.skin(kk % HordeManager.TYPES.size()).get("mat", "fruit"), float(e[1]) >= 40.0)
 			n_fx += 1
 		var k: int = int(e[3]) if e.size() > 3 else 0
-		var mat: String = HordeManager.TYPES[k % HordeManager.TYPES.size()].get("mat", "fruit")
+		var mat: String = HordeManager.skin(k % HordeManager.TYPES.size()).get("mat", "fruit")
 		count[mat] = int(count.get(mat, 0)) + 1
 		heavy = heavy or float(e[1]) >= 40.0
 	# chuỗi trúng liên tục (< 0.6s giữa các lần): cao độ tăng dần, đã tay hơn; ngắt chuỗi thì về lại
@@ -3881,7 +3881,7 @@ func _death_fx(p: Vector2, kind: int, big: float, fresh := false) -> void:
 		_seed_drop(p, kind, big)
 		_prime_drop(p, big)
 		_ing_drop(p, kind, big, fresh)
-	var mat: String = HordeManager.TYPES[kind % HordeManager.TYPES.size()].get("mat", "fruit")
+	var mat: String = HordeManager.skin(kind % HordeManager.TYPES.size()).get("mat", "fruit")
 	Sfx.play(StringName("death_" + mat), -4.0 + minf(big, 2.0) * 2.0, 1.0 / maxf(big, 1.0), 0.1, 0.6)
 	var col: Color = HordeManager.death_color(kind)
 	var p3 := Vector3(p.x, 0.6, p.y)

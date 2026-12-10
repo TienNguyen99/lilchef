@@ -36,18 +36,18 @@ const TYPES := [
 	{"tex": "res://assets/characters/beasts/fire_wolf.png", "hp": 48.0, "speed": 3.0, "radius": 0.4, "cell": 56,
 		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "beast", "death": "ember", "wind": [8, 9, 10, 11]},
 ]
-## Bộ hình thử cho phòng iso (--iso): quái vẽ lại theo không khí tối, cùng khung 56 px như sói lửa.
+## Bộ hình thú hoang (vẽ lại theo không khí tối, cùng khung như sói lửa), dùng cho cả game chính.
 const ISO_SKINS := {
-	0: {"tex": "res://assets/characters/beasts/blast_boar.png", "cell": 56},
-	1: {"tex": "res://assets/characters/beasts/volt_antelope.png", "cell": 56},
-	2: {"tex": "res://assets/characters/beasts/ember_salamander.png", "cell": 56},
-	3: {"tex": "res://assets/characters/beasts/spore_bear.png", "cell": 64}}
+	0: {"tex": "res://assets/characters/beasts/blast_boar.png", "cell": 56, "mat": "beast", "death": "juice"},
+	1: {"tex": "res://assets/characters/beasts/volt_antelope.png", "cell": 56, "mat": "beast", "death": "fur"},
+	2: {"tex": "res://assets/characters/beasts/ember_salamander.png", "cell": 56, "mat": "beast", "death": "ember"},
+	3: {"tex": "res://assets/characters/beasts/spore_bear.png", "cell": 64, "mat": "beast", "death": "spore"}}
 
 
-## Thông số loài ti, kèm bộ hình thử khi chạy --iso.
+## Thông số loài ti, kèm bộ hình thú hoang.
 static func skin(ti: int) -> Dictionary:
 	var t: Dictionary = TYPES[ti]
-	if ISO_SKINS.has(ti) and "--iso" in OS.get_cmdline_user_args():
+	if ISO_SKINS.has(ti):
 		return t.merged(ISO_SKINS[ti], true)
 	return t
 
@@ -63,7 +63,7 @@ const MAT_DEATH := {"fruit": "juice", "veg": "leaf", "beast": "fur"}
 
 
 static func death_family(k: int) -> String:
-	var t: Dictionary = TYPES[k % TYPES.size()]
+	var t: Dictionary = skin(k % TYPES.size())
 	return String(t.get("death", MAT_DEATH.get(t.get("mat", "fruit"), "juice")))
 
 
@@ -297,7 +297,7 @@ func _ready() -> void:
 		_buf.append(b)
 	# bóng tròn dưới chân cả đàn: một MultiMesh duy nhất, rất nhẹ
 	for ek in ELITE_TEX:
-		if not ResourceLoader.exists(ELITE_TEX[ek]):
+		if ISO_SKINS.has(ek) or not ResourceLoader.exists(ELITE_TEX[ek]):   # loài đã thành thú: tinh anh dùng sheet thú
 			continue
 		var emm := MultiMesh.new()
 		emm.transform_format = MultiMesh.TRANSFORM_3D

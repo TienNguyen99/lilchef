@@ -3881,6 +3881,8 @@ func _death_fx(p: Vector2, kind: int, big: float, fresh := false) -> void:
 	Sfx.play(StringName("death_" + mat), -4.0 + minf(big, 2.0) * 2.0, 1.0 / maxf(big, 1.0), 0.1, 0.6)
 	var col: Color = HordeManager.death_color(kind)
 	var p3 := Vector3(p.x, 0.6, p.y)
+	if _dmg_ui:
+		_dmg_ui.add_kill()
 	if _splats:   # vệt nước quả đọng lại trên sàn
 		_splats.add(p + Vector2(randf_range(-0.1, 0.1), randf_range(-0.1, 0.1)), col, int(26 + minf(big, 3.0) * 12.0 + randf() * 8.0))
 	# dissolve_ingredient: sprite vỡ ô (shader) + ô pixel văng theo màu loại quái

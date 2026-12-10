@@ -35,6 +35,7 @@ func _ready() -> void:
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_box.add_theme_constant_override(&"separation", -4)
 	add_child(_box)
+	_box.visible = FX.SHOW_TEXT
 	_cap = _mk("TOTAL DMG", 22, Color(1, 0.8, 0.5))
 	_box.add_child(_cap)
 	_num = _mk("0", 64, Color(1, 0.95, 0.8))
@@ -63,6 +64,8 @@ const ALLY_COL := [Color(0.45, 0.9, 1.0), Color(0.6, 1.0, 0.45), Color(1.0, 0.55
 ## me = peer của máy này. Chỉ sát thương của mình mới bay về / cộng vào bộ đếm TỔNG;
 ## của đồng đội hiện số nhỏ trên đầu quái theo màu người đó.
 func feed(all_events: Array, me: int) -> void:
+	if not FX.SHOW_TEXT:   # số sát thương + bộ đếm TOTAL tắt cùng chữ nổi
+		return
 	var events: Array = []
 	var allies := 0
 	var cam0 := get_viewport().get_camera_3d()

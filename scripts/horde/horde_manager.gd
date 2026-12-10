@@ -61,7 +61,7 @@ const CHILI_RATIO := 0.14
 const WOLF := 7
 const SHROOM_RATIO := 0.11
 
-@export var target_count := 300
+@export var target_count := 60   # bãi thử: 300 con quá loạn
 @export var arena_half := Vector2(10.6, 7.6)
 @export var pixel_size := 0.036  # boss 96px ~3.5 m, không phóng to
 ## Quái thường (sheet 32px) vẽ nhỏ hơn để không trông như bị phóng to: ~0.85 m, nhỏ hơn đầu bếp một chút

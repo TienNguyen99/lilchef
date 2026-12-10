@@ -554,7 +554,11 @@ static func telegraph_ring(parent: Node, radius: float) -> MeshInstance3D:
 
 
 ## Số sát thương bay lên.
+## Chữ nổi trên đầu (tên chiêu, CRACK, POUND...). Tắt: màn hình gọn, hiệu ứng tự nói.
+const SHOW_TEXT := false
 static func damage_number(parent: Node, pos: Vector3, text: String, color := Color.WHITE, big := false) -> void:
+	if not SHOW_TEXT:
+		return
 	var l := Label3D.new()
 	l.text = Icons.strip(text)
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED

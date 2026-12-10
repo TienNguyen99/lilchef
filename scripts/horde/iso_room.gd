@@ -8,10 +8,20 @@ const PITCH := deg_to_rad(30.0)
 const CAM_DIST := 30.0
 ## Hướng nhập liệu xoay theo camera (Player đọc).
 static var active := false
+## Khu đang dựng (-- --glade=bia_rung); rỗng = phòng thử 4 lối
+static var glade := ""
+## Chặn vô hình ở khe ra phía bắc (khu mở khe khi dọn xong)
+static var exit_blocker: Node3D
+static var exit_lights: Array[OmniLight3D] = []
+## Ba khúc gỗ đổ của Bìa Rừng (docs/region1_plan.png), toạ độ sân x / z (m): [x0, z0, x1, z1]
+const BIA_RUNG_LOGS := [[-12.0, -4.0, -4.0, -3.0], [4.0, -4.0, 12.0, -3.0], [-5.0, 4.0, 5.0, 5.0]]
 
 
 static func apply(root: Node3D) -> void:
 	active = true
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--glade="):
+			glade = a.trim_prefix("--glade=")
 	var rig := root.get_node_or_null(^"CameraRig")
 	if rig:
 		rig.rotation.y = YAW
@@ -38,7 +48,13 @@ static func apply(root: Node3D) -> void:
 	var hm := root.get_node_or_null(^"Horde")
 	if hm and hm.has_method(&"set_arena_half"):
 		hm.call(&"set_arena_half", HALF - Vector2(0.4, 0.4))
-	_build_layout(root)
+	if glade == "bia_rung":
+		_build_bia_rung(root)
+		var g: Node = load("res://scripts/horde/glade.gd").new()
+		g.name = "Glade"
+		root.add_child(g)
+	else:
+		_build_layout(root)
 	# quái nhận cùng ánh sáng với cảnh (mặc định vẽ phẳng, phát sáng -> lệch tông với sàn tối)
 	var horde := root.get_node_or_null(^"Horde")
 	if horde:
@@ -166,7 +182,96 @@ static func _build_layout(root: Node3D) -> void:
 		_sprite(lay, trees[rng.randi() % trees.size()], p, rng.randf() < 0.5)
 
 
-static func _box(parent: Node3D, mat: Material, pos: Vector3, size: Vector3) -> void:
+# ------------------------------------------------------------------ Khu 1 Bìa Rừng (docs/region1_plan.png)
+## Bãi rừng thưa có 3 khúc gỗ đổ chặn húc. Chỉ 1 lối vào (nam) và 1 khe ra (bắc, mở khi dọn xong khu).
+## Hai cạnh đông / tây là bờ đất liền, không có lối: người chơi đọc ngay đường đi là nam -> bắc.
+static func _build_bia_rung(root: Node3D) -> void:
+	var lay := Node3D.new()
+	lay.name = "IsoLayout"
+	root.add_child(lay)
+	var bm := ShaderMaterial.new()
+	bm.shader = BANK_SHADER
+	var hx := HALF.x + T * 0.5
+	var hz := HALF.y + T * 0.5
+	var lx := HALF.x + T
+	for side in [-1, 1]:
+		var h := TALL if side < 0 else LOW
+		for s2 in [-1, 1]:   # bắc / nam: bờ đất chừa khe 4 m ở giữa
+			var len := lx - DOOR_HALF
+			_box(lay, bm, Vector3(s2 * (DOOR_HALF + len * 0.5), h * 0.5, side * hz), Vector3(len, h, T))
+		_box(lay, bm, Vector3(side * hx, h * 0.5, 0), Vector3(T, h, HALF.y * 2.0))   # tây / đông: liền
+	_box(lay, null, Vector3(0, 0.5, hz + 0.2), Vector3(DOOR_HALF * 2.0, 1.0, T))   # lối vào: đã đi qua, không quay lại
+	exit_blocker = _box(lay, null, Vector3(0, 0.5, -(hz + 0.2)), Vector3(DOOR_HALF * 2.0, 1.0, T))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 21
+	# hàng bụi trên bờ thấp (nam, đông)
+	var hedge := ["res://assets/demo_iso/styles/grim/bush.png", "res://assets/iso_room/fern.png", "res://assets/demo_iso/styles/grim/bush.png"]
+	var x := -HALF.x
+	while x < HALF.x:
+		if absf(x) > DOOR_HALF + 0.3:
+			_sprite(lay, hedge[rng.randi() % hedge.size()], Vector2(x, hz + rng.randf_range(-0.15, 0.15)), rng.randf() < 0.5)
+		x += rng.randf_range(0.8, 1.1)
+	var z := -HALF.y
+	while z < HALF.y:
+		_sprite(lay, hedge[rng.randi() % hedge.size()], Vector2(hx + rng.randf_range(-0.15, 0.15), z), rng.randf() < 0.5)
+		z += rng.randf_range(0.8, 1.1)
+	# 4 góc: bụi rậm
+	for cx in [-1, 1]:
+		for cz in [-1, 1]:
+			_box(lay, null, Vector3(cx * (HALF.x - 1.0), 0.5, cz * (HALF.y - 1.0)), Vector3(2.0, 1.0, 2.0))
+			for k in 4:
+				var o := Vector2(cx * (HALF.x - 0.5 - (k % 2) * 1.0), cz * (HALF.y - 0.5 - (k / 2) * 1.0))
+				_sprite(lay, "res://assets/demo_iso/styles/grim/bush_berry.png" if k == 3 else "res://assets/demo_iso/styles/grim/bush.png", o, k % 2 == 1)
+	# 3 khúc gỗ đổ: va chạm cho người chơi + vật cản chữ nhật cho bầy quái (húc vào thì choáng)
+	var horde := root.get_node_or_null(^"Horde")
+	var rects: Array[Rect2] = []
+	for lg in BIA_RUNG_LOGS:
+		var rc := Rect2(lg[0], lg[1], lg[2] - lg[0], lg[3] - lg[1])
+		rects.append(rc)
+		var c := rc.get_center()
+		_box(lay, null, Vector3(c.x, 0.5, c.y), Vector3(rc.size.x, 1.0, rc.size.y))
+		var lx2: float = rc.position.x + 0.45
+		while lx2 < rc.end.x - 0.3:   # hàng khúc gỗ chồng mí, lệch nhẹ: một thân cây đổ dài
+			_sprite(lay, "res://assets/demo_iso/styles/grim/log.png", Vector2(lx2, c.y + rng.randf_range(-0.08, 0.08)), rng.randf() < 0.5)
+			lx2 += 0.75
+	if horde:
+		horde.set(&"pillars", [] as Array[Vector3])
+		horde.set(&"rects", rects)
+	# đuốc hai bên lối vào và khe ra; đuốc khe ra mờ, sáng bừng khi khe mở
+	exit_lights.clear()
+	for sx in [-1, 1]:
+		for sz in [-1, 1]:
+			var p := Vector2(sx * (DOOR_HALF + 0.6), sz * (HALF.y - 0.4))
+			_sprite(lay, "res://assets/demo_iso/styles/grim/torch.png", p)
+			var l := _light(lay, Vector3(p.x, 1.3, p.y), Color(1.0, 0.62, 0.3), 1.5 if sz > 0 else 0.4, 4.2)
+			if sz < 0:
+				exit_lights.append(l)
+	# biển báo điểm kế cạnh khe ra (cọc gỗ)
+	_sprite(lay, "res://assets/demo_iso/styles/grim/log.png", Vector2(DOOR_HALF + 1.5, -HALF.y + 0.9))
+	# rừng dày ngoài bờ, chỉ chừa trống trước lối vào và khe ra
+	var trees := ["res://assets/demo_iso/styles/grim/pine.png", "res://assets/demo_iso/styles/grim/pine.png",
+		"res://assets/demo_iso/styles/grim/oak.png", "res://assets/iso_room/dead_tree.png", "res://assets/iso_room/fern.png"]
+	for i in 240:
+		var a := rng.randf() * TAU
+		var p := Vector2(cos(a), sin(a))
+		var k := minf((HALF.x + 1.4) / maxf(absf(p.x), 0.001), (HALF.y + 1.4) / maxf(absf(p.y), 0.001))
+		p = p * k + p.normalized() * rng.randf_range(0.0, 3.5)
+		if absf(p.x) < DOOR_HALF + 0.6 and absf(p.y) > HALF.y:
+			continue
+		_sprite(lay, trees[rng.randi() % trees.size()], p, rng.randf() < 0.5)
+
+
+## Mở khe ra phía bắc: bỏ chặn vô hình, đuốc sáng bừng.
+static func open_exit() -> void:
+	if is_instance_valid(exit_blocker):
+		exit_blocker.queue_free()
+	for l in exit_lights:
+		if is_instance_valid(l):
+			l.light_energy = 2.4
+			l.omni_range = 5.5
+
+
+static func _box(parent: Node3D, mat: Material, pos: Vector3, size: Vector3) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	parent.add_child(body)
 	body.position = pos
@@ -181,6 +286,7 @@ static func _box(parent: Node3D, mat: Material, pos: Vector3, size: Vector3) -> 
 		mi.scale = size
 		mi.material_override = mat
 		body.add_child(mi)
+	return body
 
 
 static func _cyl(parent: Node3D, p: Vector2, r: float) -> void:
@@ -210,7 +316,7 @@ static func _sprite(parent: Node3D, path: String, p: Vector2, flip := false) -> 
 	s.position = Vector3(snappedf(p.x, PX), 0.0, snappedf(p.y, PX))
 
 
-static func _light(parent: Node3D, pos: Vector3, col: Color, energy: float, rng: float) -> void:
+static func _light(parent: Node3D, pos: Vector3, col: Color, energy: float, rng: float) -> OmniLight3D:
 	var l := OmniLight3D.new()
 	l.light_color = col
 	l.light_energy = energy
@@ -218,6 +324,7 @@ static func _light(parent: Node3D, pos: Vector3, col: Color, energy: float, rng:
 	l.omni_attenuation = 1.4
 	parent.add_child(l)
 	l.position = pos
+	return l
 
 
 ## Hướng nhập liệu (màn hình) -> hướng thế giới.

@@ -155,6 +155,12 @@ var atk_kind := PackedByteArray()
 var atk_dir := PackedVector2Array()
 ## [Atk, chỉ số quái, vị trí, hướng, giai đoạn 0 = bắt đầu gồng / 1 = ra đòn]
 var attack_events: Array = []
+## Vật cản chữ nhật trên sân (khúc gỗ đổ...): quái bị đẩy ra; con đang húc lăn đâm vào thì choáng.
+var rects: Array[Rect2] = []
+## Vị trí các con vừa đâm vào vật cản (Vector2), cảnh xả mỗi frame để làm hiệu ứng
+var stun_events: Array = []
+## Thời gian choáng khi húc lăn đâm vào vật cản (s)
+const STUN_TIME := 1.6
 var _winding := 0
 
 ## Thời điểm bị hất văng gần nhất: bị đánh liên tục thì chỉ hất nhẹ (spam chém không giữ quái mãi ngoài tầm)
@@ -702,6 +708,25 @@ func simulate(delta: float) -> void:
 			var need := pil.z + r
 			if dp.length_squared() < need * need:
 				p = Vector2(pil.x, pil.y) + dp.normalized() * need
+		for rc in rects:
+			var g := rc.grow(r)
+			if g.has_point(p):
+				# đẩy ra cạnh gần nhất
+				var dl := p.x - g.position.x
+				var dr := g.end.x - p.x
+				var dt := p.y - g.position.y
+				var db := g.end.y - p.y
+				var m := minf(minf(dl, dr), minf(dt, db))
+				if m == dl: p.x = g.position.x
+				elif m == dr: p.x = g.end.x
+				elif m == dt: p.y = g.position.y
+				else: p.y = g.end.y
+				if roll_t[i] > 0.0:   # đang húc lăn: đâm vào gỗ -> choáng
+					roll_t[i] = 0.0
+					vel[i] = Vector2.ZERO
+					sneeze_t[i] = STUN_TIME
+					flash[i] = 1.0
+					stun_events.append(p)
 		p.x = clampf(p.x, -arena_half.x, arena_half.x)
 		p.y = clampf(p.y, -arena_half.y, arena_half.y)
 		pos[i] = p

@@ -48,6 +48,7 @@ var _menu_ui: MenuUI
 var _cloche: CanvasLayer
 ## Hạt thưởng bay vào người (pha lê Cảm Hứng, xu, hạt giống)
 var _orbs: OrbField
+var _splats: SplatField
 var _orb_frame := -1
 var _orb_n := 0
 var _build_hud: CanvasLayer
@@ -170,6 +171,8 @@ func _ready() -> void:
 	_build_ui()
 	_orbs = OrbField.new()
 	add_child(_orbs)
+	_splats = SplatField.new()
+	add_child(_splats)
 	add_child(LootFeed.new())   # dòng "Got N <món>" bên trái
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--fx="):   # thử: phát hiệu ứng cạnh người chơi mỗi 2.5 s
@@ -3876,6 +3879,8 @@ func _death_fx(p: Vector2, kind: int, big: float, fresh := false) -> void:
 	Sfx.play(StringName("death_" + mat), -4.0 + minf(big, 2.0) * 2.0, 1.0 / maxf(big, 1.0), 0.1, 0.6)
 	var col: Color = HordeManager.death_color(kind)
 	var p3 := Vector3(p.x, 0.6, p.y)
+	if _splats:   # vệt nước quả đọng lại trên sàn
+		_splats.add(p + Vector2(randf_range(-0.1, 0.1), randf_range(-0.1, 0.1)), col, int(26 + minf(big, 3.0) * 12.0 + randf() * 8.0))
 	# dissolve_ingredient: sprite vỡ ô (shader) + ô pixel văng theo màu loại quái
 	FX.play(self, "dissolve_cells", Vector3(p.x, 0.0, p.y) + Vector3.UP * 0.2 * (big - 1.0), Vector3.ZERO, col)
 	FX.play(self, "death_" + HordeManager.death_family(kind), Vector3(p.x, 0.0, p.y), Vector3.ZERO)

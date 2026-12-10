@@ -172,8 +172,19 @@ static func slash(parent: Node, pos: Vector3, facing: Vector3, radius := 1.6, re
 
 
 ## Vụ nổ: sóng xung kích + tia lửa + khói + đèn loé.
+static var _boom_ms := 0
+static var _boom_n := 0
+## Tối đa 3 vụ nổ lớn mỗi 0.2 s; quá thì chỉ còn tia lửa nhỏ (cả bầy nổ cùng lúc không phủ kín màn hình).
 static func explosion(parent: Node, pos: Vector3, radius := 2.2,
 		inner := Color(1.0, 0.85, 0.4), outer := Color(1.0, 0.25, 0.05)) -> void:
+	var now := Time.get_ticks_msec()
+	if now - _boom_ms > 200:
+		_boom_ms = now
+		_boom_n = 0
+	_boom_n += 1
+	if _boom_n > 3:
+		sparks(parent, pos + Vector3.UP * 0.5, outer.lerp(Color.WHITE, 0.3), 6, 5.0, 0.35)
+		return
 	var mi := _plane(Vector2(radius * 2.0, radius * 2.0), SHOCK_SHADER)
 	parent.add_child(mi)
 	mi.global_position = pos + Vector3.UP * 0.05

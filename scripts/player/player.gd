@@ -1362,15 +1362,16 @@ func _back_slot(cam: Camera3D, slot: float, bs: float) -> Array:
 		m = Vector3(0.07, 1.1, -BACK_TILT)
 		o = Vector3(-0.07, 1.05, BACK_TILT)
 	else:
-		# quay mặt / nghiêng: thân che lưng, nên chuôi giấu sau vai, lưỡi chĩa lên ló khỏi mũ trùm
-		m = Vector3(0.15, 0.5, 20.0).lerp(Vector3(0.22, 0.56, 28.0), lateral)
-		o = Vector3(-0.15, 0.48, -20.0).lerp(Vector3(0.12, 0.52, 10.0), lateral)
+		# quay mặt / nghiêng: đeo chéo sau lưng như khi quay lưng (user 2026-12-11: kiếm chĩa lên trông như
+		# đang giơ kiếm). Chuôi ló qua vai, lưỡi chúc chéo xuống hông bên kia, thân che phần lưỡi.
+		m = Vector3(0.42, 1.72, -34.0).lerp(Vector3(0.34, 1.66, -26.0), lateral)
+		o = Vector3(-0.42, 1.68, 34.0).lerp(Vector3(0.16, 1.6, 18.0), lateral)
 	var v := m.lerp(o, slot)
 	var sx := v.x * bs
 	var h := v.y
 	var tilt := deg_to_rad(v.z) * bs
 	var pos := global_position + cb.y * h + cb.x * sx + cb.z * (depth - slot * 0.03)
-	var up := 1.0 if not away else -1.0   # chiều mũi trên màn hình: lên khi quay mặt, xuống khi quay lưng
+	var up := -1.0   # mũi luôn chúc xuống: đeo chéo sau lưng
 	return [pos, atan2(up * cos(tilt), sin(tilt))]
 
 

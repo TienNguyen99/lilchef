@@ -21,8 +21,11 @@ void vertex() {
 	mat4 cam = MAIN_CAM_INV_VIEW_MATRIX;
 	bool shadow_pass = distance(INV_VIEW_MATRIX[2].xyz, cam[2].xyz) > 0.001;
 	if (shadow_pass) {
-		// bóng: hình đứng thẳng (trục Y), quay ngang theo camera -> chân bóng nằm đúng dưới chân
-		vec3 fwd = normalize(vec3(cam[2].x, 0.0, cam[2].z));
+		// bóng: hình đứng thẳng (trục Y), quay ngang về phía nắng (trục quay qua chân nên chân bóng nằm đúng dưới
+		// chân). Tấm hình luôn hứng trọn nắng -> bóng đủ dáng con thú, đổ đúng hướng, không bị ép thành vệt méo
+		// như khi tấm hình quay về camera mà nắng chiếu xiên ngang. Nắng gần đỉnh đầu: theo camera.
+		vec3 ld = vec3(INV_VIEW_MATRIX[2].x, 0.0, INV_VIEW_MATRIX[2].z);
+		vec3 fwd = length(ld) > 0.05 ? normalize(ld) : normalize(vec3(cam[2].x, 0.0, cam[2].z));
 		vec3 right = vec3(fwd.z, 0.0, -fwd.x);
 		MODELVIEW_MATRIX = VIEW_MATRIX * mat4(vec4(right * sx, 0.0), vec4(0.0, sy, 0.0, 0.0),
 				vec4(fwd * sx, 0.0), MODEL_MATRIX[3]);

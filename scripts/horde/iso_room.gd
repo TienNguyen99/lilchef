@@ -19,18 +19,25 @@ static func apply(root: Node3D) -> void:
 		cam.transform = Transform3D(Basis(Vector3.RIGHT, -PITCH), Vector3(0, sin(PITCH), cos(PITCH)) * CAM_DIST)
 		cam.size = 13.0
 		rig.set(&"_base_cam_pos", cam.position)
-		rig.set(&"bounds", Rect2(-6.0, -4.0, 12.0, 8.0))
+		rig.set(&"bounds", Rect2(-(HALF.x - 6.0), -(HALF.y - 4.0), (HALF.x - 6.0) * 2.0, (HALF.y - 4.0) * 2.0))
 	var floor_mi := root.get_node_or_null(^"Floor") as MeshInstance3D
 	if floor_mi:
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://shaders/grim_floor.gdshader")
 		m.set_shader_parameter(&"zones", true)
 		m.set_shader_parameter(&"room_half", HALF)
+		m.set_shader_parameter(&"plaza_r", 4.5)
 		floor_mi.material_override = m
+		var pm := PlaneMesh.new()
+		pm.size = HALF * 2.0 + Vector2(16, 16)
+		floor_mi.mesh = pm
 	for old in [^"Walls", ^"Rubble"]:   # vòng tảng đá + đá vụn rải sẵn của sân cũ: bỏ, bố cục mới tự đặt
 		var n := root.get_node_or_null(old)
 		if n:
 			n.free()
+	var hm := root.get_node_or_null(^"Horde")
+	if hm and hm.has_method(&"set_arena_half"):
+		hm.call(&"set_arena_half", HALF - Vector2(0.4, 0.4))
 	_build_layout(root)
 	# quái nhận cùng ánh sáng với cảnh (mặc định vẽ phẳng, phát sáng -> lệch tông với sàn tối)
 	var horde := root.get_node_or_null(^"Horde")
@@ -72,7 +79,7 @@ static func apply(root: Node3D) -> void:
 
 # ------------------------------------------------------------------ bố cục (docs/iso_room_plan.png)
 ## Nửa kích thước lòng phòng (m). Cửa rộng 4 m giữa mỗi tường.
-const HALF := Vector2(11.0, 8.0)
+const HALF := Vector2(16.0, 11.0)   # 32 x 22 m: đủ chỗ chạy vờn cả bầy
 const DOOR_HALF := 2.0
 const T := 0.8                  # độ dày tường
 ## Tường xa camera (Bắc -z, Tây -x) cao; tường gần camera (Nam +z, Đông +x) thấp để không che vùng đánh.
@@ -128,7 +135,7 @@ static func _build_layout(root: Node3D) -> void:
 	var horde := root.get_node_or_null(^"Horde")
 	var pils: Array = horde.get(&"pillars") if horde else []
 	if pils.is_empty():
-		pils = [Vector3(-5.5, 0.6, -3.5), Vector3(5.5, 0.6, -3.5), Vector3(-5.5, 0.6, 3.5), Vector3(5.5, 0.6, 3.5)]
+		pils = [Vector3(-8.0, 0.6, -5.0), Vector3(8.0, 0.6, -5.0), Vector3(-8.0, 0.6, 5.0), Vector3(8.0, 0.6, 5.0)]
 	for pv in pils:
 		var p := Vector2(pv.x, pv.z)
 		_sprite(lay, "res://assets/demo_iso/styles/grim/oak.png", p)
@@ -144,12 +151,12 @@ static func _build_layout(root: Node3D) -> void:
 		_sprite(lay, "res://assets/demo_iso/styles/grim/torch.png", p)
 		_light(lay, Vector3(p.x, 1.3, p.y), Color(1.0, 0.62, 0.3), 1.5, 4.2)
 	# khúc gỗ, gốc cây cạnh lối mòn như người đốn để lại
-	for p in [Vector2(-4.0, -7.2), Vector2(6.8, -7.1), Vector2(-10.2, 4.4), Vector2(8.6, 7.1)]:
+	for p in [Vector2(-4.0, -HALF.y + 0.8), Vector2(6.8, -HALF.y + 0.9), Vector2(-HALF.x + 0.8, 4.4), Vector2(8.6, HALF.y - 0.9)]:
 		_sprite(lay, "res://assets/demo_iso/styles/grim/log.png", p, rng.randf() < 0.5)
 	# rừng dày ngoài bờ, chừa trống trước lối mòn
 	var trees := ["res://assets/demo_iso/styles/grim/pine.png", "res://assets/demo_iso/styles/grim/pine.png",
 		"res://assets/demo_iso/styles/grim/oak.png", "res://assets/iso_room/dead_tree.png", "res://assets/iso_room/fern.png"]
-	for i in 140:
+	for i in 220:
 		var a := rng.randf() * TAU
 		var p := Vector2(cos(a), sin(a))
 		var k := minf((HALF.x + 1.4) / maxf(absf(p.x), 0.001), (HALF.y + 1.4) / maxf(absf(p.y), 0.001))

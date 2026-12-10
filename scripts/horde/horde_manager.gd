@@ -8,7 +8,7 @@ extends Node3D
 signal player_contact(player: Node3D, from: Vector3)
 
 const MAX := 600
-const CELL := 1.2
+const CELL := 3.2   # >= tầm đẩy bầu dục (2 bán kính / 0.6): >= 2 x bán kính thú lớn nhất: đẩy nhau chỉ cần xét 9 ô quanh
 const SHADER := preload("res://shaders/horde_sprite.gdshader")
 ## thời gian tan biến khi chết (shader horde_sprite: loé trắng rồi cháy từ chân lên)
 const DISSOLVE_T := 0.6
@@ -42,10 +42,10 @@ const BEAST8 := {"cols": 8, "rows": 7, "hurt": 4, "walk": [8, 9, 10, 11, 12, 13,
 	"hurt_s": 6, "walk_s": [24, 25, 26, 27, 28, 29, 30, 31], "wind_s": [32, 33, 34, 35, 36, 37, 38, 39],
 	"hurt_n": 7, "walk_n": [40, 41, 42, 43, 44, 45, 46, 47], "wind_n": [48, 49, 50, 51, 52, 53, 54, 55]}
 const ISO_SKINS := {
-	0: {"tex": "res://assets/characters/beasts/blast_boar.png", "cell": 102, "radius": 0.7, "hp": 45.0, "mat": "beast", "death": "juice"},
-	1: {"tex": "res://assets/characters/beasts/volt_antelope.png", "cell": 96, "radius": 0.6, "hp": 55.0, "mat": "beast", "death": "fur"},
-	2: {"tex": "res://assets/characters/beasts/ember_salamander.png", "cell": 74, "radius": 0.6, "hp": 50.0, "mat": "beast", "death": "ember"},
-	3: {"tex": "res://assets/characters/beasts/spore_bear.png", "cell": 140, "radius": 0.85, "hp": 80.0, "mat": "beast", "death": "spore"}}
+	0: {"tex": "res://assets/characters/beasts/blast_boar.png", "cell": 102, "radius": 0.85, "hp": 45.0, "mat": "beast", "death": "juice"},
+	1: {"tex": "res://assets/characters/beasts/volt_antelope.png", "cell": 96, "radius": 0.75, "hp": 55.0, "mat": "beast", "death": "fur"},
+	2: {"tex": "res://assets/characters/beasts/ember_salamander.png", "cell": 74, "radius": 0.65, "hp": 50.0, "mat": "beast", "death": "ember"},
+	3: {"tex": "res://assets/characters/beasts/spore_bear.png", "cell": 140, "radius": 1.0, "hp": 80.0, "mat": "beast", "death": "spore"}}
 
 
 ## Thông số loài ti, kèm bộ hình thú hoang.
@@ -363,7 +363,7 @@ func _spawn(i: int, anywhere := false) -> void:
 	fresh[i] = 0
 	shell[i] = 0
 	roll_t[i] = 0.0
-	var k := kind_pool[randi() % kind_pool.size()] if not kind_pool.is_empty() else pick_kind(0.3)
+	var k := kind_pool[randi() % kind_pool.size()] if not kind_pool.is_empty() else pick_kind(0.45)   # lợn từ 52% xuống 41% bầy
 	var p := Vector2.ZERO
 	if anywhere:
 		p = Vector2(randf_range(-arena_half.x, arena_half.x), randf_range(-arena_half.y, arena_half.y))
@@ -605,7 +605,8 @@ func simulate(delta: float) -> void:
 			var dl := sqrt(best_d)
 			var to_pl := (pl_pos[best] - p) / maxf(dl, 0.01)
 			# dừng ở rìa người chơi (vây quanh) thay vì chồng lên đúng tâm
-			if dl > r + 0.55:
+			# đứng thành nhiều lớp so le (thú to: cả bầy dồn vào cùng một vòng là chồng lên nhau thành cục)
+			if dl > r + 0.55 + float(i % 3) * 0.9:
 				desired = to_pl * (_t_speed[k] * spd_mult)
 			elif dl > 0.01:
 				desired = -to_pl * 1.5
@@ -671,18 +672,22 @@ func simulate(delta: float) -> void:
 		# đẩy nhau ra (chỉ xét 9 ô lưới xung quanh)
 		var push := Vector2.ZERO
 		var c := _cell_xy(p)
-		var min_d := r * 2.0
-		var min_d2 := min_d * min_d
+		var reach := r + 1.0   # bán kính to nhất của con khác
 		for gz in range(maxi(c.y - 1, 0), mini(c.y + 2, _gh)):
 			for gx in range(maxi(c.x - 1, 0), mini(c.x + 2, _gw)):
 				var j := _head[gz * _gw + gx]
 				while j != -1:
 					if j != i:
 						var dv := p - pos[j]
-						var dd := dv.length_squared()
-						if dd < min_d2 and dd > 0.000001:
+						# thú nhìn ngang dài hơn cao: tính khoảng cách theo hình bầu dục (trục ngang màn hình co 0.6)
+						# -> hai con đứng cạnh nhau theo chiều ngang bị đẩy xa hơn, khỏi chồng thân lên nhau
+						var ev := Vector2(dv.dot(_cam_right) * 0.6, dv.dot(_cam_up))
+						var dd := ev.length_squared()
+						if dd < reach * reach and dd > 0.000001:
+							var min_d := r + _t_radius[kind[j]] * big[j]
 							var dist := sqrt(dd)
-							push += dv * ((min_d - dist) / dist)
+							if dist < min_d:
+								push += dv * ((min_d - dist) / dist)
 					j = _nxt[j]
 		var v := vel[i].lerp(desired, steer)
 		if roll_t[i] > 0.0:
@@ -690,7 +695,7 @@ func simulate(delta: float) -> void:
 			roll_t[i] -= delta
 			v = atk_dir[i] * ROLL_SPEED
 		vel[i] = v
-		p += v * delta + push * 0.5
+		p += v * delta + push * 0.7
 		# cột đá + tường
 		for pil in pillars:
 			var dp := p - Vector2(pil.x, pil.y)

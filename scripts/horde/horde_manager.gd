@@ -36,19 +36,23 @@ const TYPES := [
 	{"tex": "res://assets/characters/beasts/fire_wolf.png", "hp": 48.0, "speed": 3.0, "radius": 0.4, "cell": 56,
 		"walk": [4, 5, 6, 7], "hurt": 12, "mat": "beast", "death": "ember", "wind": [8, 9, 10, 11]},
 ]
-## Bộ hình thú hoang (vẽ lại theo không khí tối, cùng khung như sói lửa), dùng cho cả game chính.
+## Bộ hình thú hoang phản diện (PixelLab, 8 khung, 3 hướng), dùng cho cả game chính. Sheet 8 x 7 ô
+## (tools/build_beast_sheet8.py): hàng 0 đứng/trúng đòn, rồi chạy + đánh cho ngang, trước, sau.
+const BEAST8 := {"cols": 8, "rows": 7, "hurt": 4, "walk": [8, 9, 10, 11, 12, 13, 14, 15], "wind": [16, 17, 18, 19, 20, 21, 22, 23],
+	"hurt_s": 6, "walk_s": [24, 25, 26, 27, 28, 29, 30, 31], "wind_s": [32, 33, 34, 35, 36, 37, 38, 39],
+	"hurt_n": 7, "walk_n": [40, 41, 42, 43, 44, 45, 46, 47], "wind_n": [48, 49, 50, 51, 52, 53, 54, 55]}
 const ISO_SKINS := {
-	0: {"tex": "res://assets/characters/beasts/blast_boar.png", "cell": 56, "mat": "beast", "death": "juice"},
-	1: {"tex": "res://assets/characters/beasts/volt_antelope.png", "cell": 56, "mat": "beast", "death": "fur"},
-	2: {"tex": "res://assets/characters/beasts/ember_salamander.png", "cell": 56, "mat": "beast", "death": "ember"},
-	3: {"tex": "res://assets/characters/beasts/spore_bear.png", "cell": 64, "mat": "beast", "death": "spore"}}
+	0: {"tex": "res://assets/characters/beasts/blast_boar.png", "cell": 102, "radius": 0.7, "hp": 45.0, "mat": "beast", "death": "juice"},
+	1: {"tex": "res://assets/characters/beasts/volt_antelope.png", "cell": 96, "radius": 0.6, "hp": 55.0, "mat": "beast", "death": "fur"},
+	2: {"tex": "res://assets/characters/beasts/ember_salamander.png", "cell": 74, "radius": 0.6, "hp": 50.0, "mat": "beast", "death": "ember"},
+	3: {"tex": "res://assets/characters/beasts/spore_bear.png", "cell": 140, "radius": 0.85, "hp": 80.0, "mat": "beast", "death": "spore"}}
 
 
 ## Thông số loài ti, kèm bộ hình thú hoang.
 static func skin(ti: int) -> Dictionary:
 	var t: Dictionary = TYPES[ti]
 	if ISO_SKINS.has(ti):
-		return t.merged(ISO_SKINS[ti], true)
+		return t.merged(BEAST8, true).merged(ISO_SKINS[ti], true)
 	return t
 
 
@@ -77,7 +81,7 @@ const CHILI_RATIO := 0.14
 const WOLF := 7
 const SHROOM_RATIO := 0.11
 
-@export var target_count := 60   # bãi thử: 300 con quá loạn
+@export var target_count := 34   # thú phản diện to gấp đôi người: 60 con kín màn hình
 @export var arena_half := Vector2(10.6, 7.6)
 @export var pixel_size := 0.036  # boss 96px ~3.5 m, không phóng to
 ## Quái thường (sheet 32px) vẽ nhỏ hơn để không trông như bị phóng to: ~0.85 m, nhỏ hơn đầu bếp một chút
@@ -261,7 +265,7 @@ func _ready() -> void:
 	for arr in [hp, flash, timer, anim_t, burn_t, burn_dps, slow_t, slow_amt, marin_t, tender_t,
 			slice_t, soak_t, mark_t, skew_t, big, rise, flat_t, whip_t, car_t, sneeze_t, slow_age, frozen_t, fuse_t, fuse_dmg, knock_at]:
 		arr.resize(MAX)
-	for arr in [kind, state, frame, flip, flash_fl, slice_n, pep_n, fire_n, frost_n, ice, asleep, touched, fuse_hits, fresh, shell]:
+	for arr in [kind, state, frame, flip, face, flash_fl, slice_n, pep_n, fire_n, frost_n, ice, asleep, touched, fuse_hits, fresh, shell]:
 		arr.resize(MAX)
 	roll_t.resize(MAX)
 	skew_owner.resize(MAX)
@@ -279,6 +283,7 @@ func _ready() -> void:
 		var mat := ShaderMaterial.new()
 		mat.shader = SHADER
 		mat.set_shader_parameter("sprite_texture", tex)
+		mat.set_shader_parameter("frames", Vector2(t.get("cols", 4), t.get("rows", 4)))
 		mat.set_shader_parameter("dissolve_edge", death_color(ti))
 		mat.set_shader_parameter("lit_amount", 0.0)   # 2D pixel: màu phẳng, không nhận ánh đèn
 		q.material = mat
@@ -378,7 +383,7 @@ func _spawn(i: int, anywhere := false) -> void:
 	atk_cd[i] = randf_range(2.0, 4.5)
 	atk_wind[i] = 0.0
 	kind[i] = k
-	hp[i] = TYPES[k].hp * HP_SCALE * test_hp_mult
+	hp[i] = float(skin(k).hp) * HP_SCALE * test_hp_mult
 	state[i] = 1
 	flash[i] = 0.0
 	flash_fl[i] = 0
@@ -421,6 +426,14 @@ var _t_radius := PackedFloat32Array()
 var _t_hurt := PackedInt32Array()
 var _t_walk: Array[PackedInt32Array] = []
 var _t_wind: Array[PackedInt32Array] = []
+## hình theo hướng màn hình: [ngang, trước (chạy xuống), sau (chạy lên)]
+var _t_walk3: Array = []
+var _t_wind3: Array = []
+var _t_hurt3: Array = []
+## hướng đang quay của từng con: 0 ngang, 1 trước, 2 sau
+var face := PackedByteArray()
+var _cam_right := Vector2.RIGHT
+var _cam_up := Vector2.UP
 
 
 func _init_tables() -> void:
@@ -429,12 +442,16 @@ func _init_tables() -> void:
 	_gh = int(ceil((arena_half.y * 2.0 + 4.0) / CELL)) + 1
 	_head.resize(_gw * _gh)
 	_nxt.resize(MAX)
-	for t in TYPES:
+	for ti in TYPES.size():
+		var t: Dictionary = skin(ti)
 		_t_speed.append(t.speed)
 		_t_radius.append(t.radius)
 		_t_hurt.append(t.hurt)
 		_t_walk.append(PackedInt32Array(t.walk))
 		_t_wind.append(PackedInt32Array(t.get("wind", t.walk)))
+		_t_walk3.append([_t_walk[-1], PackedInt32Array(t.get("walk_s", t.walk)), PackedInt32Array(t.get("walk_n", t.walk))])
+		_t_wind3.append([_t_wind[-1], PackedInt32Array(t.get("wind_s", t.get("wind", t.walk))), PackedInt32Array(t.get("wind_n", t.get("wind", t.walk)))])
+		_t_hurt3.append(PackedInt32Array([t.hurt, t.get("hurt_s", t.hurt), t.get("hurt_n", t.hurt)]))
 
 
 ## Đổi cỡ sân (phòng rộng hơn): tính lại lưới tra cứu.
@@ -467,6 +484,12 @@ func _build_grid() -> void:
 
 
 func simulate(delta: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam:   # hướng phải / lên của màn hình trên mặt đất, để chọn hình ngang / trước / sau
+		var bx := cam.global_basis.x
+		var bz := cam.global_basis.z
+		_cam_right = Vector2(bx.x, bx.z).normalized()
+		_cam_up = -Vector2(bz.x, bz.z).normalized()
 	hit_crit = false
 	hit_prep = ""
 	last_kills.clear()
@@ -681,17 +704,22 @@ func simulate(delta: float) -> void:
 		flash[i] = f
 		var at := anim_t[i] + delta
 		anim_t[i] = at
-		if absf(v.x) > 0.1:
-			flip[i] = 1 if v.x < 0.0 else 0
-		var walk := _t_walk[k]
+		var sx := v.dot(_cam_right)
+		var sy := v.dot(_cam_up)
+		if absf(sx) > 0.1:
+			flip[i] = 1 if sx < 0.0 else 0
+		if v.length_squared() > 0.04:   # chạy gần thẳng lên / xuống màn hình mới dùng hình sau / trước
+			face[i] = (2 if sy > 0.0 else 1) if absf(sy) > absf(sx) * 1.6 else 0
+		var fc := face[i]
+		var walk: PackedInt32Array = _t_walk3[k][fc]
 		if atk_wind[i] > 0.0:  # đang gồng: hình tích lực theo tiến độ
-			var wf := _t_wind[k]
+			var wf: PackedInt32Array = _t_wind3[k][fc]
 			var prog := 1.0 - atk_wind[i] / float(ATK_WIND[atk_kind[i]])
 			frame[i] = wf[clampi(int(prog * wf.size()), 0, wf.size() - 1)]
 			if atk_kind[i] == Atk.TORNADO and prog > TORNADO_HIDE:
 				frame[i] = HIDDEN_FRAME   # đang ở trong lốc
 		else:
-			frame[i] = _t_hurt[k] if f > 0.3 else walk[int(at * 8.0) % walk.size()]
+			frame[i] = _t_hurt3[k][fc] if f > 0.3 else walk[int(at * 8.0) % walk.size()]
 
 
 func _kill(i: int) -> void:
@@ -730,7 +758,7 @@ func spawn_group(count: int, corn_ratio := 0.3, scale := 1.0, hp_mult := 1.0) ->
 			_spawn(i)
 			kind[i] = kind_pool[randi() % kind_pool.size()] if not kind_pool.is_empty() else pick_kind(corn_ratio)
 			big[i] = scale
-			hp[i] = TYPES[kind[i]].hp * HP_SCALE * hp_mult
+			hp[i] = float(skin(kind[i]).hp) * HP_SCALE * hp_mult
 			# tinh anh "Thượng Hạng": có vỏ (boss thì không)
 			shell[i] = PrepData.SHELL_HITS * PrepData.SHELL_CHIP if (scale >= 1.4 and scale < 2.4 and TYPES[kind[i]].has("prep")) else 0
 			flash[i] = 1.0

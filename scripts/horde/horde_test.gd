@@ -4215,7 +4215,7 @@ func _cut_point(i: int, c: Dictionary) -> Vector2:
 		var fwd := -cam.global_basis.z if cam else Vector3(0, -1, 0)
 		var g := q - fwd * (q.y / fwd.y)
 		return Vector2(g.x, g.z)
-	var r: float = HordeManager.TYPES[horde.kind[i]].radius * horde.big[i] * 0.9
+	var r: float = float(HordeManager.skin(horde.kind[i]).radius) * horde.big[i] * 0.9
 	if c.has("part"):
 		r = BOSS_FRAME_PX * horde.pixel_size * 0.33   # 96 px ~ 1.15 m từ tâm
 	var a: float = c.ang + (_boss_face if c.has("part") else 0.0)

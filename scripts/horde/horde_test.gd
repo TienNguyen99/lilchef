@@ -171,6 +171,8 @@ func _ready() -> void:
 	_build_ui()
 	if "--iso" in OS.get_cmdline_user_args():
 		IsoRoom.apply(self)
+	elif IsoRoom.enabled():
+		IsoRoom.apply_camera(self)
 	_orbs = OrbField.new()
 	add_child(_orbs)
 	_splats = SplatField.new()

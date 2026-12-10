@@ -17,6 +17,23 @@ static var exit_lights: Array[OmniLight3D] = []
 const BIA_RUNG_LOGS := [[-12.0, -4.0, -4.0, -3.0], [4.0, -4.0, 12.0, -3.0], [-5.0, 4.0, 5.0, 5.0]]
 
 
+## Góc nhìn isometric cho cả game (làng + chuyến đi). -- --topdown để quay về góc nhìn cũ.
+static func enabled() -> bool:
+	return not "--topdown" in OS.get_cmdline_user_args()
+
+
+## Chỉ đổi camera sang isometric (xoay 45 độ, nghiêng 30 độ), giữ nguyên cảnh và giới hạn camera của cảnh.
+static func apply_camera(root: Node3D) -> void:
+	active = true
+	var rig := root.get_node_or_null(^"CameraRig")
+	if rig == null:
+		return
+	rig.rotation.y = YAW
+	var cam: Camera3D = rig.get_node(^"Camera3D")
+	cam.transform = Transform3D(Basis(Vector3.RIGHT, -PITCH), Vector3(0, sin(PITCH), cos(PITCH)) * CAM_DIST)
+	rig.set(&"_base_cam_pos", cam.position)
+
+
 static func apply(root: Node3D) -> void:
 	active = true
 	for a in OS.get_cmdline_user_args():

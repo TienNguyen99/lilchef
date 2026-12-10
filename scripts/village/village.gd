@@ -27,6 +27,8 @@ var _near: Node = null
 
 
 func _ready() -> void:
+	if IsoRoom.enabled():
+		IsoRoom.apply_camera(self)
 	GameState.net_mode = false
 	GameState.run_active = false
 	# HUD v4: đĩa level + 2 vành chiếm góc trái trên đến ~y150 → xu và dòng Runs nằm dưới, cùng lề 28

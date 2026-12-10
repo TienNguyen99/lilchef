@@ -2096,6 +2096,10 @@ func _update_primes(delta: float) -> void:
 		# trượt ngang lúc mới rơi; độ cao do AnimationPlayer của GroundDrop
 		var k := clampf(d.t / 0.45, 0.0, 1.0)
 		dr.position = d.base + d.slide * (1.0 - pow(1.0 - k, 2.0))
+		# không trượt vào tường / bụi rìa sân
+		var lim: Vector2 = horde.arena_half - Vector2(0.5, 0.5)
+		dr.position.x = clampf(dr.position.x, -lim.x, lim.x)
+		dr.position.z = clampf(dr.position.z, -lim.y, lim.y)
 
 
 @rpc("any_peer", "call_local", "reliable")

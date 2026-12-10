@@ -27,23 +27,31 @@ static func apply(root: Node3D) -> void:
 		m.set_shader_parameter(&"zones", true)
 		m.set_shader_parameter(&"room_half", HALF)
 		floor_mi.material_override = m
-	var old_walls := root.get_node_or_null(^"Walls")   # tảng đá bao cũ -> thay bằng tường xây
-	if old_walls:
-		old_walls.free()
+	for old in [^"Walls", ^"Rubble"]:   # vòng tảng đá + đá vụn rải sẵn của sân cũ: bỏ, bố cục mới tự đặt
+		var n := root.get_node_or_null(old)
+		if n:
+			n.free()
 	_build_layout(root)
+	# quái nhận cùng ánh sáng với cảnh (mặc định vẽ phẳng, phát sáng -> lệch tông với sàn tối)
+	var horde := root.get_node_or_null(^"Horde")
+	if horde:
+		for mmi in horde.find_children("*", "MultiMeshInstance3D", true, false):
+			var mm: MultiMesh = (mmi as MultiMeshInstance3D).multimesh
+			if mm and mm.mesh and mm.mesh.surface_get_material(0) is ShaderMaterial:
+				(mm.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter(&"lit_amount", LIT)
 	var dn := root.get_node_or_null(^"DayNight")
 	if dn:
 		dn.process_mode = Node.PROCESS_MODE_DISABLED
 	var sun := root.get_node_or_null(^"MoonLight") as DirectionalLight3D
 	if sun:
-		sun.light_color = Color(1.0, 0.86, 0.66)
-		sun.light_energy = 0.55
+		sun.light_color = Color(0.62, 0.72, 1.0)   # trăng lạnh, tương phản với đuốc ấm
+		sun.light_energy = 0.7
 	var we := root.get_node_or_null(^"WorldEnvironment") as WorldEnvironment
 	if we and we.environment:
 		var e := we.environment.duplicate() as Environment
 		e.background_color = Color(0.03, 0.035, 0.04)
-		e.ambient_light_color = Color(0.7, 0.72, 0.68)
-		e.ambient_light_energy = 0.55
+		e.ambient_light_color = Color(0.62, 0.66, 0.7)
+		e.ambient_light_energy = 0.6
 		e.glow_enabled = true
 		e.glow_intensity = 0.6
 		e.glow_hdr_threshold = 0.95
@@ -68,75 +76,86 @@ const HALF := Vector2(11.0, 8.0)
 const DOOR_HALF := 2.0
 const T := 0.8                  # độ dày tường
 ## Tường xa camera (Bắc -z, Tây -x) cao; tường gần camera (Nam +z, Đông +x) thấp để không che vùng đánh.
-const TALL := 2.0
-const LOW := 0.5
+const TALL := 1.3
+const LOW := 0.35
 const PX := 0.036
-const WALL_SHADER := preload("res://shaders/grim_wall.gdshader")
+## Phần ánh sáng cảnh quái nhận (0 = phẳng, 1 = như sàn)
+const LIT := 0.8
+const BANK_SHADER := preload("res://shaders/grim_bank.gdshader")
 
 
 static func _build_layout(root: Node3D) -> void:
+	# Bãi trống giữa rừng (ngoài trời, thời bộ lạc): bờ đất bao quanh, 4 lối mòn ra rừng ở giữa mỗi cạnh.
 	var lay := Node3D.new()
 	lay.name = "IsoLayout"
 	root.add_child(lay)
-	var wm := ShaderMaterial.new()
-	wm.shader = WALL_SHADER
+	var bm := ShaderMaterial.new()
+	bm.shader = BANK_SHADER
 	var hx := HALF.x + T * 0.5
 	var hz := HALF.y + T * 0.5
-	var lx := HALF.x + T   # tường dài phủ cả góc
-	# Bắc / Nam: hai đoạn hai bên cửa
+	var lx := HALF.x + T
+	# bờ đất: phía xa camera (Bắc, Tây) cao; phía gần (Nam, Đông) thấp + hàng bụi
 	for side in [-1, 1]:
 		var h := TALL if side < 0 else LOW
 		for s2 in [-1, 1]:
 			var len := lx - DOOR_HALF
-			_box(lay, wm, Vector3(s2 * (DOOR_HALF + len * 0.5), h * 0.5, side * hz), Vector3(len, h, T))
-		_box(lay, null, Vector3(0, 0.5, side * (hz + 0.2)), Vector3(DOOR_HALF * 2.0, 1.0, T))   # cửa: chặn vô hình (bãi thử chưa có phòng kế)
-	# Tây / Đông
-	for side in [-1, 1]:
-		var h := TALL if side < 0 else LOW
-		for s2 in [-1, 1]:
-			var len := HALF.y - DOOR_HALF
-			_box(lay, wm, Vector3(side * hx, h * 0.5, s2 * (DOOR_HALF + len * 0.5)), Vector3(T, h, len))
+			_box(lay, bm, Vector3(s2 * (DOOR_HALF + len * 0.5), h * 0.5, side * hz), Vector3(len, h, T))
+			_box(lay, bm, Vector3(side * hx, h * 0.5, s2 * (DOOR_HALF + (HALF.y - DOOR_HALF) * 0.5)), Vector3(T, h, HALF.y - DOOR_HALF))
+		_box(lay, null, Vector3(0, 0.5, side * (hz + 0.2)), Vector3(DOOR_HALF * 2.0, 1.0, T))   # lối ra: chặn vô hình (bãi thử chưa có khu kế)
 		_box(lay, null, Vector3(side * (hx + 0.2), 0.5, 0), Vector3(T, 1.0, DOOR_HALF * 2.0))
-	# đá đổ lấp 4 góc: khối 2x2 m thấp, vỡ bậc
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	# hàng bụi trên bờ thấp (Nam, Đông): cách đều, lệch nhẹ cho tự nhiên
+	var hedge := ["res://assets/demo_iso/styles/grim/bush.png", "res://assets/iso_room/fern.png", "res://assets/demo_iso/styles/grim/bush.png"]
+	var x := -HALF.x
+	while x < HALF.x:
+		if absf(x) > DOOR_HALF + 0.3:
+			_sprite(lay, hedge[rng.randi() % hedge.size()], Vector2(x, hz + rng.randf_range(-0.15, 0.15)), rng.randf() < 0.5)
+		x += rng.randf_range(0.8, 1.1)
+	var z := -HALF.y
+	while z < HALF.y:
+		if absf(z) > DOOR_HALF + 0.3:
+			_sprite(lay, hedge[rng.randi() % hedge.size()], Vector2(hx + rng.randf_range(-0.15, 0.15), z), rng.randf() < 0.5)
+		z += rng.randf_range(0.8, 1.1)
+	# 4 góc: bụi rậm, không đi vào được (người và quái không kẹt góc)
 	for cx in [-1, 1]:
 		for cz in [-1, 1]:
-			var hh := 1.0 if cz < 0 and cx < 0 else 0.6
-			_box(lay, wm, Vector3(cx * (HALF.x - 1.0), hh * 0.5, cz * (HALF.y - 1.0)), Vector3(2.0, hh, 2.0))
-			_box(lay, wm, Vector3(cx * (HALF.x - 2.3), 0.2, cz * (HALF.y - 0.6)), Vector3(0.6, 0.4, 1.2))
-	# 4 cột đổ ở 4 góc phần tư, ngoài lối đi
-	for p in [Vector2(-5.5, -3.5), Vector2(5.5, -3.5), Vector2(-5.5, 3.5), Vector2(5.5, 3.5)]:
-		_sprite(lay, "res://assets/iso_room/pillar.png", p)
-		_cyl(lay, p, 0.55)
-	# đèn xanh ngọc hai bên mỗi cửa
-	var lamps: Array[Vector2] = []
+			_box(lay, null, Vector3(cx * (HALF.x - 1.0), 0.5, cz * (HALF.y - 1.0)), Vector3(2.0, 1.0, 2.0))
+			for k in 4:
+				var o := Vector2(cx * (HALF.x - 0.5 - (k % 2) * 1.0), cz * (HALF.y - 0.5 - (k / 2) * 1.0))
+				_sprite(lay, "res://assets/demo_iso/styles/grim/bush_berry.png" if k == 3 else "res://assets/demo_iso/styles/grim/bush.png", o, k % 2 == 1)
+	# 4 cây cổ thụ ở 4 góc phần tư, ngoài lối mòn: che chắn, chia bầy, vòng chạy (trùng cột va chạm của bầy quái)
+	var horde := root.get_node_or_null(^"Horde")
+	var pils: Array = horde.get(&"pillars") if horde else []
+	if pils.is_empty():
+		pils = [Vector3(-5.5, 0.6, -3.5), Vector3(5.5, 0.6, -3.5), Vector3(-5.5, 0.6, 3.5), Vector3(5.5, 0.6, 3.5)]
+	for pv in pils:
+		var p := Vector2(pv.x, pv.z)
+		_sprite(lay, "res://assets/demo_iso/styles/grim/oak.png", p)
+		_cyl(lay, p, pv.y if pv.y > 0.0 else 0.6)
+	# đuốc bộ lạc hai bên mỗi lối mòn: dẫn mắt tới lối ra
+	var torches: Array[Vector2] = []
 	for sx in [-1, 1]:
-		lamps.append(Vector2(sx * (DOOR_HALF + 0.7), -HALF.y + 0.5))
-		lamps.append(Vector2(sx * (DOOR_HALF + 0.7), HALF.y - 0.5))
-		lamps.append(Vector2(-HALF.x + 0.5, sx * (DOOR_HALF + 0.7)))
-		lamps.append(Vector2(HALF.x - 0.5, sx * (DOOR_HALF + 0.7)))
-	for p in lamps:
-		_sprite(lay, "res://assets/iso_room/lamp.png", p)
-		_light(lay, Vector3(p.x, 2.1, p.y), Color(0.5, 0.95, 0.9), 1.6, 4.0)
-	# chậu lửa ở 4 mép sân giữa
-	for p in [Vector2(-2.6, -2.6), Vector2(2.6, -2.6), Vector2(-2.6, 2.6), Vector2(2.6, 2.6)]:
+		torches.append(Vector2(sx * (DOOR_HALF + 0.6), -HALF.y + 0.4))
+		torches.append(Vector2(sx * (DOOR_HALF + 0.6), HALF.y - 0.4))
+		torches.append(Vector2(-HALF.x + 0.4, sx * (DOOR_HALF + 0.6)))
+		torches.append(Vector2(HALF.x - 0.4, sx * (DOOR_HALF + 0.6)))
+	for p in torches:
 		_sprite(lay, "res://assets/demo_iso/styles/grim/torch.png", p)
-		_light(lay, Vector3(p.x, 1.4, p.y), Color(1.0, 0.62, 0.3), 1.4, 4.5)
-	# thùng / hòm sát tường, cạnh cửa
-	for p in [Vector2(-4.4, -7.3), Vector2(-3.6, -7.4), Vector2(7.2, -7.3), Vector2(-10.3, 4.6), Vector2(-10.4, 3.8), Vector2(8.4, 7.2), Vector2(9.2, 7.3)]:
-		_sprite(lay, "res://assets/iso_room/barrel.png", p, randf() < 0.5)
-	# rừng ngoài tường: cây khô, cây, bụi; chỉ ngoài vùng đánh
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	var trees := ["res://assets/iso_room/dead_tree.png", "res://assets/demo_iso/styles/grim/pine.png",
-		"res://assets/demo_iso/styles/grim/oak.png", "res://assets/iso_room/fern.png", "res://assets/iso_room/fern.png"]
-	for i in 90:
+		_light(lay, Vector3(p.x, 1.3, p.y), Color(1.0, 0.62, 0.3), 1.5, 4.2)
+	# khúc gỗ, gốc cây cạnh lối mòn như người đốn để lại
+	for p in [Vector2(-4.0, -7.2), Vector2(6.8, -7.1), Vector2(-10.2, 4.4), Vector2(8.6, 7.1)]:
+		_sprite(lay, "res://assets/demo_iso/styles/grim/log.png", p, rng.randf() < 0.5)
+	# rừng dày ngoài bờ, chừa trống trước lối mòn
+	var trees := ["res://assets/demo_iso/styles/grim/pine.png", "res://assets/demo_iso/styles/grim/pine.png",
+		"res://assets/demo_iso/styles/grim/oak.png", "res://assets/iso_room/dead_tree.png", "res://assets/iso_room/fern.png"]
+	for i in 140:
 		var a := rng.randf() * TAU
 		var p := Vector2(cos(a), sin(a))
-		# đặt trên vành chữ nhật ngoài tường, cách 1.2-4 m
-		var k := minf((HALF.x + 1.2) / maxf(absf(p.x), 0.001), (HALF.y + 1.2) / maxf(absf(p.y), 0.001))
-		p = p * k + p.normalized() * rng.randf_range(0.0, 2.8)
-		if absf(p.x) < DOOR_HALF + 0.8 or absf(p.y) < DOOR_HALF + 0.8:
-			continue   # chừa trống trước cửa
+		var k := minf((HALF.x + 1.4) / maxf(absf(p.x), 0.001), (HALF.y + 1.4) / maxf(absf(p.y), 0.001))
+		p = p * k + p.normalized() * rng.randf_range(0.0, 3.5)
+		if absf(p.x) < DOOR_HALF + 0.6 or absf(p.y) < DOOR_HALF + 0.6:
+			continue
 		_sprite(lay, trees[rng.randi() % trees.size()], p, rng.randf() < 0.5)
 
 
@@ -151,9 +170,8 @@ static func _box(parent: Node3D, mat: Material, pos: Vector3, size: Vector3) -> 
 	body.add_child(cs)
 	if mat:
 		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = size
-		mi.mesh = bm
+		mi.mesh = BoxMesh.new()   # cạnh 1, phóng theo size (shader bờ đất đọc chiều cao từ scale)
+		mi.scale = size
 		mi.material_override = mat
 		body.add_child(mi)
 

@@ -64,11 +64,11 @@ for (a, b), (dx, dz) in (((-0.5, -9.5), (0, 1)), ((-0.5, 8.5), (0, -1)), ((-12.5
     d.line([c, e], fill='#d0584a', width=4); d.ellipse([e[0] - 5, e[1] - 5, e[0] + 5, e[1] + 5], fill='#d0584a')
 # chú thích
 LX = W * S + 20; y = 20
-d.text((LX, y), 'PHÒNG THỬ ISO · 22 × 16 m', font=FB, fill='#e6e1cc'); y += 34
-for col, txt in ((STONE, 'Lối lát đá: nối 4 cửa + sân giữa'), (MUD, 'Bùn: vùng đánh chính'), (MOSS, 'Rêu: dải ẩm sát tường'),
-                 (WALL, 'Tường phế tích (chặn)'), (DOOR, 'Cửa (4 cửa giữa tường)'), ('#55524a', 'Đá đổ lấp 4 góc'),
-                 ('#8d897c', 'Cột đổ: chia bầy, vòng chạy'), ('#8dcac7', 'Đèn xanh ngọc: 2 bên cửa'),
-                 ('#f0a040', 'Chậu lửa: 4 mép sân giữa'), ('#6a5038', 'Thùng / hòm: sát tường'),
-                 ('#2f3a28', 'Cây khô, bụi: chỉ ngoài tường'), ('#d0584a', 'Hướng quái tràn vào')):
+d.text((LX, y), 'BÃI TRỐNG GIỮA RỪNG · 22 × 16 m', font=FB, fill='#e6e1cc'); y += 34
+for col, txt in ((STONE, 'Lối mòn đất nện: nối 4 lối ra + sân giữa'), (MUD, 'Bùn: vùng đánh chính'), (MOSS, 'Rêu: dải ẩm sát bờ'),
+                 (WALL, 'Bờ đất (xa cao, gần thấp + hàng bụi)'), (DOOR, 'Lối ra rừng (giữa mỗi cạnh)'), ('#55524a', 'Bụi rậm lấp 4 góc'),
+                 ('#8d897c', 'Cây cổ thụ: chia bầy, vòng chạy'), ('#8dcac7', 'Đuốc: 2 bên lối ra'),
+                 ('#f0a040', '(bỏ) sân giữa để trống'), ('#6a5038', 'Khúc gỗ: cạnh lối ra'),
+                 ('#2f3a28', 'Rừng: chỉ ngoài bờ đất'), ('#d0584a', 'Hướng quái tràn vào')):
     d.rectangle([LX, y, LX + 18, y + 18], fill=col, outline='#0d0d0d'); d.text((LX + 28, y + 1), txt, font=F, fill='#d8d4c4'); y += 28
 img.save('docs/iso_room_plan.png'); print('ok')

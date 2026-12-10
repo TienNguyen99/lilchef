@@ -14,8 +14,8 @@ uniform vec2 room_half = vec2(11.0, 8.0);
 uniform float path_half = 1.0;     // lối lát đá chữ thập (rộng 2 m) nối 4 cửa
 uniform float plaza_r = 3.0;       // sân giữa
 uniform bool zones = false;
-uniform vec4 slab_a : source_color = vec4(0.36, 0.345, 0.31, 1.0);
-uniform vec4 slab_b : source_color = vec4(0.30, 0.29, 0.26, 1.0);
+uniform vec4 slab_a : source_color = vec4(0.47, 0.41, 0.32, 1.0);
+uniform vec4 slab_b : source_color = vec4(0.37, 0.32, 0.25, 1.0);
 uniform vec4 slab_gap : source_color = vec4(0.14, 0.135, 0.115, 1.0);
 varying vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
@@ -59,12 +59,11 @@ void fragment() {
 		float worn = h21(slab + 5.0);
 		float dist_in = min(min(path_half - abs(w.x), path_half - abs(w.y)), plaza_r - length(w));
 		dist_in = max(max(path_half - abs(w.x), path_half - abs(w.y)), plaza_r - length(w));
-		if (path && !(dist_in < 0.45 && worn > 0.55)) {
-			vec2 f = mod(q + vec2(mod(floor(q.y / 9.0), 2.0) * 6.0, 0.0), vec2(12.0, 9.0));
-			c = h21(slab) > 0.5 ? slab_a.rgb : slab_b.rgb;
-			if (h21(slab + 2.0) > 0.85) c = mix(c, moss.rgb, 0.6);   // phiến phủ rêu
-			if (f.x < 1.0 || f.y < 1.0) c = slab_gap.rgb;
-			else if (f.y > 7.0) c *= 0.85;
+		if (path && !(dist_in < 0.45 && worn > 0.55)) {   // lối mòn đất nện: sáng hơn bùn, lổn nhổn sỏi
+			float t3 = fbm(q * 0.06 + 21.0) + d * 0.18;
+			c = t3 > 0.6 ? slab_a.rgb : (t3 > 0.4 ? mud_lite.rgb : slab_b.rgb);
+			if (h21(q) > 0.985) c = pebble.rgb;
+			if (abs(fbm(q * 0.04 + 70.0) - 0.5) < 0.012) c = mud.rgb;   // vết bánh xe / dấu chân mòn
 		}
 	}
 	ALBEDO = c;

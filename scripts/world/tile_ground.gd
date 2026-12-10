@@ -19,6 +19,12 @@ extends Node3D
 @export var water_layer := "Water"
 ## -1 = mọi ô của lớp nước
 @export var water_source := -1
+## Vẽ lại nền theo phong cách Grim (đá lát, bùn rêu; shaders/grim_village_ground.gdshader): ảnh TileMap
+## chỉ còn là bản đồ vùng. Tắt để thấy ô tile gốc.
+@export var grim := true:
+	set(v):
+		grim = v
+		_rebuild.call_deferred()
 
 var _vp: SubViewport
 var _mesh: MeshInstance3D
@@ -73,12 +79,18 @@ func _rebuild() -> void:
 	pm.size = Vector2(px.x * texel_m, px.y * z_m())
 	_mesh.mesh = pm
 	_mesh.position = Vector3(origin.x + pm.size.x * 0.5, 0.0, origin.y + pm.size.y * 0.5)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = _vp.get_texture()
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	mat.roughness = 1.0
-	_mesh.material_override = mat
+	if grim:
+		var gm := ShaderMaterial.new()
+		gm.shader = preload("res://shaders/grim_village_ground.gdshader")
+		gm.set_shader_parameter(&"region", _vp.get_texture())
+		_mesh.material_override = gm
+	else:
+		var mat := StandardMaterial3D.new()
+		mat.albedo_texture = _vp.get_texture()
+		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+		mat.roughness = 1.0
+		_mesh.material_override = mat
 	_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_mesh)
 	if not Engine.is_editor_hint():

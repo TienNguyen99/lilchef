@@ -19,12 +19,18 @@ static func apply(root: Node3D) -> void:
 		cam.transform = Transform3D(Basis(Vector3.RIGHT, -PITCH), Vector3(0, sin(PITCH), cos(PITCH)) * CAM_DIST)
 		cam.size = 13.0
 		rig.set(&"_base_cam_pos", cam.position)
-		rig.set(&"bounds", Rect2(-7.5, -5.0, 15.0, 10.0))
+		rig.set(&"bounds", Rect2(-6.0, -4.0, 12.0, 8.0))
 	var floor_mi := root.get_node_or_null(^"Floor") as MeshInstance3D
 	if floor_mi:
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://shaders/grim_floor.gdshader")
+		m.set_shader_parameter(&"zones", true)
+		m.set_shader_parameter(&"room_half", HALF)
 		floor_mi.material_override = m
+	var old_walls := root.get_node_or_null(^"Walls")   # tảng đá bao cũ -> thay bằng tường xây
+	if old_walls:
+		old_walls.free()
+	_build_layout(root)
 	var dn := root.get_node_or_null(^"DayNight")
 	if dn:
 		dn.process_mode = Node.PROCESS_MODE_DISABLED
@@ -42,21 +48,6 @@ static func apply(root: Node3D) -> void:
 		e.glow_intensity = 0.6
 		e.glow_hdr_threshold = 0.95
 		we.environment = e
-	# đèn xanh ngọc ở hai góc + một quầng ấm giữa phòng
-	for p in [Vector3(-6.5, 1.6, -3.5), Vector3(6.0, 1.6, 3.8)]:
-		var l := OmniLight3D.new()
-		l.light_color = Color(0.5, 0.95, 0.9)
-		l.light_energy = 2.2
-		l.omni_range = 5.5
-		l.omni_attenuation = 1.6
-		root.add_child(l)
-		l.position = p
-	var warm := OmniLight3D.new()
-	warm.light_color = Color(1.0, 0.7, 0.4)
-	warm.light_energy = 0.8
-	warm.omni_range = 7.0
-	root.add_child(warm)
-	warm.position = Vector3(0.5, 2.5, 0.0)
 	# tối dần ra rìa màn hình theo bậc
 	var cl := CanvasLayer.new()
 	cl.layer = 1
@@ -69,6 +60,139 @@ static func apply(root: Node3D) -> void:
 	vm.set_shader_parameter(&"strength", 0.55)
 	vg.material = vm
 	cl.add_child(vg)
+
+
+# ------------------------------------------------------------------ bố cục (docs/iso_room_plan.png)
+## Nửa kích thước lòng phòng (m). Cửa rộng 4 m giữa mỗi tường.
+const HALF := Vector2(11.0, 8.0)
+const DOOR_HALF := 2.0
+const T := 0.8                  # độ dày tường
+## Tường xa camera (Bắc -z, Tây -x) cao; tường gần camera (Nam +z, Đông +x) thấp để không che vùng đánh.
+const TALL := 2.0
+const LOW := 0.5
+const PX := 0.036
+const WALL_SHADER := preload("res://shaders/grim_wall.gdshader")
+
+
+static func _build_layout(root: Node3D) -> void:
+	var lay := Node3D.new()
+	lay.name = "IsoLayout"
+	root.add_child(lay)
+	var wm := ShaderMaterial.new()
+	wm.shader = WALL_SHADER
+	var hx := HALF.x + T * 0.5
+	var hz := HALF.y + T * 0.5
+	var lx := HALF.x + T   # tường dài phủ cả góc
+	# Bắc / Nam: hai đoạn hai bên cửa
+	for side in [-1, 1]:
+		var h := TALL if side < 0 else LOW
+		for s2 in [-1, 1]:
+			var len := lx - DOOR_HALF
+			_box(lay, wm, Vector3(s2 * (DOOR_HALF + len * 0.5), h * 0.5, side * hz), Vector3(len, h, T))
+		_box(lay, null, Vector3(0, 0.5, side * (hz + 0.2)), Vector3(DOOR_HALF * 2.0, 1.0, T))   # cửa: chặn vô hình (bãi thử chưa có phòng kế)
+	# Tây / Đông
+	for side in [-1, 1]:
+		var h := TALL if side < 0 else LOW
+		for s2 in [-1, 1]:
+			var len := HALF.y - DOOR_HALF
+			_box(lay, wm, Vector3(side * hx, h * 0.5, s2 * (DOOR_HALF + len * 0.5)), Vector3(T, h, len))
+		_box(lay, null, Vector3(side * (hx + 0.2), 0.5, 0), Vector3(T, 1.0, DOOR_HALF * 2.0))
+	# đá đổ lấp 4 góc: khối 2x2 m thấp, vỡ bậc
+	for cx in [-1, 1]:
+		for cz in [-1, 1]:
+			var hh := 1.0 if cz < 0 and cx < 0 else 0.6
+			_box(lay, wm, Vector3(cx * (HALF.x - 1.0), hh * 0.5, cz * (HALF.y - 1.0)), Vector3(2.0, hh, 2.0))
+			_box(lay, wm, Vector3(cx * (HALF.x - 2.3), 0.2, cz * (HALF.y - 0.6)), Vector3(0.6, 0.4, 1.2))
+	# 4 cột đổ ở 4 góc phần tư, ngoài lối đi
+	for p in [Vector2(-5.5, -3.5), Vector2(5.5, -3.5), Vector2(-5.5, 3.5), Vector2(5.5, 3.5)]:
+		_sprite(lay, "res://assets/iso_room/pillar.png", p)
+		_cyl(lay, p, 0.55)
+	# đèn xanh ngọc hai bên mỗi cửa
+	var lamps: Array[Vector2] = []
+	for sx in [-1, 1]:
+		lamps.append(Vector2(sx * (DOOR_HALF + 0.7), -HALF.y + 0.5))
+		lamps.append(Vector2(sx * (DOOR_HALF + 0.7), HALF.y - 0.5))
+		lamps.append(Vector2(-HALF.x + 0.5, sx * (DOOR_HALF + 0.7)))
+		lamps.append(Vector2(HALF.x - 0.5, sx * (DOOR_HALF + 0.7)))
+	for p in lamps:
+		_sprite(lay, "res://assets/iso_room/lamp.png", p)
+		_light(lay, Vector3(p.x, 2.1, p.y), Color(0.5, 0.95, 0.9), 1.6, 4.0)
+	# chậu lửa ở 4 mép sân giữa
+	for p in [Vector2(-2.6, -2.6), Vector2(2.6, -2.6), Vector2(-2.6, 2.6), Vector2(2.6, 2.6)]:
+		_sprite(lay, "res://assets/demo_iso/styles/grim/torch.png", p)
+		_light(lay, Vector3(p.x, 1.4, p.y), Color(1.0, 0.62, 0.3), 1.4, 4.5)
+	# thùng / hòm sát tường, cạnh cửa
+	for p in [Vector2(-4.4, -7.3), Vector2(-3.6, -7.4), Vector2(7.2, -7.3), Vector2(-10.3, 4.6), Vector2(-10.4, 3.8), Vector2(8.4, 7.2), Vector2(9.2, 7.3)]:
+		_sprite(lay, "res://assets/iso_room/barrel.png", p, randf() < 0.5)
+	# rừng ngoài tường: cây khô, cây, bụi; chỉ ngoài vùng đánh
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var trees := ["res://assets/iso_room/dead_tree.png", "res://assets/demo_iso/styles/grim/pine.png",
+		"res://assets/demo_iso/styles/grim/oak.png", "res://assets/iso_room/fern.png", "res://assets/iso_room/fern.png"]
+	for i in 90:
+		var a := rng.randf() * TAU
+		var p := Vector2(cos(a), sin(a))
+		# đặt trên vành chữ nhật ngoài tường, cách 1.2-4 m
+		var k := minf((HALF.x + 1.2) / maxf(absf(p.x), 0.001), (HALF.y + 1.2) / maxf(absf(p.y), 0.001))
+		p = p * k + p.normalized() * rng.randf_range(0.0, 2.8)
+		if absf(p.x) < DOOR_HALF + 0.8 or absf(p.y) < DOOR_HALF + 0.8:
+			continue   # chừa trống trước cửa
+		_sprite(lay, trees[rng.randi() % trees.size()], p, rng.randf() < 0.5)
+
+
+static func _box(parent: Node3D, mat: Material, pos: Vector3, size: Vector3) -> void:
+	var body := StaticBody3D.new()
+	parent.add_child(body)
+	body.position = pos
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = size
+	cs.shape = bs
+	body.add_child(cs)
+	if mat:
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = size
+		mi.mesh = bm
+		mi.material_override = mat
+		body.add_child(mi)
+
+
+static func _cyl(parent: Node3D, p: Vector2, r: float) -> void:
+	var body := StaticBody3D.new()
+	parent.add_child(body)
+	body.position = Vector3(p.x, 1.0, p.y)
+	var cs := CollisionShape3D.new()
+	var sh := CylinderShape3D.new()
+	sh.radius = r
+	sh.height = 2.0
+	cs.shape = sh
+	body.add_child(cs)
+
+
+static func _sprite(parent: Node3D, path: String, p: Vector2, flip := false) -> void:
+	var tex: Texture2D = load(path)
+	var s := Sprite3D.new()
+	s.texture = tex
+	s.pixel_size = PX
+	s.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	s.shaded = true
+	s.flip_h = flip
+	s.offset = Vector2(0, tex.get_height() * 0.5 - 3)   # chân hình chạm đất
+	parent.add_child(s)
+	s.position = Vector3(snappedf(p.x, PX), 0.0, snappedf(p.y, PX))
+
+
+static func _light(parent: Node3D, pos: Vector3, col: Color, energy: float, rng: float) -> void:
+	var l := OmniLight3D.new()
+	l.light_color = col
+	l.light_energy = energy
+	l.omni_range = rng
+	l.omni_attenuation = 1.4
+	parent.add_child(l)
+	l.position = pos
 
 
 ## Hướng nhập liệu (màn hình) -> hướng thế giới.

@@ -10,6 +10,13 @@ uniform vec4 moss : source_color = vec4(0.255, 0.271, 0.192, 1.0);
 uniform vec4 moss_lite : source_color = vec4(0.353, 0.349, 0.247, 1.0);
 uniform vec4 pebble : source_color = vec4(0.533, 0.506, 0.427, 1.0);
 uniform float px_m = 0.036;
+uniform vec2 room_half = vec2(11.0, 8.0);
+uniform float path_half = 1.0;     // lối lát đá chữ thập (rộng 2 m) nối 4 cửa
+uniform float plaza_r = 3.0;       // sân giữa
+uniform bool zones = false;
+uniform vec4 slab_a : source_color = vec4(0.36, 0.345, 0.31, 1.0);
+uniform vec4 slab_b : source_color = vec4(0.30, 0.29, 0.26, 1.0);
+uniform vec4 slab_gap : source_color = vec4(0.14, 0.135, 0.115, 1.0);
 varying vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 float h21(vec2 q) { return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
@@ -37,6 +44,28 @@ void fragment() {
 		vec2 dd = q - o;
 		if (dd.x >= 0.0 && dd.x < 2.0 && dd.y >= 0.0 && dd.y < 2.0) c = pebble.rgb;
 		else if (dd.x >= 0.0 && dd.x < 2.0 && dd.y >= 2.0 && dd.y < 3.0) c = mud_dark.rgb * 0.7;
+	}
+	if (zones) {
+		vec2 w = wp.xz;
+		float edge = min(room_half.x - abs(w.x), room_half.y - abs(w.y));   // khoảng cách tới tường
+		float jit = (h21(floor(q / 3.0)) - 0.5) * 0.35;
+		if (edge < 1.6 + jit && edge > -0.5) {   // dải rêu ẩm sát tường
+			float t2 = fbm(q * 0.05 + 3.0) + d * 0.15;
+			c = t2 > 0.6 ? moss_lite.rgb : (t2 > 0.4 ? moss.rgb : moss_dark.rgb);
+		}
+		bool path = abs(w.x) < path_half + jit * 0.5 || abs(w.y) < path_half + jit * 0.5 || length(w) < plaza_r + jit;
+		// mép lối mòn vỡ dần: ô ngẫu nhiên gần mép rơi về bùn
+		vec2 slab = floor((q + vec2(mod(floor(q.y / 9.0), 2.0) * 6.0, 0.0)) / vec2(12.0, 9.0));
+		float worn = h21(slab + 5.0);
+		float dist_in = min(min(path_half - abs(w.x), path_half - abs(w.y)), plaza_r - length(w));
+		dist_in = max(max(path_half - abs(w.x), path_half - abs(w.y)), plaza_r - length(w));
+		if (path && !(dist_in < 0.45 && worn > 0.55)) {
+			vec2 f = mod(q + vec2(mod(floor(q.y / 9.0), 2.0) * 6.0, 0.0), vec2(12.0, 9.0));
+			c = h21(slab) > 0.5 ? slab_a.rgb : slab_b.rgb;
+			if (h21(slab + 2.0) > 0.85) c = mix(c, moss.rgb, 0.6);   // phiến phủ rêu
+			if (f.x < 1.0 || f.y < 1.0) c = slab_gap.rgb;
+			else if (f.y > 7.0) c *= 0.85;
+		}
 	}
 	ALBEDO = c;
 	ROUGHNESS = 1.0;

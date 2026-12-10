@@ -66,9 +66,9 @@ const WEAPON_FEEL := {
 	# Dao Phay: 3 nhát băm nhanh, gọn, hất nhẹ
 	"cleaver": {"speed": 1.15, "steps": [[0.8, 1.0, 0.4, 2.5], [0.8, 1.0, 0.4, 2.5], [1.3, 1.15, 1.0, 4.0]]},
 	# Chảo Gang: 2 cú nặng, chậm, rộng, hất xa
-	"pan": {"speed": 0.72, "steps": [[1.5, 1.25, 1.3, 1.5], [2.3, 1.45, 2.2, 3.0]]},
+	"pan": {"speed": 0.72, "steps": [[1.5, 1.4, 1.3, 1.5], [2.3, 1.6, 2.2, 3.0]]},   # đại kiếm 40 px (~2 m): tầm theo lưỡi
 	# Xiên: 3 cú đâm dài, mỗi cú lao người tới
-	"spear": {"speed": 0.9, "steps": [[0.9, 1.5, 0.5, 5.5], [0.9, 1.5, 0.5, 5.5], [1.5, 1.85, 1.2, 8.5]]},
+	"spear": {"speed": 0.9, "steps": [[0.9, 1.65, 0.5, 5.5], [0.9, 1.65, 0.5, 5.5], [1.5, 1.95, 1.2, 8.5]]},   # giáo 48 px (~2.4 m)
 	# Muôi: 2 cú quét rộng
 	"ladle": {"speed": 0.85, "steps": [[1.1, 1.25, 0.8, 2.0], [1.7, 1.45, 1.5, 2.5]]},
 	# Dao Sushi: 3 nhát cực nhanh, nhẹ, gần như không hất (đúng nhịp mới đau)
@@ -990,9 +990,10 @@ func _do_hit(damage: int, knockback: float, step: int) -> void:
 		return
 	var col := Color(0.92, 0.97, 1.0) if step == 3 else Color(0.75, 0.92, 1.0)
 	_start_swing(w, false, step == 2)
+	var rk := float(step_feel(w, step).reach)   # vệt chém dài theo tầm của vũ khí (đúng độ dài lưỡi)
 	FX.slash(_fx_root(), global_position + facing * 0.3, facing,
-			1.9 if step == 3 else 1.5, step == 2, col)
-	slash_fx.swing(global_position + facing * 0.15, facing, 1.75 if step == 3 else 1.4,
+			(1.9 if step == 3 else 1.5) * rk, step == 2, col)
+	slash_fx.swing(global_position + facing * 0.15, facing, (1.75 if step == 3 else 1.4) * rk,
 			step == 2, col, 0.2 if step == 3 else 0.0, 200.0 if step == 3 else 150.0)
 	if not is_local():
 		return  # chỉ máy sở hữu nhân vật mới tính sát thương
@@ -1126,8 +1127,8 @@ func _pan_hit() -> void:
 	var hg := _horde_game()
 	var slam := pan_heat >= 100.0
 	var col := Color(1.0, 0.45, 0.15) if slam else Color(0.95, 0.8, 0.6)
-	FX.slash(_fx_root(), global_position + facing * 0.3, facing, 2.3 if slam else 1.9, false, col)
-	slash_fx.swing(global_position + facing * 0.15, facing, 2.2 if slam else 1.8, false, col,
+	FX.slash(_fx_root(), global_position + facing * 0.3, facing, 2.7 if slam else 2.3, false, col)   # theo lưỡi đại kiếm ~2 m
+	slash_fx.swing(global_position + facing * 0.15, facing, 2.6 if slam else 2.2, false, col,
 			1.0 if slam else 0.5, 220.0 if slam else 170.0)
 	if slam:
 		pan_heat = 0.0

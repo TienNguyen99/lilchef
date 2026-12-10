@@ -464,7 +464,16 @@ func _iso_sprite() -> void:
 			_iso_act = 0
 	var moving := is_moving if is_local() else net_anim == &"run"
 	var col := 1 + int(_iso_t * 10.0) % 8 if moving else 0
-	if _iso_act > 0:
+	if _iso_act == 1 and _swing_pb:
+		# vung: khung thân đi theo đúng tiến độ quét của vũ khí (WeaponTree) -> vung tới đâu, lưỡi tới đó
+		var node := String(_swing_pb.get_current_node())
+		var ln := _swing_pb.get_current_length()
+		if not node.begins_with("hold") and ln > 0.0:
+			var pr := _swing_pb.get_current_play_position() / ln
+			col = 9 + mini(int(pr * 8.0), 7)
+		else:
+			_iso_act = 0
+	elif _iso_act > 0:
 		col = 1 + _iso_act * 8 + mini(int(_iso_act_t / _iso_act_len * 8.0), 7)
 	sprite.frame = row * 33 + col
 
@@ -1366,9 +1375,24 @@ func _back_slot(cam: Camera3D, slot: float, bs: float) -> Array:
 
 
 ## Đặt một sprite dụng cụ: chuôi (góc dưới art) ở pos, mũi chỉ theo góc màn hình ang, mặt phẳng hướng camera.
+## Điểm Chuôi / Mũi của lưỡi vũ khí đang cầm (con của WeaponIcon): node shader vệt chém / va chạm
+## bám theo hai điểm này mỗi khung, nên vệt đi đúng đường lưỡi. Hình vũ khí: chuôi góc dưới trái, mũi góc trên phải.
+var blade_hilt: Marker3D
+var blade_tip: Marker3D
+
+
 func _place_tool(spr: Sprite3D, cam: Camera3D, pos: Vector3, ang: float, sd: float) -> void:
 	var tex := spr.texture
 	var half := tex.get_size() / 2.0 if tex else Vector2(8, 8)
+	if spr == _weapon_label:
+		if blade_tip == null:
+			blade_hilt = Marker3D.new()
+			blade_hilt.name = "Hilt"
+			blade_tip = Marker3D.new()
+			blade_tip.name = "Tip"
+			spr.add_child(blade_hilt)
+			spr.add_child(blade_tip)
+		blade_tip.position = Vector3(half.x * 2.0 * sd, half.y * 2.0, 0.0) * spr.pixel_size
 	spr.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	spr.flip_h = sd < 0.0
 	spr.offset = Vector2(half.x * sd, half.y)

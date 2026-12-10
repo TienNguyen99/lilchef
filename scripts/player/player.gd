@@ -375,6 +375,9 @@ var _dir_idx := -1
 
 
 func _update_dir_sprite() -> void:
+	if IsoRoom.active:
+		_iso_sprite()
+		return
 	if _dir_tex.is_empty():
 		if _dir_idx == -1:
 			_dir_idx = -2
@@ -399,6 +402,39 @@ func _update_dir_sprite() -> void:
 	mat.set_shader_parameter("sprite_texture", tex)
 	if mat.next_pass is ShaderMaterial:
 		(mat.next_pass as ShaderMaterial).set_shader_parameter("sprite_texture", tex)
+
+
+## Phòng iso: đầu bếp isometric 8 hướng (assets/demo_iso/chef_iso.png, 9 cột x 8 hàng ô 68 px:
+## cột 0 đứng, 1-8 đi; hàng Đ, ĐN, N, TN, T, TB, B, ĐB theo hướng MÀN HÌNH). Hướng nhìn tính sau khi
+## bỏ góc xoay camera iso, nên đi chéo màn hình là đúng hình chéo. Chưa có hình đánh / lướt / trúng
+## đòn: dùng hình đi / đứng. Sheet này có mặt vẽ sẵn nên tắt mắt vẽ bằng code và áo choàng code.
+const CHEF_ISO := "res://assets/demo_iso/chef_iso.png"
+var _iso_on := false
+var _iso_t := 0.0
+
+
+func _iso_sprite() -> void:
+	if not _iso_on:
+		_iso_on = true
+		var tex: Texture2D = load(CHEF_ISO)
+		sprite.texture = tex
+		sprite.hframes = 9
+		sprite.vframes = 8
+		sprite.offset = Vector2(0, 34 - 12)   # chân hình (đáy hình ~ y 55 trong ô 68) chạm đất
+		mat.set_shader_parameter("sprite_texture", tex)
+		if mat.next_pass is ShaderMaterial:
+			(mat.next_pass as ShaderMaterial).set_shader_parameter("sprite_texture", tex)
+		for n in [^"Sprite3D/Eyes", ^"Cloak"]:
+			var nd := get_node_or_null(n) as Node3D
+			if nd:
+				nd.visible = false
+				nd.process_mode = Node.PROCESS_MODE_DISABLED
+	sprite.flip_h = false
+	var f := facing.rotated(Vector3.UP, -IsoRoom.YAW)   # hướng trên màn hình
+	var row := posmod(roundi(atan2(f.z, f.x) / (PI / 4.0)), 8)
+	_iso_t += get_physics_process_delta_time()
+	var moving := is_moving if is_local() else net_anim == &"run"
+	sprite.frame = row * 9 + (1 + int(_iso_t * 10.0) % 8 if moving else 0)
 
 
 ## Biểu cảm mắt (scripts/fx/chef_eyes.gd): sleepy / happy / round / dot / closed, giữ trong `hold` giây.

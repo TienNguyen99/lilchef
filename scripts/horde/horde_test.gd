@@ -4188,6 +4188,20 @@ const BOSS_ANATOMY := {
 		"Belly": [Vector2(48, 74), ["ring"]]},
 }   # khung sheet boss; điểm yếu đặt theo cỡ hình (to hình thì xa thân hơn)
 var _boss_face := 0.0
+## Bộ phận giữ đòn của từng thú (kind): tên, góc so với hướng thân (0 = đầu, PI = lưng / đuôi).
+## Icon sáng hiện đúng phía đó: muốn ném trúng vây kỳ nhông phải vòng ra sau. Bẻ xong = mất đòn đặc biệt.
+const BEAST_PARTS := {0: ["Tusk", 0.0], 1: ["Horn", 0.0], 2: ["Fin", PI], 3: ["Spore Cap", PI]}
+
+
+## Hướng thân thú: theo hướng chạy, đứng yên thì quay về người chơi gần nhất
+func _beast_heading(i: int) -> float:
+	var v: Vector2 = horde.vel[i]
+	if v.length() > 0.2:
+		return v.angle()
+	var lp := local_player()
+	if lp:
+		return (Vector2(lp.global_position.x, lp.global_position.z) - horde.pos[i]).angle()
+	return 0.0
 
 
 ## Điểm 3D của bộ phận trên hình trùm (billboard đứng tại chân, mặt hướng camera)
@@ -4219,6 +4233,8 @@ func _cut_point(i: int, c: Dictionary) -> Vector2:
 	if c.has("part"):
 		r = BOSS_FRAME_PX * horde.pixel_size * 0.33   # 96 px ~ 1.15 m từ tâm
 	var a: float = c.ang + (_boss_face if c.has("part") else 0.0)
+	if c.has("rel"):
+		a = _beast_heading(i) + c.rel
 	return horde.pos[i] + Vector2.from_angle(a) * r
 
 
@@ -4239,7 +4255,11 @@ func _update_boss_face() -> void:
 func _new_cuts(i: int) -> Array:
 	var arr: Array = []
 	if i != horde.boss_idx:
-		arr.append({"ang": randf() * TAU, "hp": CUT_HP})
+		var bp = BEAST_PARTS.get(horde.kind[i])
+		if bp:
+			arr.append({"bpart": bp[0], "rel": bp[1], "ang": 0.0, "hp": CUT_HP})
+		else:
+			arr.append({"ang": randf() * TAU, "hp": CUT_HP})
 		return arr
 	# trùm: 2 bộ phận khác nhau, mỗi cái giữ 1 chiêu khớp nghĩa mà phase này có
 	var skills: Array = []
@@ -4310,7 +4330,7 @@ func _update_cuts() -> void:
 			_dlog("shield %.0f" % horde.boss_shield)
 	_update_boss_face()
 	for i in horde.high:
-		if horde.state[i] == 1 and not _cuts.has(i) and (i == horde.boss_idx or horde.big[i] > 1.2 or _cuts_all):
+		if horde.state[i] == 1 and not _cuts.has(i) and (i == horde.boss_idx or horde.big[i] > 1.2 or _cuts_all or BEAST_PARTS.has(horde.kind[i])):
 			_cuts[i] = _new_cuts(i)
 	# icon: chỉ người đang cầm giáo mới thấy
 	var lp := local_player()
@@ -4320,23 +4340,27 @@ func _update_cuts() -> void:
 		_cut_tex = ImageTexture.create_from_image(t.get_image())
 	var n := 0
 	if show:
+		var lpp := Vector2(lp.global_position.x, lp.global_position.z)
 		for i in _cuts:
+			if i != horde.boss_idx and horde.pos[i].distance_squared_to(lpp) > 100.0:
+				continue   # thú xa hơn 10 m: không hiện cho đỡ rối
 			for c in _cuts[i]:
 				if n >= _cut_sprites.size():
 					var s := Sprite3D.new()
 					s.texture = _cut_tex
-					s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-					s.no_depth_test = true
-					s.render_priority = 10
 					s.pixel_size = 0.016
-					s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+					var m := ShaderMaterial.new()
+					m.shader = preload("res://shaders/weak_point.gdshader")
+					m.set_shader_parameter("tex", _cut_tex)
+					m.render_priority = 10
+					s.material_override = m
+					s.set_instance_shader_parameter("phase", float(n) * 1.7)
 					add_child(s)
 					_cut_sprites.append(s)
 				var s: Sprite3D = _cut_sprites[n]
 				s.visible = true
 				s.global_position = _cut_point3(i, c)
-				var pulse := 1.0 + 0.15 * sin(Time.get_ticks_msec() * 0.008 + n)
-				s.scale = Vector3.ONE * pulse * (0.7 + 0.1 * c.hp)
+				s.set_instance_shader_parameter("hp_frac", float(c.hp) / CUT_HP)
 				n += 1
 	for k in range(n, _cut_sprites.size()):
 		_cut_sprites[k].visible = false
@@ -4388,6 +4412,9 @@ func _break_reward(i: int, c: Dictionary, p: Vector2) -> void:
 		_dlog("cut SEAL %s sealed=%s" % [sk, str(floor_run.sealed)])
 	elif c.has("part"):
 		_say_all.rpc("BREAK! %s" % c.part, Color(1.0, 0.82, 0.3))
+	elif c.has("bpart"):
+		horde.sealed[i] = 1   # bẻ nanh / sừng / vây / nấm: hết đòn đặc biệt
+		_say_all.rpc("BREAK! %s" % c.bpart, Color(1.0, 0.82, 0.3))
 	else:
 		_say_all.rpc("BREAK!", Color(1.0, 0.82, 0.3))
 

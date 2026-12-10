@@ -274,6 +274,7 @@ func _ready() -> void:
 	for arr in [kind, state, frame, flip, face, flash_fl, slice_n, pep_n, fire_n, frost_n, ice, asleep, touched, fuse_hits, fresh, shell]:
 		arr.resize(MAX)
 	roll_t.resize(MAX)
+	sealed.resize(MAX)
 	skew_owner.resize(MAX)
 	for ti in TYPES.size():
 		var t: Dictionary = skin(ti)
@@ -369,6 +370,7 @@ func _spawn(i: int, anywhere := false) -> void:
 	fresh[i] = 0
 	shell[i] = 0
 	roll_t[i] = 0.0
+	sealed[i] = 0
 	var k := kind_pool[randi() % kind_pool.size()] if not kind_pool.is_empty() else pick_kind(0.45)   # lợn từ 52% xuống 41% bầy
 	var p := Vector2.ZERO
 	if anywhere:
@@ -438,6 +440,8 @@ var _t_wind3: Array = []
 var _t_hurt3: Array = []
 ## hướng đang quay của từng con: 0 ngang, 1 trước, 2 sau
 var face := PackedByteArray()
+## 1 = đã bị Bẻ bộ phận giữ đòn (nanh, sừng, vây, nấm): con này không ra đòn đặc biệt nữa
+var sealed := PackedByteArray()
 var _cam_right := Vector2.RIGHT
 var _cam_up := Vector2.UP
 
@@ -660,7 +664,7 @@ func simulate(delta: float) -> void:
 						a = Atk.CONE
 					elif k == 3 and dl < 9.5:
 						a = Atk.SPORE3 if big[i] >= 1.4 else Atk.SPORE
-					if a >= 0 and i != boss_idx:
+					if a >= 0 and i != boss_idx and sealed[i] == 0:
 						atk_kind[i] = a
 						atk_wind[i] = ATK_WIND[a]
 						# bào tử: lưu cả khoảng cách (điểm rơi = vị trí quái + atk_dir)

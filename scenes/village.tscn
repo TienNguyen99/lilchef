@@ -193,7 +193,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.368, 0, -5.8439527)
 desc = "+1 max heart per level"
 roof_material = ExtResource("8_ga4m5")
 stack = ExtResource("vx_kitchen")
-stack_slices = 55
+stack_slices = 79
+stack_smoke = Vector3(0.02, 2.88, -0.18)
 
 [node name="Forge" parent="Buildings" unique_id=992145024 instance=ExtResource("6_1grk4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.52, 0, -8.767729)
@@ -203,7 +204,8 @@ desc = "+1 forge point per level · [F] open the Tool Tree"
 costs = Array[int]([50, 110, 180, 250, 330, 420, 520, 640, 780, 940, 1120])
 roof_material = ExtResource("9_cm0pc")
 stack = ExtResource("vx_forge")
-stack_slices = 35
+stack_slices = 68
+stack_smoke = Vector3(-1.44, 2.45, -0.81)
 
 [node name="Pantry" parent="Buildings" unique_id=1565124417 instance=ExtResource("6_1grk4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.823999, 0, 2.9273756)
@@ -213,7 +215,7 @@ desc = "dishes come 12% faster per level"
 costs = Array[int]([35, 80, 140])
 roof_material = ExtResource("10_pyadx")
 stack = ExtResource("vx_pantry")
-stack_slices = 24
+stack_slices = 34
 
 [node name="Market" parent="Buildings" unique_id=1256937343 instance=ExtResource("6_1grk4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.368, 0, 7.31304)
@@ -223,7 +225,7 @@ desc = "+20% coins from expeditions per level"
 costs = Array[int]([45, 100, 170])
 roof_material = ExtResource("11_spgee")
 stack = ExtResource("vx_market")
-stack_slices = 67
+stack_slices = 97
 
 [node name="Gate" parent="." unique_id=778706661 instance=ExtResource("12_f5sp3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0, -16.1)

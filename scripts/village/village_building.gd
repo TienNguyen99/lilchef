@@ -183,6 +183,8 @@ func _snow_roof(inst: Node3D) -> void:
 ## Khối lát (tools/build_stacks.py): có thì trạm hiện bằng khối voxel thay ảnh phẳng
 @export var stack: Texture2D
 @export var stack_slices := 1
+## Miệng ống khói của khối (mét, so với gốc trạm; build_stacks.py in ra "smoke=..."), 0 = không khói
+@export var stack_smoke := Vector3.ZERO
 
 
 func _apply_art() -> void:
@@ -200,6 +202,14 @@ func _apply_art() -> void:
 			vs.strip = stack
 			_house.add_child(vs)
 		vs.visible = true
+		var sm := _house.get_node_or_null("StackSmoke") as Node3D
+		if sm == null and stack_smoke != Vector3.ZERO:
+			sm = SMOKE.instantiate()
+			sm.name = "StackSmoke"
+			_house.add_child(sm)
+			sm.position = stack_smoke
+		if sm:
+			sm.visible = true
 		_fire_sound()
 		return
 	var tex := art

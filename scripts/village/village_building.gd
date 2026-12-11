@@ -180,10 +180,27 @@ func _snow_roof(inst: Node3D) -> void:
 
 ## Làng 2D (2026-12-09): nhà là sprite (assets/world/village/sprites/<id>.png); bật để dùng lại mô hình 3D cũ.
 @export var use_model := false
+## Khối lát (tools/build_stacks.py): có thì trạm hiện bằng khối voxel thay ảnh phẳng
+@export var stack: Texture2D
+@export var stack_slices := 1
 
 
 func _apply_art() -> void:
 	if use_model and _apply_model():
+		return
+	if stack:
+		for n in _house.get_children():   # nhà mesh cũ, ảnh phẳng, khói theo ảnh: tắt hết
+			if n is MeshInstance3D or n is GPUParticles3D or n is Sprite3D or n.name == "ChimneySmoke":
+				n.visible = false
+		var vs := _house.get_node_or_null("Stack") as VoxelStack
+		if vs == null:
+			vs = VoxelStack.new()
+			vs.name = "Stack"
+			vs.slices = stack_slices
+			vs.strip = stack
+			_house.add_child(vs)
+		vs.visible = true
+		_fire_sound()
 		return
 	var tex := art
 	if tex == null:

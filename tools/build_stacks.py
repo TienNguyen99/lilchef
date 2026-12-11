@@ -284,6 +284,222 @@ MODELS = {"pot": pot, "bench": bench, "lantern": lantern, "board": board, "rack"
           "gate": gate, "sign": sign, "banner": banner, "oak": oak}
 
 
+
+# ---------------------------------------------------------------- đợt 2: trạm (ghép từ đồ vật, thời bộ lạc chưa có nhà)
+
+CLAY = [(196, 110, 72), (170, 88, 60)]
+SACK = [(222, 200, 160), (196, 172, 132)]
+HAY = [(232, 196, 96), (206, 166, 70)]
+COAL = [(52, 50, 66), (38, 36, 50)]
+WATER_C = (80, 160, 210)
+PUMPKIN = [(232, 120, 44), (206, 96, 36)]
+APPLE = (196, 48, 52)
+GREEN = [(92, 160, 72), (70, 132, 60)]
+FIRE = (255, 170, 60)
+
+
+def barrel(v, cx, cy, z0, r=6, h=13):
+    for z in range(z0, z0 + h):
+        t = (z - z0) / (h - 1)
+        rr = r - 1.2 * (2 * t - 1) ** 2   # bụng phình
+        col = IRON if (z - z0) in (2, h - 3) else WOOD[(z // 2) % 2 if False else 0]
+        v.cyl_z(cx, cy, rr, z, z, col)
+    v.cyl_z(cx, cy, r - 1.5, z0 + h - 1, z0 + h - 1, WOOD_LT)
+
+
+def sack(v, cx, cy, z0, r=5, h=9, tone=0):
+    for z in range(z0, z0 + h):
+        t = (z - z0) / h
+        rr = r * (1 - max(0.0, t - 0.55) * 1.6)
+        v.cyl_z(cx, cy, max(rr, 1.5), z, z, SACK[tone])
+    v.box(cx - 1, cx, cy - 1, cy, z0 + h, z0 + h + 1, ROPE)
+
+
+def crate(v, x0, y0, z0, s=10):
+    v.box(x0, x0 + s - 1, y0, y0 + s - 1, z0, z0 + s - 1, WOOD[0])
+    for e in (0, s - 1):
+        v.box(x0 + e, x0 + e, y0, y0 + s - 1, z0, z0 + s - 1, WOOD_DK)
+        v.box(x0, x0 + s - 1, y0 + e, y0 + e, z0, z0 + s - 1, WOOD_DK)
+    v.box(x0 + 1, x0 + s - 2, y0 + 1, y0 + s - 2, z0 + s - 1, z0 + s - 1, WOOD_LT)
+
+
+def jar(v, cx, cy, z0, r=5, h=12, tone=0):
+    for z in range(z0, z0 + h):
+        t = (z - z0) / (h - 1)
+        rr = r * (0.7 + 0.5 * math.sin(math.pi * min(t * 1.25, 1.0))) if t < 0.85 else r * 0.55
+        v.cyl_z(cx, cy, rr, z, z, CLAY[tone])
+    v.cyl_z(cx, cy, r * 0.35, z0 + h - 1, z0 + h - 1, WOOD_DK)
+
+
+def woodpile(v, x0, x1, y0, rows=3, r=3.2):
+    for row in range(rows):
+        n = rows - row
+        for i in range(n):
+            cy = y0 + r + i * 2 * r + row * r
+            log_x(v, x0, x1, cy, r + row * 2 * r * 0.86, r)
+
+
+def basket(v, cx, cy, z0, r, fill, h=6):
+    v.cyl_z(cx, cy, r, z0, z0 + h - 1, ROPE)
+    v.cyl_z(cx, cy, r, z0 + 2, z0 + 2, WOOD[0])
+    for y in range(int(cy - r), int(cy + r) + 1):
+        for x in range(int(cx - r), int(cx + r) + 1):
+            d = math.hypot(x - cx, y - cy)
+            if d < r - 1:
+                bump = int(2.5 * math.sqrt(max(0.0, 1 - (d / r) ** 2)))
+                for z in range(z0 + h - 1, z0 + h + bump):
+                    v.set(x, y, z, fill[(x // 2 + y // 2) % len(fill)])
+
+
+def pumpkin(v, cx, cy, r=4):
+    for z in range(0, int(r * 1.5)):
+        t = z / (r * 1.5)
+        rr = r * math.sqrt(max(0.0, 1 - (2 * t - 1) ** 2)) + 0.6
+        for y in range(int(cy - rr), int(cy + rr) + 1):
+            for x in range(int(cx - rr), int(cx + rr) + 1):
+                if math.hypot(x - cx, y - cy) <= rr:
+                    a = math.atan2(y - cy, x - cx)
+                    v.set(x, y, z, PUMPKIN[int((a + 4) * 1.6) % 2])
+    v.box(cx, cx, cy, cy, int(r * 1.5), int(r * 1.5) + 1, GREEN[1])
+
+
+def kitchen():
+    """Bếp: lò đất nung vòm có ống khói, củi chất, vại sành, chậu rau thơm, ghế đẩu."""
+    v = VoxelVolume(84, 56, 72)
+    woodpile(v, 2, 22, 14, rows=4)
+    # lò vòm: bệ đá, vòm đất, cửa lò tối, lửa trong lò
+    v.box(26, 58, 16, 46, 0, 8, STONE[1])
+    v.box(26, 58, 16, 46, 8, 8, STONE_TOP)
+    for z in range(9, 34):
+        t = (z - 9) / 25
+        rr = 15 * math.sqrt(max(0.0, 1 - t * t))
+        v.cyl_z(42, 31, rr, z, z, CLAY[(z // 4) % 2])
+    v.box(36, 48, 44, 47, 9, 20, (40, 26, 30))
+    v.box(38, 46, 46, 47, 10, 14, FIRE, emissive=True)
+    v.box(39, 45, 26, 33, 30, 52, CLAY[1])     # ống khói
+    v.box(38, 46, 25, 34, 52, 54, STONE[1])
+    jar(v, 64, 44, 0, 6, 14)
+    jar(v, 74, 38, 0, 4, 9, 1)
+    for (cx, cy) in ((68, 22), (77, 27)):      # chậu rau thơm
+        v.cyl_z(cx, cy, 4, 0, 5, CLAY[0])
+        v.cyl_z(cx, cy, 3.5, 6, 9, GREEN[(cx // 7) % 2])
+    v.cyl_z(14, 46, 4, 7, 8, WOOD_LT)          # ghế đẩu
+    for (x, y) in ((12, 44), (16, 44), (12, 48), (16, 48)):
+        v.box(x, x, y, y, 0, 6, WOOD[1])
+    return v
+
+
+def pantry():
+    """Kho: thùng gỗ, bao tải, kiện rơm, hòm, vại."""
+    v = VoxelVolume(84, 56, 50)
+    barrel(v, 12, 36, 0, 7, 16)
+    barrel(v, 24, 44, 0, 6, 13)
+    for (x0, z0) in ((40, 0), (54, 0), (47, 12)):     # kiện rơm xếp chồng
+        v.box(x0, x0 + 13, 16, 30, z0, z0 + 11, HAY[0])
+        v.box(x0, x0 + 13, 16, 30, z0 + 4, z0 + 4, HAY[1])
+        v.box(x0, x0 + 13, 16, 30, z0 + 8, z0 + 8, HAY[1])
+    sack(v, 28, 22, 0, 6, 12)
+    sack(v, 20, 14, 0, 5, 10, 1)
+    sack(v, 36, 40, 0, 5, 9)
+    crate(v, 56, 36, 0, 11)
+    crate(v, 68, 40, 0, 9)
+    crate(v, 58, 38, 11, 8)
+    jar(v, 46, 46, 0, 5, 12)
+    return v
+
+
+def forge():
+    """Lò rèn: đe trên gốc cây, bếp than đá xếp, xô nước tôi, củi, đuốc."""
+    v = VoxelVolume(84, 56, 66)
+    # bếp rèn: tường đá chữ U, than hồng
+    v.box(4, 30, 10, 34, 0, 14, STONE[0])
+    v.box(8, 26, 14, 34, 8, 14, None, fill=False)
+    v.box(8, 26, 14, 30, 8, 9, COAL[0])
+    for (x, y) in ((12, 18), (17, 22), (22, 19), (14, 25), (20, 27)):
+        v.box(x, x + 1, y, y + 1, 9, 10, EMBER, emissive=True)
+    v.box(4, 30, 10, 34, 14, 14, STONE_TOP)
+    # đống than đá cạnh bếp
+    for z in range(0, 12):
+        v.cyl_z(40, 16, 9 - z * 0.7, z, z, COAL[z % 2])
+    # đe trên gốc cây
+    v.cyl_z(52, 40, 7, 0, 10, BARK[0])
+    v.cyl_z(52, 40, 6, 10, 10, WOOD_LT)
+    v.box(45, 59, 37, 43, 14, 18, IRON)
+    v.box(48, 56, 38, 42, 11, 13, IRON)
+    v.box(59, 64, 39, 41, 16, 18, IRON)     # mỏ đe
+    v.box(45, 59, 37, 43, 18, 18, IRON_LT)
+    # xô nước
+    v.cyl_z(34, 46, 5, 0, 9, WOOD[0])
+    v.cyl_z(34, 46, 5.2, 3, 3, IRON)
+    v.cyl_z(34, 46, 4, 9, 9, WATER_C)
+    woodpile(v, 64, 82, 8, rows=3)
+    # đuốc
+    v.box(76, 77, 40, 41, 0, 30, WOOD[1])
+    v.box(75, 78, 39, 42, 30, 34, FIRE, emissive=True)
+    return v
+
+
+def market():
+    """Chợ: sạp gỗ có mái vải sọc, giỏ táo + rau, xe đẩy, bí ngô, cờ chợ."""
+    v = VoxelVolume(84, 56, 70)
+    # sạp: 4 cột, mặt bàn, mái vải sọc đỏ trắng nghiêng về trước
+    for (x, y) in ((6, 12), (54, 12), (6, 34), (54, 34)):
+        post(v, x, y, 0, 46 if y == 12 else 40)
+    v.box(6, 56, 12, 36, 18, 20, WOOD[0])
+    v.box(6, 56, 12, 36, 20, 20, WOOD_LT)
+    for y in range(8, 42):
+        z = 48 - (y - 8) * 0.28
+        for x in range(4, 59):
+            v.set(x, y, int(z), CLOTH[0] if (x // 6) % 2 == 0 else PAPER)
+    basket(v, 18, 22, 21, 6, [APPLE, (220, 80, 70)])
+    basket(v, 34, 26, 21, 6, GREEN + [(140, 190, 80)])
+    basket(v, 47, 20, 21, 5, [PUMPKIN[0], (240, 170, 60)])
+    # xe đẩy bên phải
+    v.box(62, 80, 30, 44, 8, 9, WOOD[0])
+    v.box(62, 80, 30, 30, 9, 13, WOOD[1])
+    v.box(62, 80, 44, 44, 9, 13, WOOD[1])
+    v.cyl_x(28, 6, 5.5, 69, 70, WOOD_DK)
+    v.cyl_x(46, 6, 5.5, 69, 70, WOOD_DK)
+    for (x, y) in ((66, 34), (72, 38), (76, 34)):
+        v.box(x, x + 3, y, y + 3, 10, 13, GREEN[(x // 6) % 2])
+    for (x, y, r) in ((14, 46, 4), (24, 50, 5), (33, 46, 3.5)):
+        pumpkin(v, x, y, r)
+    # cờ chợ
+    post(v, 74, 8, 0, 66, 2, WOOD[1])
+    for x in range(64, 74):
+        for z in range(46, 64):
+            if z < 50 and abs(x - 69) < 50 - z:
+                continue
+            v.box(x, x, 8, 9, z, z, CLOTH[(x // 3) % 2])
+    return v
+
+
+def herb_rack():
+    """Giàn phơi thảo dược: khung gỗ, các bó lá treo."""
+    v = VoxelVolume(36, 8, 44)
+    post(v, 1, 3, 0, 40)
+    post(v, 32, 3, 0, 40)
+    v.box(1, 34, 3, 5, 38, 40, WOOD[1])
+    for i, x in enumerate(range(6, 31, 6)):
+        v.box(x, x, 4, 4, 32, 37, ROPE)
+        v.box(x - 1, x + 1, 3, 5, 22, 31, GREEN[i % 2])
+    return v
+
+
+def table():
+    """Bàn kê ván."""
+    v = VoxelVolume(36, 22, 22)
+    for (x, y) in ((3, 3), (30, 3), (3, 16), (30, 16)):
+        v.box(x, x + 2, y, y + 2, 0, 17, WOOD[1])
+    v.box(1, 34, 1, 20, 18, 20, WOOD[0])
+    v.box(1, 34, 1, 20, 20, 20, WOOD_LT)
+    jar(v, 10, 10, 21, 3, 6)
+    return v
+
+
+MODELS.update({"kitchen": kitchen, "pantry": pantry, "forge": forge, "market": market,
+               "herb_rack": herb_rack, "table": table})
+
 def export(name, v):
     vol = v.to_rgba_volume()
     zs, ys, xs = np.nonzero(v.occ)

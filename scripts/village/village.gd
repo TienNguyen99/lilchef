@@ -381,6 +381,9 @@ func _maybe_autotest() -> void:
 		await get_tree().create_timer(0.8).timeout
 		_garden.call(&"open")
 		return
+	if "--built-all" in OS.get_cmdline_user_args():   # kiểm thử hình: mọi trạm hiện cấp 1
+		for b in buildings():
+			b.show_level(1)
 	if not "--village-test" in OS.get_cmdline_user_args():
 		return
 	await get_tree().create_timer(1.0).timeout

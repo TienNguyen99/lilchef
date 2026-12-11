@@ -3,6 +3,8 @@
 [ext_resource type="Material" path="res://assets/world/materials/village/stone.tres" id="1_a3e0d"]
 [ext_resource type="Material" path="res://assets/world/materials/village/water.tres" id="2_ljalb"]
 [ext_resource type="Texture2D" path="res://assets/world/village/sprites/well.png" id="art_well"]
+[ext_resource type="Script" path="res://scripts/world/voxel_stack.gd" id="vx_stack"]
+[ext_resource type="Texture2D" path="res://assets/world/stacks/well_slices.png" id="vx_well"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_mqnmp"]
 size = Vector3(1.6, 0.8, 1.6)
@@ -21,8 +23,14 @@ pixel_size = 0.036
 billboard = 1
 shaded = false
 alpha_cut = 1
+visible = false
 texture_filter = 0
 texture = ExtResource("art_well")
+
+[node name="Stack" type="MeshInstance3D" parent="."]
+script = ExtResource("vx_stack")
+strip = ExtResource("vx_well")
+slices = 55
 
 [node name="Collider" type="StaticBody3D" parent="." unique_id=1617472236]
 

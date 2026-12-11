@@ -18,15 +18,15 @@ from articulate import VoxelVolume  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets/world/stacks"
 
-STONE = [(123, 129, 129), (116, 122, 124), (134, 141, 141), (100, 100, 108)]
-STONE_TOP = (174, 180, 175)
+STONE = [(134, 141, 141), (116, 122, 124)]
+STONE_TOP = (146, 152, 150)
 MORTAR = (54, 49, 64)
 WATER = (34, 52, 66)
 WATER_HI = (70, 98, 110)
 WOOD = (116, 66, 66)
 WOOD_LT = (138, 84, 73)
 WOOD_DK = (72, 38, 53)
-SHINGLE = [(161, 108, 81), (185, 139, 103), (138, 84, 73)]
+SHINGLE = [(185, 139, 103), (161, 108, 81)]
 SHINGLE_EDGE = (95, 51, 60)
 ROPE = (200, 162, 113)
 IRON = (79, 72, 87)
@@ -40,71 +40,57 @@ def h(*a) -> float:
 
 
 def build() -> VoxelVolume:
+    """Mảng màu sạch: mỗi vật liệu 2 tông + 1 tông mép tối; sáng / tối theo mặt do VoxelStack tô."""
     v = VoxelVolume(W, L, H)
-    # thành giếng: các hàng đá so le, mạch vữa tối
-    R, RI = 13.0, 9.0
+    # thành giếng: 3 hàng đá to so le, mạch vữa tối
+    R, RI = 12.5, 9.0
     for z in range(0, 15):
-        course = z // 4
+        course = z // 5
         for y in range(L):
             for x in range(W):
                 d = math.hypot(x - CX, y - CY)
                 if not (RI <= d <= R):
                     continue
-                ang = (math.atan2(y - CY, x - CX) / (2 * math.pi) + 0.5) * 22 + course * 0.5
+                ang = (math.atan2(y - CY, x - CX) / (2 * math.pi) + 0.5) * 14 + course * 0.5
                 stone = int(ang)
-                if z % 4 == 3 or ang - stone < 0.09:
+                if z % 5 == 4 or ang - stone < 0.1:
                     col = MORTAR
                 else:
-                    col = STONE[int(h(stone, course) * 4)]
+                    col = STONE[(stone + course) % 2]
                 v.set(x, y, z, col)
-    # miệng giếng: vành đá phẳng sáng hơn
-    for z in (15, 16):
-        for y in range(L):
-            for x in range(W):
-                d = math.hypot(x - CX, y - CY)
-                if 8.5 <= d <= 13.8:
-                    ang = (math.atan2(y - CY, x - CX) / (2 * math.pi) + 0.5) * 16
-                    col = MORTAR if ang - int(ang) < 0.1 and z == 16 else (STONE_TOP if z == 16 else STONE[2])
-                    v.set(x, y, z, col)
-    # mặt nước sâu bên trong
-    v.cyl_z(CX, CY, 8.6, 9, 9, WATER)
-    for (x, y) in ((16, 17), (17, 17), (22, 21), (23, 21)):
-        v.set(x, y, 9, WATER_HI)
-    # hai cột gỗ (vân gỗ dọc)
-    for px in (3, 34):
-        for z in range(13, 45):
-            for x in range(px, px + 3):
-                for y in range(18, 22):
-                    v.set(x, y, z, WOOD_LT if x == px else (WOOD_DK if (y == 21 or (z + x) % 9 == 0) else WOOD))
-    # trục quay ngang + tay quay
-    v.cyl_x(CY, 35, 1.3, 2, 38, WOOD_DK)
-    v.box(39, 39, 19, 20, 29, 35, WOOD)
-    v.box(39, 39, 15, 19, 29, 30, WOOD_LT)
-    # dây thừng (2 px, tránh nhấp nháy khi xoay) và thùng gỗ
-    v.box(19, 20, 19, 20, 26, 34, ROPE)
-    v.cyl_z(CX, CY, 3.4, 20, 25, WOOD)
-    v.cyl_z(CX, CY, 2.4, 23, 25, None, fill=False)
-    v.cyl_z(CX, CY, 3.5, 22, 22, IRON)
-    v.cyl_z(CX, CY, 2.4, 23, 23, WATER)
-    # mái ngói gỗ hai mái, nóc chạy theo trục x
-    for z in range(44, 56):
-        half = 17.5 - (z - 44) * 1.45
-        if half < 1.0:
-            break
+    # miệng giếng: vành đá phẳng sáng
+    v.cyl_z(CX, CY, 13.2, 15, 16, STONE_TOP, r_in=8.5)
+    v.cyl_z(CX, CY, 8.6, 10, 10, WATER)
+    # hai cột gỗ vuông 3x3, chân cắm vào vành
+    for px in (5, 32):
+        v.box(px, px + 2, 18, 20, 13, 42, WOOD)
+    # trục quay + tay quay
+    v.box(3, 36, 19, 20, 34, 35, WOOD_DK)
+    v.box(37, 37, 19, 20, 28, 35, WOOD_DK)
+    v.box(37, 39, 19, 20, 28, 29, WOOD_LT)
+    # dây (2 px) và thùng gỗ đai sắt
+    v.box(19, 20, 19, 20, 27, 33, ROPE)
+    v.cyl_z(CX, CY, 3.2, 20, 26, WOOD)
+    v.cyl_z(CX, CY, 3.3, 23, 23, IRON)
+    v.cyl_z(CX, CY, 2.2, 25, 26, None, fill=False)
+    # mái ngói hai mái, nóc theo trục x, chìa ra 2 px mỗi đầu cột
+    z = 43
+    half = 13.5
+    while half >= 1.0:
+        row = (z - 43) // 2
         for y in range(L):
             dy = abs(y - CY)
-            if not (half - 2.4 <= dy <= half):
-                continue
-            row = int((half - dy + (z - 44) * 1.45) / 2.2)
-            for x in range(0, W):
-                stag = (x + row * 2) // 4
-                col = SHINGLE[int(h(stag, row, z // 2) * 3)]
-                if (x + row * 2) % 4 == 0:
-                    col = SHINGLE_EDGE
-                if x in (0, W - 1) or dy > half - 0.6 and z == 44:
-                    col = SHINGLE_EDGE
-                v.set(x, y, z, col)
-    v.box(0, W - 1, 19, 20, 55, 56, WOOD_DK)   # xà nóc
+            if half - 2.2 <= dy <= half:
+                for x in range(2, W - 2):
+                    col = SHINGLE[row % 2]
+                    if (z - 43) % 2 == 0 and dy > half - 1.2:
+                        col = SHINGLE_EDGE   # mép dưới hàng ngói
+                    elif (x + row * 3) % 6 == 0:
+                        col = SHINGLE_EDGE   # khe giữa hai tấm ngói, so le theo hàng
+                    v.set(x, y, z, col)
+        z += 1
+        half -= 1.15
+    v.box(2, W - 3, 19, 20, z, z, WOOD_DK)   # xà nóc
     return v
 
 

@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/village/expedition_gate.gd" id="1_25e5e"]
+[ext_resource type="Script" path="res://scripts/world/voxel_stack.gd" id="vx_stack"]
+[ext_resource type="Texture2D" path="res://assets/world/stacks/gate_slices.png" id="vx_strip"]
 [ext_resource type="Material" path="res://assets/world/materials/village/stone.tres" id="2_p7ycp"]
 [ext_resource type="Material" path="res://assets/world/materials/village/gate_veil.tres" id="3_xucpe"]
 [ext_resource type="Script" path="res://scripts/world/interact_zone.gd" id="4_vx55h"]
@@ -31,6 +33,7 @@ size = Vector3(3, 2, 2.2)
 script = ExtResource("1_25e5e")
 
 [node name="Art" type="Sprite3D" parent="."]
+visible = false
 offset = Vector2(0, 41.0)
 pixel_size = 0.036
 billboard = 1
@@ -74,3 +77,8 @@ script = ExtResource("4_vx55h")
 [node name="Shape" type="CollisionShape3D" parent="InteractZone" unique_id=779746976]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("BoxShape3D_e8k0i")
+
+[node name="Stack" type="MeshInstance3D" parent="."]
+script = ExtResource("vx_stack")
+strip = ExtResource("vx_strip")
+slices = 94

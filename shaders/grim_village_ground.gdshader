@@ -1,28 +1,28 @@
 shader_type spatial;
 render_mode diffuse_lambert, specular_disabled;
-// Nền làng phong cách Grim (cùng chất với sàn phòng iso / đường đá Bìa Rừng), giữ bố cục tô TileMap:
+// Nền làng (2026-12-11 đổi sang tông đồng cỏ sáng, hợp khối lát voxel; tên file giữ nguyên) (cùng chất với sàn phòng iso / đường đá Bìa Rừng), giữ bố cục tô TileMap:
 // ảnh TileMap (cỏ, đường đất, sân đá, cát, hồ) chỉ dùng làm BẢN ĐỒ VÙNG. Mỗi texel được xếp loại theo màu
 // gốc rồi tô lại bằng chất liệu Grim vẽ theo toạ độ thế giới trên lưới pixel 0.036 m:
 //   cỏ -> bùn loang rêu ô liu · đường đất -> lối đất nện · sân đá -> phiến đá lát so le · cát -> cát xám bùn
 //   nước -> giữ hình hồ gốc, hạ sáng và ngả xanh rêu cho cùng tông.
 uniform sampler2D region : filter_nearest;
 uniform float px_m = 0.036;
-uniform vec4 mud_dark : source_color = vec4(0.161, 0.153, 0.125, 1.0);
-uniform vec4 mud : source_color = vec4(0.235, 0.216, 0.180, 1.0);
-uniform vec4 mud_lite : source_color = vec4(0.333, 0.298, 0.247, 1.0);
-uniform vec4 moss_dark : source_color = vec4(0.169, 0.192, 0.141, 1.0);
-uniform vec4 moss : source_color = vec4(0.255, 0.271, 0.192, 1.0);
-uniform vec4 moss_lite : source_color = vec4(0.353, 0.349, 0.247, 1.0);
-uniform vec4 pebble : source_color = vec4(0.533, 0.506, 0.427, 1.0);
-uniform vec4 trail_a : source_color = vec4(0.47, 0.41, 0.32, 1.0);
-uniform vec4 trail_b : source_color = vec4(0.37, 0.32, 0.25, 1.0);
-uniform vec4 stone_a : source_color = vec4(0.36, 0.345, 0.31, 1.0);
-uniform vec4 stone_b : source_color = vec4(0.30, 0.29, 0.26, 1.0);
-uniform vec4 slab_gap : source_color = vec4(0.14, 0.135, 0.115, 1.0);
-uniform vec4 sand_a : source_color = vec4(0.46, 0.43, 0.36, 1.0);
-uniform vec4 sand_b : source_color = vec4(0.39, 0.36, 0.30, 1.0);
-uniform vec4 water_tint : source_color = vec4(0.30, 0.42, 0.40, 1.0);
-uniform float water_bright = 0.55;
+uniform vec4 mud_dark : source_color = vec4(0.300, 0.400, 0.190, 1.0);
+uniform vec4 mud : source_color = vec4(0.370, 0.480, 0.220, 1.0);
+uniform vec4 mud_lite : source_color = vec4(0.450, 0.560, 0.270, 1.0);
+uniform vec4 moss_dark : source_color = vec4(0.250, 0.400, 0.200, 1.0);
+uniform vec4 moss : source_color = vec4(0.330, 0.510, 0.240, 1.0);
+uniform vec4 moss_lite : source_color = vec4(0.440, 0.610, 0.290, 1.0);
+uniform vec4 pebble : source_color = vec4(0.620, 0.600, 0.540, 1.0);
+uniform vec4 trail_a : source_color = vec4(0.660, 0.510, 0.350, 1.0);
+uniform vec4 trail_b : source_color = vec4(0.560, 0.420, 0.290, 1.0);
+uniform vec4 stone_a : source_color = vec4(0.580, 0.580, 0.560, 1.0);
+uniform vec4 stone_b : source_color = vec4(0.500, 0.500, 0.500, 1.0);
+uniform vec4 slab_gap : source_color = vec4(0.250, 0.230, 0.270, 1.0);
+uniform vec4 sand_a : source_color = vec4(0.840, 0.760, 0.560, 1.0);
+uniform vec4 sand_b : source_color = vec4(0.760, 0.680, 0.500, 1.0);
+uniform vec4 water_tint : source_color = vec4(0.240, 0.520, 0.600, 1.0);
+uniform float water_bright = 0.95;
 varying vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 float h21(vec2 q) { return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
@@ -65,9 +65,9 @@ void fragment() {
 		else if (f.y > 7.0) c *= 0.85;
 	} else if (k == 1) {   // lối đất nện, sỏi, vết mòn
 		float t3 = fbm(q * 0.06 + 21.0) + d * 0.18;
-		c = t3 > 0.6 ? trail_a.rgb : (t3 > 0.4 ? mud_lite.rgb : trail_b.rgb);
+		c = t3 > 0.6 ? trail_a.rgb : (t3 > 0.4 ? mix(trail_a.rgb, trail_b.rgb, 0.5) : trail_b.rgb);
 		if (h21(q) > 0.985) c = pebble.rgb;
-		if (abs(fbm(q * 0.04 + 70.0) - 0.5) < 0.012) c = mud.rgb;
+		if (abs(fbm(q * 0.04 + 70.0) - 0.5) < 0.012) c = trail_b.rgb * 0.9;
 	} else if (k == 3) {
 		float t4 = fbm(q * 0.05 + 33.0) + d * 0.15;
 		c = t4 > 0.5 ? sand_a.rgb : sand_b.rgb;

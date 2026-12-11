@@ -70,6 +70,10 @@
 [ext_resource type="Script" path="res://scripts/world/tile_ground.gd" id="v3_tile_ground_gd"]
 [ext_resource type="PackedScene" path="res://scenes/village/village_ground.tscn" id="v3_village_ground_tscn"]
 
+[ext_resource type="Texture2D" path="res://assets/world/stacks/oak_slices.png" id="vx_oak"]
+[ext_resource type="Texture2D" path="res://assets/world/stacks/bench_slices.png" id="vx_bench"]
+[ext_resource type="Texture2D" path="res://assets/world/stacks/sign_slices.png" id="vx_sign"]
+[ext_resource type="Texture2D" path="res://assets/world/stacks/banner_slices.png" id="vx_banner"]
 [sub_resource type="Gradient" id="Gradient_ns3wc"]
 offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
 colors = PackedColorArray(1, 0.9, 0.45, 0, 1, 0.9, 0.45, 1, 1, 0.9, 0.45, 1, 1, 0.9, 0.45, 0)
@@ -208,16 +212,16 @@ costs = Array[int]([45, 100, 170])
 roof_material = ExtResource("11_spgee")
 
 [node name="Gate" parent="." unique_id=778706661 instance=ExtResource("12_f5sp3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5258789e-07, 0, -16.077168)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0, -16.1)
 
 [node name="ToolRack" parent="." unique_id=94731005 instance=ExtResource("14_7uo60")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1472, 0, -1.1659108)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 0, -0.3)
 
 [node name="VillagePot" parent="." unique_id=1449145182 instance=ExtResource("15_vpot")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5258789e-07, 0, 0.0035995422)
 
 [node name="OrderBoard" parent="." instance=ExtResource("15_board")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9167998, 0, 2.3426204)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0, -1.6)
 
 [node name="Lanterns" type="Node3D" parent="." unique_id=1579157900]
 
@@ -348,7 +352,8 @@ script = ExtResource("sprshadow_sc")
 [node name="AncientOak" parent="." unique_id=914174516 instance=ExtResource("deco_prop")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1471996, 0, -3.7973092)
 art = ExtResource("oak_landmark")
-sway = 0.5
+stack = ExtResource("vx_oak")
+slices = 94
 
 [node name="Life" type="Node3D" parent="." unique_id=254551974]
 
@@ -454,25 +459,25 @@ punish = "none"
 one_time = true
 
 [node name="Lantern1" parent="Lanterns" instance=ExtResource("16_wltmo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0735998, 0, -3.5049317)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, -4.3)
 
 [node name="Lantern2" parent="Lanterns" instance=ExtResource("16_wltmo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6864002, 0, -3.212554)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 0, -4.3)
 
 [node name="Lantern3" parent="Lanterns" instance=ExtResource("16_wltmo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7647998, 0, 4.681641)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 0, 2.8)
 
 [node name="Lantern4" parent="Lanterns" instance=ExtResource("16_wltmo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1472, 0, 4.3892636)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, 4.2)
 
 [node name="Lantern5" parent="Lanterns" instance=ExtResource("16_wltmo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.92159986, 0, -11.6915045)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0, -13.0)
 
 [node name="Lantern6" parent="Lanterns" instance=ExtResource("16_wltmo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0736, 0, -11.6915045)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 0, -13.0)
 
 [node name="Lantern7" parent="Lanterns" instance=ExtResource("16_wltmo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6032, 0, 0.29597715)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -1.6)
 
 [node name="Lantern8" parent="Lanterns" instance=ExtResource("16_wltmo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.912, 0, 9.359683)
@@ -887,24 +892,30 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5248, 0, 10.529193)
 art = ExtResource("deco_pumpkins")
 
 [node name="LogBench14" parent="Decor" instance=ExtResource("deco_prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.304, 0, -2.3354213)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0, -2.3)
 art = ExtResource("deco_log_bench")
+stack = ExtResource("vx_bench")
+slices = 11
+yaw = -45
 
 [node name="LogBench15" parent="Decor" instance=ExtResource("deco_prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9168003, 0, 3.5121307)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 0, 2.6)
 art = ExtResource("deco_log_bench")
-
-[node name="GroundLantern16" parent="Decor" instance=ExtResource("deco_prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.57600015, 0, -4.089687)
-art = ExtResource("deco_ground_lantern")
+stack = ExtResource("vx_bench")
+slices = 11
+yaw = 45
 
 [node name="Signpost17" parent="Decor" instance=ExtResource("deco_prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9952002, 0, -13.153393)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, -13.8)
 art = ExtResource("deco_signpost")
+stack = ExtResource("vx_sign")
+slices = 47
 
 [node name="Banner18" parent="Decor" instance=ExtResource("deco_prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8431998, 0, -14.322903)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0, -14.0)
 art = ExtResource("deco_banner")
+stack = ExtResource("vx_banner")
+slices = 76
 
 [node name="Scarecrow19" parent="Decor" instance=ExtResource("deco_prop")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.792, 0, 14.622479)
@@ -942,10 +953,6 @@ art = ExtResource("deco_mushrooms")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2992, 0, -8.767729)
 art = ExtResource("deco_yellow_flowers")
 
-[node name="YellowFlowers28" parent="Decor" instance=ExtResource("deco_prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7599998, 0, 2.3426204)
-art = ExtResource("deco_yellow_flowers")
-
 [node name="YellowFlowers29" parent="Decor" instance=ExtResource("deco_prop")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.8976, 0, 8.774927)
 art = ExtResource("deco_yellow_flowers")
@@ -959,7 +966,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.0592, 0, 5.2663965)
 art = ExtResource("deco_notice_board")
 
 [node name="Table32" parent="Decor" instance=ExtResource("deco_prop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9904003, 0, 0.88073236)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.6, 0, 4.4)
 art = ExtResource("deco_table")
 
 [node name="MilkCan33" parent="Decor" instance=ExtResource("deco_prop")]

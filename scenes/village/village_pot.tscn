@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/village/village_pot.gd" id="1_pot"]
+[ext_resource type="Script" path="res://scripts/world/voxel_stack.gd" id="vx_stack"]
+[ext_resource type="Texture2D" path="res://assets/world/stacks/pot_slices.png" id="vx_strip"]
 [ext_resource type="Texture2D" path="res://assets/world/village/props/village_pot.png" id="2_art"]
 [ext_resource type="Script" path="res://scripts/world/interact_zone.gd" id="3_zone"]
 [ext_resource type="Texture2D" path="res://assets/fx/particles/soft_dot.png" id="4_dot"]
@@ -141,6 +143,7 @@ process_mode = 3
 script = ExtResource("1_pot")
 
 [node name="Art" type="Sprite3D" parent="."]
+visible = false
 offset = Vector2(0, 23.0)
 pixel_size = 0.036
 billboard = 1
@@ -185,3 +188,8 @@ script = ExtResource("3_zone")
 [node name="Shape" type="CollisionShape3D" parent="InteractZone"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("Box_zone")
+
+[node name="Stack" type="MeshInstance3D" parent="."]
+script = ExtResource("vx_stack")
+strip = ExtResource("vx_strip")
+slices = 25

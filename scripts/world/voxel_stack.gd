@@ -9,16 +9,16 @@ extends MeshInstance3D
 @export var strip: Texture2D:
 	set(v):
 		strip = v
-		_build.call_deferred()
+		_queue()
 ## Số lát trong dải (bề rộng ảnh chia đều)
 @export var slices := 1:
 	set(v):
 		slices = maxi(v, 1)
-		_build.call_deferred()
+		_queue()
 @export var voxel_m := 0.036:
 	set(v):
 		voxel_m = v
-		_build.call_deferred()
+		_queue()
 
 const _FACES := [
 	[Vector3i(1, 0, 0), [Vector3(1, 0, 0), Vector3(1, 1, 0), Vector3(1, 1, 1), Vector3(1, 0, 1)]],
@@ -30,8 +30,17 @@ const _FACES := [
 ]
 
 
+var _queued := false
+
+
+func _queue() -> void:
+	if not _queued:
+		_queued = true
+		_build.call_deferred()
+
+
 func _ready() -> void:
-	_build()
+	_queue()
 
 
 ## Hướng nắng ngang (trái-trên màn hình ở góc camera iso yaw 45°): mặt +z sáng, mặt +x tối
@@ -51,6 +60,7 @@ func _at(x: int, y: int, z: int) -> int:
 
 
 func _build() -> void:
+	_queued = false
 	if not is_inside_tree() or strip == null:
 		return
 	var img := strip.get_image()

@@ -40,54 +40,44 @@ int classify(vec3 s) {
 	float sat = mx > 0.001 ? (mx - mn) / mx : 0.0;
 	float lum = dot(s, vec3(0.299, 0.587, 0.114));
 	if (s.r > s.g && s.g > s.b && s.r > s.b + 0.06 && lum > 0.55 && sat < 0.5) return 3;   // cát bờ hồ: be sáng
-	if (sat < 0.3 && !(s.g > s.r + 0.08 && s.g > s.b + 0.08)) return 2;   // sân đá: xám, xám xanh
-	if (s.b > s.r + 0.06 && s.b >= s.g - 0.02) return 4;
+	if (s.b > s.r + 0.06 && s.b >= s.g - 0.02 && sat > 0.6) return 4;   // hồ: xanh lam đậm (sat 0.87+)
+	if (sat < 0.5 && s.b >= s.g - 0.02) return 2;   // sân đá cobble: xám lam (sat 0.34-0.43)
 	if (s.g > s.r && s.g >= s.b) return 0;
 	if (s.r > s.g && lum > 0.62 && sat < 0.45) return 3;
 	return 1;
 }
 
 void fragment() {
-	vec3 src = texture(region, UV).rgb;
+	// vùng đọc theo màu trung bình 3x3 mẫu (cách 3 texel): mép vùng gọn, hết lốm đốm do texel lẻ của tile
+	vec2 ts = 3.0 / vec2(textureSize(region, 0));
+	vec3 src = vec3(0.0);
+	for (int j = -1; j <= 1; j++)
+		for (int i = -1; i <= 1; i++)
+			src += texture(region, UV + vec2(float(i), float(j)) * ts).rgb;
+	src /= 9.0;
 	int k = classify(src);
 	vec2 q = floor(wp.xz / px_m);
-	float d = B[int(mod(q.x, 4.0)) + int(mod(q.y, 4.0)) * 4] / 16.0 - 0.5;
+	// mảng màu lớn, phẳng: không dither, không nứt, không sỏi (user 2026-12-11: sàn nhiễu)
+	float patch = vn(q * 0.012);
 	vec3 c;
 	if (k == 4) {
-		float l = dot(src, vec3(0.299, 0.587, 0.114));
-		c = mix(water_tint.rgb * l * 1.6, src, 0.25) * water_bright;
-	} else if (k == 2) {   // phiến đá lát so le, mạch tối, phiến phủ rêu
-		vec2 slab = floor((q + vec2(mod(floor(q.y / 9.0), 2.0) * 6.0, 0.0)) / vec2(12.0, 9.0));
-		vec2 f = mod(q + vec2(mod(floor(q.y / 9.0), 2.0) * 6.0, 0.0), vec2(12.0, 9.0));
-		c = h21(slab) > 0.5 ? stone_a.rgb : stone_b.rgb;
-		if (h21(slab + 2.0) > 0.85) c = mix(c, moss.rgb, 0.6);
-		if (f.x < 1.0 || f.y < 1.0) c = slab_gap.rgb;
-		else if (f.y > 7.0) c *= 0.85;
-	} else if (k == 1) {   // lối đất nện, sỏi, vết mòn
-		float t3 = fbm(q * 0.06 + 21.0) + d * 0.18;
-		c = t3 > 0.6 ? trail_a.rgb : (t3 > 0.4 ? mix(trail_a.rgb, trail_b.rgb, 0.5) : trail_b.rgb);
-		if (h21(q) > 0.985) c = pebble.rgb;
-		if (abs(fbm(q * 0.04 + 70.0) - 0.5) < 0.012) c = trail_b.rgb * 0.9;
+		vec3 w = texture(region, UV).rgb;
+		float l = dot(w, vec3(0.299, 0.587, 0.114));
+		c = mix(water_tint.rgb * l * 1.6, w, 0.25) * water_bright;
+	} else if (k == 2) {   // phiến đá lát so le, mạch tối
+		// phiến to 22 x 16 px, hai tông gần nhau, mạch 1 px nhạt: đọc là sân lát, không thành nhiễu
+		vec2 sz = vec2(22.0, 16.0);
+		vec2 qq = q + vec2(mod(floor(q.y / sz.y), 2.0) * sz.x * 0.5, 0.0);
+		vec2 slab = floor(qq / sz);
+		vec2 f = mod(qq, sz);
+		c = mix(stone_a.rgb, stone_b.rgb, h21(slab) > 0.5 ? 0.0 : 0.55);
+		if (f.x < 1.0 || f.y < 1.0) c = mix(c, slab_gap.rgb, 0.55);
+	} else if (k == 1) {
+		c = patch > 0.55 ? trail_a.rgb : mix(trail_a.rgb, trail_b.rgb, 0.6);
 	} else if (k == 3) {
-		float t4 = fbm(q * 0.05 + 33.0) + d * 0.15;
-		c = t4 > 0.5 ? sand_a.rgb : sand_b.rgb;
-		if (h21(q + 7.0) > 0.99) c = pebble.rgb;
-	} else {   // bùn loang rêu ô liu, nứt tối, sỏi 2 px có bóng
-		float m = fbm(q * 0.008);
-		float t = fbm(q * 0.035 + 11.0);
-		if (m + d * 0.08 > 0.46) {
-			c = t + d * 0.15 > 0.62 ? moss_lite.rgb : (t + d * 0.15 > 0.38 ? moss.rgb : moss_dark.rgb);
-		} else {
-			c = t + d * 0.15 > 0.64 ? mud_lite.rgb : (t + d * 0.15 > 0.36 ? mud.rgb : mud_dark.rgb);
-		}
-		if (abs(fbm(q * 0.02 + 40.0) - 0.5) < 0.01) c = mud_dark.rgb * 0.8;
-		vec2 cell = floor(q / 9.0);
-		if (h21(cell) > 0.88) {
-			vec2 o = cell * 9.0 + floor(vec2(h21(cell + 1.0), h21(cell + 2.0)) * 7.0);
-			vec2 dd = q - o;
-			if (dd.x >= 0.0 && dd.x < 2.0 && dd.y >= 0.0 && dd.y < 2.0) c = pebble.rgb;
-			else if (dd.x >= 0.0 && dd.x < 2.0 && dd.y >= 2.0 && dd.y < 3.0) c = mud_dark.rgb * 0.7;
-		}
+		c = patch > 0.5 ? sand_a.rgb : sand_b.rgb;
+	} else {
+		c = patch > 0.6 ? moss_lite.rgb : (patch > 0.3 ? moss.rgb : mud.rgb);
 	}
 	ALBEDO = c;
 	ROUGHNESS = 1.0;

@@ -1,11 +1,30 @@
 extends Node2D
-## Scene thử LayerFill. Chạy với "-- --shot=<đường dẫn png>" để chụp một khung rồi thoát.
+## Scene thử LayerFill. "-- --shot=<png>" chụp một khung rồi thoát;
+## thêm "--stroke" để tự tô thử một nét nước uốn lượn trước khi chụp (kiểm tra brush + mask x8).
 
 
 func _ready() -> void:
-	for a in OS.get_cmdline_user_args():
+	var args := OS.get_cmdline_user_args()
+	for a in args:
 		if a.begins_with("--shot="):
-			for i in 20:
+			for i in 10:
+				await get_tree().process_frame
+			if "--stroke" in args:
+				var lf: LayerFill = $LayerFill
+				lf.brush = LayerFill.Brush.WATER
+				lf.brush_radius = 9
+				var pts: Array[Vector2] = []
+				for i in 40:
+					pts.append(Vector2(60 + i * 3.0, 40 + sin(i * 0.25) * 14.0))
+				lf.begin_stroke(pts[0], false)
+				for p in pts:
+					lf.continue_stroke(p)
+					await get_tree().process_frame
+				lf.end_stroke()
+				for i in 6:
+					await get_tree().process_frame
+				lf.set_cursor(pts[-1], true)
+			for i in 4:
 				await get_tree().process_frame
 			get_viewport().get_texture().get_image().save_png(a.trim_prefix("--shot="))
 			get_tree().quit()

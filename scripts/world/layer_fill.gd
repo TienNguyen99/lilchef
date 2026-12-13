@@ -21,22 +21,26 @@ enum Brush { GRASS, PATH, WATER, STONE }
 @export var runtime_paint := true
 
 const SHADER := preload("res://shaders/layer_fill.gdshader")
-const V := "res://assets/world/village/sprites/"
-const SHADOW := Color(0.098, 0.235, 0.243, 1.0)   # G_DEEP, đặc: giữ đúng palette
+const BLOB := preload("res://shaders/layer_fill_blob.gdshader")
 
-## Luật rải, theo thứ tự ưu tiên (cây trước, cỏ lặt vặt sau). Mọi phép đo tính theo tán của hình
-## (tâm hình, bán kính ~ nửa cạnh), không theo chân, để tán cây không trùm lên đường hay nước.
-## r: khoảng cách Poisson giữa hai món cùng loại; clear: khoảng trống từ mép tán tới đường/nước/đá;
-## near: [kênh, xa nhất] = chỉ mọc gần kênh đó; chance: tỉ lệ giữ lại để có khoảng trống.
+## Luật rải, theo thứ tự ưu tiên. Mọi món vẽ bằng shader layer_fill_blob (không sprite).
+## size: [bán kính nhỏ nhất, lớn nhất] (texel); clear: tán được trùm quá vùng cấm bao nhiêu
+## (âm = được chìa ra mép đường/nước như cây thật); gap: hệ số chồng tán (< 1 = mọc thành cụm);
+## near: [kênh, xa nhất] = chỉ mọc gần kênh đó; chance: tỉ lệ giữ lại để còn khoảng trống.
 var rules := [
-	{ "tex": [V + "oak_a.png", V + "oak_b.png"], "r": 72, "clear": 2, "chance": 0.7, "shadow": true },
-	{ "tex": [V + "deco/mossy_rock.png", "res://assets/world/props/pebble.png"], "r": 40, "clear": 1,
-		"near": [1, 8], "chance": 0.9, "shadow": true },
-	{ "tex": [V + "bush.png", V + "bush_berry.png"], "r": 44, "clear": 2, "chance": 0.6, "shadow": true },
-	{ "tex": [V + "flowers.png", V + "deco/yellow_flowers.png"], "r": 26, "clear": 1,
-		"near": [0, 12], "chance": 0.8 },
-	{ "tex": [V + "deco/grass_tuft.png"], "r": 40, "clear": 1, "chance": 0.4 },
+	{ "kind": "tree", "size": [24, 38], "clear": -0.35, "gap": 0.72, "chance": 0.5, "per": 2600 },
+	{ "kind": "bush", "size": [7, 11], "clear": -0.2, "gap": 1.4, "chance": 0.25, "per": 1400 },
+	{ "kind": "rock", "size": [3, 5], "clear": 0.0, "gap": 1.5, "near": [1, 7], "chance": 0.9, "per": 120 },
+	{ "kind": "rock", "size": [2, 4], "clear": 0.0, "gap": 1.5, "near": [0, 5], "chance": 0.5, "per": 200 },
 ]
+const LOOK := {
+	"tree": { "rings": 2, "bumps": 13.0, "amp": 0.07, "dark": Color(0.16, 0.36, 0.19),
+		"mid": Color(0.27, 0.52, 0.25), "light": Color(0.42, 0.68, 0.32), "alt": Color(0.13, 0.40, 0.33) },
+	"bush": { "rings": 1, "bumps": 9.0, "amp": 0.09, "dark": Color(0.20, 0.44, 0.20),
+		"mid": Color(0.33, 0.60, 0.27), "light": Color(0.50, 0.75, 0.35), "alt": Color(0.20, 0.44, 0.20) },
+	"rock": { "rings": 0, "bumps": 5.0, "amp": 0.05, "dark": Color(0.62, 0.55, 0.40),
+		"mid": Color(0.78, 0.71, 0.55), "light": Color(0.86, 0.80, 0.64), "alt": Color(0.62, 0.55, 0.40) },
+}
 
 var _img: Image
 var _tex: ImageTexture
@@ -191,63 +195,62 @@ func rescatter() -> void:
 		n.queue_free()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = scatter_seed
-	var placed: Array = []   # [tâm tán, bán kính tán, luật]
-	for ri in rules.size():
-		var rule: Dictionary = rules[ri]
-		var r: float = rule.r
-		var tries := int(map_size.x * map_size.y / (r * r) * 4.0)
+	var placed: Array = []   # [tâm, bán kính]
+	for rule: Dictionary in rules:
+		var tries := int(map_size.x * map_size.y / float(rule.per) * 3.0)
 		for t in tries:
-			var p := Vector2(rng.randf_range(4, map_size.x - 4), rng.randf_range(8, map_size.y - 2)).floor()
-			var tex: Texture2D = load(rule.tex[rng.randi() % rule.tex.size()])
-			if rng.randf() > float(rule.get("chance", 1.0)):
+			var c := Vector2(rng.randf_range(0, map_size.x), rng.randf_range(0, map_size.y))
+			var rad := rng.randf_range(rule.size[0], rule.size[1])
+			var seed_v := rng.randf() * 100.0
+			if rng.randf() > float(rule.chance):
 				continue
-			var fr := minf(tex.get_width(), tex.get_height()) * 0.42
-			var c := p - Vector2(0, tex.get_height() * 0.5)
-			if _hit(c, fr + rule.clear, -1):
+			if _hit(c, maxf(rad * (1.0 + float(rule.clear)), 1.0), -1):
 				continue
-			if rule.has("near") and not _hit(c, fr + rule.near[1], rule.near[0]):
+			if rule.has("near") and not _hit(c, rad + rule.near[1], rule.near[0]):
 				continue
 			var ok := true
 			for q in placed:
-				var dmin: float = (fr + q[1]) * 0.8
-				if q[2] == ri:
-					dmin = maxf(dmin, r)
-				if c.distance_to(q[0]) < dmin:
+				if c.distance_to(q[0]) < (rad + q[1]) * float(rule.gap):
 					ok = false
 					break
 			if not ok:
 				continue
-			placed.append([c, fr, ri])
-			_spawn(tex, p, rng.randf() < 0.5, rule.get("shadow", false))
+			placed.append([c, rad])
+			_spawn(rule.kind, c, rad, seed_v, rng.randf() < 0.3)
 
 
-var _sil: ShaderMaterial
+func _blob_mat(kind: String, seed_v: float, shadow: bool, alt: bool, rad: float) -> ShaderMaterial:
+	var lk: Dictionary = LOOK[kind]
+	var m := ShaderMaterial.new()
+	m.shader = BLOB
+	m.set_shader_parameter("seed", seed_v)
+	m.set_shader_parameter("rings", lk.rings)
+	m.set_shader_parameter("bumps", lk.bumps)
+	m.set_shader_parameter("bump_amp", lk.amp)
+	m.set_shader_parameter("col_dark", lk.alt if alt else lk.dark)
+	m.set_shader_parameter("col_mid", (lk.mid as Color).lerp(lk.alt, 0.5) if alt else lk.mid)
+	m.set_shader_parameter("col_light", lk.light)
+	m.set_shader_parameter("col_ink", Color(0.07, 0.15, 0.08) if kind != "rock" else Color(0.25, 0.20, 0.12))
+	m.set_shader_parameter("shadow", shadow)
+	m.set_shader_parameter("shadow_alpha", 0.45 if kind == "tree" else 0.35)
+	m.set_shader_parameter("curl_scale", clampf(rad * 0.28, 3.0, 9.0))
+	return m
 
 
-## Bóng phẳng một màu (palette), không pha trộn màu sprite.
-func _silhouette() -> ShaderMaterial:
-	if _sil == null:
-		var sh := Shader.new()
-		sh.code = "shader_type canvas_item; uniform vec4 tint : source_color;" \
-			+ "void fragment() { COLOR = vec4(tint.rgb, step(0.5, texture(TEXTURE, UV).a) * tint.a); }"
-		_sil = ShaderMaterial.new()
-		_sil.shader = sh
-		_sil.set_shader_parameter("tint", SHADOW)
-	return _sil
-
-
-func _spawn(tex: Texture2D, at: Vector2, flip: bool, shadow: bool) -> void:
-	var off := Vector2(-floorf(tex.get_width() / 2.0), -tex.get_height())
-	var s := Sprite2D.new()
-	s.texture = tex
-	s.centered = false
-	s.offset = off
-	s.flip_h = flip
-	s.position = at
-	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_props.add_child(s)
-	if shadow:   # bóng = chính hình đó, dịch xuống-phải, cùng một màu tối
-		var sh := s.duplicate() as Sprite2D
-		sh.position = at + Vector2(8, 3)
-		sh.material = _silhouette()
-		_shadows.add_child(sh)
+func _spawn(kind: String, at: Vector2, rad: float, seed_v: float, alt: bool) -> void:
+	var body := ColorRect.new()
+	body.size = Vector2.ONE * rad * 2.0
+	body.position = at - body.size * 0.5
+	body.material = _blob_mat(kind, seed_v, false, alt, rad)
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var holder := Node2D.new()   # y-sort theo tâm
+	holder.position = Vector2(0, at.y)
+	body.position.y -= at.y
+	holder.add_child(body)
+	_props.add_child(holder)
+	var sh := ColorRect.new()    # bóng: cùng hình, to hơn chút, đổ xuống-phải
+	sh.size = body.size * 1.15
+	sh.position = at - sh.size * 0.5 + Vector2(rad * 0.6, rad * 0.5)
+	sh.material = _blob_mat(kind, seed_v, true, alt, rad)
+	sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_shadows.add_child(sh)

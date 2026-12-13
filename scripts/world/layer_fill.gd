@@ -47,7 +47,9 @@ const LOOK := {
 signal stroke_done(before: Image, after: Image)
 
 var _img: Image          # bản sao CPU của mask (đọc lại sau mỗi nét) để rải đồ + undo + lưu
-var _vp: SubViewport     # mask thật nằm trên GPU, vẽ chồng không xoá
+var _vp: SubViewport     # mask thật nằm trên GPU
+var _svp: SubViewport    # nét đang tô (trắng), hiện thành preview xanh nhạt tới khi thả chuột
+var _stroke: Painter
 var _add: Painter        # nét tô: cộng kênh
 var _mix: Painter        # nét xoá + nạp ảnh
 var _ground: Sprite2D
@@ -89,6 +91,15 @@ func _ready() -> void:
 	_vp.add_child(_add)
 	_load_mask()
 
+	_svp = SubViewport.new()
+	_svp.size = msize
+	_svp.disable_3d = true
+	_svp.transparent_bg = false
+	_svp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_svp)
+	_stroke = Painter.new()
+	_svp.add_child(_stroke)
+
 	_ground = Sprite2D.new()
 	_ground.centered = false
 	_ground.texture = _vp.get_texture()
@@ -96,6 +107,7 @@ func _ready() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
 	mat.set_shader_parameter("mask_tex", _vp.get_texture())
+	mat.set_shader_parameter("stroke_tex", _svp.get_texture())
 	mat.set_shader_parameter("map_px", Vector2(map_size))
 	_ground.material = mat
 	add_child(_ground)
@@ -158,12 +170,20 @@ func _brush_color(erase: bool) -> Color:
 ## Tô dọc đoạn from -> to (toạ độ local, texel bản đồ), chấm dày để nét liền.
 func paint_segment(from: Vector2, to: Vector2, erase: bool) -> void:
 	var col := _brush_color(erase)
-	var pn: Painter = _mix if col == Color(0, 0, 0, 1) else _add
+	var erase_all := col == Color(0, 0, 0, 1)
 	var r := float(brush_radius) * sub
 	var n := maxi(1, int(from.distance_to(to) / (brush_radius * 0.3)))
 	for i in n + 1:
-		pn.dabs.append([from.lerp(to, float(i) / n) * sub, r, col])
-	pn.queue_redraw()
+		var at := from.lerp(to, float(i) / n) * sub
+		if erase_all:   # xoá áp thẳng vào mask
+			_mix.dabs.append([at, r, col])
+		else:           # tô: chỉ hiện preview, thả chuột mới áp
+			_stroke.dabs.append([at, r, Color.WHITE])
+			_add.dabs.append([at, r, col])
+	if erase_all:
+		_mix.queue_redraw()
+	else:
+		_stroke.queue_redraw()
 
 
 func begin_stroke(local: Vector2, erase: bool) -> void:
@@ -186,10 +206,13 @@ func end_stroke() -> void:
 	if _painting == 0:
 		return
 	_painting = 0
+	_add.queue_redraw()        # áp nét đã chờ vào mask
 	await RenderingServer.frame_post_draw
 	var img := _vp.get_texture().get_image()
 	img.convert(Image.FORMAT_RGBA8)
 	set_mask_image(img, false)   # gộp nét vào base, xoá danh sách chấm
+	_stroke.dabs.clear()
+	_stroke.queue_redraw()
 	if Engine.is_editor_hint():
 		save_mask()
 	rescatter()

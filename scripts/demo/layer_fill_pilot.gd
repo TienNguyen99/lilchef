@@ -20,6 +20,10 @@ func _ready() -> void:
 				for p in pts:
 					lf.continue_stroke(p)
 					await get_tree().process_frame
+				if "--mid" in args:   # chụp lúc chưa thả chuột: thấy preview
+					get_viewport().get_texture().get_image().save_png(a.trim_prefix("--shot="))
+					get_tree().quit()
+					return
 				lf.end_stroke()
 				for i in 6:
 					await get_tree().process_frame

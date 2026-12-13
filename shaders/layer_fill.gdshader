@@ -5,6 +5,8 @@ shader_type canvas_item;
 
 uniform sampler2D mask_tex : filter_linear, repeat_disable;
 uniform vec2 map_px = vec2(480.0, 270.0);
+uniform sampler2D stroke_tex : filter_linear, repeat_disable;   // nét đang tô (trắng) = preview
+uniform vec3 preview_col : source_color = vec3(0.78, 0.92, 0.93);
 
 const vec3 GRASS_A = vec3(0.235, 0.565, 0.200);
 const vec3 GRASS_B = vec3(0.380, 0.710, 0.270);
@@ -192,5 +194,20 @@ void fragment() {
 	vec3 out_w = mix(wc, bridge_col(p, f.r), bridge);
 	c = mix(c, INK, aa(f.g - 0.47, w) * (1.0 - in_w) * (1.0 - in_p * 0.0));
 	c = mix(c, out_w, in_w);
+	// preview nét đang tô: mảng xanh nhạt phẳng, mép lượn như vùng thật, viền mực, mép trên hơi tối
+	float st = 0.0, sw = 0.0;
+	for (int i = 0; i < 10; i++) {
+		float an = float(i) * 0.6283;
+		st += texture(stroke_tex, (p + vec2(cos(an), sin(an)) * 2.2) / map_px).r;
+		st += texture(stroke_tex, (p + vec2(cos(an + 0.31), sin(an + 0.31)) * 1.1) / map_px).r;
+		sw += 2.0;
+	}
+	float sf = st / sw + (fbm(p * 0.07) - 0.5) * 0.35 + (vnoise(p * 1.3) - 0.5) * 0.14;
+	if (sf > 0.4) {
+		float above = texture(stroke_tex, (p - vec2(1.5, 3.0)) / map_px).r;
+		vec3 pc = preview_col * (1.0 - 0.12 * (1.0 - above));
+		pc = mix(INK, pc, aa(sf - 0.53, w));
+		c = mix(c, pc, aa(sf - 0.47, w));
+	}
 	COLOR = vec4(c, 1.0);
 }

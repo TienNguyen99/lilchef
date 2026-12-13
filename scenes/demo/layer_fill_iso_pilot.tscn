@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/demo/layer_fill_iso_pilot.gd" id="1_p"]
+[ext_resource type="Script" path="res://scripts/world/layer_fill_iso.gd" id="2_f"]
+
+[sub_resource type="Environment" id="Env_1"]
+background_mode = 1
+background_color = Color(0.55, 0.75, 0.85, 1)
+ambient_light_source = 1
+reflected_light_source = 1
+
+[node name="LayerFillIsoPilot" type="Node3D"]
+script = ExtResource("1_p")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_1")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1.0
+shadow_blur = 0.0
+directional_shadow_max_distance = 60.0
+
+[node name="Camera3D" type="Camera3D" parent="."]
+projection = 1
+size = 9.0
+far = 100.0
+
+[node name="LayerFillIso" type="Node3D" parent="."]
+script = ExtResource("2_f")

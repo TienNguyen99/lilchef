@@ -280,7 +280,59 @@ def oak():
     return v
 
 
-MODELS = {"pot": pot, "bench": bench, "lantern": lantern, "board": board, "rack": rack,
+def _leaf_blobs(v, blobs, W, H):
+    zz, yy, xx = np.mgrid[0:H, 0:W, 0:W]
+    for i, (bx, by, bz, r) in enumerate(blobs):
+        d = np.sqrt((xx - bx) ** 2 + (yy - by) ** 2 + ((zz - bz) * 1.15) ** 2)
+        m = d <= r
+        v.occ |= m
+        v.rgb[m] = np.array(LEAF[i % 2], dtype=np.uint8)
+        v.rgb[m & (zz > bz + r * 0.45)] = LEAF_HI
+        v.rgb[m & (zz < bz - r * 0.35)] = LEAF[2]
+
+
+def oak_small():
+    """Cây nhỏ cho rừng fill: thân ngắn, tán 5 cụm."""
+    W, H = 56, 64
+    v = VoxelVolume(W, W, H)
+    c = W / 2
+    for z in range(0, 28):
+        r = 4.2 + max(0, 4 - z) * 1.0
+        for y in range(W):
+            for x in range(W):
+                if math.hypot(x - c, y - c) <= r:
+                    v.set(x, y, z, BARK[int((math.atan2(y - c, x - c) + 4) * 3) % 2])
+    rng = np.random.default_rng(11)
+    blobs = [(c, c, 44, 16)] + [
+        (c + math.cos(a) * 13, c + math.sin(a) * 13, 38 + rng.uniform(-3, 4), 10 + rng.uniform(0, 3))
+        for a in np.linspace(0.4, 2 * math.pi + 0.4, 5, endpoint=False)]
+    _leaf_blobs(v, blobs, W, H)
+    return v
+
+
+def bush():
+    """Bụi thấp 3 cụm lá, ngồi sát đất."""
+    W, H = 30, 20
+    v = VoxelVolume(W, W, H)
+    _leaf_blobs(v, [(15, 15, 8, 9), (9, 17, 6, 6.5), (21, 12, 6, 6.5)], W, H)
+    return v
+
+
+def rock():
+    """Tảng đá tròn dẹt: mặt trên sáng, đáy tối, hai tông lệch nhau theo vệt."""
+    W, H = 22, 12
+    v = VoxelVolume(W, W, H)
+    zz, yy, xx = np.mgrid[0:H, 0:W, 0:W]
+    d = np.sqrt(((xx - 11) / 10.0) ** 2 + ((yy - 11) / 8.5) ** 2 + (zz / 9.0) ** 2)
+    m = d <= 1.0
+    v.occ |= m
+    v.rgb[m] = np.array(STONE[0], dtype=np.uint8)
+    v.rgb[m & (((xx + zz) // 4) % 2 == 1)] = STONE[1]
+    v.rgb[m & (zz >= 6)] = STONE_TOP
+    return v
+
+
+MODELS = {"oak_small": oak_small, "bush": bush, "rock": rock, "pot": pot, "bench": bench, "lantern": lantern, "board": board, "rack": rack,
           "gate": gate, "sign": sign, "banner": banner, "oak": oak}
 
 
